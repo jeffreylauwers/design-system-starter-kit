@@ -69,6 +69,9 @@ code {
 }
 
 .tc-panel {
+  /* The containing block of visually hidden labels (position: absolute):
+     without it they hang below the panel and make the page itself scroll. */
+  position: relative;
   min-block-size: 0;
   overflow-y: auto;
 }
@@ -121,6 +124,9 @@ code {
 
 .tc-groups {
   display: grid;
+  /* minmax(0, …): a wide table in an open group scrolls itself instead of
+     widening the panel. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--dsn-space-block-sm);
 }
 
@@ -271,4 +277,83 @@ code {
   stroke: var(--dsn-color-neutral-color-document);
   stroke-width: var(--dsn-border-width-thin);
   forced-color-adjust: none;
+}
+
+.tc-chart__axis {
+  stroke: var(--dsn-color-neutral-border-default);
+  stroke-width: var(--dsn-border-width-thin);
+}
+
+.tc-chart__label {
+  fill: var(--dsn-color-neutral-color-subtle);
+  font-size: var(--dsn-text-font-size-sm);
+}
+
+/* ===========================
+   Number fields in a table
+   =========================== */
+
+.tc-cell-field {
+  display: grid;
+  justify-items: start;
+  gap: var(--dsn-space-text-2xs);
+}
+
+/* ===========================
+   Space: value and bar
+   =========================== */
+
+.tc-space-cell {
+  display: grid;
+  gap: var(--dsn-space-text-xs);
+  /* Room for the bar under the input and the value. */
+  min-inline-size: 8rem;
+}
+
+.tc-space-bar {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: var(--dsn-space-block-md);
+  forced-color-adjust: none;
+}
+
+.tc-space-bar::before,
+.tc-space-bar::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: var(--dsn-border-radius-sm);
+}
+
+/* The part it grows to at the largest viewport, muted. */
+.tc-space-bar::before {
+  inline-size: var(--tc-bar-max);
+  background-color: var(--dsn-color-accent-1-border-subtle);
+}
+
+/* The size at the smallest viewport, bright. */
+.tc-space-bar::after {
+  inline-size: var(--tc-bar-min);
+  background-color: var(--dsn-color-accent-1-color-default);
+}
+
+/* ===========================
+   Code in the export
+   =========================== */
+
+.tc-code {
+  margin: 0;
+  padding-block: var(--dsn-space-block-md);
+  padding-inline: var(--dsn-space-inline-md);
+  overflow-x: auto;
+  border-radius: var(--dsn-border-radius-sm);
+  background-color: var(--dsn-color-neutral-bg-subtle);
+  font-size: var(--dsn-text-font-size-sm);
+  line-height: var(--dsn-text-line-height-sm);
+}
+
+.tc-code code {
+  overflow-wrap: normal;
 }

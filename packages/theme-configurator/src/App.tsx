@@ -1,15 +1,29 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { Heading, Note, Paragraph } from '@dsn-starter-kit/components-react';
-import type { ColorGroupConfig } from '@dsn-starter-kit/theme-engine';
+import type {
+  ColorGroupConfig,
+  FluidViewport,
+  SpaceConfig,
+  TypographyConfig,
+} from '@dsn-starter-kit/theme-engine';
 import { SegmentedControl } from './candidates/SegmentedControl/SegmentedControl';
 import { Tabs } from './candidates/Tabs/Tabs';
 import { exportGeneric, downloadJson } from './engine/export';
+import { fontInstructions } from './model/fonts';
 import {
+  baseSettings,
   defaultConfig,
   exportTheme,
   groupNameProblem,
   groupViews,
   sanitizeLocks,
+  withoutStartSettings,
 } from './model/theme';
 import type { ThemeConfig } from './model/theme';
 import { clearSession, loadSession, saveSession } from './model/storage';
@@ -17,6 +31,8 @@ import { AboutSection } from './panel/AboutSection';
 import { ColorPanel } from './panel/ColorPanel';
 import type { DisplayFormat } from './panel/GroupEditor';
 import { ExportSection } from './panel/ExportSection';
+import { SpacePanel } from './panel/SpacePanel';
+import { TypographyPanel } from './panel/TypographyPanel';
 import { copyText } from './panel/copy';
 import { Preview } from './preview/Preview';
 import type { ColorMode } from './types';
@@ -84,10 +100,12 @@ export function App() {
   /**
    * Every change goes through here. A new base color, intensity or curve can
    * make a locked role fail its requirement; that lock is removed, so the
-   * config stays valid, and the change is announced.
+   * config stays valid, and the change is announced. Typography, viewport
+   * or space that is back at Start's values leaves the config.
    */
   function update(change: (config: ThemeConfig) => ThemeConfig) {
-    const { config: next, dropped } = sanitizeLocks(change(config));
+    const { config: sanitized, dropped } = sanitizeLocks(change(config));
+    const next = withoutStartSettings(sanitized);
     setConfig(next);
     if (dropped.length) {
       announce(
@@ -101,6 +119,26 @@ export function App() {
   function handleIntensityChange(intensity: number) {
     update((prev) => ({ ...prev, colors: { ...prev.colors, intensity } }));
   }
+
+  // Typography, viewport and space never touch the colors, so they need no
+  // lock check. Their handlers are stable: the panels are memoized and skip
+  // a render while only the colors change, such as with the intensity
+  // slider.
+  const handleTypographyChange = useCallback(
+    (typography: TypographyConfig) =>
+      setConfig((prev) => withoutStartSettings({ ...prev, typography })),
+    []
+  );
+  const handleViewportChange = useCallback(
+    (viewport: FluidViewport) =>
+      setConfig((prev) => withoutStartSettings({ ...prev, viewport })),
+    []
+  );
+  const handleSpaceChange = useCallback(
+    (space: SpaceConfig) =>
+      setConfig((prev) => withoutStartSettings({ ...prev, space })),
+    []
+  );
 
   function handleGroupChange(name: string, group: ColorGroupConfig) {
     update((prev) =>
@@ -170,6 +208,7 @@ export function App() {
   }
 
   const files = () => exportTheme(config);
+  const settings = baseSettings(config);
 
   return (
     <div className="tc-app" data-view={view}>
@@ -225,15 +264,24 @@ export function App() {
                   id: 'typography',
                   label: 'Typografie',
                   content: (
-                    <Upcoming>
-                      Lettertypen en lettergroottes instellen.
-                    </Upcoming>
+                    <TypographyPanel
+                      typography={settings.typography}
+                      viewport={settings.viewport}
+                      onTypographyChange={handleTypographyChange}
+                      onViewportChange={handleViewportChange}
+                    />
                   ),
                 },
                 {
                   id: 'space',
                   label: 'Ruimte',
-                  content: <Upcoming>De ruimteschaal instellen.</Upcoming>,
+                  content: (
+                    <SpacePanel
+                      space={settings.space}
+                      viewport={settings.viewport}
+                      onSpaceChange={handleSpaceChange}
+                    />
+                  ),
                 },
                 {
                   id: 'shape',
@@ -250,6 +298,10 @@ export function App() {
               ]}
             />
             <ExportSection
+              fonts={fontInstructions(settings.typography)}
+              onExportBase={() =>
+                downloadJson(files()['base.json'], 'base.json')
+              }
               onExportConfig={() =>
                 downloadJson(files()['theme.config.json'], 'theme.config.json')
               }

@@ -126,4 +126,126 @@ describe('theme configurator', () => {
       screen.getByRole('tablist', { name: 'Onderdelen van het thema' })
     ).toBeInTheDocument();
   });
+
+  it('een ander lettertype komt in het voorbeeld via Fontsource en in de export', async () => {
+    render(<App />);
+    await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    const before = tokensInMainDocument();
+    const fontsNote = () =>
+      screen.queryByText(
+        (_, element) =>
+          element?.tagName === 'P' &&
+          /laadt @dsn-starter-kit\/core al/.test(element.textContent ?? '')
+      );
+    expect(fontsNote()).toBeInTheDocument();
+
+    fireEvent.change(document.getElementById('font-body') as HTMLElement, {
+      target: { value: 'atkinson-hyperlegible' },
+    });
+
+    await waitFor(() =>
+      expect(previewStyle('overrides')).toContain(
+        '--dsn-text-font-family-default: Atkinson Hyperlegible, sans-serif;'
+      )
+    );
+    // Atkinson Hyperlegible heeft alleen 400 en 700: daar blijven de gewichten.
+    const links = [
+      ...frameDocument().querySelectorAll('link[data-preview-style]'),
+    ].map((link) => link.getAttribute('href'));
+    expect(links).toContain(
+      'https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5.3.0/400.css'
+    );
+    expect(
+      [
+        ...(document.getElementById('font-body-weight') as HTMLSelectElement)
+          .options,
+      ].map((option) => option.value)
+    ).toEqual(['400', '700']);
+    expect(document.querySelector('.tc-code')?.textContent).toContain(
+      'pnpm add @fontsource/atkinson-hyperlegible'
+    );
+    expect(fontsNote()).toBeNull();
+    // Het paneel zelf houdt Fira Sans.
+    expect(tokensInMainDocument()).toEqual(before);
+    expect(document.documentElement.getAttribute('style')).toBeNull();
+  });
+
+  it('meldt een viewport waarvan min niet kleiner is dan max, en houdt de oude waarde', async () => {
+    render(<App />);
+    const min = screen.getByLabelText('Kleinste viewport (px)');
+    fireEvent.change(min, { target: { value: '1600' } });
+    expect(min).toHaveAttribute('aria-invalid', 'true');
+    expect(
+      screen.getByText('Moet kleiner zijn dan de grootste viewport (1440px).')
+    ).toBeInTheDocument();
+    expect(
+      JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').config
+    ).not.toHaveProperty('viewport');
+
+    fireEvent.change(min, { target: { value: '320' } });
+    expect(min).not.toHaveAttribute('aria-invalid');
+    await waitFor(() =>
+      expect(previewStyle('overrides')).toContain(
+        '--dsn-viewport-min-inline-size: 320px;'
+      )
+    );
+  });
+
+  it('geeft een hint als broodtekst een regelhoogte onder 1,5 krijgt', () => {
+    render(<App />);
+    expect(screen.queryByText('Krappe regelhoogte')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Regelhoogte van md'), {
+      target: { value: '1,4' },
+    });
+    expect(screen.getByText('Krappe regelhoogte')).toBeInTheDocument();
+  });
+
+  it('een modulaire schaal rekent de maten uit de basis en de ratio', async () => {
+    render(<App />);
+    await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    fireEvent.click(screen.getByRole('tab', { name: 'Typografie' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Modulair' }));
+    fireEvent.change(
+      document.getElementById('scale-max-preset') as HTMLElement,
+      {
+        target: { value: '1.5' },
+      }
+    );
+    // lg op de grootste viewport: 20 × 1,5 = 30px = 1.875rem.
+    await waitFor(() =>
+      expect(previewStyle('overrides')).toContain(
+        '--dsn-text-font-size-max-lg: 1.875rem;'
+      )
+    );
+    // Een eigen ratio, buiten de presets.
+    fireEvent.change(
+      document.getElementById('scale-max-preset') as HTMLElement,
+      {
+        target: { value: 'custom' },
+      }
+    );
+    fireEvent.change(screen.getByLabelText('Eigen ratio'), {
+      target: { value: '1,4' },
+    });
+    // 20 × 1,4 = 28px = 1.75rem.
+    await waitFor(() =>
+      expect(previewStyle('overrides')).toContain(
+        '--dsn-text-font-size-max-lg: 1.75rem;'
+      )
+    );
+  });
+
+  it('een andere groeifactor verandert de ruimte in het voorbeeld', async () => {
+    render(<App />);
+    await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    fireEvent.change(screen.getByLabelText('Groeifactor'), {
+      target: { value: '1.5' },
+    });
+    await waitFor(() =>
+      expect(previewStyle('overrides')).toContain(
+        '--dsn-space-block-max-md: calc(0.5rem * 1 * 1.5);'
+      )
+    );
+    expect(previewStyle('overrides')).toMatch(/--dsn-space-block-md: clamp\(/);
+  });
 });

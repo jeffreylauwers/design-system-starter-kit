@@ -18,8 +18,9 @@ import { ArticleScene } from './scenes/ArticleScene';
 import { ComponentsScene } from './scenes/ComponentsScene';
 import { FormScene } from './scenes/FormScene';
 import { PageScene } from './scenes/PageScene';
+import { TypographyScene } from './scenes/TypographyScene';
 
-export type Scene = 'components' | 'page' | 'form' | 'article';
+export type Scene = 'components' | 'page' | 'form' | 'article' | 'typography';
 export type Viewport = '360' | '768' | '1280' | 'fit';
 
 const SCENES: { value: Scene; label: string }[] = [
@@ -27,6 +28,7 @@ const SCENES: { value: Scene; label: string }[] = [
   { value: 'page', label: 'Pagina' },
   { value: 'form', label: 'Formulier' },
   { value: 'article', label: 'Artikel' },
+  { value: 'typography', label: 'Typografie' },
 ];
 
 /** The frame's own page: Start's background behind every scene. */
@@ -45,6 +47,7 @@ function SceneContent({ scene }: { scene: Scene }) {
     components: <ComponentsScene />,
     form: <FormScene />,
     article: <ArticleScene />,
+    typography: <TypographyScene />,
   }[scene];
   return (
     <PageLayout>
