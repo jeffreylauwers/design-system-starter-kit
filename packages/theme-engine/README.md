@@ -53,6 +53,13 @@ Lightness is adjusted until a rule is met, on the value as generated and on the 
 - `base`: any CSS color. The group and its inverse group are generated from it
 - `alias`: the group refers to another group, token for token, including the inverse group. The target must have its own `base`
 - `intensity`: scales the chroma of every group; 1 is the default curve
+- `lock` (optional, with `base`): roles the base color is put on exactly, in light mode: `color-default` (4.5:1 on bg-default, -hover, -active and -subtle), `border-default` (3:1 on bg-default) and `inverse-bg-default` (inverse text 4.5:1 on all six inverse backgrounds, itself 3:1 on bg-default). Hover and active are derived from it. Dark mode derives as always. `checkLock()` gives the ratios per role, `suggestLockColor()` the nearest darker color that passes
+- `curves` (optional): `lightness` (-0.1 to 0.1, only with `linkedLightness: false`), `chroma` (0.3 to 2, on top of the intensity) and `hueShift` (-60 to 60 degrees at the darkest step)
+- `linkedLightness` (optional, default true): the same token has the same lightness in every group
+
+`validateThemeConfig()` rejects a lock the color cannot reach, so no config produces a token with a contrast error. `src/options.test.ts` walks through base colors, curves, intensities and every possible lock to prove it.
+
+Every swatch also carries its APCA value (`apca`, Lc) next to the WCAG 2 ratio, as extra information: `apcaContrast()` follows the APCA-W3 0.0.98G-4g constants.
 
 ```ts
 import {

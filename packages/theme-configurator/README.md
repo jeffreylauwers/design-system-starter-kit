@@ -8,12 +8,15 @@ De configurator is zelf gebouwd met de componenten van de starter kit, in Start 
 
 - **Begint bij Start:** de basiskleuren en verwijzingen uit `packages/design-tokens/src/tokens/themes/start/theme.config.json`
 - **10 kleurgroepen van Start** (neutral, accent-1–3, action-1–2, info, positive, negative, warning); een groep kan naar een andere verwijzen, zoals accent-2 naar accent-1
+- **Huisstijlkleur vastzetten** op `color-default`, `border-default` en `inverse-bg-default` (light mode), met per rol de gehaalde ratio, de eis en de APCA-waarde; haalt de kleur een eis niet, dan stelt de configurator de dichtstbijzijnde kleur voor die wel voldoet
+- **Schakeringen bijsturen** per groep: lichtheid (met gekoppelde lichtheid uit), chroma en tintverschuiving, met een grafiek per kanaal
+- **Verwijzen**: een groep volgt een andere groep in zijn geheel, ook de inverse; de export schrijft verwijzingen
 - **OKLCH-gebaseerde kleurafleiding** over drie tracks: backgrounds, borders, tekst/iconen
 - **WCAG 2.x contrast enforcement**: L wordt automatisch bijgesteld als een contrasteis niet gehaald wordt
 - **Inverse-sectie** voor emphasis-blokken en primaire knoppen
 - **Live voorbeeld** in vier scènes (Componenten, Pagina, Formulier, Artikel), in light of dark, op 360, 768 of 1280 pixels breed of passend, en in de dichtheid standaard of compact
 - **Light/dark**: in het voorbeeld; het palet in het paneel volgt mee
-- **Intensiteit**: schaalt de chroma-curve op of af voor alle groepen tegelijk
+- **Intensiteit**: schaalt de chroma-curve op of af voor alle groepen tegelijk, met een schuifregelaar
 - **HEX / OKLCH weergave toggle**
 - **Een swatch activeren kopieert de kleurwaarde**; een live region meldt het
 - **Eigen kleurgroepen**: toevoegen, hernoemen, verwijderen (de groepen van Start blijven staan)
@@ -55,7 +58,7 @@ Een eigen groep krijgt geen `$description`; vul die aan in de JSON. Een thema na
 | `src/main.tsx`    | Laadt Start dark voor de configurator zelf, en de CSS van core en componenten                                                                                                                                             |
 | `src/panel/`      | Het instelpaneel: kleurgroepen, export en uitleg                                                                                                                                                                          |
 | `src/preview/`    | Het voorbeeld: de toolbar, de iframe (`PreviewFrame`) en de vier scènes                                                                                                                                                   |
-| `src/candidates/` | Kandidaat-componenten (SegmentedControl, Tabs, ColorInput, ColorSwatch): definitieve `dsn-`-namen, beide lagen, nog geen systeemcomponent. Zie [het overzicht](src/candidates/README.md)                                  |
+| `src/candidates/` | Kandidaat-componenten (SegmentedControl, Tabs, ColorInput, ColorSwatch, RangeInput): definitieve `dsn-`-namen, beide lagen, nog geen systeemcomponent. Zie [het overzicht](src/candidates/README.md)                      |
 | `src/model/`      | `start.ts`: het thema Start uit `design-tokens`. `theme.ts`: `resolveTheme(config, mode)` en `changedTokens` (alle semantische tokens, of alleen wat afwijkt van Start) en `exportTheme(config)`. `storage.ts`: de sessie |
 
 ### Waarom het voorbeeld een iframe is

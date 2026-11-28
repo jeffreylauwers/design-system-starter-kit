@@ -96,6 +96,7 @@ The color groups of Start are not written by hand. `theme.config.json` sets one 
 - `base` is any CSS color. Start uses `oklch()` for the colored groups: in hex the hue of the reds and oranges shifts noticeably
 - `alias` makes the group refer to another group token for token, inverse group included. In Start, accent-2, accent-3, action-1, action-2 and info refer to accent-1
 - `intensity` scales the chroma of every group
+- Optional per group, for a theme of your own: `lock` puts the base color exactly on `color-default`, `border-default` and/or `inverse-bg-default` in light mode, and `curves` with `linkedLightness` steer lightness, chroma and hue per group. See the [theme-engine README](../theme-engine/README.md#theme-config). Start uses none of them
 
 To change a color, edit `theme.config.json` and run:
 
