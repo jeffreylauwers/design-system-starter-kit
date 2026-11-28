@@ -173,13 +173,16 @@ export function baseTokenValues(
         String(typography.lineHeights[size])
       );
     }
+    // A manual scale writes max as min × factor where it can, like Start;
+    // a modular scale is a computed value per size anyway.
+    const manual = typography.scale.type === 'manual';
     const sizes = fontSizes(typography.scale);
     for (const size of FONT_SIZES) {
       const { min, max } = sizes[size];
       values.set(`dsn.text.font-size.min.${size}`, rem(min));
       values.set(
         `dsn.text.font-size.max.${size}`,
-        min === max ? rem(max) : maxFontSize(min, max)
+        manual && min !== max ? maxFontSize(min, max) : rem(max)
       );
     }
     values.set('dsn.heading.font-family', font(heading.font));

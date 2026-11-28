@@ -140,7 +140,8 @@ describe('applyBaseSettings', () => {
     expect(values.get('dsn.text.line-height.md')).toBe('1.6');
     // 16 / 1.2 = 13.333px = 0.83333rem
     expect(values.get('dsn.text.font-size.min.sm')).toBe('0.83333rem');
-    expect(values.get('dsn.text.font-size.max.md')).toBe('calc(1rem * 1.125)');
+    // Een modulaire schaal schrijft elke maat als waarde.
+    expect(values.get('dsn.text.font-size.max.md')).toBe('1.125rem');
     expect(values.get('dsn.text.font-size.max.lg')).toBe('1.40625rem');
     expect(values.get('dsn.space.base')).toBe('0.25rem');
     expect(values.get('dsn.space.block.min.md')).toBe('calc(0.25rem * 1)');
@@ -149,6 +150,19 @@ describe('applyBaseSettings', () => {
     );
     // 4px × 0.25 = 1px: groeit niet mee.
     expect(values.get('dsn.space.block.max.xs')).toBe('calc(0.25rem * 0.25)');
+  });
+
+  it('schrijft bij een handmatige schaal max als min × factor waar dat precies kan', () => {
+    const typography = copy(START.typography);
+    if (typography.scale.type !== 'manual') throw new Error('handmatig');
+    typography.scale.sizes.lg = { min: 20, max: 26 };
+    typography.scale.sizes.xl = { min: 24, max: 31 };
+    typography.scale.sizes['2xl'] = { min: 32, max: 32 };
+    const values = baseTokenValues({ typography });
+    expect(values.get('dsn.text.font-size.max.lg')).toBe('calc(1.25rem * 1.3)');
+    // 31 / 24 = 1,291666…: geen korte factor.
+    expect(values.get('dsn.text.font-size.max.xl')).toBe('1.9375rem');
+    expect(values.get('dsn.text.font-size.max.2xl')).toBe('2rem');
   });
 
   it('weigert een sjabloon zonder de tokens', () => {
