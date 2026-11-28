@@ -71,7 +71,7 @@ describe('validateThemeConfig', () => {
     ).toEqual([
       '`colors.intensity` moet een getal groter dan 0 zijn',
       'a: "geen kleur" is geen geldige kleur',
-      'b: geef óf `base` óf `alias` op, en niets anders',
+      'b: een verwijzing heeft alleen `alias`, niets anders',
       'c: verwijst naar onbekende groep "onbekend"',
       'd: verwijst naar zichzelf',
       'e: verwijst naar "f", die zelf ook een verwijzing is',

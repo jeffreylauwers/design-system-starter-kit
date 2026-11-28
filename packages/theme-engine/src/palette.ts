@@ -1,10 +1,12 @@
 import {
   makeOklch,
   adjustLForContrast,
+  apcaContrast,
   clampToSRGB,
   oklchToHex,
   contrastRatio,
   meetsContrast,
+  parseToOklch,
 } from './oklch.ts';
 import type {
   OklchColor,
@@ -26,10 +28,12 @@ function swatch(
   const hex = oklchToHex(clamped);
   let contrastVsBgDefault: number | undefined;
   let contrastPass: boolean | undefined;
+  let apca: number | undefined;
 
   if (bgForContrast !== undefined && required !== undefined) {
     contrastVsBgDefault = contrastRatio(clamped, bgForContrast);
     contrastPass = contrastVsBgDefault >= required;
+    apca = apcaContrast(clamped, bgForContrast);
   }
 
   return {
@@ -38,6 +42,7 @@ function swatch(
     contrastVsBgDefault,
     contrastRequired: required,
     contrastPass,
+    apca,
     isFallback,
   };
 }
@@ -111,122 +116,194 @@ export function subtleOrFallback(
     : { color: fallback, isFallback: true };
 }
 
-export function generatePalette(
-  baseHex: string,
-  baseOklch: OklchColor,
-  mode: ColorMode,
-  intensity: number
-): { tokens: TokenMap; inverseTokens: InverseTokenMap } {
-  const H = baseOklch.h ?? 0;
-  const baseC = baseOklch.c;
-  const C = (c: number) => c * intensity;
+/** The roles a brand color can be locked onto, in light mode. */
+export type LockRole =
+  'color-default' | 'border-default' | 'inverse-bg-default';
 
-  if (mode === 'light') {
-    return generateLightPalette(baseOklch, H, baseC, C, baseHex);
-  } else {
-    return generateDarkPalette(baseOklch, H, baseC, C, baseHex);
-  }
+export const LOCK_ROLES: LockRole[] = [
+  'color-default',
+  'border-default',
+  'inverse-bg-default',
+];
+
+/** How a group's shades deviate from the shared curves. */
+export interface ColorCurves {
+  /**
+   * Moves the whole lightness curve up (lighter) or down, -0.1 to 0.1. Only
+   * applies with linked lightness off.
+   */
+  lightness?: number;
+  /** Multiplies the group's chroma, on top of the intensity; 0.3 to 2. */
+  chroma?: number;
+  /**
+   * Hue shift in degrees at the darkest step, -60 to 60; nothing at the
+   * lightest step and proportionally in between. Yellow that turns orange in
+   * its dark steps, for instance.
+   */
+  hueShift?: number;
 }
 
-function generateLightPalette(
-  base: OklchColor,
-  H: number,
-  baseC: number,
-  C: (c: number) => number,
-  _baseHex: string
+export interface PaletteOptions {
+  /** Roles the base color is put on exactly, in light mode. */
+  lock?: LockRole[];
+  /**
+   * Linked lightness (the default): the same token has the same lightness
+   * in every group. Off, `curves.lightness` moves the group's own curve.
+   */
+  linkedLightness?: boolean;
+  curves?: ColorCurves;
+}
+
+export const CURVE_RANGES = {
+  lightness: { min: -0.1, max: 0.1 },
+  chroma: { min: 0.3, max: 2 },
+  hueShift: { min: -60, max: 60 },
+} as const;
+
+/** 0 for the lightest tokens, 1 for the darkest; drives the hue shift. */
+function darkness(l: number): number {
+  return Math.min(1, Math.max(0, (0.99 - l) / 0.84));
+}
+
+interface PaletteContext {
+  base: OklchColor;
+  H: number;
+  baseC: number;
+  /** Chroma with intensity and the group's chroma curve applied. */
+  C: (c: number) => number;
+  /** A color at lightness l with the group's hue, shifted by darkness. */
+  tone: (l: number, c: number) => OklchColor;
+  /** Lightness offset of the anchors; 0 with linked lightness. */
+  offset: number;
+  lock: Set<LockRole>;
+}
+
+export function generatePalette(
+  _baseHex: string,
+  baseOklch: OklchColor,
+  mode: ColorMode,
+  intensity: number,
+  options: PaletteOptions = {}
 ): { tokens: TokenMap; inverseTokens: InverseTokenMap } {
+  const H = baseOklch.h ?? 0;
+  const curves = options.curves ?? {};
+  const chroma = intensity * (curves.chroma ?? 1);
+  const hueShift = curves.hueShift ?? 0;
+  const context: PaletteContext = {
+    base: baseOklch,
+    H,
+    baseC: baseOklch.c,
+    C: (c) => c * chroma,
+    tone: (l, c) =>
+      makeOklch(l, c, hueShift === 0 ? H : H + hueShift * darkness(l)),
+    offset: options.linkedLightness === false ? (curves.lightness ?? 0) : 0,
+    // Locking only exists in light mode; dark mode derives from hue and chroma.
+    lock: new Set(mode === 'light' ? (options.lock ?? []) : []),
+  };
+
+  return mode === 'light'
+    ? generateLightPalette(context)
+    : generateDarkPalette(context);
+}
+
+function generateLightPalette({
+  base,
+  baseC,
+  C,
+  tone,
+  offset,
+  lock,
+}: PaletteContext): { tokens: TokenMap; inverseTokens: InverseTokenMap } {
   // Track 1: Backgrounds (very light, barely tinted)
-  const bgDocument = makeOklch(0.99, C(baseC * 0.06), H);
-  const bgElevated = makeOklch(0.99, C(baseC * 0.06), H);
-  const bgSubtle = makeOklch(0.955, C(baseC * 0.1), H);
-  const bgDefault = makeOklch(0.915, C(baseC * 0.14), H);
-  const bgHover = makeOklch(0.895, C(baseC * 0.18), H);
-  const bgActive = makeOklch(0.875, C(baseC * 0.22), H);
+  const bgDocument = tone(0.99 + offset, C(baseC * 0.06));
+  const bgElevated = tone(0.99 + offset, C(baseC * 0.06));
+  const bgSubtle = tone(0.955 + offset, C(baseC * 0.1));
+  const bgDefault = tone(0.915 + offset, C(baseC * 0.14));
+  const bgHover = tone(0.895 + offset, C(baseC * 0.18));
+  const bgActive = tone(0.875 + offset, C(baseC * 0.22));
 
   // Track 2: Borders (mid-range L, higher C)
   // Anchor at L=0.52 for cross-group visual alignment; adjust only if needed.
-  const borderSubtle = makeOklch(0.77, C(baseC * 0.45), H);
-  let borderDefault = makeOklch(0.52, C(baseC), H);
-  borderDefault = adjustLForContrast(borderDefault, bgDefault, 3, 'darken');
-  let borderHover = makeOklch(borderDefault.l - 0.04, C(borderDefault.c), H);
+  const borderSubtle = tone(0.77 + offset, C(baseC * 0.45));
+  // A locked border-default is the base color itself (checked by
+  // checkLock); otherwise it is anchored and darkened until it reaches 3:1.
+  const borderDefault = lock.has('border-default')
+    ? clampToSRGB(base)
+    : adjustLForContrast(tone(0.52 + offset, C(baseC)), bgDefault, 3, 'darken');
+  let borderHover = tone(borderDefault.l - 0.04, C(borderDefault.c));
   borderHover = adjustLForContrast(borderHover, bgHover, 3, 'darken');
-  let borderActive = makeOklch(borderHover.l - 0.04, C(borderHover.c), H);
+  let borderActive = tone(borderHover.l - 0.04, C(borderHover.c));
   borderActive = adjustLForContrast(borderActive, bgActive, 3, 'darken');
 
   // Track 3: Text/icons (high contrast)
   // Anchor at L=0.40 for cross-group visual alignment; adjust only if needed.
-  let colorDefault = makeOklch(0.4, C(baseC), H);
-  colorDefault = adjustLForContrast(colorDefault, bgDefault, 4.5, 'darken');
-  let colorHover = makeOklch(colorDefault.l - 0.04, C(colorDefault.c), H);
+  // color-default is the main text color: it reaches 4.5:1 on every
+  // background a component puts it on, not only on bg-default.
+  const colorDefault = lock.has('color-default')
+    ? clampToSRGB(base)
+    : [bgDefault, bgHover, bgActive, bgSubtle].reduce(
+        (color, bg) => adjustLForContrast(color, bg, 4.5, 'darken'),
+        tone(0.4 + offset, C(baseC))
+      );
+  let colorHover = tone(colorDefault.l - 0.04, C(colorDefault.c));
   colorHover = adjustLForContrast(colorHover, bgHover, 4.5, 'darken');
-  let colorActive = makeOklch(colorHover.l - 0.04, C(colorHover.c), H);
+  let colorActive = tone(colorHover.l - 0.04, C(colorHover.c));
   colorActive = adjustLForContrast(colorActive, bgActive, 4.5, 'darken');
 
   // color-subtle: try lightening color-default, fall back if fails
   const { color: colorSubtle, isFallback: colorSubtleFallback } =
     subtleOrFallback(
-      makeOklch(colorDefault.l + 0.05, C(colorDefault.c * 0.9), H),
+      tone(colorDefault.l + 0.05, C(colorDefault.c * 0.9)),
       colorDefault,
       bgSubtle
     );
 
   // color-document: very dark tint
-  let colorDocument = makeOklch(0.18, C(baseC * 0.6), H);
+  let colorDocument = tone(0.18 + offset, C(baseC * 0.6));
   colorDocument = adjustLForContrast(colorDocument, bgSubtle, 4.5, 'darken');
 
   // Inverse track: dark backgrounds. `shift` darkens the whole background
   // ramp; see settleInverse.
   const buildInverse = (shift: number): InverseTokenMap => {
-    let invBgDefault = makeOklch(base.l, C(baseC), H);
-    invBgDefault = adjustLForContrast(invBgDefault, bgDefault, 3, 'darken');
-    // Ensure inverse-bg-default is sufficiently dark to look "inverse"
-    if (invBgDefault.l > 0.55)
-      invBgDefault = makeOklch(0.45, C(baseC * 0.85), H);
-    invBgDefault = makeOklch(invBgDefault.l - shift, invBgDefault.c, H);
+    // A locked inverse-bg-default is the base color itself and never moves;
+    // checkLock makes sure the inverse text is readable on it.
+    let invBgDefault: OklchColor;
+    if (lock.has('inverse-bg-default')) {
+      invBgDefault = clampToSRGB(base);
+    } else {
+      invBgDefault = tone(base.l, C(baseC));
+      invBgDefault = adjustLForContrast(invBgDefault, bgDefault, 3, 'darken');
+      // Ensure inverse-bg-default is sufficiently dark to look "inverse"
+      if (invBgDefault.l > 0.55) invBgDefault = tone(0.45, C(baseC * 0.85));
+      invBgDefault = tone(invBgDefault.l - shift, invBgDefault.c);
+    }
 
-    const invBgSubtle = makeOklch(invBgDefault.l - 0.08, C(baseC * 0.7), H);
-    const invBgDocument = makeOklch(invBgSubtle.l + 0.04, C(baseC * 0.6), H);
+    const invBgSubtle = tone(invBgDefault.l - 0.08, C(baseC * 0.7));
+    const invBgDocument = tone(invBgSubtle.l + 0.04, C(baseC * 0.6));
     const invBgElevated = invBgDocument;
-    const invBgHover = makeOklch(
-      invBgDefault.l - 0.04,
-      C(invBgDefault.c * 1.0),
-      H
-    );
-    const invBgActive = makeOklch(
-      invBgHover.l - 0.04,
-      C(invBgHover.c * 1.0),
-      H
-    );
+    const invBgHover = tone(invBgDefault.l - 0.04, C(invBgDefault.c * 1.0));
+    const invBgActive = tone(invBgHover.l - 0.04, C(invBgHover.c * 1.0));
 
     // Inverse borders (lighter = more visible on dark bg)
-    let invBorderDefault = makeOklch(invBgDefault.l + 0.25, C(baseC * 0.55), H);
+    let invBorderDefault = tone(invBgDefault.l + 0.25, C(baseC * 0.55));
     invBorderDefault = adjustLForContrast(
       invBorderDefault,
       invBgDefault,
       3,
       'lighten'
     );
-    const invBorderSubtle = makeOklch(
+    const invBorderSubtle = tone(
       invBorderDefault.l - 0.08,
-      C(invBorderDefault.c),
-      H
+      C(invBorderDefault.c)
     );
-    let invBorderHover = makeOklch(
-      invBorderDefault.l + 0.05,
-      C(invBorderDefault.c),
-      H
-    );
+    let invBorderHover = tone(invBorderDefault.l + 0.05, C(invBorderDefault.c));
     invBorderHover = adjustLForContrast(
       invBorderHover,
       invBgHover,
       3,
       'lighten'
     );
-    let invBorderActive = makeOklch(
-      invBorderHover.l + 0.05,
-      C(invBorderHover.c),
-      H
-    );
+    let invBorderActive = tone(invBorderHover.l + 0.05, C(invBorderHover.c));
     invBorderActive = adjustLForContrast(
       invBorderActive,
       invBgActive,
@@ -240,24 +317,24 @@ function generateLightPalette(
     if (meetsContrast(bgDocumentAsText, invBgDefault, 4.5)) {
       invColorDefault = bgDocumentAsText;
     } else {
-      invColorDefault = makeOklch(0.99, 0, H);
+      invColorDefault = tone(0.99, 0);
     }
 
     let invColorHover: OklchColor;
     if (meetsContrast(bgDocumentAsText, invBgHover, 4.5)) {
       invColorHover = bgDocumentAsText;
     } else {
-      invColorHover = makeOklch(0.99, 0, H);
+      invColorHover = tone(0.99, 0);
     }
 
     let invColorActive: OklchColor;
     if (meetsContrast(bgDocumentAsText, invBgActive, 4.5)) {
       invColorActive = bgDocumentAsText;
     } else {
-      invColorActive = makeOklch(0.99, 0, H);
+      invColorActive = tone(0.99, 0);
     }
 
-    let invColorSubtle = makeOklch(invColorDefault.l - 0.05, C(baseC * 0.4), H);
+    let invColorSubtle = tone(invColorDefault.l - 0.05, C(baseC * 0.4));
     if (!meetsContrast(invColorSubtle, invBgDocument, 4.5)) {
       invColorSubtle = invColorDefault;
     }
@@ -266,7 +343,7 @@ function generateLightPalette(
     if (meetsContrast(bgDocumentAsText, invBgDefault, 4.5)) {
       invColorDocument = bgDocumentAsText;
     } else {
-      invColorDocument = makeOklch(0.99, 0, H);
+      invColorDocument = tone(0.99, 0);
     }
 
     return {
@@ -306,98 +383,94 @@ function generateLightPalette(
       'color-active': swatch(colorActive, bgActive, 4.5),
       'color-document': swatch(colorDocument, bgSubtle, 4.5),
     },
-    inverseTokens: settleInverse(buildInverse),
+    inverseTokens: lock.has('inverse-bg-default')
+      ? buildInverse(0)
+      : settleInverse(buildInverse),
   };
 }
 
-function generateDarkPalette(
-  base: OklchColor,
-  H: number,
-  baseC: number,
-  C: (c: number) => number,
-  _baseHex: string
-): { tokens: TokenMap; inverseTokens: InverseTokenMap } {
+function generateDarkPalette({
+  base,
+  baseC,
+  C,
+  tone,
+  offset,
+}: PaletteContext): { tokens: TokenMap; inverseTokens: InverseTokenMap } {
   // Dark mode: backgrounds go from very dark to slightly less dark
-  const bgDocument = makeOklch(0.12, C(baseC * 0.12), H);
-  const bgElevated = makeOklch(0.155, C(baseC * 0.14), H); // lighter for elevation
-  const bgSubtle = makeOklch(0.175, C(baseC * 0.16), H);
-  const bgDefault = makeOklch(0.23, C(baseC * 0.18), H);
-  const bgHover = makeOklch(0.26, C(baseC * 0.2), H);
-  const bgActive = makeOklch(0.29, C(baseC * 0.22), H);
+  const bgDocument = tone(0.12 + offset, C(baseC * 0.12));
+  const bgElevated = tone(0.155 + offset, C(baseC * 0.14)); // lighter for elevation
+  const bgSubtle = tone(0.175 + offset, C(baseC * 0.16));
+  const bgDefault = tone(0.23 + offset, C(baseC * 0.18));
+  const bgHover = tone(0.26 + offset, C(baseC * 0.2));
+  const bgActive = tone(0.29 + offset, C(baseC * 0.22));
 
   // Borders: mid-range, visible on dark bg
   // Anchor at L=0.52 for cross-group visual alignment; adjust only if needed.
-  const borderSubtle = makeOklch(0.38, C(baseC * 0.45), H);
-  let borderDefault = makeOklch(0.52, C(baseC), H);
+  const borderSubtle = tone(0.38 + offset, C(baseC * 0.45));
+  let borderDefault = tone(0.52 + offset, C(baseC));
   borderDefault = adjustLForContrast(borderDefault, bgDefault, 3, 'lighten');
-  let borderHover = makeOklch(borderDefault.l + 0.04, C(borderDefault.c), H);
+  let borderHover = tone(borderDefault.l + 0.04, C(borderDefault.c));
   borderHover = adjustLForContrast(borderHover, bgHover, 3, 'lighten');
-  let borderActive = makeOklch(borderHover.l + 0.04, C(borderHover.c), H);
+  let borderActive = tone(borderHover.l + 0.04, C(borderHover.c));
   borderActive = adjustLForContrast(borderActive, bgActive, 3, 'lighten');
 
   // Text: light on dark bg
   // Anchor at L=0.72 for cross-group visual alignment; adjust only if needed.
-  let colorDefault = makeOklch(0.72, C(baseC * 0.8), H);
-  colorDefault = adjustLForContrast(colorDefault, bgDefault, 4.5, 'lighten');
+  // As in light mode: 4.5:1 on every background a component puts it on.
+  const colorDefault = [bgDefault, bgHover, bgActive, bgSubtle].reduce(
+    (color, bg) => adjustLForContrast(color, bg, 4.5, 'lighten'),
+    tone(0.72 + offset, C(baseC * 0.8))
+  );
 
-  let colorHover = makeOklch(colorDefault.l + 0.04, C(colorDefault.c * 0.9), H);
+  let colorHover = tone(colorDefault.l + 0.04, C(colorDefault.c * 0.9));
   colorHover = adjustLForContrast(colorHover, bgHover, 4.5, 'lighten');
-  let colorActive = makeOklch(colorHover.l + 0.04, C(colorHover.c * 0.9), H);
+  let colorActive = tone(colorHover.l + 0.04, C(colorHover.c * 0.9));
   colorActive = adjustLForContrast(colorActive, bgActive, 4.5, 'lighten');
 
   const { color: colorSubtle, isFallback: colorSubtleFallback } =
     subtleOrFallback(
-      makeOklch(colorDefault.l - 0.04, C(colorDefault.c * 0.85), H),
+      tone(colorDefault.l - 0.04, C(colorDefault.c * 0.85)),
       colorDefault,
       bgSubtle
     );
 
-  let colorDocument = makeOklch(0.93, C(baseC * 0.15), H);
+  let colorDocument = tone(0.93 + offset, C(baseC * 0.15));
   colorDocument = adjustLForContrast(colorDocument, bgSubtle, 4.5, 'lighten');
 
   // Dark mode inverse: light backgrounds (flipped from light mode). `shift`
   // lightens the whole background ramp; see settleInverse.
   const buildInverse = (shift: number): InverseTokenMap => {
-    let invBgDefault = makeOklch(base.l, C(baseC), H);
-    if (invBgDefault.l < 0.5) invBgDefault = makeOklch(0.58, C(baseC * 0.9), H);
+    let invBgDefault = tone(base.l, C(baseC));
+    if (invBgDefault.l < 0.5) invBgDefault = tone(0.58, C(baseC * 0.9));
     invBgDefault = adjustLForContrast(invBgDefault, bgDefault, 3, 'lighten');
-    invBgDefault = makeOklch(invBgDefault.l + shift, invBgDefault.c, H);
+    invBgDefault = tone(invBgDefault.l + shift, invBgDefault.c);
 
-    const invBgSubtle = makeOklch(invBgDefault.l + 0.06, C(baseC * 0.75), H);
-    const invBgDocument = makeOklch(invBgSubtle.l - 0.03, C(baseC * 0.65), H);
-    const invBgElevated = makeOklch(invBgDocument.l + 0.04, C(baseC * 0.6), H);
-    const invBgHover = makeOklch(invBgDefault.l + 0.04, C(invBgDefault.c), H);
-    const invBgActive = makeOklch(invBgHover.l + 0.04, C(invBgHover.c), H);
+    const invBgSubtle = tone(invBgDefault.l + 0.06, C(baseC * 0.75));
+    const invBgDocument = tone(invBgSubtle.l - 0.03, C(baseC * 0.65));
+    const invBgElevated = tone(invBgDocument.l + 0.04, C(baseC * 0.6));
+    const invBgHover = tone(invBgDefault.l + 0.04, C(invBgDefault.c));
+    const invBgActive = tone(invBgHover.l + 0.04, C(invBgHover.c));
 
     // Inverse borders on light inverse backgrounds
-    let invBorderDefault = makeOklch(invBgDefault.l - 0.25, C(baseC * 0.6), H);
+    let invBorderDefault = tone(invBgDefault.l - 0.25, C(baseC * 0.6));
     invBorderDefault = adjustLForContrast(
       invBorderDefault,
       invBgDefault,
       3,
       'darken'
     );
-    const invBorderSubtle = makeOklch(
+    const invBorderSubtle = tone(
       invBorderDefault.l + 0.06,
-      C(invBorderDefault.c),
-      H
+      C(invBorderDefault.c)
     );
-    let invBorderHover = makeOklch(
-      invBorderDefault.l - 0.04,
-      C(invBorderDefault.c),
-      H
-    );
+    let invBorderHover = tone(invBorderDefault.l - 0.04, C(invBorderDefault.c));
     invBorderHover = adjustLForContrast(
       invBorderHover,
       invBgHover,
       3,
       'darken'
     );
-    let invBorderActive = makeOklch(
-      invBorderHover.l - 0.04,
-      C(invBorderHover.c),
-      H
-    );
+    let invBorderActive = tone(invBorderHover.l - 0.04, C(invBorderHover.c));
     invBorderActive = adjustLForContrast(
       invBorderActive,
       invBgActive,
@@ -406,9 +479,9 @@ function generateDarkPalette(
     );
 
     // Inverse text on light inverse backgrounds: dark text
-    let invColorDefault = makeOklch(bgDocument.l, bgDocument.c, H);
+    let invColorDefault = tone(bgDocument.l, bgDocument.c);
     if (!meetsContrast(invColorDefault, invBgDefault, 4.5)) {
-      invColorDefault = makeOklch(0.15, C(baseC * 0.3), H);
+      invColorDefault = tone(0.15, C(baseC * 0.3));
       invColorDefault = adjustLForContrast(
         invColorDefault,
         invBgDefault,
@@ -417,23 +490,15 @@ function generateDarkPalette(
       );
     }
 
-    let invColorHover = makeOklch(
-      invColorDefault.l - 0.02,
-      invColorDefault.c,
-      H
-    );
+    let invColorHover = tone(invColorDefault.l - 0.02, invColorDefault.c);
     if (!meetsContrast(invColorHover, invBgHover, 4.5))
       invColorHover = invColorDefault;
 
-    let invColorActive = makeOklch(
-      invColorDefault.l - 0.04,
-      invColorDefault.c,
-      H
-    );
+    let invColorActive = tone(invColorDefault.l - 0.04, invColorDefault.c);
     if (!meetsContrast(invColorActive, invBgActive, 4.5))
       invColorActive = invColorDefault;
 
-    let invColorSubtle = makeOklch(invColorDefault.l + 0.05, C(baseC * 0.4), H);
+    let invColorSubtle = tone(invColorDefault.l + 0.05, C(baseC * 0.4));
     if (!meetsContrast(invColorSubtle, invBgDocument, 4.5))
       invColorSubtle = invColorDefault;
 
@@ -480,19 +545,141 @@ function generateDarkPalette(
   };
 }
 
+/** One requirement of a lock role: the ratio reached and the ratio needed. */
+export interface LockRequirement {
+  /** What is measured, e.g. "op bg-default". */
+  label: string;
+  ratio: number;
+  required: number;
+  /** APCA Lc of the same pair, as extra information. */
+  apca: number;
+  pass: boolean;
+}
+
+export interface LockCheck {
+  role: LockRole;
+  /** True when the base color can be locked onto this role. */
+  ok: boolean;
+  requirements: LockRequirement[];
+}
+
+function requirement(
+  label: string,
+  fg: OklchColor,
+  bg: OklchColor,
+  required: number
+): LockRequirement {
+  return {
+    label,
+    ratio: contrastRatio(fg, bg),
+    required,
+    apca: apcaContrast(fg, bg),
+    pass: meetsContrast(fg, bg, required),
+  };
+}
+
+/**
+ * Whether the base color can be put exactly on a role in light mode, with
+ * the requirements behind it:
+ *
+ * - color-default: 4.5:1 on bg-default, -hover, -active and -subtle (the
+ *   weakest is reported)
+ * - border-default: 3:1 on bg-default
+ * - inverse-bg-default: the inverse text reaches 4.5:1 on all six inverse
+ *   backgrounds, and the base color itself 3:1 on bg-default
+ *
+ * Hover and active are derived from the locked value and adjusted to their
+ * own requirements, so they never block a lock.
+ */
+export function checkLock(
+  baseOklch: OklchColor,
+  role: LockRole,
+  intensity: number,
+  options: PaletteOptions = {}
+): LockCheck {
+  const color = clampToSRGB(baseOklch);
+  const light = (lock: LockRole[]) =>
+    generatePalette('', baseOklch, 'light', intensity, { ...options, lock });
+  const bgDefault = light([]).tokens['bg-default'].oklch;
+
+  let requirements: LockRequirement[];
+  if (role === 'color-default') {
+    // The weakest of the backgrounds color-default is put on.
+    const { tokens } = light([]);
+    const backgrounds = [
+      'bg-default',
+      'bg-hover',
+      'bg-active',
+      'bg-subtle',
+    ] as const;
+    const all = backgrounds.map((step) =>
+      requirement(`op ${step}`, color, tokens[step].oklch, 4.5)
+    );
+    requirements = [all.reduce((a, b) => (b.ratio < a.ratio ? b : a))];
+  } else if (role === 'inverse-bg-default') {
+    const inverse = light(['inverse-bg-default']).inverseTokens;
+    // The weakest pair of inverse text and inverse background.
+    const pairs = INVERSE_TEXT_STEPS.flatMap((text) =>
+      INVERSE_BG_STEPS.map((bg) =>
+        requirement(
+          'inverse tekst erop',
+          inverse[text].oklch,
+          inverse[bg].oklch,
+          INVERSE_TEXT_MIN_CONTRAST
+        )
+      )
+    );
+    const weakest = pairs.reduce((a, b) => (b.ratio < a.ratio ? b : a));
+    requirements = [
+      { ...weakest, pass: pairs.every((pair) => pair.pass) },
+      requirement('op bg-default', color, bgDefault, 3),
+    ];
+  } else {
+    requirements = [requirement('op bg-default', color, bgDefault, 3)];
+  }
+  return {
+    role,
+    ok: requirements.every((item) => item.pass),
+    requirements,
+  };
+}
+
+/**
+ * The nearest color that can be locked onto the role: the base color made
+ * darker in small steps, hue and chroma kept. Returned as #rrggbb, checked
+ * after rounding to hex; null when even the darkest step does not pass.
+ */
+export function suggestLockColor(
+  baseOklch: OklchColor,
+  role: LockRole,
+  intensity: number,
+  options: PaletteOptions = {}
+): string | null {
+  let candidate = clampToSRGB(baseOklch);
+  for (let step = 0; step <= 200 && candidate.l > 0; step++) {
+    const hex = oklchToHex(candidate);
+    const parsed = parseToOklch(hex);
+    if (parsed && checkLock(parsed, role, intensity, options).ok) return hex;
+    candidate = makeOklch(candidate.l - 0.005, candidate.c, candidate.h);
+  }
+  return null;
+}
+
 export function buildColorGroup(
   id: string,
   name: string,
   baseColor: string,
   baseOklch: OklchColor,
   mode: ColorMode,
-  intensity: number
+  intensity: number,
+  options: PaletteOptions = {}
 ): ColorGroup {
   const { tokens, inverseTokens } = generatePalette(
     baseColor,
     baseOklch,
     mode,
-    intensity
+    intensity,
+    options
   );
   return { id, name, baseColor, tokens, inverseTokens };
 }

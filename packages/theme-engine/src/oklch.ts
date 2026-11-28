@@ -91,6 +91,35 @@ function clamp(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));
 }
 
+/** Screen luminance for APCA: sRGB channels with a plain 2.4 power curve. */
+function apcaLuminance(color: OklchColor): number {
+  const hex = oklchToHex(clampToSRGB(color));
+  const [r, g, b] = [1, 3, 5].map(
+    (start) => parseInt(hex.slice(start, start + 2), 16) / 255
+  );
+  return 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4;
+}
+
+/**
+ * APCA lightness contrast (Lc) of text on a background, following the
+ * APCA-W3 0.0.98G-4g constants. Positive for dark text on a light
+ * background, negative for light text on a dark one; roughly -108 to 106.
+ * Shown next to the WCAG 2 ratio as extra information, not as a rule.
+ */
+export function apcaContrast(text: OklchColor, background: OklchColor): number {
+  const clamp = (y: number) => (y > 0.022 ? y : y + (0.022 - y) ** 1.414);
+  const yText = clamp(apcaLuminance(text));
+  const yBackground = clamp(apcaLuminance(background));
+  if (Math.abs(yBackground - yText) < 0.0005) return 0;
+
+  if (yBackground > yText) {
+    const sapc = (yBackground ** 0.56 - yText ** 0.57) * 1.14;
+    return sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
+  }
+  const sapc = (yBackground ** 0.65 - yText ** 0.62) * 1.14;
+  return sapc > -0.1 ? 0 : (sapc + 0.027) * 100;
+}
+
 /** The value as the oklch() export writes it: gamut-mapped, then rounded. */
 export function exportedOklch(color: OklchColor): OklchColor {
   return roundOklch(clampToSRGB(color));
