@@ -112,6 +112,11 @@
   color: var(--dsn-color-swatch-pass-color);
 }
 
+.dsn-color-swatch__apca {
+  color: var(--dsn-color-swatch-value-color);
+  font-weight: var(--dsn-text-font-weight-default);
+}
+
 .dsn-color-swatch__contrast--fail {
   color: var(--dsn-color-swatch-fail-color);
   font-weight: var(--dsn-text-font-weight-bold);

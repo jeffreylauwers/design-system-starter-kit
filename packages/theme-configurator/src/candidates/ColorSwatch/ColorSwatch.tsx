@@ -8,6 +8,8 @@ export interface ColorSwatchContrast {
   ratio: number;
   /** The ratio it must reach, e.g. 4.5 for text or 3 for borders. */
   required: number;
+  /** APCA Lc of the same pair, shown as extra information. */
+  apca?: number;
 }
 
 export interface ColorSwatchProps extends Omit<
@@ -28,6 +30,7 @@ export interface ColorSwatchProps extends Omit<
 }
 
 const RATIO = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2 });
+const WHOLE = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 });
 const formatRatio = (ratio: number) => RATIO.format(ratio);
 
 /**
@@ -52,7 +55,7 @@ export function ColorSwatch({
 }: ColorSwatchProps) {
   const pass = contrast ? contrast.ratio >= contrast.required : true;
   const contrastText = contrast
-    ? `, contrast ${formatRatio(contrast.ratio)}:1, haalt ${formatRatio(contrast.required)}:1${pass ? '' : ' niet'}`
+    ? `, contrast ${formatRatio(contrast.ratio)}:1, haalt ${formatRatio(contrast.required)}:1${pass ? '' : ' niet'}${contrast.apca === undefined ? '' : `, APCA Lc ${WHOLE.format(Math.abs(contrast.apca))}`}`
     : '';
 
   return (
@@ -84,6 +87,11 @@ export function ColorSwatch({
         >
           <Icon name={pass ? 'check' : 'alert-triangle'} size="sm" />
           {formatRatio(contrast.ratio)}:1
+          {contrast.apca !== undefined && (
+            <span className="dsn-color-swatch__apca">
+              Lc {WHOLE.format(Math.abs(contrast.apca))}
+            </span>
+          )}
         </span>
       )}
       {note && (
