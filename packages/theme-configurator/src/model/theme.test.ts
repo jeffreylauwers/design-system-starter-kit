@@ -9,6 +9,7 @@ import {
   exportTheme,
   groupNameProblem,
   groupViews,
+  hasOwnFluidScale,
   resolveTheme,
   withoutStartSettings,
 } from './theme';
@@ -219,6 +220,30 @@ describe('resolveTheme', () => {
     // In information-dense verwijst de maat naar de min-waarde; die verandert.
     expect(dense.has('--dsn-text-font-size-lg')).toBe(false);
     expect(dense.get('--dsn-text-font-size-min-lg')).toBe('1.2rem');
+  });
+});
+
+describe('hasOwnFluidScale', () => {
+  it('ziet een eigen schaal, ruimte of viewport, maar niet alleen fonts', () => {
+    expect(hasOwnFluidScale(defaultConfig())).toBe(false);
+    expect(hasOwnFluidScale(withFonts())).toBe(false);
+    const lineHeight = withFonts();
+    lineHeight.typography!.lineHeights.md = 1.6;
+    expect(hasOwnFluidScale(lineHeight)).toBe(false);
+
+    const scale = withFonts();
+    scale.typography!.scale = {
+      type: 'modular',
+      min: { base: 16, ratio: 1.2 },
+      max: { base: 20, ratio: 1.25 },
+    };
+    expect(hasOwnFluidScale(scale)).toBe(true);
+    expect(
+      hasOwnFluidScale({
+        ...defaultConfig(),
+        viewport: { min: 320, max: 1440 },
+      })
+    ).toBe(true);
   });
 });
 

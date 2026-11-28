@@ -22,6 +22,7 @@ import {
   exportTheme,
   groupNameProblem,
   groupViews,
+  hasOwnFluidScale,
   sanitizeLocks,
   withoutStartSettings,
 } from './model/theme';
@@ -299,6 +300,7 @@ export function App() {
             />
             <ExportSection
               fonts={fontInstructions(settings.typography)}
+              ownFluidScale={hasOwnFluidScale(config)}
               onExportBase={() =>
                 downloadJson(files()['base.json'], 'base.json')
               }

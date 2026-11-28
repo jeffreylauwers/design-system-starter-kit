@@ -149,6 +149,23 @@ export function withoutStartSettings(config: ThemeConfig): ThemeConfig {
 }
 
 /**
+ * Whether the theme has fluid values of its own: another type scale, space
+ * or viewport range. The token build cannot write those yet next to a theme
+ * that keeps Start's scale (Wireframe): the scoped CSS then has a token that
+ * differs per theme and per density, and the build stops (DR-2026-18).
+ * Fonts, weights and line heights are not fluid and build fine.
+ */
+export function hasOwnFluidScale(config: ThemeConfig): boolean {
+  const own = withoutStartSettings(config);
+  return (
+    own.viewport !== undefined ||
+    own.space !== undefined ||
+    (own.typography !== undefined &&
+      !sameJson(own.typography.scale, START.settings.typography.scale))
+  );
+}
+
+/**
  * Every semantic token of the theme in one mode and density, as the token
  * build writes it to CSS: a reference stays a `var()`, a fluid token is a
  * clamp(). The density is a project type of the build; `default` is the
