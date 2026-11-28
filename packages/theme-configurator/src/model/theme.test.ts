@@ -3,18 +3,33 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { TOKEN_STEPS } from '@dsn-starter-kit/theme-engine';
 import {
+  baseSettings,
   changedTokens,
   defaultConfig,
   exportTheme,
   groupNameProblem,
   groupViews,
   resolveTheme,
+  withoutStartSettings,
 } from './theme';
-import type { ThemeConfig } from './theme';
+import type { Density, ThemeConfig } from './theme';
 
 const DESIGN_TOKENS = path.resolve(__dirname, '../../../design-tokens');
 const START_DIR = path.join(DESIGN_TOKENS, 'src/tokens/themes/start');
 const MODES = ['light', 'dark'] as const;
+const DENSITIES: Density[] = ['default', 'information-dense'];
+const COMBINATIONS = MODES.flatMap((mode) =>
+  DENSITIES.map((density) => [mode, density] as const)
+);
+
+/** Start with other fonts: Inter for text, Lora for headings. */
+function withFonts(): ThemeConfig {
+  const config = defaultConfig();
+  const typography = structuredClone(baseSettings(config).typography);
+  typography.fonts.body = { font: 'inter', weight: 400, boldWeight: 600 };
+  typography.fonts.heading = { font: 'lora', weight: 700 };
+  return { ...config, typography };
+}
 
 function withGroups(
   groups: ThemeConfig['colors']['groups'],
@@ -68,6 +83,33 @@ describe('exportTheme', () => {
     expect(JSON.parse(files['theme.config.json'])).toEqual(config);
   });
 
+  it('vult base.json van Start in met typografie, viewport en ruimte', () => {
+    const config = withFonts();
+    config.viewport = { min: 320, max: 1280 };
+    config.space = { ...baseSettings(config).space, base: 6 };
+    const files = exportTheme(config);
+    const base = JSON.parse(files['base.json']) as {
+      dsn: {
+        text: Record<string, Record<string, { $value: string }>>;
+        heading: Record<string, { $value: string; $description: string }>;
+        viewport: Record<string, { $value: string }>;
+        space: Record<string, { $value: string }>;
+      };
+    };
+    expect(base.dsn.text['font-family'].default.$value).toBe(
+      'Inter, sans-serif'
+    );
+    expect(base.dsn.text['font-weight'].bold.$value).toBe('600');
+    expect(base.dsn.heading['font-family'].$value).toBe('Lora, serif');
+    expect(base.dsn.heading['font-family'].$description).toBeTruthy();
+    expect(base.dsn.viewport['min-inline-size'].$value).toBe('320px');
+    expect(base.dsn.space.base.$value).toBe('0.375rem');
+    // Kleuren en de rest van base.json blijven van Start.
+    const start = exportTheme(defaultConfig());
+    expect(files['colors-light.json']).toBe(start['colors-light.json']);
+    expect(JSON.parse(files['theme.config.json'])).toEqual(config);
+  });
+
   it('zet een eigen groep na de laatste groep van Start, en de inverse groep na de laatste inverse groep', () => {
     const files = exportTheme(withGroups({ brand: { base: '#e6194b' } }));
     const color = (JSON.parse(files['colors-light.json']) as ColorJson).dsn
@@ -97,9 +139,9 @@ describe('resolveTheme', () => {
     .map((token) => token.name);
 
   /** De custom properties in het :root-blok van de gebouwde CSS. */
-  function builtTokens(mode: string): Map<string, string> {
+  function builtTokens(mode: string, density: Density): Map<string, string> {
     const css = fs.readFileSync(
-      path.join(DESIGN_TOKENS, `dist/css/start-${mode}-default.css`),
+      path.join(DESIGN_TOKENS, `dist/css/start-${mode}-${density}.css`),
       'utf-8'
     );
     const root = css.slice(0, css.indexOf('@media'));
@@ -110,11 +152,11 @@ describe('resolveTheme', () => {
     );
   }
 
-  it.each(MODES)(
-    'geeft met de standaardconfig dezelfde waarden als de token-build (%s)',
-    (mode) => {
-      const built = builtTokens(mode);
-      const resolved = resolveTheme(defaultConfig(), mode);
+  it.each(COMBINATIONS)(
+    'geeft met de standaardconfig dezelfde waarden als de token-build (%s, %s)',
+    (mode, density) => {
+      const built = builtTokens(mode, density);
+      const resolved = resolveTheme(defaultConfig(), mode, density);
       // Elk semantisch token zit erin. token-docs.json rekent een paar
       // tokens uit base.json (zoals dsn.heading.*) tot een component; die
       // horen er ook bij.
@@ -136,6 +178,67 @@ describe('resolveTheme', () => {
       changed.every((name) => name.startsWith('--dsn-color-accent-1-'))
     ).toBe(true);
     expect(changedTokens(defaultConfig(), 'light')).toEqual([]);
+  });
+
+  it.each(DENSITIES)(
+    'verandert met andere fonts alleen de font-tokens (%s)',
+    (density) => {
+      const changed = changedTokens(withFonts(), 'light', density);
+      expect(Object.fromEntries(changed.map((t) => [t.name, t.value]))).toEqual(
+        {
+          '--dsn-text-font-family-default': 'Inter, sans-serif',
+          '--dsn-text-font-weight-bold': '600',
+          '--dsn-heading-font-family': 'Lora, serif',
+        }
+      );
+    }
+  );
+
+  it('rekent een andere schaal per dichtheid: fluid in default, vast in information-dense', () => {
+    const config = defaultConfig();
+    const typography = structuredClone(baseSettings(config).typography);
+    typography.scale = {
+      type: 'modular',
+      min: { base: 16, ratio: 1.2 },
+      max: { base: 20, ratio: 1.333 },
+    };
+    const values = (density: Density) =>
+      new Map(
+        changedTokens({ ...config, typography }, 'light', density).map((t) => [
+          t.name,
+          t.value,
+        ])
+      );
+    const fluid = values('default');
+    expect(fluid.get('--dsn-text-font-size-lg')).toMatch(/^clamp\(1\.2rem, /);
+    expect(fluid.get('--dsn-text-font-size-min-lg')).toBe('1.2rem');
+    // md is in beide schalen 16 en 20 px: geen verschil met Start.
+    expect(fluid.has('--dsn-text-font-size-md')).toBe(false);
+
+    const dense = values('information-dense');
+    // In information-dense verwijst de maat naar de min-waarde; die verandert.
+    expect(dense.has('--dsn-text-font-size-lg')).toBe(false);
+    expect(dense.get('--dsn-text-font-size-min-lg')).toBe('1.2rem');
+  });
+});
+
+describe('withoutStartSettings', () => {
+  it('laat typografie, viewport en ruimte weg als ze gelijk zijn aan Start', () => {
+    const settings = baseSettings(defaultConfig());
+    const config = { ...defaultConfig(), ...structuredClone(settings) };
+    expect(withoutStartSettings(config)).toEqual(defaultConfig());
+  });
+
+  it('houdt een deel dat afwijkt', () => {
+    const config = {
+      ...defaultConfig(),
+      viewport: { min: 320, max: 1440 },
+      space: structuredClone(baseSettings(defaultConfig()).space),
+    };
+    expect(withoutStartSettings(config)).toEqual({
+      ...defaultConfig(),
+      viewport: { min: 320, max: 1440 },
+    });
   });
 });
 

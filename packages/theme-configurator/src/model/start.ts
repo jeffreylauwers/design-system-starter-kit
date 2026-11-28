@@ -1,3 +1,4 @@
+import { readBaseSettings } from '@dsn-starter-kit/theme-engine';
 import type {
   ColorMode,
   ThemeConfig,
@@ -14,12 +15,26 @@ import themeConfigJson from '../../../design-tokens/src/tokens/themes/start/them
  * configurator does not set goes along unchanged.
  */
 
-// The project type `default` (fluid text and space), as the build uses it for
-// the standard configuration. Globbed, so a new file there is picked up.
+/**
+ * The densities the preview offers, as project types of the token build:
+ * `default` has fluid text and space, `information-dense` keeps them at
+ * their min value.
+ */
+export type Density = 'default' | 'information-dense';
+
+// Globbed, so a new file in a project type is picked up.
 const projectTypeModules = import.meta.glob<TokenTree>(
-  '../../../design-tokens/src/tokens/project-types/default/*.json',
+  '../../../design-tokens/src/tokens/project-types/{default,information-dense}/*.json',
   { eager: true, import: 'default' }
 );
+
+/** The files of a project type, sorted by name: Style Dictionary's order. */
+function projectType(density: Density): TokenTree[] {
+  return Object.keys(projectTypeModules)
+    .filter((file) => file.includes(`/project-types/${density}/`))
+    .sort()
+    .map((file) => projectTypeModules[file]);
+}
 
 export const START = {
   base: baseJson as unknown as TokenTree,
@@ -28,10 +43,12 @@ export const START = {
     dark: colorsDarkJson as unknown as TokenTree,
   } satisfies Record<ColorMode, TokenTree>,
   config: themeConfigJson as ThemeConfig,
-  /** Sorted by file name, the order in which Style Dictionary reads them. */
-  projectType: Object.keys(projectTypeModules)
-    .sort()
-    .map((file) => projectTypeModules[file]),
+  projectTypes: {
+    default: projectType('default'),
+    'information-dense': projectType('information-dense'),
+  } satisfies Record<Density, TokenTree[]>,
+  /** Typography, viewport and space as base.json has them. */
+  settings: readBaseSettings(baseJson),
 };
 
 /** The color groups that exist in Start's token structure. */
