@@ -646,8 +646,10 @@ export function checkLock(
 
 /**
  * The nearest color that can be locked onto the role: the base color made
- * darker in small steps, hue and chroma kept. Returned as #rrggbb, checked
- * after rounding to hex; null when even the darkest step does not pass.
+ * darker, hue and chroma kept. Darker only ever adds contrast for these
+ * roles in light mode, so a binary search on lightness finds the lightest
+ * color that passes; the result is checked again after rounding to hex.
+ * Returned as #rrggbb, or null when even black does not pass.
  */
 export function suggestLockColor(
   baseOklch: OklchColor,
@@ -655,12 +657,34 @@ export function suggestLockColor(
   intensity: number,
   options: PaletteOptions = {}
 ): string | null {
-  let candidate = clampToSRGB(baseOklch);
-  for (let step = 0; step <= 200 && candidate.l > 0; step++) {
+  const base = clampToSRGB(baseOklch);
+  const at = (l: number) => makeOklch(l, base.c, base.h);
+  const passes = (candidate: OklchColor) =>
+    checkLock(candidate, role, intensity, options).ok;
+  const asHex = (candidate: OklchColor) => {
     const hex = oklchToHex(candidate);
     const parsed = parseToOklch(hex);
-    if (parsed && checkLock(parsed, role, intensity, options).ok) return hex;
-    candidate = makeOklch(candidate.l - 0.005, candidate.c, candidate.h);
+    return parsed && passes(parsed) ? hex : null;
+  };
+
+  if (passes(base)) {
+    const hex = asHex(base);
+    if (hex) return hex;
+  }
+  if (!passes(at(0))) return null;
+
+  // Invariant: `low` passes, `high` does not.
+  let low = 0;
+  let high = base.l;
+  for (let step = 0; step < 14; step++) {
+    const middle = (low + high) / 2;
+    if (passes(at(middle))) low = middle;
+    else high = middle;
+  }
+  // Rounding to hex can cost a little contrast: step down until it holds.
+  for (let l = low; l >= 0; l -= 0.005) {
+    const hex = asHex(at(l));
+    if (hex) return hex;
   }
   return null;
 }

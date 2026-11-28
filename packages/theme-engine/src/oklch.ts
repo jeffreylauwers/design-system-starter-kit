@@ -91,6 +91,20 @@ function clamp(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));
 }
 
+/**
+ * Distance between two colors in OKLab (ΔEOK). Around 0.02 is the smallest
+ * difference people notice (CSS Color 4).
+ */
+export function deltaEOK(a: OklchColor, b: OklchColor): number {
+  const lab = ({ l, c, h }: OklchColor) => {
+    const radians = ((h ?? 0) * Math.PI) / 180;
+    return [l, c * Math.cos(radians), c * Math.sin(radians)];
+  };
+  const [l1, a1, b1] = lab(a);
+  const [l2, a2, b2] = lab(b);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
+
 /** Screen luminance for APCA: sRGB channels with a plain 2.4 power curve. */
 function apcaLuminance(color: OklchColor): number {
   const hex = oklchToHex(clampToSRGB(color));
