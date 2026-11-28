@@ -10,6 +10,21 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### theme-configurator: typografie en ruimte instellen
+
+De tabs Typografie en Ruimte van de configurator zijn gevuld (#526, onderdeel van #520).
+
+- **Lettertypen:** een font per rol (broodtekst, koppen, monospace) uit een vaste lijst van negentien open-source fonts (alle SIL Open Font License 1.1), gegroepeerd in Sans-serif, Serif en Monospace. De Start-fonts Fira Sans en Fira Mono staan erin. Je kiest alleen gewichten die de font echt heeft; bij een andere font schuift een gewicht naar het dichtstbijzijnde. Het voorbeeld laadt fonts die `@dsn-starter-kit/core` niet al laadt via Fontsource op jsDelivr, met vastgezette versies.
+- **Lettergroottes:** een handmatige schaal (min en max per maat, standaard de waarden van Start) of een modulaire (basis en ratio voor de kleinste en de grootste viewport, met de bekende ratio's als presets en een eigen ratio). Met uitleg bij beide, een tabel in px en een grafiek van elke maat over het viewportbereik.
+- **Regelhoogte per maat,** met een hint als `sm` of `md` (broodtekst) onder 1,5 komt.
+- **Viewportbereik:** de kleinste en de grootste viewport van de fluid schaal; min moet kleiner zijn dan max, anders blijft de oude waarde staan met een foutmelding.
+- **Ruimte:** basiseenheid, groeifactor en per concept (block, inline, text, column, row) een tabel met vermenigvuldigers, de waarde in px en een balkje. Maten tot en met 2px groeien niet mee, zoals in Start.
+- **Voorbeeld:** een nieuwe scène Typografie met elke maat, koppen, lopende tekst en code. `resolveTheme` en `changedTokens` rekenen nu met de dichtheid van het voorbeeld: in Compact staan tekst en ruimte op hun min-waarde, net als in de build.
+- **Export:** `base.json` is te downloaden, op het sjabloon van Start; met standaardinstellingen blijft hij byte voor byte gelijk aan Start. Bij andere fonts noemt de export de packages `@fontsource/{font}` en de imports per gewicht.
+- **Let op, eigen schaal:** een thema met eigen lettergroottes, ruimte of viewport kan de starter kit nog niet bouwen naast Wireframe. De scoped CSS heeft dan tokens die per thema én per dichtheid verschillen, en de build stopt (DR-2026-18). De export waarschuwt hiervoor. Andere fonts, gewichten en regelhoogtes bouwen wel.
+- **theme-engine:** `theme.config.json` kent de optionele sleutels `typography`, `viewport` en `space`, met validatie (onbekende sleutels op het hoogste niveau worden nu geweigerd). `readBaseSettings` leest ze uit een `base.json`, `applyBaseSettings` schrijft ze terug in de vorm van Start (rem, en bij een handmatige schaal max als `calc(min * factor)`). Start heeft ze niet in zijn config; zonder deze sleutels blijft `base.json` zoals hij is. Een nieuwe test in `tests/theme-colors.test.ts` bewaakt dat `base.json` klopt met een config die ze wel heeft.
+- **Opgelost in de configurator:** visueel verborgen labels lieten de pagina zelf scrollen (het paneel is nu hun containing block), en een open groep met een brede tabel maakte het paneel breder dan 320px.
+
 ### theme-configurator: huisstijlkleur vastzetten en schakeringen bijsturen
 
 Kleur in de configurator gaat verder dan één basiskleur per groep (#525, onderdeel van #520).
