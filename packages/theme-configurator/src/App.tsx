@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Heading, Note, Paragraph } from '@dsn-starter-kit/components-react';
-import { isValidColor } from '@dsn-starter-kit/theme-engine';
+import type { ColorGroupConfig } from '@dsn-starter-kit/theme-engine';
 import { SegmentedControl } from './candidates/SegmentedControl/SegmentedControl';
 import { Tabs } from './candidates/Tabs/Tabs';
 import { exportGeneric, downloadJson } from './engine/export';
@@ -9,6 +9,7 @@ import {
   exportTheme,
   groupNameProblem,
   groupViews,
+  sanitizeLocks,
 } from './model/theme';
 import type { ThemeConfig } from './model/theme';
 import { clearSession, loadSession, saveSession } from './model/storage';
@@ -66,7 +67,13 @@ export function App() {
     saveSession({ version: 1, config, mode, format, showInverse });
   }, [config, mode, format, showInverse]);
 
-  const groups = useMemo(() => groupViews(config, mode), [config, mode]);
+  // The heavy work (every group's shades, the preview) follows a deferred
+  // copy of the config, so a slider stays smooth while it catches up.
+  const deferredConfig = useDeferredValue(config);
+  const groups = useMemo(
+    () => groupViews(deferredConfig, mode),
+    [deferredConfig, mode]
+  );
 
   /** Says something through the live region, also when it is the same. */
   function announce(message: string) {
@@ -74,16 +81,30 @@ export function App() {
     window.setTimeout(() => setAnnouncement(message), 50);
   }
 
-  function handleIntensityChange(intensity: number) {
-    setConfig((prev) => ({ ...prev, colors: { ...prev.colors, intensity } }));
+  /**
+   * Every change goes through here. A new base color, intensity or curve can
+   * make a locked role fail its requirement; that lock is removed, so the
+   * config stays valid, and the change is announced.
+   */
+  function update(change: (config: ThemeConfig) => ThemeConfig) {
+    const { config: next, dropped } = sanitizeLocks(change(config));
+    setConfig(next);
+    if (dropped.length) {
+      announce(
+        `Niet meer vastgezet: ${dropped
+          .map(({ group, role }) => `${group} op ${role}`)
+          .join(', ')}. De kleur haalt de eis daar niet meer.`
+      );
+    }
   }
 
-  // Changing the color of a group that refers to another one gives it its
-  // own base color: it no longer follows.
-  function handleBaseColorChange(name: string, color: string) {
-    if (!isValidColor(color)) return;
-    setConfig((prev) =>
-      withGroups(prev, { ...prev.colors.groups, [name]: { base: color } })
+  function handleIntensityChange(intensity: number) {
+    update((prev) => ({ ...prev, colors: { ...prev.colors, intensity } }));
+  }
+
+  function handleGroupChange(name: string, group: ColorGroupConfig) {
+    update((prev) =>
+      withGroups(prev, { ...prev.colors.groups, [name]: group })
     );
   }
 
@@ -92,13 +113,16 @@ export function App() {
     if (newName === name) return null;
     const problem = groupNameProblem(config, newName);
     if (problem) return problem;
-    setConfig((prev) =>
+    // Groups that follow it follow it under its new name.
+    update((prev) =>
       withGroups(
         prev,
         Object.fromEntries(
           Object.entries(prev.colors.groups).map(([key, group]) => [
             key === name ? newName : key,
-            group,
+            'alias' in group && group.alias === name
+              ? { alias: newName }
+              : group,
           ])
         )
       )
@@ -108,9 +132,18 @@ export function App() {
   }
 
   function handleDelete(name: string) {
-    setConfig((prev) => {
-      const groups = { ...prev.colors.groups };
-      delete groups[name];
+    const removed = config.colors.groups[name];
+    // Groups that followed it keep its colors, as a base color of their own.
+    const base = removed && 'base' in removed ? removed.base : '#6366f1';
+    update((prev) => {
+      const groups = Object.fromEntries(
+        Object.entries(prev.colors.groups)
+          .filter(([key]) => key !== name)
+          .map(([key, group]) => [
+            key,
+            'alias' in group && group.alias === name ? { base } : group,
+          ])
+      );
       return withGroups(prev, groups);
     });
     announce(`Groep ${name} verwijderd`);
@@ -118,7 +151,7 @@ export function App() {
 
   function handleAddGroup() {
     const name = newGroupName(config);
-    setConfig((prev) =>
+    update((prev) =>
       withGroups(prev, { ...prev.colors.groups, [name]: { base: '#6366f1' } })
     );
     announce(`Groep ${name} toegevoegd onderaan de kleurgroepen`);
@@ -171,15 +204,16 @@ export function App() {
                   label: 'Kleur',
                   content: (
                     <ColorPanel
+                      config={deferredConfig}
+                      intensity={config.colors.intensity}
                       groups={groups}
                       mode={mode}
-                      intensity={config.colors.intensity}
                       format={format}
                       showInverse={showInverse}
                       onIntensityChange={handleIntensityChange}
                       onFormatChange={setFormat}
                       onShowInverseChange={setShowInverse}
-                      onBaseColorChange={handleBaseColorChange}
+                      onGroupChange={handleGroupChange}
                       onRename={handleRename}
                       onDelete={handleDelete}
                       onAddGroup={handleAddGroup}
@@ -240,7 +274,7 @@ export function App() {
           >
             Voorbeeld
           </Heading>
-          <Preview config={config} mode={mode} onModeChange={setMode} />
+          <Preview config={deferredConfig} mode={mode} onModeChange={setMode} />
         </section>
       </main>
 

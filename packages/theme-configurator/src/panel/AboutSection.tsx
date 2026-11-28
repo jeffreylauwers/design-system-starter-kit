@@ -78,6 +78,69 @@ export function AboutSection() {
           </OrderedList>
         </Details>
 
+        <Details summary="Huisstijlkleur vastzetten">
+          <Stack space="md">
+            <Paragraph>
+              Standaard leidt de configurator elke schakering af van de
+              basiskleur. Wil je je huisstijlkleur exact terugzien, zet hem dan
+              vast op een of meer van drie rollen. Dat geldt in light mode; dark
+              mode leidt af van dezelfde tint en chroma, en toont hoe ver hij
+              van de huisstijlkleur afwijkt (ΔE; vanaf ongeveer 0,02 zie je
+              verschil).
+            </Paragraph>
+            <UnorderedList>
+              <li>
+                <code>color-default</code>, de tekstkleur: 4,5:1 op bg-default,
+                -hover, -active en -subtle.
+              </li>
+              <li>
+                <code>border-default</code>, de randkleur: 3:1 op bg-default.
+              </li>
+              <li>
+                <code>inverse-bg-default</code>, het donkere vlak: de inverse
+                tekst haalt er 4,5:1 op, ook op hover en active, en het vlak
+                zelf 3:1 op bg-default. Vergelijkbaar met &ldquo;stap 9&rdquo;
+                in Radix.
+              </li>
+            </UnorderedList>
+            <Paragraph>
+              Haalt de kleur een eis niet, dan kun je die rol niet aanvinken en
+              stelt de configurator de dichtstbijzijnde donkerdere kleur voor
+              die wel voldoet. Hover en active worden van de vastgezette kleur
+              afgeleid en halen hun eigen eisen. Naast de WCAG-ratio staat de
+              APCA-waarde (Lc) als extra informatie.
+            </Paragraph>
+          </Stack>
+        </Details>
+
+        <Details summary="Schakeringen bijsturen">
+          <Stack space="md">
+            <Paragraph>
+              Per groep stuur je drie curves bij, met een grafiek van de
+              lichtheid, chroma en tint van elke stap:
+            </Paragraph>
+            <UnorderedList>
+              <li>
+                Lichtheid: alleen als gekoppelde lichtheid uit staat. Gekoppeld
+                betekent dat hetzelfde token in elke groep even licht is, dus
+                hetzelfde contrast heeft.
+              </li>
+              <li>
+                Chroma: hoe verzadigd de groep is, bovenop de intensiteit.
+              </li>
+              <li>
+                Tintverschuiving: de tint schuift naar de donkere stappen toe,
+                zoals geel dat in het donker naar oranje gaat.
+              </li>
+            </UnorderedList>
+            <Paragraph>
+              Een groep kan ook in zijn geheel een andere volgen, inclusief de
+              inverse kleuren; de export schrijft dan verwijzingen. Geen
+              instelling levert een thema met een contrastfout op.
+            </Paragraph>
+          </Stack>
+        </Details>
+
         <Details summary="Hoe werkt de kleurafleiding?">
           <Stack space="md">
             <Paragraph>

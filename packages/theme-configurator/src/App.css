@@ -196,3 +196,79 @@ code {
   border: 0;
   transform-origin: 0 0;
 }
+
+/* ===========================
+   Locking
+   =========================== */
+
+.tc-lock {
+  display: grid;
+  gap: var(--dsn-space-text-2xs);
+}
+
+.tc-lock__feedback {
+  margin: 0;
+  color: var(--dsn-color-neutral-color-subtle);
+  font-size: var(--dsn-text-font-size-sm);
+  line-height: var(--dsn-text-line-height-sm);
+}
+
+.tc-lock__suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dsn-space-inline-sm);
+}
+
+.tc-lock__chip {
+  inline-size: var(--dsn-pointer-target-min-inline-size);
+  block-size: var(--dsn-pointer-target-min-block-size);
+  border: var(--dsn-border-width-thin) solid
+    var(--dsn-color-neutral-border-default);
+  border-radius: var(--dsn-border-radius-sm);
+  background-color: var(--tc-chip-color);
+  forced-color-adjust: none;
+}
+
+/* ===========================
+   Curve charts
+   =========================== */
+
+.tc-charts {
+  display: grid;
+  gap: var(--dsn-space-block-md);
+}
+
+.tc-chart {
+  display: grid;
+  gap: var(--dsn-space-text-2xs);
+  margin: 0;
+}
+
+.tc-chart__title {
+  font-size: var(--dsn-text-font-size-sm);
+  font-weight: var(--dsn-text-font-weight-bold);
+}
+
+.tc-chart__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border: var(--dsn-border-width-thin) solid
+    var(--dsn-color-neutral-border-subtle);
+  border-radius: var(--dsn-border-radius-sm);
+  background-color: var(--dsn-color-neutral-bg-subtle);
+}
+
+.tc-chart__line {
+  fill: none;
+  stroke: var(--dsn-color-neutral-border-default);
+  stroke-width: var(--dsn-border-width-medium);
+}
+
+.tc-chart__point {
+  fill: var(--tc-chip-color);
+  stroke: var(--dsn-color-neutral-color-document);
+  stroke-width: var(--dsn-border-width-thin);
+  forced-color-adjust: none;
+}
