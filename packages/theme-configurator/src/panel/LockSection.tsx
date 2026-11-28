@@ -24,7 +24,7 @@ import type {
 const NUMBER = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2 });
 const WHOLE = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 });
 
-/** "4,72:1 op bg-active (eis 4,5:1), APCA Lc 68" for every requirement. */
+/** "4,72:1 op bg-default (eis 4,5:1), APCA Lc 68" for every requirement. */
 function describe(check: LockCheck): string {
   return check.requirements
     .map(

@@ -237,13 +237,16 @@ function generateLightPalette({
 
   // Track 3: Text/icons (high contrast)
   // Anchor at L=0.40 for cross-group visual alignment; adjust only if needed.
-  // color-default is the main text color: it reaches 4.5:1 on every
-  // background a component puts it on, not only on bg-default.
+  // color-default reaches 4.5:1 on bg-default; the lighter bg-subtle and
+  // bg-document give more. On bg-hover and bg-active, color-hover and
+  // color-active take over.
   const colorDefault = lock.has('color-default')
     ? clampToSRGB(base)
-    : [bgDefault, bgHover, bgActive, bgSubtle].reduce(
-        (color, bg) => adjustLForContrast(color, bg, 4.5, 'darken'),
-        tone(0.4 + offset, C(baseC))
+    : adjustLForContrast(
+        tone(0.4 + offset, C(baseC)),
+        bgDefault,
+        4.5,
+        'darken'
       );
   let colorHover = tone(colorDefault.l - 0.04, C(colorDefault.c));
   colorHover = adjustLForContrast(colorHover, bgHover, 4.5, 'darken');
@@ -416,10 +419,11 @@ function generateDarkPalette({
 
   // Text: light on dark bg
   // Anchor at L=0.72 for cross-group visual alignment; adjust only if needed.
-  // As in light mode: 4.5:1 on every background a component puts it on.
-  const colorDefault = [bgDefault, bgHover, bgActive, bgSubtle].reduce(
-    (color, bg) => adjustLForContrast(color, bg, 4.5, 'lighten'),
-    tone(0.72 + offset, C(baseC * 0.8))
+  const colorDefault = adjustLForContrast(
+    tone(0.72 + offset, C(baseC * 0.8)),
+    bgDefault,
+    4.5,
+    'lighten'
   );
 
   let colorHover = tone(colorDefault.l + 0.04, C(colorDefault.c * 0.9));
@@ -582,8 +586,7 @@ function requirement(
  * Whether the base color can be put exactly on a role in light mode, with
  * the requirements behind it:
  *
- * - color-default: 4.5:1 on bg-default, -hover, -active and -subtle (the
- *   weakest is reported)
+ * - color-default: 4.5:1 on bg-default
  * - border-default: 3:1 on bg-default
  * - inverse-bg-default: the inverse text reaches 4.5:1 on all six inverse
  *   backgrounds, and the base color itself 3:1 on bg-default
@@ -603,20 +606,7 @@ export function checkLock(
   const bgDefault = light([]).tokens['bg-default'].oklch;
 
   let requirements: LockRequirement[];
-  if (role === 'color-default') {
-    // The weakest of the backgrounds color-default is put on.
-    const { tokens } = light([]);
-    const backgrounds = [
-      'bg-default',
-      'bg-hover',
-      'bg-active',
-      'bg-subtle',
-    ] as const;
-    const all = backgrounds.map((step) =>
-      requirement(`op ${step}`, color, tokens[step].oklch, 4.5)
-    );
-    requirements = [all.reduce((a, b) => (b.ratio < a.ratio ? b : a))];
-  } else if (role === 'inverse-bg-default') {
+  if (role === 'inverse-bg-default') {
     const inverse = light(['inverse-bg-default']).inverseTokens;
     // The weakest pair of inverse text and inverse background.
     const pairs = INVERSE_TEXT_STEPS.flatMap((text) =>
@@ -635,7 +625,14 @@ export function checkLock(
       requirement('op bg-default', color, bgDefault, 3),
     ];
   } else {
-    requirements = [requirement('op bg-default', color, bgDefault, 3)];
+    requirements = [
+      requirement(
+        'op bg-default',
+        color,
+        bgDefault,
+        role === 'color-default' ? 4.5 : 3
+      ),
+    ];
   }
   return {
     role,

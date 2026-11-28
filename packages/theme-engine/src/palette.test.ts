@@ -170,9 +170,11 @@ describe('kleurengenerator: tekst', () => {
   );
 
   it.each(CASES)(
-    '$label: color-default haalt 4,5:1 op bg-default, -hover, -active en -subtle',
+    '$label: color-default haalt 4,5:1 op bg-default, en op het lichtere (light) of donkerdere (dark) bg-subtle en bg-document',
     (testCase) => {
-      for (const bg of ['bg-default', 'bg-hover', 'bg-active', 'bg-subtle']) {
+      // Not on bg-hover and bg-active: there color-hover and color-active
+      // take over.
+      for (const bg of ['bg-default', 'bg-subtle', 'bg-document']) {
         expectContrast(testCase, 'color-default', bg, 4.5);
       }
     }

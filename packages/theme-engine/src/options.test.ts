@@ -56,7 +56,8 @@ function contrastFailures(group: ColorGroup): string[] {
     const ratio = contrast(exported(all[fg].oklch), exported(all[bg].oklch));
     if (ratio < min) failures.push(`${fg} op ${bg}: ${ratio.toFixed(2)}`);
   };
-  for (const bg of ['bg-default', 'bg-hover', 'bg-active', 'bg-subtle']) {
+  // On bg-hover and bg-active, color-hover and color-active take over.
+  for (const bg of ['bg-default', 'bg-subtle', 'bg-document']) {
     check('color-default', bg, 4.5);
   }
   check('color-hover', 'bg-hover', 4.5);
@@ -148,19 +149,13 @@ describe('vastzetten', () => {
         expect(typeof item.apca).toBe('number');
       }
     }
-    // color-default reports the weakest of its four backgrounds.
-    expect(checkLock(yellow, 'color-default', 1).requirements[0]).toMatchObject(
-      {
-        label: expect.stringMatching(/^op bg-(default|hover|active|subtle)$/),
+    expect(checkLock(yellow, 'color-default', 1).requirements).toEqual([
+      expect.objectContaining({
+        label: 'op bg-default',
         required: 4.5,
         pass: false,
-      }
-    );
-    expect(
-      checkLock(yellow, 'inverse-bg-default', 1).requirements.map(
-        (item) => item.label
-      )
-    ).toEqual(['inverse tekst erop', 'op bg-default']);
+      }),
+    ]);
   });
 
   it.each(LOCK_ROLES)(

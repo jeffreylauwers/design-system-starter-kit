@@ -90,8 +90,8 @@ export function AboutSection() {
             </Paragraph>
             <UnorderedList>
               <li>
-                <code>color-default</code>, de tekstkleur: 4,5:1 op bg-default,
-                -hover, -active en -subtle.
+                <code>color-default</code>, de tekstkleur: 4,5:1 op bg-default.
+                Op hover en active nemen color-hover en color-active het over.
               </li>
               <li>
                 <code>border-default</code>, de randkleur: 3:1 op bg-default.

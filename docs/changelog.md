@@ -19,7 +19,7 @@ Kleur in de configurator gaat verder dan één basiskleur per groep (#525, onder
 - **Verwijzen:** een groep kan een andere groep in zijn geheel volgen, ook de inverse; de export schrijft verwijzingen, zoals Start.
 - **APCA:** elke swatch toont de APCA-waarde (Lc) naast de WCAG 2-ratio.
 - **Kandidaat RangeInput:** de schuifregelaar van de browser met de waarde ernaast; gebruikt voor de intensiteit en de curves.
-- **theme-engine:** `theme.config.json` kent per groep `lock`, `curves` en `linkedLightness`. De validatie weigert een vastzetting die de eisen niet haalt, zodat geen instelling een export met een contrastfout oplevert; een test loopt alle combinaties langs. Die test vond ook een gat: `color-default` haalde 4,5:1 alleen gegarandeerd op `bg-default`. Hij wordt nu tegen bg-default, -hover, -active en -subtle bijgesteld. Voor Start verandert er niets.
+- **theme-engine:** `theme.config.json` kent per groep `lock`, `curves` en `linkedLightness`. De validatie weigert een vastzetting die de eisen niet haalt, zodat geen instelling een export met een contrastfout oplevert; een test loopt alle combinaties langs.
 - **Sneller:** een groep rendert zijn inhoud pas als hij open is, en het voorbeeld volgt de instellingen uitgesteld, zodat schuifregelaars vloeiend blijven.
 
 ### theme-configurator: nieuwe opzet met live voorbeeld

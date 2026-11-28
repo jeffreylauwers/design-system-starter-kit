@@ -95,7 +95,8 @@ describe.each(THEMES)('thema %s', (theme) => {
     };
 
     it.each(groups)('%s: tekst en borders halen hun contrast', (group) => {
-      for (const bg of ['bg-default', 'bg-hover', 'bg-active', 'bg-subtle']) {
+      // On bg-hover and bg-active, color-hover and color-active take over.
+      for (const bg of ['bg-default', 'bg-subtle', 'bg-document']) {
         expectContrast(group, 'color-default', bg, 4.5);
       }
       expectContrast(group, 'color-hover', 'bg-hover', 4.5);
