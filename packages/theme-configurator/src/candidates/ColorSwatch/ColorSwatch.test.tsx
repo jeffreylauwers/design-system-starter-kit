@@ -77,4 +77,22 @@ describe('ColorSwatch', () => {
       'color-subtle: #000000, gelijk aan color-default, kopieer'
     );
   });
+
+  it('toont de APCA-waarde naast de WCAG-ratio', () => {
+    render(
+      <ColorSwatch
+        color="#000"
+        name="color-default"
+        value="#000000"
+        contrast={{ ratio: 4.623, required: 4.5, apca: -68.4 }}
+      />
+    );
+    const button = screen.getByRole('button');
+    expect(button).toHaveAccessibleName(
+      'color-default: #000000, contrast 4,62:1, haalt 4,5:1, APCA Lc 68, kopieer'
+    );
+    expect(button.querySelector('.dsn-color-swatch__apca')).toHaveTextContent(
+      'Lc 68'
+    );
+  });
 });

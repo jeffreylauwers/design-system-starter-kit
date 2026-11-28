@@ -1,9 +1,11 @@
 import {
   applyColorTokens,
   buildColorGroup,
+  checkLock,
   flattenTokens,
   generateColorTokens,
   mergeTokenTrees,
+  paletteOptions,
   parseToOklch,
   readFluidViewport,
   TOKEN_STEPS,
@@ -120,14 +122,26 @@ export function resolveTheme(
   return flattenTokens(tree, viewport);
 }
 
+// Start's own tokens never change: worked out once per mode.
+const startTokens = new Map<ColorMode, Map<string, string>>();
+
+function startValues(mode: ColorMode): Map<string, string> {
+  let values = startTokens.get(mode);
+  if (!values) {
+    values = new Map(
+      resolveTheme(START.config, mode).map((token) => [token.name, token.value])
+    );
+    startTokens.set(mode, values);
+  }
+  return values;
+}
+
 /** The tokens of `resolveTheme` whose value differs from Start. */
 export function changedTokens(
   config: ThemeConfig,
   mode: ColorMode
 ): ResolvedToken[] {
-  const start = new Map(
-    resolveTheme(START.config, mode).map((token) => [token.name, token.value])
-  );
+  const start = startValues(mode);
   return resolveTheme(config, mode).filter(
     (token) => start.get(token.name) !== token.value
   );
@@ -171,7 +185,15 @@ export function groupViews(config: ThemeConfig, mode: ColorMode): GroupView[] {
     if (oklch) {
       built.set(
         name,
-        buildColorGroup(name, name, group.base, oklch, mode, intensity)
+        buildColorGroup(
+          name,
+          name,
+          group.base,
+          oklch,
+          mode,
+          intensity,
+          paletteOptions(group)
+        )
       );
     }
   }
@@ -204,4 +226,65 @@ export function groupNameProblem(
   }
   if (name in config.colors.groups) return `"${name}" bestaat al.`;
   return null;
+}
+
+/** A copy of the object without the given keys. */
+export function without<T extends object, K extends keyof T>(
+  object: T,
+  ...keys: K[]
+): Omit<T, K> {
+  return Object.fromEntries(
+    Object.entries(object).filter(([key]) => !keys.includes(key as K))
+  ) as Omit<T, K>;
+}
+
+export interface DroppedLock {
+  group: string;
+  role: string;
+}
+
+/**
+ * Removes every lock that no longer passes: after a new base color,
+ * intensity or curve, a role can stop reaching its requirement. The config
+ * stays valid, so the export never has a contrast error.
+ */
+export function sanitizeLocks(config: ThemeConfig): {
+  config: ThemeConfig;
+  dropped: DroppedLock[];
+} {
+  const dropped: DroppedLock[] = [];
+  const groups = Object.fromEntries(
+    Object.entries(config.colors.groups).map(([name, group]) => {
+      if (!('base' in group) || !group.lock?.length) return [name, group];
+      const base = parseToOklch(group.base);
+      const keep = group.lock.filter((role) => {
+        const ok =
+          !!base &&
+          checkLock(base, role, config.colors.intensity, paletteOptions(group))
+            .ok;
+        if (!ok) dropped.push({ group: name, role });
+        return ok;
+      });
+      if (keep.length === group.lock.length) return [name, group];
+      const rest = without(group, 'lock');
+      return [name, keep.length ? { ...rest, lock: keep } : rest];
+    })
+  );
+  return dropped.length
+    ? { config: { ...config, colors: { ...config.colors, groups } }, dropped }
+    : { config, dropped };
+}
+
+/** Names of the groups that refer to `name`. */
+export function dependents(config: ThemeConfig, name: string): string[] {
+  return Object.entries(config.colors.groups)
+    .filter(([, group]) => 'alias' in group && group.alias === name)
+    .map(([key]) => key);
+}
+
+/** Groups another group can refer to: with a base color of their own. */
+export function aliasTargets(config: ThemeConfig, name: string): string[] {
+  return Object.entries(config.colors.groups)
+    .filter(([key, group]) => key !== name && 'base' in group)
+    .map(([key]) => key);
 }

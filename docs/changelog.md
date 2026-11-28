@@ -10,6 +10,18 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### theme-configurator: huisstijlkleur vastzetten en schakeringen bijsturen
+
+Kleur in de configurator gaat verder dan één basiskleur per groep (#525, onderdeel van #520).
+
+- **Vastzetten:** zet de huisstijlkleur exact op `color-default`, `border-default` en `inverse-bg-default`, los of alle drie tegelijk, in light mode. Per rol staan de gehaalde ratio, de eis en de APCA-waarde erbij. Haalt de kleur een eis niet, dan is de rol niet aan te vinken en stelt de configurator de dichtstbijzijnde donkerdere kleur voor, over te nemen met één knop. Hover en active worden van de vastgezette kleur afgeleid. Dark mode leidt af zoals altijd en toont hoe ver hij afwijkt (ΔE).
+- **Schakeringen bijsturen:** per groep lichtheid (alleen met gekoppelde lichtheid uit), chroma en een tintverschuiving naar de donkere stappen, met een grafiek van lichtheid, chroma en tint per stap.
+- **Verwijzen:** een groep kan een andere groep in zijn geheel volgen, ook de inverse; de export schrijft verwijzingen, zoals Start.
+- **APCA:** elke swatch toont de APCA-waarde (Lc) naast de WCAG 2-ratio.
+- **Kandidaat RangeInput:** de schuifregelaar van de browser met de waarde ernaast; gebruikt voor de intensiteit en de curves.
+- **theme-engine:** `theme.config.json` kent per groep `lock`, `curves` en `linkedLightness`. De validatie weigert een vastzetting die de eisen niet haalt, zodat geen instelling een export met een contrastfout oplevert; een test loopt alle combinaties langs.
+- **Sneller:** een groep rendert zijn inhoud pas als hij open is, en het voorbeeld volgt de instellingen uitgesteld, zodat schuifregelaars vloeiend blijven.
+
 ### theme-configurator: nieuwe opzet met live voorbeeld
 
 De configurator is opnieuw opgezet, met de componenten van de starter kit en een live voorbeeld (#524, onderdeel van #520).

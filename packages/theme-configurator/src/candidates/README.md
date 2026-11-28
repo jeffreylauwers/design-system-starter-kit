@@ -16,3 +16,4 @@ Wat er nu al is, per kandidaat:
 | [Tabs](./Tabs/README.md)                         | De onderdelen van het thema: Kleur, Typografie, Ruimte, Vorm, Schaduw    |
 | [ColorInput](./ColorInput/README.md)             | De basiskleur van een kleurgroep                                         |
 | [ColorSwatch](./ColorSwatch/README.md)           | Elke schakering van een kleurgroep, met contrast en kopiëren             |
+| [RangeInput](./RangeInput/README.md)             | Intensiteit, en per kleurgroep lichtheid, chroma en tintverschuiving     |

@@ -27,9 +27,28 @@ function tokensInMainDocument(): string[] {
   const inline = [...document.querySelectorAll<HTMLElement>('[style]')]
     .filter((element) => !element.closest('iframe'))
     .flatMap((element) =>
-      [...element.style].filter((name) => name.startsWith('--dsn-color'))
+      [...element.style].filter(
+        // --dsn-color-swatch-color is a swatch's own data, not a theme token.
+        (name) =>
+          name.startsWith('--dsn-color') &&
+          !name.startsWith('--dsn-color-swatch-')
+      )
     );
   return [...inStyles, ...inline];
+}
+
+/** Opens the details of a color group and waits for its content. */
+async function openGroup(name: string) {
+  const summary = screen
+    .getAllByText(name, { selector: '.dsn-details__summary-label' })
+    .find((element) => element.textContent === name);
+  const details = summary?.closest('details');
+  if (!details) throw new Error(`Geen groep ${name}`);
+  details.open = true;
+  fireEvent(details, new Event('toggle'));
+  await waitFor(() =>
+    expect(document.getElementById(`group-${name}`)).not.toBeNull()
+  );
 }
 
 describe('theme configurator', () => {
@@ -54,13 +73,13 @@ describe('theme configurator', () => {
   it('een wijziging raakt alleen de preview; het paneel blijft Start dark', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    // A group renders its content only once it is open.
+    await openGroup('accent-1');
     const before = tokensInMainDocument();
 
     fireEvent.change(
       screen.getByLabelText('Basiskleur', { selector: '#group-accent-1' }),
-      {
-        target: { value: '#7c3aed' },
-      }
+      { target: { value: '#7c3aed' } }
     );
 
     await waitFor(() =>

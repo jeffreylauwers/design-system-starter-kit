@@ -1,26 +1,36 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import {
   Button,
   Details,
   FormField,
   Icon,
+  Paragraph,
+  Select,
   Stack,
   TextInput,
 } from '@dsn-starter-kit/components-react';
 import {
   INVERSE_TOKEN_STEPS,
   TOKEN_STEPS,
-  formatColor,
   isValidColor,
   oklchToHex,
   parseToOklch,
 } from '@dsn-starter-kit/theme-engine';
-import type { SwatchData } from '@dsn-starter-kit/theme-engine';
+import type {
+  ColorGroupConfig,
+  ColorGroupSource,
+  LockRole,
+  SwatchData,
+} from '@dsn-starter-kit/theme-engine';
 import { ColorInput } from '../candidates/ColorInput/ColorInput';
-import { ColorSwatch } from '../candidates/ColorSwatch/ColorSwatch';
+import { without } from '../model/theme';
 import type { GroupView } from '../model/theme';
+import { CurveSection } from './CurveSection';
+import { LockSection } from './LockSection';
+import { SwatchList } from './SwatchList';
+import type { DisplayFormat } from './SwatchList';
 
-export type DisplayFormat = 'hex' | 'oklch';
+export type { DisplayFormat };
 
 const TRACKS = [
   { label: 'Achtergronden', prefix: 'bg-' },
@@ -33,67 +43,43 @@ function pickerValue(color: string): string {
   return oklch ? oklchToHex(oklch) : '#000000';
 }
 
-interface SwatchListProps {
-  label: string;
-  swatches: [string, SwatchData][];
-  format: DisplayFormat;
-  onCopy: (value: string) => void;
-}
-
-function SwatchList({ label, swatches, format, onCopy }: SwatchListProps) {
-  const labelId = useId();
-  return (
-    <div className="tc-track">
-      <p className="tc-track__label" id={labelId}>
-        {label}
-      </p>
-      {/* role="list": Safari drops list semantics when list-style is none. */}
-      <ul className="tc-swatches" role="list" aria-labelledby={labelId}>
-        {swatches.map(([step, data]) => {
-          const value = formatColor(data.oklch, format);
-          return (
-            <li key={step}>
-              <ColorSwatch
-                color={data.hex}
-                name={step}
-                value={value}
-                contrast={
-                  data.contrastVsBgDefault !== undefined &&
-                  data.contrastRequired !== undefined
-                    ? {
-                        ratio: data.contrastVsBgDefault,
-                        required: data.contrastRequired,
-                      }
-                    : undefined
-                }
-                note={data.isFallback ? 'gelijk aan color-default' : undefined}
-                onClick={() => onCopy(value)}
-              />
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+function list(names: string[]): string {
+  return names.length < 2
+    ? names.join('')
+    : `${names.slice(0, -1).join(', ')} en ${names[names.length - 1]}`;
 }
 
 export interface GroupEditorProps {
   group: GroupView;
+  /** The group as it is in the config. */
+  source: ColorGroupConfig;
+  intensity: number;
+  /** Groups this one can refer to. */
+  targets: string[];
+  /** Groups that refer to this one. */
+  dependents: string[];
   format: DisplayFormat;
   showInverse: boolean;
-  onBaseColorChange: (name: string, color: string) => void;
+  onGroupChange: (name: string, group: ColorGroupConfig) => void;
   /** Returns why the name cannot be used, or null when it was renamed. */
   onRename: (name: string, newName: string) => string | null;
   onDelete: (name: string) => void;
   onCopy: (value: string) => void;
 }
 
-/** One color group: its base color, its name and all its shades. */
+/**
+ * One color group: where its colors come from (its own base color or
+ * another group), locking, curves, its name and all its shades.
+ */
 export function GroupEditor({
   group,
+  source,
+  intensity,
+  targets,
+  dependents,
   format,
   showInverse,
-  onBaseColorChange,
+  onGroupChange,
   onRename,
   onDelete,
   onCopy,
@@ -101,28 +87,46 @@ export function GroupEditor({
   const [colorDraft, setColorDraft] = useState(group.baseColor);
   const [nameDraft, setNameDraft] = useState(group.name);
   const [nameError, setNameError] = useState<string | null>(null);
+  // The content is only rendered while the group is open: ten groups with
+  // their lock checks, suggestions and 30 swatches each are too much to
+  // recalculate on every change.
+  const [open, setOpen] = useState(false);
 
-  // Follow the base color when it changes elsewhere: back to Start, or a
-  // reference that becomes its own color.
+  // Follow the base color when it changes elsewhere: back to Start, a
+  // suggestion that was taken over, a reference that becomes its own color.
   const [shownBase, setShownBase] = useState(group.baseColor);
   if (group.baseColor !== shownBase) {
     setShownBase(group.baseColor);
     setColorDraft(group.baseColor);
   }
 
+  const own: ColorGroupSource | null = 'base' in source ? source : null;
   const colorInvalid = colorDraft.trim() !== '' && !isValidColor(colorDraft);
   const id = `group-${group.name}`;
 
-  function handleColor(value: string) {
+  function setBase(value: string) {
     setColorDraft(value);
-    if (isValidColor(value) && value !== group.baseColor) {
-      onBaseColorChange(group.name, value);
+    if (own && isValidColor(value) && value !== own.base) {
+      onGroupChange(group.name, { ...own, base: value });
     }
   }
 
+  function setSource(value: string) {
+    // Back to a color of its own: start from the color it was following.
+    onGroupChange(
+      group.name,
+      value === '' ? { base: group.baseColor } : { alias: value }
+    );
+  }
+
+  function setLock(lock: LockRole[]) {
+    if (!own) return;
+    const rest = without(own, 'lock');
+    onGroupChange(group.name, lock.length ? { ...rest, lock } : rest);
+  }
+
   function handleRename() {
-    const problem = onRename(group.name, nameDraft.trim());
-    setNameError(problem);
+    setNameError(onRename(group.name, nameDraft.trim()));
   }
 
   const tracks = (inverse: boolean) =>
@@ -154,75 +158,121 @@ export function GroupEditor({
       summary={
         group.aliasOf ? `${group.name} (volgt ${group.aliasOf})` : group.name
       }
+      onToggle={setOpen}
     >
-      <Stack space="xl">
-        <FormField
-          label="Basiskleur"
-          htmlFor={id}
-          description={
-            group.aliasOf
-              ? `Volgt ${group.aliasOf}. Kies je een eigen kleur, dan volgt deze groep niet meer.`
-              : 'Elke CSS-kleur, bijvoorbeeld #0057b0 of oklch(0.47 0.16 256).'
-          }
-          error={
-            colorInvalid
-              ? 'Dit is geen kleur. Gebruik bijvoorbeeld #0057b0 of oklch(0.47 0.16 256).'
-              : undefined
-          }
-        >
-          <ColorInput
-            id={id}
-            value={colorDraft}
-            pickerValue={pickerValue(group.baseColor)}
-            pickerLabel={`Kleurkiezer voor ${group.name}`}
-            invalid={colorInvalid}
-            onChange={handleColor}
-          />
-        </FormField>
-
-        {!group.standard && (
-          <Stack space="md">
-            <FormField
-              label="Naam"
-              htmlFor={`${id}-name`}
-              description="Kleine letters, cijfers en streepjes. Wordt de tokennaam: dsn.color.{naam}."
-              error={nameError ?? undefined}
+      {open && (
+        <Stack space="xl">
+          <FormField
+            label="Kleuren"
+            htmlFor={`${id}-source`}
+            description={
+              dependents.length
+                ? `${list(dependents)} ${dependents.length === 1 ? 'volgt' : 'volgen'} deze groep. Geef ${dependents.length === 1 ? 'die' : 'die groepen'} eerst een eigen kleur, dan kan deze groep zelf een andere volgen.`
+                : 'Een eigen basiskleur, of alle kleuren van een andere groep, ook de inverse.'
+            }
+          >
+            <Select
+              id={`${id}-source`}
+              value={own ? '' : (source as { alias: string }).alias}
+              onChange={(event) => setSource(event.target.value)}
             >
-              <TextInput
-                id={`${id}-name`}
-                value={nameDraft}
-                invalid={!!nameError}
-                inlineSize="md"
-                onChange={(event) => setNameDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') handleRename();
-                }}
-              />
-            </FormField>
-            <div className="tc-actions">
-              <Button
-                variant="default"
-                size="small"
-                iconStart={<Icon name="pencil" />}
-                onClick={handleRename}
-              >
-                Naam wijzigen
-              </Button>
-              <Button
-                variant="subtle-negative"
-                size="small"
-                iconStart={<Icon name="trash" />}
-                onClick={() => onDelete(group.name)}
-              >
-                Groep verwijderen
-              </Button>
-            </div>
-          </Stack>
-        )}
+              <option value="">Eigen basiskleur</option>
+              {dependents.length === 0 &&
+                targets.map((target) => (
+                  <option key={target} value={target}>
+                    Volgt {target}
+                  </option>
+                ))}
+            </Select>
+          </FormField>
 
-        {tracks(false)}
-        {showInverse && tracks(true)}
-      </Stack>
+          {own ? (
+            <>
+              <FormField
+                label="Basiskleur"
+                htmlFor={id}
+                description="Elke CSS-kleur, bijvoorbeeld #0057b0 of oklch(0.47 0.16 256)."
+                error={
+                  colorInvalid
+                    ? 'Dit is geen kleur. Gebruik bijvoorbeeld #0057b0 of oklch(0.47 0.16 256).'
+                    : undefined
+                }
+              >
+                <ColorInput
+                  id={id}
+                  value={colorDraft}
+                  pickerValue={pickerValue(own.base)}
+                  pickerLabel={`Kleurkiezer voor ${group.name}`}
+                  invalid={colorInvalid}
+                  onChange={setBase}
+                />
+              </FormField>
+              <LockSection
+                name={group.name}
+                source={own}
+                intensity={intensity}
+                onChange={setLock}
+                onUseColor={setBase}
+              />
+              <CurveSection
+                name={group.name}
+                source={own}
+                tokens={group.tokens}
+                onChange={(next) => onGroupChange(group.name, next)}
+              />
+            </>
+          ) : (
+            <Paragraph>
+              Alle kleuren van deze groep, ook de inverse, verwijzen naar{' '}
+              {group.aliasOf}. De export schrijft verwijzingen, zoals{' '}
+              <code>{`{dsn.color.${group.aliasOf}.bg-default}`}</code>.
+            </Paragraph>
+          )}
+
+          {!group.standard && (
+            <Stack space="md">
+              <FormField
+                label="Naam"
+                htmlFor={`${id}-name`}
+                description="Kleine letters, cijfers en streepjes. Wordt de tokennaam: dsn.color.{naam}."
+                error={nameError ?? undefined}
+              >
+                <TextInput
+                  id={`${id}-name`}
+                  value={nameDraft}
+                  invalid={!!nameError}
+                  inlineSize="md"
+                  onChange={(event) => setNameDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') handleRename();
+                  }}
+                />
+              </FormField>
+              <div className="tc-actions">
+                <Button
+                  variant="default"
+                  size="small"
+                  iconStart={<Icon name="pencil" />}
+                  onClick={handleRename}
+                >
+                  Naam wijzigen
+                </Button>
+                <Button
+                  variant="subtle-negative"
+                  size="small"
+                  iconStart={<Icon name="trash" />}
+                  onClick={() => onDelete(group.name)}
+                >
+                  Groep verwijderen
+                </Button>
+              </div>
+            </Stack>
+          )}
+
+          {tracks(false)}
+          {showInverse && tracks(true)}
+        </Stack>
+      )}
     </Details>
   );
 }

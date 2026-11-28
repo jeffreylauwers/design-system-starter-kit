@@ -1,4 +1,10 @@
-import { buildColorGroup } from './palette.ts';
+import {
+  CURVE_RANGES,
+  LOCK_ROLES,
+  buildColorGroup,
+  checkLock,
+} from './palette.ts';
+import type { ColorCurves, LockRole, PaletteOptions } from './palette.ts';
 import { oklchToCss, parseToOklch } from './oklch.ts';
 import { TOKEN_STEPS } from './types.ts';
 import type { ColorMode, TokenStep } from './types.ts';
@@ -6,7 +12,14 @@ import type { ColorMode, TokenStep } from './types.ts';
 /** A group generated from its own base color. */
 export interface ColorGroupSource {
   base: string;
+  /** Roles the base color is put on exactly, in light mode. */
+  lock?: LockRole[];
+  /** Linked lightness, on unless false; see PaletteOptions. */
+  linkedLightness?: boolean;
+  curves?: ColorCurves;
 }
+
+const SOURCE_KEYS = ['base', 'lock', 'linkedLightness', 'curves'];
 
 /** A group that points at another group, token for token. */
 export interface ColorGroupAlias {
@@ -59,8 +72,20 @@ export function validateThemeConfig(config: unknown): string[] {
 
   for (const [name, group] of Object.entries(groups)) {
     const keys = Object.keys(group ?? {});
-    if (keys.length !== 1 || !['base', 'alias'].includes(keys[0])) {
-      errors.push(`${name}: geef óf \`base\` óf \`alias\` op, en niets anders`);
+    const isAliasGroup = keys.includes('alias');
+    if (
+      isAliasGroup
+        ? keys.length !== 1
+        : !keys.includes('base') ||
+          keys.some((key) => !SOURCE_KEYS.includes(key))
+    ) {
+      errors.push(
+        isAliasGroup
+          ? `${name}: een verwijzing heeft alleen \`alias\`, niets anders`
+          : `${name}: geef \`base\` op, met eventueel ${SOURCE_KEYS.slice(1)
+              .map((key) => `\`${key}\``)
+              .join(', ')}`
+      );
       continue;
     }
     if (isAlias(group)) {
@@ -74,8 +99,78 @@ export function validateThemeConfig(config: unknown): string[] {
           `${name}: verwijst naar "${group.alias}", die zelf ook een verwijzing is`
         );
       }
-    } else if (!parseToOklch(group.base)) {
+      continue;
+    }
+    const base = parseToOklch(group.base);
+    if (!base) {
       errors.push(`${name}: "${group.base}" is geen geldige kleur`);
+      continue;
+    }
+    const optionErrors = validateOptions(name, group);
+    errors.push(...optionErrors);
+    if (optionErrors.length > 0 || typeof colors.intensity !== 'number') {
+      continue;
+    }
+    for (const role of group.lock ?? []) {
+      if (!checkLock(base, role, colors.intensity, paletteOptions(group)).ok) {
+        errors.push(
+          `${name}: ${group.base} haalt de contrasteis van ${role} niet en kan daar niet op vastgezet worden`
+        );
+      }
+    }
+  }
+  return errors;
+}
+
+/** The palette options of a group, as the engine takes them. */
+export function paletteOptions(group: ColorGroupSource): PaletteOptions {
+  return {
+    lock: group.lock,
+    linkedLightness: group.linkedLightness,
+    curves: group.curves,
+  };
+}
+
+function validateOptions(name: string, group: ColorGroupSource): string[] {
+  const errors: string[] = [];
+  const { lock, linkedLightness, curves } = group;
+  if (lock !== undefined) {
+    if (
+      !Array.isArray(lock) ||
+      lock.some((role) => !LOCK_ROLES.includes(role)) ||
+      new Set(lock).size !== lock.length
+    ) {
+      errors.push(
+        `${name}: \`lock\` is een lijst met ${LOCK_ROLES.join(', ')}, elk hooguit één keer`
+      );
+    }
+  }
+  if (linkedLightness !== undefined && typeof linkedLightness !== 'boolean') {
+    errors.push(`${name}: \`linkedLightness\` is true of false`);
+  }
+  if (curves !== undefined) {
+    if (typeof curves !== 'object' || curves === null) {
+      errors.push(`${name}: \`curves\` is een object`);
+      return errors;
+    }
+    for (const [key, value] of Object.entries(curves)) {
+      const range = CURVE_RANGES[key as keyof typeof CURVE_RANGES];
+      if (!range) {
+        errors.push(`${name}: onbekende curve "${key}"`);
+      } else if (
+        typeof value !== 'number' ||
+        value < range.min ||
+        value > range.max
+      ) {
+        errors.push(
+          `${name}: curves.${key} moet een getal van ${range.min} tot en met ${range.max} zijn`
+        );
+      }
+    }
+    if ((curves.lightness ?? 0) !== 0 && linkedLightness !== false) {
+      errors.push(
+        `${name}: curves.lightness werkt alleen met \`linkedLightness: false\``
+      );
     }
   }
   return errors;
@@ -120,7 +215,8 @@ export function generateColorTokens(
         group.base,
         base,
         mode,
-        intensity
+        intensity,
+        paletteOptions(group)
       );
       for (const step of TOKEN_STEPS) {
         regular[step] = oklchToCss(generated.tokens[step].oklch);

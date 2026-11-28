@@ -65,6 +65,8 @@ export interface SwatchData {
   contrastVsBgDefault?: number;
   contrastRequired?: number;
   contrastPass?: boolean;
+  /** APCA Lc against the same background, as extra information. */
+  apca?: number;
   isFallback?: boolean;
 }
 
