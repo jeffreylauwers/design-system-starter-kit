@@ -60,7 +60,7 @@ Een eigen groep krijgt geen `$description`; vul die aan in de JSON. Een thema na
 - `base.json` is Start's bestand met die instellingen erin: alleen `$value` verandert. Bij een handmatige schaal staat max als `calc(min * factor)` waar dat precies kan, zoals Start; met de instellingen van Start is het bestand gelijk aan dat van Start.
 - De build leest `typography`, `viewport` en `space` niet uit `theme.config.json`: de waarden staan in `base.json`. `tests/theme-colors.test.ts` controleert dat die twee gelijk lopen.
 - **Fonts:** `@dsn-starter-kit/core` laadt Fira Sans (400, 700) en Fira Mono (400). Voor andere fonts of gewichten noemt de export de packages (`pnpm add @fontsource/inter`) en de imports per gewicht (`import '@fontsource/inter/400.css'`). Cursief laat de configurator, net als Start, aan de browser; importeer `{gewicht}-italic.css` als je echte cursieven wilt.
-- **Eigen schaal:** met eigen lettergroottes, ruimte of viewport stopt `pnpm build:tokens` nog bij de scoped CSS, zolang Wireframe de schaal van Start houdt: een fluid token verschilt dan per thema én per dichtheid (DR-2026-18). De export waarschuwt ervoor. Andere fonts, gewichten en regelhoogtes bouwen wel.
+- **Eigen schaal:** een thema met eigen lettergroottes, ruimte of viewport bouwt ook naast Wireframe, dat de schaal van Start houdt. Een fluid token verschilt dan per thema én per dichtheid, en de themabestanden in `css/scoped/` krijgen er een regel per dichtheid voor (DR-2026-18, regel 4).
 
 ## Opbouw
 
