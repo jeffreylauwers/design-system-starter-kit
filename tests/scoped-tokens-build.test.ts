@@ -121,19 +121,55 @@ describe('buildScopedFiles', () => {
     expect(read('a-light.css')).toContain('  --backdrop: grey;');
   });
 
-  it('stopt als een declaratie op beide assen verschilt', () => {
-    expect(() =>
-      build(
-        configs((name) => ({
-          '--both': name.startsWith('a-')
-            ? name.endsWith('dense')
-              ? '1px'
-              : '2px'
-            : name.endsWith('dense')
-              ? '3px'
-              : '4px',
-        }))
-      )
-    ).toThrow(/--both: de declaratie verschilt per/);
+  describe('een declaratie die op beide assen verschilt', () => {
+    // Zoals een fluid maat als thema b een eigen schaal heeft: in default per
+    // thema een andere clamp(), in dense een verwijzing naar de min-waarde.
+    const ownScale = (name: string) => ({
+      '--size-min': name.startsWith('b-') ? '2rem' : '1rem',
+      '--size': name.endsWith('dense')
+        ? 'var(--size-min)'
+        : name.startsWith('b-')
+          ? 'clamp(2rem, 3vw, 4rem)'
+          : 'clamp(1rem, 2vw, 3rem)',
+      // Verschilt alleen per density, maar staat in het themabestand omdat
+      // hij in default naar --size verwijst.
+      '--gap': name.endsWith('dense') ? '1px' : 'var(--size)',
+    });
+
+    it('krijgt in het themabestand een regel per density', () => {
+      build(configs(ownScale));
+      const b = read('b-light.css');
+      expect(b).toMatch(
+        /^\.t-b \{\n[^}]*\n {2}--size: clamp\(2rem, 3vw, 4rem\);/m
+      );
+      expect(b).toMatch(/^\.t-b \{\n[^}]*\n {2}--gap: var\(--size\);/m);
+      expect(b).toMatch(
+        /^:where\(\.d-dense\) \.t-b \{\n {2}--size: var\(--size-min\);\n {2}--gap: 1px;\n\}/m
+      );
+      expect(b).toMatch(
+        /^:where\(\.d-dense\) :where\(\.d-default\) \.t-b, \.t-b:where\(\.d-default\) \{\n {2}--size: clamp\(2rem, 3vw, 4rem\);\n {2}--gap: var\(--size\);\n\}/m
+      );
+      expect(b).toMatch(
+        /^\.t-b:where\(\.d-dense\) \{\n {2}--size: var\(--size-min\);\n {2}--gap: 1px;\n\}/m
+      );
+      // Het themabestand wint op één element, dus geen specificiteit 0.
+      expect(b).not.toMatch(/^:where\(\.t-b\)/m);
+    });
+
+    it('staat in het density-bestand met specificiteit 0 als hij per thema verschilt', () => {
+      build(configs(ownScale));
+      // In dense is de declaratie voor elk thema gelijk: gewone regel.
+      expect(read('density-dense.css')).toMatch(
+        /^\.d-dense \{\n[^}]*\n {2}--size: var\(--size-min\);/m
+      );
+      const def = read('density-default.css');
+      expect(def).not.toMatch(/^:root, \.d-default \{\n[^}]*--size:/m);
+      expect(def).toMatch(
+        /^:where\(:root, \.d-default\) \{\n[^}]*\n {2}--size: clamp\(1rem, 2vw, 3rem\);/m
+      );
+      expect(def).toMatch(
+        /^:where\(\.t-b\) :where\(:root, \.d-default\) \{\n[^}]*\n {2}--size: clamp\(2rem, 3vw, 4rem\);/m
+      );
+    });
   });
 });
