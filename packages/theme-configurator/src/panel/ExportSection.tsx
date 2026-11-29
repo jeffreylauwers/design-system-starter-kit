@@ -3,7 +3,6 @@ import {
   Button,
   Heading,
   Icon,
-  Note,
   Paragraph,
   Stack,
 } from '@dsn-starter-kit/components-react';
@@ -12,8 +11,6 @@ import type { FontInstruction } from '../model/fonts';
 export interface ExportSectionProps {
   /** Fonts a project installs from Fontsource; empty for Start's fonts. */
   fonts: FontInstruction[];
-  /** The theme has its own type scale, space or viewport range. */
-  ownFluidScale: boolean;
   onExportBase: () => void;
   onExportConfig: () => void;
   onExportColors: (mode: 'light' | 'dark') => void;
@@ -24,7 +21,6 @@ export interface ExportSectionProps {
 /** Downloads of the theme, and starting over from Start. */
 export function ExportSection({
   fonts,
-  ownFluidScale,
   onExportBase,
   onExportConfig,
   onExportColors,
@@ -46,16 +42,6 @@ export function ExportSection({
           in <code>base.json</code>. Alles wat je hier niet instelt komt van
           Start.
         </Paragraph>
-        {ownFluidScale && (
-          <Note variant="warning" heading="Eigen schaal" headingLevel={4}>
-            <Paragraph>
-              Dit thema heeft eigen lettergroottes, ruimte of een eigen
-              viewportbereik. Zolang Wireframe de schaal van Start houdt, stopt
-              de build bij de scoped CSS (thema per klasse) met een fout. Andere
-              fonts, gewichten en regelhoogtes bouwen wel.
-            </Paragraph>
-          </Note>
-        )}
         <ActionGroup>
           <Button
             variant="strong"

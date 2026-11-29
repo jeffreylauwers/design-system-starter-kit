@@ -106,7 +106,7 @@ To add a font: check its license and weights on Fontsource (`https://api.fontsou
 }
 ```
 
-A theme with its own type scale, space or viewport cannot be built next to a theme that keeps Start's scale yet: its fluid tokens differ per theme and per density, and the scoped CSS build stops (DR-2026-18).
+A theme with its own type scale, space or viewport builds next to a theme that keeps Start's scale. Its fluid tokens then differ per theme and per density, and the theme files in `css/scoped/` get a rule per density for them (DR-2026-18, rule 4).
 
 `validateThemeConfig()` rejects unknown top-level keys, fonts outside the list, weights a font does not have, and sizes, ratios, line heights and multipliers outside their range. It also rejects a lock the color cannot reach, so no config produces a token with a contrast error. `src/options.test.ts` walks through base colors, curves, intensities and every possible lock to prove it.
 

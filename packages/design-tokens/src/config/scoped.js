@@ -25,11 +25,19 @@
  *
  * Een token kan op de ene as afhangen van de andere. De padding van
  * formuliervelden is per thema een andere maat (var(--dsn-space-block-md) of
- * -lg) en die maat verschilt per dichtheid. Zo'n declaratie kan in het
- * dichtheidsbestand niet voor elk thema kloppen. Hij staat daar met
- * specificiteit 0 (:where), zodat het themabestand op hetzelfde element wint,
- * met een extra regel per thema waarvoor de declaratie afwijkt, voor een
- * dichtheidsklasse onder een themacontainer.
+ * -lg) en die maat verschilt per dichtheid. Heeft een thema een eigen fluid
+ * schaal, dan verschilt de declaratie zelfs op beide assen: een lettergrootte
+ * is in default een uitgerekende clamp() per thema en in information-dense een
+ * var() naar de min-waarde van het thema.
+ *
+ * Op één element wint daarom altijd het themabestand:
+ *
+ * - In een dichtheidsbestand staat een declaratie die per thema verschilt met
+ *   specificiteit 0 (:where), met een extra regel per thema waarvoor hij
+ *   afwijkt, voor een dichtheidsklasse onder een themacontainer.
+ * - In een themabestand krijgt een declaratie die per dichtheid verschilt een
+ *   regel per dichtheid, met de specificiteit van de themaklasse (zie
+ *   combinationRules).
  */
 
 import fs from 'fs';
@@ -109,6 +117,18 @@ function withDependents(leaves, configs) {
 
 const where = (selector) => `:where(${selector})`;
 
+/** De selector als één compound, zodat er een andere selector voor of achter kan. */
+const is = (selector) =>
+  /^[^\s,>+~]+$/.test(selector) ? selector : `:is(${selector})`;
+
+/** De selector zonder :root: de klasse die een element zelf draagt. */
+const onElement = (selector) =>
+  selector
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part !== ':root')
+    .join(', ');
+
 function rule(selector, declarations, comment) {
   const lines = declarations.map(([name, value]) => `  ${name}: ${value};`);
   const heading = comment ? `/* ${comment} */\n` : '';
@@ -116,9 +136,72 @@ function rule(selector, declarations, comment) {
 }
 
 /**
+ * Regels voor tokens waarvan de declaratie per waarde van de andere as
+ * verschilt, in het bestand van waarde a. Op een element met de klasse van a
+ * geven ze de declaratie van de waarde die daar geldt, uit de volledige config
+ * van die combinatie. De hoofdregel heeft de declaratie van de eerste waarde
+ * al.
+ *
+ * Alle regels hebben de specificiteit van de selector van a, dus de laatste
+ * die past wint:
+ *
+ * 1. een container met een andere waarde;
+ * 2. de eerste waarde binnen zo'n container, of op hetzelfde element;
+ * 3. een andere waarde op hetzelfde element.
+ *
+ * Een dichtheidsklasse op hetzelfde element wint dus altijd. Daarboven telt de
+ * dichtheid van een container, en `dsn-density-default` binnen een andere
+ * dichtheid. Alleen dense, daarin default, daarin weer dense boven de
+ * themaklasse gaat mis: regel 2 past dan ook, en een selector kan zonder
+ * @scope niet zien welke container het dichtst bij is.
+ */
+function combinationRules(a, other, names, config) {
+  const [first, ...rest] = other.values;
+  const self = is(a.selector);
+  const declarationsOf = (b) =>
+    names.map((name) => [name, config(a.id, b.id).get(name)]);
+  const firstOnElement = onElement(first.selector);
+
+  const blocks = rest.map((b) =>
+    rule(
+      `${where(b.selector)} ${self}`,
+      declarationsOf(b),
+      `Verschilt per ${other.label}. Binnen een ${b.label} container.`
+    )
+  );
+  if (firstOnElement) {
+    blocks.push(
+      rule(
+        [
+          ...rest.map(
+            (b) => `${where(b.selector)} ${where(firstOnElement)} ${self}`
+          ),
+          `${self}${where(firstOnElement)}`,
+        ].join(', '),
+        declarationsOf(first),
+        `${first.label} binnen een andere ${other.label}, of op hetzelfde element.`
+      )
+    );
+  }
+  for (const b of rest) {
+    blocks.push(
+      rule(
+        `${self}${where(onElement(b.selector))}`,
+        declarationsOf(b),
+        `${b.label} op hetzelfde element.`
+      )
+    );
+  }
+  return blocks;
+}
+
+/**
  * Bouwt de scoped bestanden voor één as.
  *
- * @param {object} axis       de as van de bestanden: { values: [{ id, selector, label, file, inherits? }] }
+ * @param {object} axis       de as van de bestanden: { values: [{ id, selector, label, file, inherits? }], winsOnElement? }
+ *                            winsOnElement: deze as wint op één element. Een declaratie die per waarde van
+ *                            de andere as verschilt krijgt hier een regel per waarde (combinationRules), op
+ *                            de andere as specificiteit 0.
  * @param {object} other      de andere as, zelfde vorm
  * @param {(a: string, b: string) => Map<string, string>} config
  *        de declaraties van de volledige config voor waarde a op deze as en b op de andere
@@ -158,25 +241,24 @@ function buildAxis(axis, other, config) {
       else varying.push(name);
     }
 
+    // Wint deze as op één element, dan staat een declaratie die per waarde van
+    // de andere as verschilt ook in de hoofdregel, met de declaratie van de
+    // eerste waarde. De regels daarna zetten hem per waarde om.
+    const inMainRule = new Set(
+      axis.winsOnElement ? [...plain, ...varying] : plain
+    );
     const blocks = [
       rule(
         a.selector,
-        plain.map((name) => [name, own.get(name)])
+        ordered
+          .filter((name) => inMainRule.has(name))
+          .map((name) => [name, own.get(name)])
       ),
     ];
 
-    if (varying.length) {
-      // Verschilt een declaratie op beide assen, dan staat hij in beide
-      // bestanden met specificiteit 0 en wint op één element geen van beide.
-      const both = varying.filter((name) =>
-        isVaryingOnBothAxes(name, axis, other, config)
-      );
-      if (both.length) {
-        throw new Error(
-          `${both.join(', ')}: de declaratie verschilt per ${axis.label} én per ${other.label}, dat kunnen de scoped bestanden niet uitdrukken (zie DR-2026-18)`
-        );
-      }
-
+    if (varying.length && axis.winsOnElement) {
+      blocks.push(...combinationRules(a, other, varying, config));
+    } else if (varying.length) {
       blocks.push(
         rule(
           where(a.selector),
@@ -212,22 +294,6 @@ function buildAxis(axis, other, config) {
 }
 
 /**
- * Of de declaratie van een token (de tekst, niet de opgeloste waarde) zowel
- * per waarde van deze as als per waarde van de andere as verschilt.
- */
-function isVaryingOnBothAxes(name, axis, other, config) {
-  const variesAcross = (values, pick) =>
-    new Set(values.map((value) => pick(value).get(name))).size > 1;
-  const onOther = axis.values.some((a) =>
-    variesAcross(other.values, (b) => config(a.id, b.id))
-  );
-  const onAxis = other.values.some((b) =>
-    variesAcross(axis.values, (a) => config(a.id, b.id))
-  );
-  return onOther && onAxis;
-}
-
-/**
  * Schrijft de scoped bestanden voor thema x mode en dichtheid naar
  * dist/css/scoped/, op basis van de volledige configs in dist/css/.
  */
@@ -252,6 +318,10 @@ export function buildScopedFiles({
   // De eerste waarde van elke as staat op :root.
   const themeMode = {
     label: 'thema',
+    // Op één element wint het thema. Andersom zou ook kunnen, maar dan zijn
+    // er meer regels nodig: per dichtheid vier combinaties van thema en mode,
+    // tegen per thema twee dichtheden.
+    winsOnElement: true,
     values: themes.flatMap((theme) =>
       modes.map((mode) => ({
         id: `${theme}-${mode}`,

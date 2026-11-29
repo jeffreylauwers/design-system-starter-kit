@@ -140,10 +140,11 @@ import '@dsn-starter-kit/design-tokens/css/scoped/density-default'; // only for 
 
 Classes from both axes combine, on one element or nested, in any import order: `<body class="dsn-theme-wireframe dsn-mode-dark dsn-density-dense">` gives exactly the values of the Wireframe dark dense configuration. Each scoped file repeats every token that depends on its classes, component tokens included, so a button inside a dark container really is a dark-mode button.
 
-Two limits:
+Three limits:
 
 - Mode is inherited. Every theme container below a `dsn-mode-dark` element is dark; light inside dark is not possible.
 - Prefer the density class on the same element as the theme class, or above it. Deeper down works too, unless two different themes are nested above it: form-field padding then follows the Wireframe theme.
+- With a theme that has its own type scale or space, avoid a dense container inside a default container inside a dense container, all above a theme class: the element with the theme class then gets the default sizes. A density class on the theme element itself, a density container above it, and `dsn-density-default` inside a dense container all work.
 
 ### Switching at build time
 
