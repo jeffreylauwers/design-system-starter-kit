@@ -4,3 +4,7 @@ export * from './palette.ts';
 export * from './theme.ts';
 export * from './fluid.ts';
 export * from './tokens.ts';
+export * from './fonts.ts';
+export * from './typography.ts';
+export * from './space.ts';
+export * from './base.ts';

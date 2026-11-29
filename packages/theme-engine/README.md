@@ -1,6 +1,6 @@
 # @dsn-starter-kit/theme-engine
 
-The calculations behind the themes: color groups in OKLCH with WCAG 2 contrast rules, and generating a theme's color tokens from its `theme.config.json`.
+The calculations behind the themes: color groups in OKLCH with WCAG 2 contrast rules, generating a theme's color tokens from its `theme.config.json`, and the fonts, type scale and space scale of a theme's `base.json`.
 
 Private package. It is not published; it is used by:
 
@@ -31,6 +31,27 @@ Lightness is adjusted until a rule is met, on the value as generated and on the 
 
 `fluid.ts` holds the calculation behind `fluid({min}, {max})` (DR-2026-13): `toPx`, `splitTopLevel`, `fluidClamp` and `readFluidViewport`. The `dsn/fluid` transform in design-tokens' `config.js` and the theme configurator both use it, so a preview shows exactly the clamp() the build writes.
 
+## Fonts
+
+`fonts.ts` lists the fonts a theme can choose from: 19 open source fonts (all SIL Open Font License 1.1), in three categories (`sans-serif`, `serif`, `monospace`). Per font: the Fontsource id (`@fontsource/{id}`), the family name, the weights it really has, whether it has italics, and the pinned version of the Fontsource package. Fira Sans and Fira Mono, Start's fonts, are in it.
+
+- `fontFamilyValue(font)` writes the font stack for a token: `Fira Sans, sans-serif`, or `'Source Sans 3', sans-serif` for a name that is not a valid CSS identifier without quotes
+- `nearestWeight(font, weight)` gives the closest weight the font has
+- `fontsourceUrl(font, weight)` gives the style sheet on jsDelivr, at the pinned version
+
+To add a font: check its license and weights on Fontsource (`https://api.fontsource.org/v1/fonts/{id}`) and pin the latest version of `@fontsource/{id}`.
+
+## Typography and space
+
+`typography.ts` and `space.ts` describe the fluid scale of a theme (DR-2026-13) in px, as people think of it; `base.ts` turns it into the rem values of `base.json`.
+
+- **Type scale:** `manual` (min and max per size, `sm` to `4xl`) or `modular` (base and ratio at the smallest and at the largest viewport; md is the base, each step is the previous one times the ratio). `fontSizes(scale)` gives the px per size, rounded to what `base.json` gets. `SCALE_RATIOS` has the common ratios.
+- **Line heights** per size. `BODY_FONT_SIZES` (`sm`, `md`) are running text.
+- **Space:** a base unit in px, a multiplier per concept and size, and one growth factor: min is base × multiplier, max is min × growth. Sizes up to 2px do not grow. `spaceSizes(space, concept)` gives the px.
+- **Viewport:** the smallest and the largest viewport of the fluid scale, whole px, min smaller than max.
+
+`readBaseSettings(base)` reads all of it from a `base.json`. `applyBaseSettings(template, settings)` writes the given parts back, changing only `$value`: font sizes in rem, and in a manual scale max as `calc(min * factor)` where that is exact, the way Start writes it. Reading Start and writing it back gives Start's `base.json` byte for byte.
+
 ## Token trees to CSS
 
 `mergeTokenTrees()` merges token JSON the way Style Dictionary merges source files: a later tree wins per token. `flattenTokens()` turns the result into CSS custom properties as the build writes them with `outputReferences`: a reference stays a `var()`, a fluid token becomes a clamp(), and `transparent` becomes `rgba(0, 0, 0, 0)` like Style Dictionary's color transform. For Start, all 600 semantic tokens per mode match `dist/css` (tested in the theme configurator).
@@ -56,8 +77,38 @@ Lightness is adjusted until a rule is met, on the value as generated and on the 
 - `lock` (optional, with `base`): roles the base color is put on exactly, in light mode: `color-default` (4.5:1 on bg-default), `border-default` (3:1 on bg-default) and `inverse-bg-default` (inverse text 4.5:1 on all six inverse backgrounds, itself 3:1 on bg-default). Hover and active are derived from it. Dark mode derives as always. `checkLock()` gives the ratios per role, `suggestLockColor()` the nearest darker color that passes
 - `curves` (optional): `lightness` (-0.1 to 0.1, only with `linkedLightness: false`), `chroma` (0.3 to 2, on top of the intensity) and `hueShift` (-60 to 60 degrees at the darkest step)
 - `linkedLightness` (optional, default true): the same token has the same lightness in every group
+- `typography`, `viewport`, `space` (optional): fonts, type scale and line heights; the range of the fluid scale; the space scale (see above). Without them `base.json` keeps its own values: Start's config has only `colors`. The theme configurator writes them, and the matching `base.json`, when they differ from Start. The token build reads `base.json`; `tests/theme-colors.test.ts` checks that the two agree
 
-`validateThemeConfig()` rejects a lock the color cannot reach, so no config produces a token with a contrast error. `src/options.test.ts` walks through base colors, curves, intensities and every possible lock to prove it.
+```json
+{
+  "typography": {
+    "fonts": {
+      "body": { "font": "inter", "weight": 400, "boldWeight": 600 },
+      "heading": { "font": "lora", "weight": 700 },
+      "monospace": { "font": "jetbrains-mono" }
+    },
+    "scale": {
+      "type": "modular",
+      "min": { "base": 16, "ratio": 1.2 },
+      "max": { "base": 20, "ratio": 1.25 }
+    },
+    "lineHeights": {
+      "sm": 1.5,
+      "md": 1.5,
+      "lg": 1.25,
+      "xl": 1.25,
+      "2xl": 1.25,
+      "3xl": 1.25,
+      "4xl": 1.1
+    }
+  },
+  "viewport": { "min": 360, "max": 1440 }
+}
+```
+
+A theme with its own type scale, space or viewport builds next to a theme that keeps Start's scale. Its fluid tokens then differ per theme and per density, and the theme files in `css/scoped/` get a rule per density for them (DR-2026-18, rule 4).
+
+`validateThemeConfig()` rejects unknown top-level keys, fonts outside the list, weights a font does not have, and sizes, ratios, line heights and multipliers outside their range. It also rejects a lock the color cannot reach, so no config produces a token with a contrast error. `src/options.test.ts` walks through base colors, curves, intensities and every possible lock to prove it.
 
 Every swatch also carries its APCA value (`apca`, Lc) next to the WCAG 2 ratio, as extra information: `apcaContrast()` follows the APCA-W3 0.0.98G-4g constants.
 

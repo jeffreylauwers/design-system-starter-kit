@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  applyBaseSettings,
   applyColorTokens,
   generateColorTokens,
   oklchToHex,
@@ -13,6 +14,8 @@ import type { ThemeConfig } from '../packages/theme-engine/src/index.ts';
 /**
  * De kleuren van een thema met een theme.config.json komen uit de theme
  * engine (`pnpm --filter @dsn-starter-kit/design-tokens generate:colors`).
+ * Heeft de config ook typografie, een viewport of ruimte, dan moet base.json
+ * daarmee kloppen; de theme configurator schrijft beide bij een export.
  * Deze tests controleren de JSON zoals hij in git staat.
  */
 
@@ -67,6 +70,14 @@ it('er is minstens één thema met een theme.config.json', () => {
 
 describe.each(THEMES)('thema %s', (theme) => {
   const config = readJson<ThemeConfig>(theme, 'theme.config.json');
+
+  it('base.json klopt met de typografie, het viewport en de ruimte uit de config', () => {
+    const base = readJson<object>(theme, 'base.json');
+    const { typography, viewport, space } = config;
+    expect(applyBaseSettings(base, { typography, viewport, space })).toEqual(
+      base
+    );
+  });
 
   describe.each(MODES)('%s', (mode) => {
     const json = readJson<ColorJson>(theme, `colors-${mode}.json`);

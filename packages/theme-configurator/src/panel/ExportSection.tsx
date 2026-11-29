@@ -6,8 +6,12 @@ import {
   Paragraph,
   Stack,
 } from '@dsn-starter-kit/components-react';
+import type { FontInstruction } from '../model/fonts';
 
 export interface ExportSectionProps {
+  /** Fonts a project installs from Fontsource; empty for Start's fonts. */
+  fonts: FontInstruction[];
+  onExportBase: () => void;
   onExportConfig: () => void;
   onExportColors: (mode: 'light' | 'dark') => void;
   onExportGeneric: () => void;
@@ -16,6 +20,8 @@ export interface ExportSectionProps {
 
 /** Downloads of the theme, and starting over from Start. */
 export function ExportSection({
+  fonts,
+  onExportBase,
   onExportConfig,
   onExportColors,
   onExportGeneric,
@@ -29,10 +35,12 @@ export function ExportSection({
           Exporteren
         </Heading>
         <Paragraph>
-          Zet <code>theme.config.json</code> in{' '}
+          Vervang de bestanden in{' '}
           <code>packages/design-tokens/src/tokens/themes/start/</code> en draai{' '}
-          <code>pnpm build:tokens</code>. De kleurbestanden zijn compleet: alles
-          wat je hier niet instelt komt van Start.
+          <code>pnpm build:tokens</code>. De build schrijft de kleuren uit{' '}
+          <code>theme.config.json</code>; typografie, viewport en ruimte staan
+          in <code>base.json</code>. Alles wat je hier niet instelt komt van
+          Start.
         </Paragraph>
         <ActionGroup>
           <Button
@@ -41,6 +49,9 @@ export function ExportSection({
             onClick={onExportConfig}
           >
             theme.config.json
+          </Button>
+          <Button variant="default" iconStart={download} onClick={onExportBase}>
+            base.json
           </Button>
           <Button
             variant="default"
@@ -64,6 +75,33 @@ export function ExportSection({
             Generieke JSON
           </Button>
         </ActionGroup>
+        <Heading level={4}>Lettertypen</Heading>
+        {fonts.length ? (
+          <>
+            <Paragraph>
+              Het thema gebruikt fonts die <code>@dsn-starter-kit/core</code>{' '}
+              niet laadt. Installeer ze van Fontsource en importeer de
+              gewichten:
+            </Paragraph>
+            <pre className="tc-code">
+              <code>
+                {[
+                  `pnpm add ${fonts.map((font) => font.package).join(' ')}`,
+                  '',
+                  ...fonts.flatMap((font) =>
+                    font.imports.map((file) => `import '${file}';`)
+                  ),
+                ].join('\n')}
+              </code>
+            </pre>
+          </>
+        ) : (
+          <Paragraph>
+            De fonts van Start (Fira Sans en Fira Mono) laadt{' '}
+            <code>@dsn-starter-kit/core</code> al; je hoeft niets te
+            installeren.
+          </Paragraph>
+        )}
         <div>
           <Button variant="subtle" onClick={onReset}>
             Terug naar Start

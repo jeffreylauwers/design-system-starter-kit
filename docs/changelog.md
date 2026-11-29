@@ -10,6 +10,31 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### design-tokens: een thema met een eigen fluid schaal bouwt
+
+Een thema met eigen lettergroottes, ruimte of viewport, zoals een export uit de theme configurator, liet `pnpm build:tokens` stoppen bij de scoped CSS zolang Wireframe de schaal van Start hield. Een fluid maat is in default een uitgerekende `clamp()` per thema en in information-dense een `var()` naar de min-waarde, dus de declaratie verschilde per thema én per dichtheid. Gemeten met een modulaire schaal in Start: 49 tokens.
+
+- **Op één element wint het themabestand:** verschilt een declaratie in een themabestand per dichtheid, dan krijgt hij daar een regel per dichtheid (binnen een dense container, default binnen dense of op hetzelfde element, dense op hetzelfde element), met de specificiteit van de themaklasse. Het dichtheidsbestand houdt specificiteit 0 voor wat per thema verschilt, zoals al bij de padding van formuliervelden. De klassenroute geeft zo ook met een eigen schaal exact de waarden van de volledige config, in elke importvolgorde. DR-2026-18 is herzien (regel 4).
+- **Zonder eigen schaal verandert er niets:** de output van de build is byte voor byte gelijk.
+- **Met een eigen schaal zijn de themabestanden groter:** 1239 tokens in plaats van 906, 98 kB in plaats van 68 kB (gzip 9,4 tegen 6,1 kB).
+- **Grens:** staan er boven een themaklasse een dense container, daarin een default container en daarin weer een dense container, dan krijgt het element met de themaklasse de maten van default. Een dichtheidsklasse op hetzelfde element als de themaklasse, een container erboven, en `dsn-density-default` binnen een dense container kloppen wel.
+- **Tests:** `tests/scoped-tokens.test.ts` draait elk scenario ook op een tijdelijke build met een eigen schaal in Start, met zes nieuwe scenario's waarin een dichtheidscontainer boven een themaklasse staat (twintig in totaal, in twee importvolgordes). `tests/scoped-tokens-build.test.ts` legt de regels per dichtheid vast in plaats van het stoppen.
+- **theme-configurator:** de export waarschuwt niet meer bij een eigen schaal (`hasOwnFluidScale` en de Note "Eigen schaal" zijn weg).
+
+### theme-configurator: typografie en ruimte instellen
+
+De tabs Typografie en Ruimte van de configurator zijn gevuld (#526, onderdeel van #520).
+
+- **Lettertypen:** een font per rol (broodtekst, koppen, monospace) uit een vaste lijst van negentien open-source fonts (alle SIL Open Font License 1.1), gegroepeerd in Sans-serif, Serif en Monospace. De Start-fonts Fira Sans en Fira Mono staan erin. Je kiest alleen gewichten die de font echt heeft; bij een andere font schuift een gewicht naar het dichtstbijzijnde. Het voorbeeld laadt fonts die `@dsn-starter-kit/core` niet al laadt via Fontsource op jsDelivr, met vastgezette versies.
+- **Lettergroottes:** een handmatige schaal (min en max per maat, standaard de waarden van Start) of een modulaire (basis en ratio voor de kleinste en de grootste viewport, met de bekende ratio's als presets en een eigen ratio). Met uitleg bij beide, een tabel in px en een grafiek van elke maat over het viewportbereik.
+- **Regelhoogte per maat,** met een hint als `sm` of `md` (broodtekst) onder 1,5 komt.
+- **Viewportbereik:** de kleinste en de grootste viewport van de fluid schaal; min moet kleiner zijn dan max, anders blijft de oude waarde staan met een foutmelding.
+- **Ruimte:** basiseenheid, groeifactor en per concept (block, inline, text, column, row) een tabel met vermenigvuldigers, de waarde in px en een balkje. Maten tot en met 2px groeien niet mee, zoals in Start.
+- **Voorbeeld:** een nieuwe scène Typografie met elke maat, koppen, lopende tekst en code. `resolveTheme` en `changedTokens` rekenen nu met de dichtheid van het voorbeeld: in Compact staan tekst en ruimte op hun min-waarde, net als in de build.
+- **Export:** `base.json` is te downloaden, op het sjabloon van Start; met standaardinstellingen blijft hij byte voor byte gelijk aan Start. Bij andere fonts noemt de export de packages `@fontsource/{font}` en de imports per gewicht.
+- **theme-engine:** `theme.config.json` kent de optionele sleutels `typography`, `viewport` en `space`, met validatie (onbekende sleutels op het hoogste niveau worden nu geweigerd). `readBaseSettings` leest ze uit een `base.json`, `applyBaseSettings` schrijft ze terug in de vorm van Start (rem, en bij een handmatige schaal max als `calc(min * factor)`). Start heeft ze niet in zijn config; zonder deze sleutels blijft `base.json` zoals hij is. Een nieuwe test in `tests/theme-colors.test.ts` bewaakt dat `base.json` klopt met een config die ze wel heeft.
+- **Opgelost in de configurator:** visueel verborgen labels lieten de pagina zelf scrollen (het paneel is nu hun containing block), en een open groep met een brede tabel maakte het paneel breder dan 320px.
+
 ### theme-configurator: huisstijlkleur vastzetten en schakeringen bijsturen
 
 Kleur in de configurator gaat verder dan één basiskleur per groep (#525, onderdeel van #520).

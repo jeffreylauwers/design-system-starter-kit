@@ -8,7 +8,8 @@ import {
 } from '@dsn-starter-kit/components-react';
 import type { ColorMode } from '@dsn-starter-kit/theme-engine';
 import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
-import { changedTokens } from '../model/theme';
+import { fontLinks } from '../model/fonts';
+import { baseSettings, changedTokens } from '../model/theme';
 import type { ThemeConfig } from '../model/theme';
 import { PreviewFrame } from './PreviewFrame';
 import { PREVIEW_LINKS, loadTokenCss, previewStyles } from './previewStyles';
@@ -17,8 +18,9 @@ import { ArticleScene } from './scenes/ArticleScene';
 import { ComponentsScene } from './scenes/ComponentsScene';
 import { FormScene } from './scenes/FormScene';
 import { PageScene } from './scenes/PageScene';
+import { TypographyScene } from './scenes/TypographyScene';
 
-export type Scene = 'components' | 'page' | 'form' | 'article';
+export type Scene = 'components' | 'page' | 'form' | 'article' | 'typography';
 export type Viewport = '360' | '768' | '1280' | 'fit';
 
 const SCENES: { value: Scene; label: string }[] = [
@@ -26,6 +28,7 @@ const SCENES: { value: Scene; label: string }[] = [
   { value: 'page', label: 'Pagina' },
   { value: 'form', label: 'Formulier' },
   { value: 'article', label: 'Artikel' },
+  { value: 'typography', label: 'Typografie' },
 ];
 
 /** The frame's own page: Start's background behind every scene. */
@@ -44,6 +47,7 @@ function SceneContent({ scene }: { scene: Scene }) {
     components: <ComponentsScene />,
     form: <FormScene />,
     article: <ArticleScene />,
+    typography: <TypographyScene />,
   }[scene];
   return (
     <PageLayout>
@@ -110,9 +114,14 @@ export function Preview({ config, mode, onModeChange }: PreviewProps) {
   const styles = useMemo(
     () => [
       { id: 'base', css: FRAME_BASE_CSS },
-      ...previewStyles(tokensCss, changedTokens(config, mode)),
+      ...previewStyles(tokensCss, changedTokens(config, mode, density)),
     ],
-    [config, mode, tokensCss]
+    [config, mode, density, tokensCss]
+  );
+  // Fonts that core does not load, from Fontsource.
+  const links = useMemo(
+    () => [...PREVIEW_LINKS, ...fontLinks(baseSettings(config).typography)],
+    [config]
   );
 
   // A viewport wider than the stage is shown scaled down, so the layout is
@@ -176,7 +185,7 @@ export function Preview({ config, mode, onModeChange }: PreviewProps) {
         >
           <PreviewFrame
             title={`Voorbeeld van het thema: ${SCENES.find((item) => item.value === scene)?.label}`}
-            links={PREVIEW_LINKS}
+            links={links}
             styles={styles}
             className="tc-preview__frame"
             style={{

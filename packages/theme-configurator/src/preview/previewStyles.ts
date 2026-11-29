@@ -3,9 +3,9 @@ import type { ColorMode } from '@dsn-starter-kit/theme-engine';
 // frame links them, so they are downloaded once and come from the cache.
 import coreCssUrl from '@dsn-starter-kit/core/css?url';
 import componentsCssUrl from '@dsn-starter-kit/components-react/css?url';
-import type { ResolvedToken } from '../model/theme';
+import type { Density, ResolvedToken } from '../model/theme';
 
-export type Density = 'default' | 'information-dense';
+export type { Density };
 
 type CssModule = { default: string };
 

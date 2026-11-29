@@ -8,6 +8,11 @@ import type { ColorCurves, LockRole, PaletteOptions } from './palette.ts';
 import { oklchToCss, parseToOklch } from './oklch.ts';
 import { TOKEN_STEPS } from './types.ts';
 import type { ColorMode, TokenStep } from './types.ts';
+import type { FluidViewport } from './fluid.ts';
+import { validateSpace } from './space.ts';
+import type { SpaceConfig } from './space.ts';
+import { validateTypography, validateViewport } from './typography.ts';
+import type { TypographyConfig } from './typography.ts';
 
 /** A group generated from its own base color. */
 export interface ColorGroupSource {
@@ -37,11 +42,21 @@ export interface ThemeColorsConfig {
 
 /**
  * The source of a theme, stored as `themes/{name}/theme.config.json`.
- * Only colors for now; typography, space and the rest follow.
+ *
+ * `typography`, `viewport` and `space` are optional: without them base.json
+ * keeps its own values (see base.ts). Start's config has only `colors`.
  */
 export interface ThemeConfig {
   colors: ThemeColorsConfig;
+  /** Fonts, the type scale and line heights. */
+  typography?: TypographyConfig;
+  /** The range of the fluid scale, in px: text and space grow in between. */
+  viewport?: FluidViewport;
+  /** The space scale. */
+  space?: SpaceConfig;
 }
+
+const CONFIG_KEYS = ['colors', 'typography', 'viewport', 'space'];
 
 /**
  * Token values per group, as they go into `$value`: an `oklch()` string for a
@@ -57,9 +72,27 @@ function isAlias(group: ColorGroupConfig): group is ColorGroupAlias {
 /** Returns every problem in the config; an empty list means it is usable. */
 export function validateThemeConfig(config: unknown): string[] {
   const errors: string[] = [];
-  const colors = (config as Partial<ThemeConfig> | null)?.colors;
+  const partial = config as Partial<ThemeConfig> | null;
+  const colors = partial?.colors;
   if (!colors || typeof colors !== 'object') {
     return ['`colors` ontbreekt'];
+  }
+  const unknown = Object.keys(partial).filter(
+    (key) => !CONFIG_KEYS.includes(key)
+  );
+  if (unknown.length) {
+    errors.push(
+      `onbekend: ${unknown.map((key) => `\`${key}\``).join(', ')}; een themaconfig heeft ${CONFIG_KEYS.map((key) => `\`${key}\``).join(', ')}`
+    );
+  }
+  if (partial.typography !== undefined) {
+    errors.push(...validateTypography(partial.typography));
+  }
+  if (partial.viewport !== undefined) {
+    errors.push(...validateViewport(partial.viewport));
+  }
+  if (partial.space !== undefined) {
+    errors.push(...validateSpace(partial.space));
   }
   if (typeof colors.intensity !== 'number' || !(colors.intensity > 0)) {
     errors.push('`colors.intensity` moet een getal groter dan 0 zijn');

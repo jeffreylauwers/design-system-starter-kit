@@ -1,4 +1,5 @@
 import {
+  applyBaseSettings,
   applyColorTokens,
   buildColorGroup,
   checkLock,
@@ -11,6 +12,7 @@ import {
   TOKEN_STEPS,
 } from '@dsn-starter-kit/theme-engine';
 import type {
+  BaseSettings,
   ColorGroup,
   ColorMode,
   ResolvedToken,
@@ -18,8 +20,9 @@ import type {
   TokenTree,
 } from '@dsn-starter-kit/theme-engine';
 import { START, START_GROUP_NAMES } from './start';
+import type { Density } from './start';
 
-export type { ThemeConfig, ResolvedToken };
+export type { ThemeConfig, ResolvedToken, Density };
 
 /** A deep copy, so the configurator never changes Start's own objects. */
 function copy<T>(value: T): T {
@@ -97,9 +100,59 @@ export function colorTokens(config: ThemeConfig, mode: ColorMode): TokenTree {
 }
 
 /**
- * Every semantic token of the theme in one mode, as the token build writes
- * it to CSS for the standard configuration (project type `default`): a
- * reference stays a `var()`, a fluid token is a clamp().
+ * Typography, viewport and space as the theme has them: what the config
+ * sets, and Start's values for what it leaves out.
+ */
+export function baseSettings(config: ThemeConfig): BaseSettings {
+  return {
+    typography: config.typography ?? START.settings.typography,
+    viewport: config.viewport ?? START.settings.viewport,
+    space: config.space ?? START.settings.space,
+  };
+}
+
+/** The base.json of the theme: Start's file with what the config sets. */
+export function baseTokens(config: ThemeConfig): TokenTree {
+  const { typography, viewport, space } = config;
+  return applyBaseSettings(START.base, { typography, viewport, space });
+}
+
+function sameJson(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  return (
+    keysA.length === keysB.length &&
+    keysA.every((key) =>
+      sameJson(
+        (a as Record<string, unknown>)[key],
+        (b as Record<string, unknown>)[key]
+      )
+    )
+  );
+}
+
+const BASE_KEYS = ['typography', 'viewport', 'space'] as const;
+
+/**
+ * The config without the parts that are the same as Start. Changing a
+ * setting and changing it back leaves no trace, so the export with Start's
+ * settings stays Start's theme.config.json.
+ */
+export function withoutStartSettings(config: ThemeConfig): ThemeConfig {
+  const same = BASE_KEYS.filter(
+    (key) =>
+      config[key] !== undefined && sameJson(config[key], START.settings[key])
+  );
+  return same.length ? without(config, ...same) : config;
+}
+
+/**
+ * Every semantic token of the theme in one mode and density, as the token
+ * build writes it to CSS: a reference stays a `var()`, a fluid token is a
+ * clamp(). The density is a project type of the build; `default` is the
+ * standard configuration.
  *
  * The preview sets these on `:root` of its iframe, over Start's CSS.
  * Component tokens are `var()` references to these tokens, so the
@@ -109,29 +162,35 @@ export function colorTokens(config: ThemeConfig, mode: ColorMode): TokenTree {
  */
 export function resolveTheme(
   config: ThemeConfig,
-  mode: ColorMode
+  mode: ColorMode,
+  density: Density = 'default'
 ): ResolvedToken[] {
+  const base = baseTokens(config);
   const tree = mergeTokenTrees(
-    START.base,
+    base,
     colorTokens(config, mode),
-    ...START.projectType
+    ...START.projectTypes[density]
   );
   const viewport = readFluidViewport(
-    START.base as unknown as Parameters<typeof readFluidViewport>[0]
+    base as unknown as Parameters<typeof readFluidViewport>[0]
   );
   return flattenTokens(tree, viewport);
 }
 
-// Start's own tokens never change: worked out once per mode.
-const startTokens = new Map<ColorMode, Map<string, string>>();
+// Start's own tokens never change: worked out once per mode and density.
+const startTokens = new Map<string, Map<string, string>>();
 
-function startValues(mode: ColorMode): Map<string, string> {
-  let values = startTokens.get(mode);
+function startValues(mode: ColorMode, density: Density): Map<string, string> {
+  const key = `${mode}-${density}`;
+  let values = startTokens.get(key);
   if (!values) {
     values = new Map(
-      resolveTheme(START.config, mode).map((token) => [token.name, token.value])
+      resolveTheme(START.config, mode, density).map((token) => [
+        token.name,
+        token.value,
+      ])
     );
-    startTokens.set(mode, values);
+    startTokens.set(key, values);
   }
   return values;
 }
@@ -139,10 +198,11 @@ function startValues(mode: ColorMode): Map<string, string> {
 /** The tokens of `resolveTheme` whose value differs from Start. */
 export function changedTokens(
   config: ThemeConfig,
-  mode: ColorMode
+  mode: ColorMode,
+  density: Density = 'default'
 ): ResolvedToken[] {
-  const start = startValues(mode);
-  return resolveTheme(config, mode).filter(
+  const start = startValues(mode, density);
+  return resolveTheme(config, mode, density).filter(
     (token) => start.get(token.name) !== token.value
   );
 }
@@ -161,7 +221,7 @@ export type ExportFile =
  */
 export function exportTheme(config: ThemeConfig): Record<ExportFile, string> {
   return {
-    'base.json': toJson(START.base),
+    'base.json': toJson(baseTokens(config)),
     'colors-light.json': toJson(colorTokens(config, 'light')),
     'colors-dark.json': toJson(colorTokens(config, 'dark')),
     'theme.config.json': toJson(config),
