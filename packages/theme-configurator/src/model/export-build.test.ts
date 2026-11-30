@@ -11,6 +11,10 @@ import { createFullConfig } from '../../../design-tokens/src/config/config.js';
 import { parseBoxShadow } from '../../../design-tokens/src/config/shadow.js';
 // @ts-expect-error - build-script zonder type-declaraties
 import { parseColor } from '../../../design-tokens/src/config/color.js';
+// @ts-expect-error - build-script zonder type-declaraties
+import { buildScopedFiles } from '../../../design-tokens/src/config/scoped.js';
+import { themeCss } from './export';
+import { REPO_THEME_IDS } from './start';
 import {
   themeSettings,
   defaultConfig,
@@ -231,6 +235,92 @@ describe('export van de theme configurator', () => {
           `${mode} ${layer}`
         ).not.toBeNull();
       }
+    }
+  });
+});
+
+/** De regels van een stylesheet zonder commentaar: selector naar declaraties. */
+function rules(css: string): Map<string, Map<string, string>> {
+  const result = new Map<string, Map<string, string>>();
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const match of withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    result.set(
+      match[1].trim(),
+      new Map(
+        [...match[2].matchAll(/(--[\w-]+):\s*([^;]*);/g)].map((item) => [
+          item[1],
+          item[2].trim(),
+        ])
+      )
+    );
+  }
+  return result;
+}
+
+describe('CSS-export', () => {
+  it('is wat de build schrijft als het thema een map naast de thema’s van de starter kit is', async () => {
+    // Een eigen schaal (verschilt per thema én dichtheid), een andere
+    // accentkleur en ronde hoeken.
+    const config = defaultConfig();
+    config.colors.groups['accent-1'] = { base: '#7c3aed' };
+    const settings = themeSettings(config);
+    const typography = structuredClone(settings.typography);
+    typography.scale = {
+      type: 'modular',
+      min: { base: 17, ratio: 1.2 },
+      max: { base: 20, ratio: 1.25 },
+    };
+    const shape = structuredClone(settings.shape);
+    shape.radius = { sm: 8, md: 16, lg: 32 };
+    const theme: ThemeConfig = { ...config, typography, shape };
+
+    // De volledige configs: de thema's van de repo uit dist, het nieuwe
+    // thema gebouwd met Style Dictionary.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsn-theme-css-'));
+    tempDirs.push(dir);
+    const densities: Density[] = ['default', 'information-dense'];
+    for (const id of REPO_THEME_IDS) {
+      for (const mode of MODES) {
+        for (const density of densities) {
+          const file = `${id}-${mode}-${density}.css`;
+          fs.copyFileSync(
+            path.join(DESIGN_TOKENS, 'dist/css', file),
+            path.join(dir, file)
+          );
+        }
+      }
+    }
+    for (const density of densities) {
+      const css = await buildExport(theme, density);
+      for (const mode of MODES) {
+        fs.writeFileSync(
+          path.join(dir, `eigen-${mode}-${density}.css`),
+          css[mode]
+        );
+      }
+    }
+    buildScopedFiles({
+      distDir: dir,
+      themes: [...REPO_THEME_IDS, 'eigen'],
+      modes: [...MODES],
+      projectTypes: densities,
+    });
+
+    const built = new Map([
+      ...rules(
+        fs.readFileSync(path.join(dir, 'scoped/eigen-light.css'), 'utf-8')
+      ),
+      ...rules(
+        fs.readFileSync(path.join(dir, 'scoped/eigen-dark.css'), 'utf-8')
+      ),
+    ]);
+    const exported = rules(themeCss(theme, 'eigen', 'https://example.test'));
+    exported.delete('.dsn-theme-eigen .dsn-hero--image');
+    // Een eigen schaal geeft regels per dichtheid.
+    expect(built.size).toBeGreaterThan(2);
+    expect([...exported.keys()]).toEqual([...built.keys()]);
+    for (const [selector, declarations] of built) {
+      expect(exported.get(selector), selector).toEqual(declarations);
     }
   });
 });

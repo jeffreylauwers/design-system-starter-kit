@@ -1,9 +1,16 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { App } from './App';
 import { STORAGE_KEY } from './model/storage';
+import { defaultConfig } from './model/theme';
 
 function frameDocument(): Document {
   const iframe = screen.getByTitle(/^Voorbeeld van het thema/);
@@ -338,5 +345,85 @@ describe('theme configurator', () => {
       'min',
       '48'
     );
+  });
+});
+
+describe('exporteren, delen en inlezen', () => {
+  beforeEach(() => {
+    localStorage.removeItem(STORAGE_KEY);
+    window.history.replaceState(null, '', '/');
+  });
+
+  const nameField = () => screen.getByLabelText('Naam van het thema');
+
+  it('controleert de naam als mapnaam bij een nieuw thema, en vraagt een eigen naam voor de CSS', () => {
+    render(<App />);
+    expect(nameField()).toHaveValue('Start');
+    expect(
+      screen.getByRole('button', { name: 'start.zip' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Een CSS-export heeft een eigen naam nodig/)
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Komt naast Start'));
+    expect(nameField()).toHaveAttribute('aria-invalid', 'true');
+    expect(
+      screen.getAllByText(/start is al een thema van de starter kit/).length
+    ).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /\.zip$/ })).toBeNull();
+    expect(screen.getByText(/In Figma passen 3 thema's/)).toBeInTheDocument();
+
+    fireEvent.change(nameField(), { target: { value: 'Gemeente Utrecht' } });
+    expect(nameField()).not.toHaveAttribute('aria-invalid');
+    expect(
+      screen.getByText(/Map en klasse: gemeente-utrecht/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'gemeente-utrecht.zip' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'gemeente-utrecht.css' })
+    ).toBeInTheDocument();
+  });
+
+  it('zet het thema in de link en laadt het daar weer uit', async () => {
+    render(<App />);
+    expect(window.location.hash).toBe('');
+    fireEvent.change(nameField(), { target: { value: 'Gemeente' } });
+    await waitFor(() => expect(window.location.hash).toMatch(/^#thema=/));
+    const link = window.location.hash;
+
+    cleanup();
+    localStorage.removeItem(STORAGE_KEY);
+    window.history.replaceState(null, '', `/${link}`);
+    render(<App />);
+    expect(nameField()).toHaveValue('Gemeente');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Terug naar Start' }));
+    await waitFor(() => expect(window.location.hash).toBe(''));
+  });
+
+  it('leest een theme.config.json in, en meldt een bestand dat niet bruikbaar is', async () => {
+    render(<App />);
+    const input = screen.getByLabelText('theme.config.json inlezen');
+    const config = { ...defaultConfig(), name: 'Ingelezen' };
+    fireEvent.change(input, {
+      target: {
+        files: [new File([JSON.stringify(config)], 'theme.config.json')],
+      },
+    });
+    await waitFor(() => expect(nameField()).toHaveValue('Ingelezen'));
+
+    fireEvent.change(input, {
+      target: { files: [new File(['{'], 'kapot.json')] },
+    });
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Dit bestand kan de configurator niet gebruiken/)
+      ).toBeInTheDocument()
+    );
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(nameField()).toHaveValue('Ingelezen');
   });
 });

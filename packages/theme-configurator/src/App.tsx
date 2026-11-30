@@ -3,6 +3,7 @@ import {
   useDeferredValue,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { Heading, Stack } from '@dsn-starter-kit/components-react';
@@ -19,16 +20,17 @@ import type {
 } from '@dsn-starter-kit/theme-engine';
 import { SegmentedControl } from './candidates/SegmentedControl/SegmentedControl';
 import { Tabs } from './candidates/Tabs/Tabs';
-import { exportGeneric, downloadJson } from './engine/export';
+import { configFromHash, hashFor, parseThemeConfig } from './model/config';
 import { fontInstructions } from './model/fonts';
 import {
   themeSettings,
   defaultConfig,
-  exportTheme,
   groupNameProblem,
   groupViews,
+  isStartConfig,
   sanitizeLocks,
   sanitizeSettings,
+  without,
   withoutStartSettings,
 } from './model/theme';
 import type { ThemeConfig } from './model/theme';
@@ -63,6 +65,14 @@ function newGroupName(config: ThemeConfig): string {
   }
 }
 
+/** The address of the configurator with this theme in the hash. */
+function shareLink(config: ThemeConfig): string {
+  const { origin, pathname, search } = window.location;
+  return `${origin}${pathname}${search}${
+    isStartConfig(config) ? '' : `#${hashFor(config)}`
+  }`;
+}
+
 /**
  * The theme configurator: settings on the left, the preview on the right;
  * on a small screen one of the two, with a switch at the top. The
@@ -70,17 +80,26 @@ function newGroupName(config: ThemeConfig): string {
  * shows the theme being configured.
  */
 export function App() {
-  // The last session, or Start. Read once, on the first render.
+  // The theme in the link, else the last session, else Start. Read once,
+  // on the first render.
+  const [fromLink] = useState(() => configFromHash(window.location.hash));
   const [initial] = useState(loadSession);
   const [config, setConfig] = useState<ThemeConfig>(
-    () => initial?.config ?? defaultConfig()
+    () =>
+      (fromLink && fromLink !== 'invalid' ? fromLink : initial?.config) ??
+      defaultConfig()
   );
   const [mode, setMode] = useState<ColorMode>(initial?.mode ?? 'light');
   const [format, setFormat] = useState<DisplayFormat>(initial?.format ?? 'hex');
   const [showInverse, setShowInverse] = useState(initial?.showInverse ?? false);
   const [view, setView] = useState<View>('settings');
   const [tab, setTab] = useState('color');
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, setAnnouncement] = useState(
+    fromLink === 'invalid'
+      ? 'De link bevat geen bruikbaar thema. Je ziet het thema van je vorige sessie.'
+      : ''
+  );
+  const [importErrors, setImportErrors] = useState<string[]>([]);
 
   useEffect(() => {
     saveSession({ version: 1, config, mode, format, showInverse });
@@ -93,6 +112,54 @@ export function App() {
     () => groupViews(deferredConfig, mode),
     [deferredConfig, mode]
   );
+
+  // The theme is in the address, so the link can be shared. Replaced, not
+  // pushed: the back button leaves the configurator instead of undoing one
+  // slider step at a time. Start's own config has no hash.
+  const currentHashRef = useRef('');
+  useEffect(() => {
+    const hash = isStartConfig(deferredConfig)
+      ? ''
+      : `#${hashFor(deferredConfig)}`;
+    currentHashRef.current = hash;
+    if (window.location.hash === hash) return;
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, '', `${pathname}${search}${hash}`);
+  }, [deferredConfig]);
+
+  // A link opened in the same tab only changes the hash.
+  useEffect(() => {
+    let timer: number | undefined;
+    function say(message: string) {
+      setAnnouncement('');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setAnnouncement(message), 50);
+    }
+    function handleHashChange() {
+      const next = configFromHash(window.location.hash);
+      if (!next) return;
+      if (next === 'invalid') {
+        // The theme stays, and so does its own link.
+        const { pathname, search } = window.location;
+        window.history.replaceState(
+          null,
+          '',
+          `${pathname}${search}${currentHashRef.current}`
+        );
+        say(
+          'De link bevat geen bruikbaar thema. Het thema blijft zoals het was.'
+        );
+        return;
+      }
+      setConfig(next);
+      say('Het thema uit de link staat klaar.');
+    }
+    window.addEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   /** Says something through the live region, also when it is the same. */
   function announce(message: string) {
@@ -254,10 +321,39 @@ export function App() {
   function handleReset() {
     clearSession();
     setConfig(defaultConfig());
+    setImportErrors([]);
     announce('Alle instellingen staan weer op Start');
   }
 
-  const files = () => exportTheme(config);
+  function handleNameChange(name: string) {
+    setConfig((prev) =>
+      name.trim() ? { ...prev, name } : without(prev, 'name')
+    );
+  }
+
+  function handleCopyLink() {
+    copyText(shareLink(config))
+      .then(() => announce('De link naar dit thema is gekopieerd'))
+      .catch(() => announce('Kopiëren is niet gelukt'));
+  }
+
+  function handleImport(file: File) {
+    file
+      .text()
+      .then((text) => {
+        const result = parseThemeConfig(text);
+        if ('errors' in result) {
+          setImportErrors(result.errors);
+          return;
+        }
+        setImportErrors([]);
+        update(() => result.config);
+        announce(
+          `${file.name} ingelezen${result.config.name ? `: ${result.config.name}` : ''}`
+        );
+      })
+      .catch(() => setImportErrors(['Het bestand kon niet gelezen worden.']));
+  }
   const settings = themeSettings(config);
   // A few components with the theme, above the shape and shadow settings;
   // only rendered on the tab that shows it.
@@ -389,20 +485,13 @@ export function App() {
               ]}
             />
             <ExportSection
+              config={config}
               fonts={fontInstructions(settings.typography)}
-              onExportBase={() =>
-                downloadJson(files()['base.json'], 'base.json')
-              }
-              onExportConfig={() =>
-                downloadJson(files()['theme.config.json'], 'theme.config.json')
-              }
-              onExportColors={(exportMode) => {
-                const file = `colors-${exportMode}.json` as const;
-                downloadJson(files()[file], file);
-              }}
-              onExportGeneric={() =>
-                downloadJson(exportGeneric(groups), 'colors.json')
-              }
+              link={() => shareLink(config)}
+              onNameChange={handleNameChange}
+              onCopyLink={handleCopyLink}
+              onImport={handleImport}
+              importErrors={importErrors}
               onReset={handleReset}
             />
             <AboutSection />
