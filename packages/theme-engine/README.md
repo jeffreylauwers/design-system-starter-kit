@@ -5,7 +5,7 @@ The calculations behind the themes: color groups in OKLCH with WCAG 2 contrast r
 Private package. It is not published; it is used by:
 
 - `@dsn-starter-kit/design-tokens`: `generate:colors` writes `colors-light.json` and `colors-dark.json` of every theme that has a `theme.config.json`
-- `@dsn-starter-kit/theme-configurator`: the interactive configurator
+- `@dsn-starter-kit/theme-configurator`: the interactive configurator, also for its zip and CSS export
 
 ## No build step
 
@@ -66,7 +66,11 @@ To add a font: check its license and weights on Fontsource (`https://api.fontsou
 
 ## Token trees to CSS
 
-`mergeTokenTrees()` merges token JSON the way Style Dictionary merges source files: a later tree wins per token. `flattenTokens()` turns the result into CSS custom properties as the build writes them with `outputReferences`: a reference stays a `var()`, a fluid token becomes a clamp(), and `transparent` becomes `rgba(0, 0, 0, 0)` like Style Dictionary's color transform. For Start, all 600 semantic tokens per mode match `dist/css` (tested in the theme configurator).
+`mergeTokenTrees()` merges token JSON the way Style Dictionary merges source files: a later tree wins per token. `flattenTokens()` turns the result into CSS custom properties as the build writes them with `outputReferences`: a reference stays a `var()`, a fluid token becomes a clamp(), and literal values get the build's CSS transforms: `transparent` becomes `rgba(0, 0, 0, 0)`, a hex color lowercase with six digits, a `duration` or `time` token seconds (`1500ms` becomes `1.5s`). Each token carries its `$type` as `type`. With the component tokens and a project type merged in, every theme in the repository matches `dist/css` token for token, 1487 per configuration (tested in the theme configurator); only the order differs.
+
+## Scoped CSS
+
+`scoped.ts` holds the rules for the files in `dist/css/scoped/` (DR-2026-18): per theme × mode and per density, the tokens that differ on that axis plus every token that refers to them, with extra rules where a declaration differs on both axes. `scopedFiles({ declarations, themes, modes, projectTypes })` returns the files without a header; `readDeclarations()` reads the `:root` block of a full configuration. The token build (`design-tokens/src/config/scoped.js`) reads `dist/css` and writes the files; the theme configurator feeds it a new theme's declarations next to the repository's themes for its CSS export. `themeModeSelector()` and `densitySelectors` are the classes both use.
 
 ## Theme config
 

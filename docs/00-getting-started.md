@@ -156,12 +156,24 @@ import '@dsn-starter-kit/design-tokens/css/dark';
 
 ### Your own theme
 
-The npm packages contain Start and Wireframe. A theme of your own comes from a fork of the starter kit:
+The npm packages contain Start and Wireframe. With the [theme configurator](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/) you make a theme of your own, and export it in one of two ways.
 
-1. Copy `packages/design-tokens/src/tokens/themes/start/` to a folder named after your theme, for example `themes/my-theme/`.
-2. Set its display name as `name` in `theme.config.json`.
-3. Adjust the tokens. The theme configurator exports `theme.config.json`, `base.json` and both color files.
-4. Run `pnpm build`.
+**As CSS, for a project that uses the npm packages.** Download `{name}.css` and import it after the tokens of the package:
+
+```tsx
+import '@dsn-starter-kit/design-tokens/css';
+import './my-theme.css';
+```
+
+Then set `dsn-theme-my-theme` on `<body>` or a container, with `dsn-mode-dark` for dark mode. The file holds every token that differs between themes, component tokens included, the same set the package's own scoped files have. Its header names the version of `@dsn-starter-kit/design-tokens` it was made for: tokens a later version adds keep Start's value until you export again. The link in the header opens the theme in the configurator.
+
+**As a zip, for a fork of the starter kit.** The theme either replaces Start (the default) or comes next to it:
+
+1. Unpack the zip. It has a README with these steps.
+2. Replace the files in `packages/design-tokens/src/tokens/themes/start/` with those in `start/`, or put the theme's own folder, for example `my-theme/`, next to `start/`.
+3. Run `pnpm build`.
+
+Without the configurator, copy `themes/start/` to a folder of your own, set `name` in its `theme.config.json` and adjust the tokens.
 
 The build finds the folder by itself. `css/scoped/my-theme-light` and `-dark`, the class `dsn-theme-my-theme` and the Storybook theme toolbar follow without registering the theme anywhere.
 

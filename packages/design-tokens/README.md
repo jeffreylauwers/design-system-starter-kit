@@ -175,7 +175,7 @@ import tokens from '@dsn-starter-kit/design-tokens';
 
 The simplest way is with classes: import `css` plus the files from `css/scoped/` and set `dsn-theme-{theme}`, `dsn-mode-dark` and `dsn-density-dense` on a container. See "Theming" in [`docs/00-getting-started.md`](../../docs/00-getting-started.md).
 
-Each scoped file holds the tokens that differ on its axis plus every token that refers to them, component tokens included, copied from the full configurations. The build derives them in `src/config/scoped.js`, and `tests/scoped-tokens.test.ts` checks in Chromium that the classes give the same values as the full configuration (see DR-2026-18).
+Each scoped file holds the tokens that differ on its axis plus every token that refers to them, component tokens included, copied from the full configurations. The build derives them in `src/config/scoped.js`, with the rules from `@dsn-starter-kit/theme-engine` (`scoped.ts`), and `tests/scoped-tokens.test.ts` checks in Chromium that the classes give the same values as the full configuration (see DR-2026-18).
 
 Alternatively, swap the full configuration CSS file dynamically:
 
@@ -246,7 +246,7 @@ A theme is a folder. The build finds every folder in `src/tokens/themes/`, so th
 
    Storybook shows it in the theme toolbar. Without a `name`, or without a `theme.config.json` (like Wireframe), the build uses the folder name: `my-theme` becomes "My theme".
 
-3. Customize the tokens. Keep `theme.config.json` to generate the color groups from base colors (see "Generated Color Groups"), or delete it to write them by hand. The theme configurator (`packages/theme-configurator`) exports `theme.config.json`, `base.json` and both color files.
+3. Customize the tokens. Keep `theme.config.json` to generate the color groups from base colors (see "Generated Color Groups"), or delete it to write them by hand. The theme configurator (`packages/theme-configurator`) exports these four files as a zip, in `start/` or in a folder of the theme's own, and as one CSS file for projects that use the npm packages.
 
 4. Build:
 
