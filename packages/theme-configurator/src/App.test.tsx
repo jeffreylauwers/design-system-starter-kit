@@ -248,4 +248,95 @@ describe('theme configurator', () => {
     );
     expect(previewStyle('overrides')).toMatch(/--dsn-space-block-md: clamp\(/);
   });
+
+  it('vorm: een preset zet sm, md en lg, en de strook toont het thema op componenten', async () => {
+    render(<App />);
+    await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    fireEvent.click(screen.getByRole('tab', { name: 'Vorm' }));
+    expect(screen.getByTitle(/^Componenten met het thema/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Rond' }));
+    await waitFor(() =>
+      expect(previewStyle('overrides')).toContain(
+        '--dsn-border-radius-lg: 32px;'
+      )
+    );
+    // De strook staat alleen op de tab Vorm en Schaduw.
+    fireEvent.click(screen.getByRole('tab', { name: 'Interactie' }));
+    expect(screen.queryByTitle(/^Componenten met het thema/)).toBeNull();
+  });
+
+  it('vorm: lijndiktes moeten oplopen', () => {
+    render(<App />);
+    const thin = screen.getByLabelText('Dun (thin) (px)');
+    fireEvent.change(thin, { target: { value: '3' } });
+    expect(thin).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Houd dun ≤ middel ≤ dik.')).toBeInTheDocument();
+  });
+
+  it('schaduw: intensiteit 0 maakt de schaduwkleuren transparant', async () => {
+    render(<App />);
+    await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    fireEvent.change(
+      screen.getByLabelText('Intensiteit', { selector: '#shadow-intensity' }),
+      {
+        target: { value: '0' },
+      }
+    );
+    await waitFor(() =>
+      expect(previewStyle('overrides')).toContain(
+        // Zoals de build: transparent wordt rgba(0, 0, 0, 0).
+        '--dsn-color-shadow-direct: rgba(0, 0, 0, 0);'
+      )
+    );
+  });
+
+  it('focus: past kleuren pas toe als elk paar zijn contrast haalt', async () => {
+    render(<App />);
+    await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    const background = screen.getByLabelText('Achtergrond', {
+      selector: '#focus-background',
+    });
+    // Donkere achtergrond met de donkere tekst van Start: te weinig contrast.
+    fireEvent.change(background, { target: { value: '#003366' } });
+    expect(screen.getByText('Nog niet toegepast')).toBeInTheDocument();
+    expect(previewStyle('overrides')).not.toContain('--dsn-focus-');
+    // Met lichte tekst haalt het paar het wel.
+    fireEvent.change(
+      screen.getByLabelText('Tekst', { selector: '#focus-text' }),
+      {
+        target: { value: '#ffffff' },
+      }
+    );
+    await waitFor(() =>
+      expect(previewStyle('overrides')).toContain(
+        '--dsn-focus-background-color: #003366;'
+      )
+    );
+    expect(screen.queryByText('Nog niet toegepast')).toBeNull();
+  });
+
+  it('beweging: een andere duur houdt verminderde beweging in het voorbeeld', async () => {
+    render(<App />);
+    await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    fireEvent.change(screen.getByLabelText('Normaal (normal)'), {
+      target: { value: '400' },
+    });
+    await waitFor(() =>
+      expect(previewStyle('overrides')).toContain(
+        '--dsn-transition-duration-normal: 400ms;'
+      )
+    );
+    const overrides = previewStyle('overrides');
+    expect(
+      overrides.indexOf('@media (prefers-reduced-motion: reduce)')
+    ).toBeGreaterThan(overrides.indexOf('400ms'));
+  });
+
+  it('klikdoel: kan niet kleiner dan 48px', () => {
+    render(<App />);
+    expect(screen.getByLabelText('Minimale grootte')).toHaveAttribute(
+      'min',
+      '48'
+    );
+  });
 });

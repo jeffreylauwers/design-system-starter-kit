@@ -1,6 +1,6 @@
 # Theme Configurator
 
-Interactieve theme configurator voor het Design System Starter Kit, de opvolger van de color palette generator. Links stel je het thema in, rechts zie je het direct in een voorbeeld met echte componenten. Nu stel je de kleuren in (een volledig semantisch kleurenpalet op basis van één basiskleur per kleurgroep), de typografie en de ruimte. Hoekafronding en schaduw volgen (epic #520).
+Interactieve theme configurator voor het Design System Starter Kit, de opvolger van de color palette generator. Links stel je het thema in, rechts zie je het direct in een voorbeeld met echte componenten. Je stelt de kleuren in (een volledig semantisch kleurenpalet op basis van één basiskleur per kleurgroep), de typografie, de ruimte, de vorm, de schaduw, de focus, de beweging en het klikdoel (epic #520).
 
 De configurator is zelf gebouwd met de componenten van de starter kit, in Start dark. Alleen het voorbeeld toont het thema dat je instelt.
 
@@ -25,6 +25,12 @@ De configurator is zelf gebouwd met de componenten van de starter kit, in Start 
 - **Lettergroottes**: handmatig (min en max per maat, standaard Start) of modulair (basis en ratio per viewport, met presets), met een tabel in px en een grafiek; regelhoogte per maat, met een hint als broodtekst onder 1,5 komt
 - **Viewportbereik** van de fluid schaal; min moet kleiner zijn dan max
 - **Ruimte**: basiseenheid, groeifactor en per concept een tabel met vermenigvuldigers, waarden en balkjes
+- **Vorm**: radius-presets (Hoekig, Subtiel, Zacht, Rond) en een basisradius waaruit sm en lg volgen, per maat af te wijken; de radius van formuliervelden; lijndiktes thin, medium en thick
+- **Schaduw**: intensiteit (0 is geen schaduw), afstand, vervaging en een tint uit een kleurgroep, voor sm, md en lg tegelijk; dark mode krijgt vanzelf een sterkere schaduw
+- **Strook op componenten** bij Vorm en Schaduw: Button, TextInput, Card, StatusBadge, de drie schaduwen en de focusstaat met het thema, in de modus van het voorbeeld
+- **Focus**: achtergrond, tekst, outline en inverse ring per modus, met de contrastparen erbij (tekst 4,5:1, outline en ring 3:1); stijl, dikte (minimaal 2px) en afstand van de outline
+- **Beweging**: vier duren en vier easings (presets of een eigen `cubic-bezier()`), met een voorbeeld dat stilstaat bij verminderde beweging
+- **Klikdoel**: minimaal 48px (3rem), alleen groter
 - **Exporteren**: `theme.config.json`, `base.json` en `colors-light.json` / `colors-dark.json` op het sjabloon van Start, Generieke JSON, en bij andere fonts de Fontsource-packages en imports
 
 De rekenlogica (kleurgroepen, contrastregels, fontlijst, typografie, ruimte, fluid-schaal) staat in [`@dsn-starter-kit/theme-engine`](../theme-engine). Daar komen ook de Start-kleuren vandaan.
@@ -54,12 +60,15 @@ Start vervangen:
 
 Een eigen groep krijgt geen `$description`; vul die aan in de JSON. Een thema naast Start toevoegen wordt eenvoudiger met #523; de zip-export volgt in #528.
 
-### Typografie en ruimte in de export
+### Instellingen buiten de kleurgroepen in de export
 
-- `theme.config.json` krijgt `typography`, `viewport` en `space` alleen als ze van Start afwijken. Een instelling die je terugzet op de waarde van Start verdwijnt weer uit de config.
+- `theme.config.json` krijgt `typography`, `viewport`, `space`, `shape`, `shadow`, `focus`, `motion` en `pointerTarget` alleen als ze van Start afwijken. Een instelling die je terugzet op de waarde van Start verdwijnt weer uit de config.
 - `base.json` is Start's bestand met die instellingen erin: alleen `$value` verandert. Bij een handmatige schaal staat max als `calc(min * factor)` waar dat precies kan, zoals Start; met de instellingen van Start is het bestand gelijk aan dat van Start.
-- De build leest `typography`, `viewport` en `space` niet uit `theme.config.json`: de waarden staan in `base.json`. `tests/theme-colors.test.ts` controleert dat die twee gelijk lopen.
+- Schaduw- en focuskleuren staan in `colors-light.json` en `colors-dark.json`, de rest in `base.json`. Elke schaduw houdt de drie lagen van Start (direct, ambient, highlight), zodat `shadow.js` en de Figma effect styles hem lezen (DR-2026-15); de geometrie is in light en dark gelijk.
+- De build leest deze sleutels niet uit `theme.config.json`: de waarden staan in de JSON. `tests/theme-colors.test.ts` controleert dat die twee gelijk lopen.
 - **Fonts:** `@dsn-starter-kit/core` laadt Fira Sans (400, 700) en Fira Mono (400). Voor andere fonts of gewichten noemt de export de packages (`pnpm add @fontsource/inter`) en de imports per gewicht (`import '@fontsource/inter/400.css'`). Cursief laat de configurator, net als Start, aan de browser; importeer `{gewicht}-italic.css` als je echte cursieven wilt.
+- **Na een kleurwijziging:** haalt een focuskleur zijn contrast niet meer (bijvoorbeeld door een andere neutrale groep), of verdwijnt de groep van de schaduwtint, dan zet de configurator dat deel terug op Start en meldt het (`sanitizeSettings`).
+- **Verminderde beweging:** het voorbeeld zet na een gewijzigde duur het `prefers-reduced-motion`-blok van de build opnieuw, anders zou de override het winnen.
 - **Eigen schaal:** een thema met eigen lettergroottes, ruimte of viewport bouwt ook naast Wireframe, dat de schaal van Start houdt. Een fluid token verschilt dan per thema én per dichtheid, en de themabestanden in `css/scoped/` krijgen er een regel per dichtheid voor (DR-2026-18, regel 4).
 
 ## Opbouw
@@ -68,8 +77,8 @@ Een eigen groep krijgt geen `$description`; vul die aan in de JSON. Een thema na
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/App.tsx`     | De layout: tot `lg` (64em) één kolom met een keuze tussen Instellen en Voorbeeld, vanaf `lg` het paneel links (25rem, scrolt los) en het voorbeeld rechts                                                                                                                                                                                                                                                                                |
 | `src/main.tsx`    | Laadt Start dark voor de configurator zelf, en de CSS van core en componenten                                                                                                                                                                                                                                                                                                                                                            |
-| `src/panel/`      | Het instelpaneel: kleurgroepen, typografie (`TypographyPanel`, `ScaleChart`), ruimte (`SpacePanel`), `NumberField`, export en uitleg                                                                                                                                                                                                                                                                                                     |
-| `src/preview/`    | Het voorbeeld: de toolbar, de iframe (`PreviewFrame`) en de vijf scènes                                                                                                                                                                                                                                                                                                                                                                  |
+| `src/panel/`      | Het instelpaneel: kleurgroepen, typografie (`TypographyPanel`, `ScaleChart`), ruimte (`SpacePanel`), vorm (`ShapePanel`), schaduw (`ShadowPanel`), focus, beweging en klikdoel (`InteractionPanel`), `NumberField`, export en uitleg                                                                                                                                                                                                     |
+| `src/preview/`    | Het voorbeeld: de toolbar, de iframe (`PreviewFrame`), de vijf scènes, de strook op componenten (`ComponentStrip`) en `usePreviewDocument` (tokens, overrides en fonts van een frame)                                                                                                                                                                                                                                                    |
 | `src/candidates/` | Kandidaat-componenten (SegmentedControl, Tabs, ColorInput, ColorSwatch, RangeInput): definitieve `dsn-`-namen, beide lagen, nog geen systeemcomponent. Zie [het overzicht](src/candidates/README.md)                                                                                                                                                                                                                                     |
 | `src/model/`      | `start.ts`: het thema Start uit `design-tokens`, met de project types per dichtheid en de typografie en ruimte van `base.json`. `theme.ts`: `resolveTheme(config, mode, density)` en `changedTokens` (alle semantische tokens, of alleen wat afwijkt van Start), `baseSettings`, `withoutStartSettings` en `exportTheme(config)`. `fonts.ts`: welke Fontsource-bestanden het voorbeeld laadt en de export noemt. `storage.ts`: de sessie |
 
@@ -86,7 +95,7 @@ De configurator zelf wisselt nooit van thema of mode, dus hij laadt gewoon de vo
 
 ### Tests
 
-`src/model/theme.test.ts` controleert dat `resolveTheme` met de Start-config dezelfde waarden geeft als `dist/css/start-*-{default,information-dense}.css`, en dat de export dan byte voor byte gelijk is aan de bestanden van Start. `export-build.test.ts` bouwt de export met de Style Dictionary-config van `design-tokens`, ook met eigen fonts, schaal, viewport en ruimte, en controleert dat het voorbeeld precies de `clamp()` toont die de build schrijft, in beide dichtheden. `App.test.tsx` controleert de layout, de landmarks, dat een wijziging alleen het voorbeeld raakt, en de tabs Typografie en Ruimte. Elke kandidaat heeft eigen tests.
+`src/model/theme.test.ts` controleert dat `resolveTheme` met de Start-config dezelfde waarden geeft als `dist/css/start-*-{default,information-dense}.css`, en dat de export dan byte voor byte gelijk is aan de bestanden van Start. `export-build.test.ts` bouwt de export met de Style Dictionary-config van `design-tokens`, ook met eigen fonts, schaal, viewport en ruimte, en controleert dat het voorbeeld precies de `clamp()` toont die de build schrijft, in beide dichtheden. `App.test.tsx` controleert de layout, de landmarks, dat een wijziging alleen het voorbeeld raakt, en de tabs Typografie, Ruimte, Vorm, Schaduw en Interactie. Elke kandidaat heeft eigen tests.
 
 ## Build
 

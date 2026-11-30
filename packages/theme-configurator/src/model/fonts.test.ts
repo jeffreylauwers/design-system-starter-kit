@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { baseSettings, defaultConfig } from './theme';
+import { themeSettings, defaultConfig } from './theme';
 import { fontInstructions, fontLinks, usedFonts } from './fonts';
 
 function typography() {
-  return structuredClone(baseSettings(defaultConfig()).typography);
+  return structuredClone(themeSettings(defaultConfig()).typography);
 }
 
 describe('fonts', () => {

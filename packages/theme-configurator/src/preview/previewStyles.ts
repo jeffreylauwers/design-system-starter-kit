@@ -35,6 +35,7 @@ const TOKEN_LOADERS: Record<
 };
 
 const loaded = new Map<string, Promise<string>>();
+const ready = new Map<string, string>();
 
 /** Start's token CSS for a mode and density; loaded once, then cached. */
 export function loadTokenCss(
@@ -44,17 +45,51 @@ export function loadTokenCss(
   const key = `${mode}-${density}`;
   let css = loaded.get(key);
   if (!css) {
-    css = TOKEN_LOADERS[mode][density]().then((module) => module.default);
+    css = TOKEN_LOADERS[mode][density]().then((module) => {
+      ready.set(key, module.default);
+      return module.default;
+    });
     loaded.set(key, css);
   }
   return css;
 }
 
+/**
+ * The token CSS when it has loaded before: a frame that mounts again (the
+ * component strip on another tab) then renders with it right away, without
+ * a flash of unstyled components.
+ */
+export function loadedTokenCss(
+  mode: ColorMode,
+  density: Density
+): string | undefined {
+  return ready.get(`${mode}-${density}`);
+}
+
+/**
+ * Start's CSS ends with this block. An override of a duration on `:root`
+ * comes later and would win over it, so it is repeated after the overrides:
+ * with reduced motion, every duration stays 0ms.
+ */
+const REDUCED_MOTION_CSS = `@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dsn-transition-duration-instant: 0ms;
+    --dsn-transition-duration-fast: 0ms;
+    --dsn-transition-duration-normal: 0ms;
+    --dsn-transition-duration-slow: 0ms;
+    --dsn-transition-duration-slower: 0ms;
+  }
+}
+`;
+
 /** The overrides as CSS: one `:root` rule after Start's tokens. */
 export function overridesCss(tokens: ResolvedToken[]): string {
   if (tokens.length === 0) return '';
   const lines = tokens.map((token) => `  ${token.name}: ${token.value};`);
-  return `:root {\n${lines.join('\n')}\n}\n`;
+  const durations = tokens.some((token) =>
+    token.name.startsWith('--dsn-transition-duration-')
+  );
+  return `:root {\n${lines.join('\n')}\n}\n${durations ? REDUCED_MOTION_CSS : ''}`;
 }
 
 /** Style sheets the preview document links: the reset and the components. */

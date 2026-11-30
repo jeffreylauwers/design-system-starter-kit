@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { TOKEN_STEPS } from '@dsn-starter-kit/theme-engine';
 import {
-  baseSettings,
+  themeSettings,
   changedTokens,
   defaultConfig,
   exportTheme,
   groupNameProblem,
   groupViews,
   resolveTheme,
+  sanitizeSettings,
   withoutStartSettings,
 } from './theme';
 import type { Density, ThemeConfig } from './theme';
@@ -25,7 +26,7 @@ const COMBINATIONS = MODES.flatMap((mode) =>
 /** Start with other fonts: Inter for text, Lora for headings. */
 function withFonts(): ThemeConfig {
   const config = defaultConfig();
-  const typography = structuredClone(baseSettings(config).typography);
+  const typography = structuredClone(themeSettings(config).typography);
   typography.fonts.body = { font: 'inter', weight: 400, boldWeight: 600 };
   typography.fonts.heading = { font: 'lora', weight: 700 };
   return { ...config, typography };
@@ -86,7 +87,7 @@ describe('exportTheme', () => {
   it('vult base.json van Start in met typografie, viewport en ruimte', () => {
     const config = withFonts();
     config.viewport = { min: 320, max: 1280 };
-    config.space = { ...baseSettings(config).space, base: 6 };
+    config.space = { ...themeSettings(config).space, base: 6 };
     const files = exportTheme(config);
     const base = JSON.parse(files['base.json']) as {
       dsn: {
@@ -196,7 +197,7 @@ describe('resolveTheme', () => {
 
   it('rekent een andere schaal per dichtheid: fluid in default, vast in information-dense', () => {
     const config = defaultConfig();
-    const typography = structuredClone(baseSettings(config).typography);
+    const typography = structuredClone(themeSettings(config).typography);
     typography.scale = {
       type: 'modular',
       min: { base: 16, ratio: 1.2 },
@@ -222,9 +223,70 @@ describe('resolveTheme', () => {
   });
 });
 
+describe('vorm, schaduw, focus en beweging in de export', () => {
+  it('schrijft de schaduw- en focuskleuren in de kleurbestanden, de rest in base.json', () => {
+    const config: ThemeConfig = {
+      ...defaultConfig(),
+      shadow: { intensity: 0, distance: 1, blur: 1 },
+      focus: {
+        ...themeSettings(defaultConfig()).focus,
+        outline: { light: '#1d1d1b', dark: '#ffffff' },
+      },
+      pointerTarget: 52,
+    };
+    const files = exportTheme(config);
+    const light = JSON.parse(files['colors-light.json']);
+    const dark = JSON.parse(files['colors-dark.json']);
+    // Intensiteit 0: geen schaduw, zoals Wireframe.
+    expect(light.dsn.color.shadow.direct.$value).toBe('transparent');
+    expect(dark.dsn.color.shadow.highlight.$value).toBe('transparent');
+    expect(light.dsn.color.shadow.scroll.$value).toBe('rgba(0, 0, 0, 0.15)');
+    expect(light.dsn.focus['outline-color'].$value).toBe('#1d1d1b');
+    expect(dark.dsn.focus['outline-color'].$value).toBe('#ffffff');
+    const base = JSON.parse(files['base.json']);
+    expect(base.dsn['pointer-target']['min-block-size'].$value).toBe('3.25rem');
+    // Wat niet is ingesteld blijft van Start.
+    expect(base.dsn.border).toEqual(
+      JSON.parse(exportTheme(defaultConfig())['base.json']).dsn.border
+    );
+  });
+});
+
+describe('sanitizeSettings', () => {
+  it('haalt een schaduwtint weg waarvan de groep niet meer bestaat', () => {
+    const config: ThemeConfig = {
+      ...withGroups({}),
+      shadow: { intensity: 1, distance: 1, blur: 2, tint: 'brand' },
+    };
+    const { config: next, dropped } = sanitizeSettings(config);
+    expect(next.shadow).toEqual({ intensity: 1, distance: 1, blur: 2 });
+    expect(dropped[0]).toMatch(/schaduwtint/);
+  });
+
+  it('haalt focuskleuren weg die hun contrast verliezen', () => {
+    const focus = {
+      ...themeSettings(defaultConfig()).focus,
+      outline: { light: '#8a8a8a', dark: '#f4f4f4' },
+    };
+    // Op de pagina van Start haalt #8a8a8a 3,36:1.
+    expect(sanitizeSettings({ ...defaultConfig(), focus }).dropped).toEqual([]);
+    // Met een neutrale pagina die donkerder is nog maar 2,49:1.
+    const darker = withGroups({
+      neutral: {
+        base: '#595959',
+        linkedLightness: false,
+        curves: { lightness: -0.1 },
+      },
+    });
+    const { config: next, dropped } = sanitizeSettings({ ...darker, focus });
+    expect(next.focus).toBeUndefined();
+    expect(dropped[0]).toMatch(/focuskleuren \(outline op de pagina, light/);
+  });
+});
+
 describe('withoutStartSettings', () => {
   it('laat typografie, viewport en ruimte weg als ze gelijk zijn aan Start', () => {
-    const settings = baseSettings(defaultConfig());
+    const settings = themeSettings(defaultConfig());
     const config = { ...defaultConfig(), ...structuredClone(settings) };
     expect(withoutStartSettings(config)).toEqual(defaultConfig());
   });
@@ -233,7 +295,7 @@ describe('withoutStartSettings', () => {
     const config = {
       ...defaultConfig(),
       viewport: { min: 320, max: 1440 },
-      space: structuredClone(baseSettings(defaultConfig()).space),
+      space: structuredClone(themeSettings(defaultConfig()).space),
     };
     expect(withoutStartSettings(config)).toEqual({
       ...defaultConfig(),
