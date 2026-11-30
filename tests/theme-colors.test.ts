@@ -3,10 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   applyBaseSettings,
+  applyColorSettings,
   applyColorTokens,
   generateColorTokens,
   oklchToHex,
   parseToOklch,
+  shadowTintColor,
   TOKEN_STEPS,
 } from '../packages/theme-engine/src/index.ts';
 import type { ThemeConfig } from '../packages/theme-engine/src/index.ts';
@@ -71,12 +73,12 @@ it('er is minstens één thema met een theme.config.json', () => {
 describe.each(THEMES)('thema %s', (theme) => {
   const config = readJson<ThemeConfig>(theme, 'theme.config.json');
 
-  it('base.json klopt met de typografie, het viewport en de ruimte uit de config', () => {
+  it('base.json klopt met de instellingen buiten de kleurgroepen uit de config', () => {
     const base = readJson<object>(theme, 'base.json');
-    const { typography, viewport, space } = config;
-    expect(applyBaseSettings(base, { typography, viewport, space })).toEqual(
-      base
+    const settings = Object.fromEntries(
+      Object.entries(config).filter(([key]) => key !== 'colors')
     );
+    expect(applyBaseSettings(base, settings)).toEqual(base);
   });
 
   describe.each(MODES)('%s', (mode) => {
@@ -85,6 +87,18 @@ describe.each(THEMES)('thema %s', (theme) => {
     it('colors-*.json is wat de config oplevert', () => {
       const values = generateColorTokens(config, mode);
       expect(applyColorTokens(json, values)).toEqual(json);
+    });
+
+    it('de schaduw- en focuskleuren kloppen met de config', () => {
+      const { shadow, focus } = config;
+      expect(
+        applyColorSettings(
+          json,
+          mode,
+          { shadow, focus },
+          shadowTintColor(config)
+        )
+      ).toEqual(json);
     });
 
     const groups = Object.keys(config.colors.groups);

@@ -7,8 +7,12 @@ import StyleDictionary from 'style-dictionary';
 import { readFluidViewport } from '@dsn-starter-kit/theme-engine';
 // @ts-expect-error - build-script zonder type-declaraties
 import { createFullConfig } from '../../../design-tokens/src/config/config.js';
+// @ts-expect-error - build-script zonder type-declaraties
+import { parseBoxShadow } from '../../../design-tokens/src/config/shadow.js';
+// @ts-expect-error - build-script zonder type-declaraties
+import { parseColor } from '../../../design-tokens/src/config/color.js';
 import {
-  baseSettings,
+  themeSettings,
   defaultConfig,
   exportTheme,
   resolveTheme,
@@ -126,7 +130,7 @@ describe('export van de theme configurator', () => {
     'bouwt eigen fonts, schaal, viewport en ruimte tot precies wat het voorbeeld toont (%s)',
     async (density) => {
       const config = defaultConfig();
-      const settings = structuredClone(baseSettings(config));
+      const settings = structuredClone(themeSettings(config));
       settings.typography.fonts.body = {
         font: 'source-sans-3',
         weight: 400,
@@ -155,4 +159,78 @@ describe('export van de theme configurator', () => {
       }
     }
   );
+
+  it.each(['default', 'information-dense'] as Density[])(
+    'bouwt vorm, schaduw met tint, focus, beweging en klikdoel tot wat het voorbeeld toont (%s)',
+    async (density) => {
+      const config: ThemeConfig = {
+        ...defaultConfig(),
+        shape: {
+          radius: { sm: 2, md: 4, lg: 8 },
+          formControlRadius: 'md',
+          borderWidth: { thin: 2, medium: 3, thick: 6 },
+        },
+        shadow: { intensity: 1.5, distance: 1.5, blur: 2, tint: 'accent-1' },
+        focus: {
+          ...themeSettings(defaultConfig()).focus,
+          background: '#ffbf47',
+          style: 'solid',
+          width: 3,
+          offset: 2,
+        },
+        motion: {
+          durations: { fast: 80, normal: 160, slow: 300, slower: 450 },
+          easings: {
+            ...themeSettings(defaultConfig()).motion.easings,
+            enter: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          },
+        },
+        pointerTarget: 56,
+      };
+      const css = await buildExport(config, density);
+      for (const mode of MODES) {
+        const built = rootTokens(css[mode]);
+        for (const token of resolveTheme(config, mode, density)) {
+          expect(built.get(token.name), token.name).toBe(token.value);
+        }
+        expect(built.get('--dsn-form-control-border-radius')).toBe(
+          'var(--dsn-border-radius-md)'
+        );
+        expect(built.get('--dsn-pointer-target-min-block-size')).toBe('3.5rem');
+      }
+    }
+  );
+
+  it('houdt elke schaduw leesbaar voor shadow.js en de Figma-build', () => {
+    const config: ThemeConfig = {
+      ...defaultConfig(),
+      shadow: { intensity: 2, distance: 0.5, blur: 3, tint: 'positive' },
+    };
+    const files = exportTheme(config);
+    const base = JSON.parse(files['base.json']) as {
+      dsn: { 'box-shadow': Record<string, { $value: string }> };
+    };
+    for (const size of ['sm', 'md', 'lg']) {
+      const layers = parseBoxShadow(base.dsn['box-shadow'][size].$value) as {
+        color: string;
+      }[];
+      expect(layers.map((layer) => layer.color)).toEqual([
+        '{dsn.color.shadow.direct}',
+        '{dsn.color.shadow.ambient}',
+        '{dsn.color.shadow.highlight}',
+      ]);
+    }
+    for (const mode of MODES) {
+      const colors = JSON.parse(files[`colors-${mode}.json`]) as {
+        dsn: { color: { shadow: Record<string, { $value: string }> } };
+      };
+      for (const layer of ['direct', 'ambient', 'highlight']) {
+        // De Figma-build rekent color-mix() om naar een kleur-variable.
+        expect(
+          parseColor(colors.dsn.color.shadow[layer].$value),
+          `${mode} ${layer}`
+        ).not.toBeNull();
+      }
+    }
+  });
 });

@@ -50,11 +50,30 @@ export function loadTokenCss(
   return css;
 }
 
+/**
+ * Start's CSS ends with this block. An override of a duration on `:root`
+ * comes later and would win over it, so it is repeated after the overrides:
+ * with reduced motion, every duration stays 0ms.
+ */
+const REDUCED_MOTION_CSS = `@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dsn-transition-duration-instant: 0ms;
+    --dsn-transition-duration-fast: 0ms;
+    --dsn-transition-duration-normal: 0ms;
+    --dsn-transition-duration-slow: 0ms;
+    --dsn-transition-duration-slower: 0ms;
+  }
+}
+`;
+
 /** The overrides as CSS: one `:root` rule after Start's tokens. */
 export function overridesCss(tokens: ResolvedToken[]): string {
   if (tokens.length === 0) return '';
   const lines = tokens.map((token) => `  ${token.name}: ${token.value};`);
-  return `:root {\n${lines.join('\n')}\n}\n`;
+  const durations = tokens.some((token) =>
+    token.name.startsWith('--dsn-transition-duration-')
+  );
+  return `:root {\n${lines.join('\n')}\n}\n${durations ? REDUCED_MOTION_CSS : ''}`;
 }
 
 /** Style sheets the preview document links: the reset and the components. */

@@ -1,5 +1,6 @@
 import {
   applyBaseSettings,
+  applyColorSettings,
   applyColorTokens,
   buildColorGroup,
   checkLock,
@@ -8,15 +9,18 @@ import {
   mergeTokenTrees,
   paletteOptions,
   parseToOklch,
+  checkFocus,
+  focusSurfaces,
   readFluidViewport,
+  shadowTintColor,
   TOKEN_STEPS,
 } from '@dsn-starter-kit/theme-engine';
 import type {
-  BaseSettings,
   ColorGroup,
   ColorMode,
   ResolvedToken,
   ThemeConfig,
+  ThemeSettings,
   TokenTree,
 } from '@dsn-starter-kit/theme-engine';
 import { START, START_GROUP_NAMES } from './start';
@@ -91,30 +95,54 @@ function colorTemplate(config: ThemeConfig, mode: ColorMode): TokenTree {
   return template as unknown as TokenTree;
 }
 
-/** The color JSON of one mode: Start's file with the configured groups. */
+/**
+ * The color JSON of one mode: Start's file with the configured groups, and
+ * the shadow and focus colors when the config sets them.
+ */
 export function colorTokens(config: ThemeConfig, mode: ColorMode): TokenTree {
-  return applyColorTokens(
+  const groups = applyColorTokens(
     colorTemplate(config, mode),
     generateColorTokens(config, mode)
   );
+  const { shadow, focus } = config;
+  return shadow || focus
+    ? applyColorSettings(
+        groups,
+        mode,
+        { shadow, focus },
+        shadowTintColor(config)
+      )
+    : groups;
 }
 
+/** The settings outside the color groups, in the order of ThemeConfig. */
+const SETTING_KEYS = [
+  'typography',
+  'viewport',
+  'space',
+  'shape',
+  'shadow',
+  'focus',
+  'motion',
+  'pointerTarget',
+] as const satisfies readonly (keyof ThemeSettings)[];
+
 /**
- * Typography, viewport and space as the theme has them: what the config
- * sets, and Start's values for what it leaves out.
+ * Every setting outside the color groups as the theme has it: what the
+ * config sets, and Start's values for what it leaves out.
  */
-export function baseSettings(config: ThemeConfig): BaseSettings {
-  return {
-    typography: config.typography ?? START.settings.typography,
-    viewport: config.viewport ?? START.settings.viewport,
-    space: config.space ?? START.settings.space,
-  };
+export function themeSettings(config: ThemeConfig): ThemeSettings {
+  return Object.fromEntries(
+    SETTING_KEYS.map((key) => [key, config[key] ?? START.settings[key]])
+  ) as unknown as ThemeSettings;
 }
 
 /** The base.json of the theme: Start's file with what the config sets. */
 export function baseTokens(config: ThemeConfig): TokenTree {
-  const { typography, viewport, space } = config;
-  return applyBaseSettings(START.base, { typography, viewport, space });
+  return applyBaseSettings(
+    START.base,
+    Object.fromEntries(SETTING_KEYS.map((key) => [key, config[key]]))
+  );
 }
 
 function sameJson(a: unknown, b: unknown): boolean {
@@ -133,19 +161,61 @@ function sameJson(a: unknown, b: unknown): boolean {
   );
 }
 
-const BASE_KEYS = ['typography', 'viewport', 'space'] as const;
-
 /**
  * The config without the parts that are the same as Start. Changing a
  * setting and changing it back leaves no trace, so the export with Start's
  * settings stays Start's theme.config.json.
  */
 export function withoutStartSettings(config: ThemeConfig): ThemeConfig {
-  const same = BASE_KEYS.filter(
+  const same = SETTING_KEYS.filter(
     (key) =>
       config[key] !== undefined && sameJson(config[key], START.settings[key])
   );
   return same.length ? without(config, ...same) : config;
+}
+
+/** The focus pairs that miss their contrast, in words. */
+function failingFocusChecks(config: ThemeConfig): string[] {
+  if (!config.focus) return [];
+  try {
+    return checkFocus(config.focus, focusSurfaces(config))
+      .filter((check) => !check.ok)
+      .map((check) => check.label.toLowerCase());
+  } catch {
+    return ['de neutrale kleurgroep'];
+  }
+}
+
+/**
+ * Removes settings that no longer hold after another change: focus colors
+ * that lose their contrast when the neutral group changes, and a shadow
+ * tint whose group is gone. Like sanitizeLocks, so the config stays valid
+ * and the export never has an error; the caller announces what went.
+ */
+export function sanitizeSettings(config: ThemeConfig): {
+  config: ThemeConfig;
+  dropped: string[];
+} {
+  const dropped: string[] = [];
+  let next = config;
+  const tint = next.shadow?.tint;
+  if (tint && !(tint in next.colors.groups)) {
+    next = { ...next, shadow: without(next.shadow!, 'tint') };
+    dropped.push(`de schaduwtint (${tint} bestaat niet meer)`);
+  }
+  if (next.focus) {
+    const failing = failingFocusChecks(next);
+    if (failing.length) {
+      next = without(next, 'focus');
+      dropped.push(
+        `de focuskleuren (${failing.join(', ')} haalt het contrast niet meer)`
+      );
+    }
+  }
+  return {
+    config: dropped.length ? withoutStartSettings(next) : config,
+    dropped,
+  };
 }
 
 /**

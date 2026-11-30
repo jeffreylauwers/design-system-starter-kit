@@ -1,4 +1,4 @@
-import { readBaseSettings } from '@dsn-starter-kit/theme-engine';
+import { readThemeSettings } from '@dsn-starter-kit/theme-engine';
 import type {
   ColorMode,
   ThemeConfig,
@@ -47,8 +47,11 @@ export const START = {
     default: projectType('default'),
     'information-dense': projectType('information-dense'),
   } satisfies Record<Density, TokenTree[]>,
-  /** Typography, viewport and space as base.json has them. */
-  settings: readBaseSettings(baseJson),
+  /** Every setting outside the color groups, as Start's files have them. */
+  settings: readThemeSettings(baseJson, {
+    light: colorsLightJson,
+    dark: colorsDarkJson,
+  }),
 };
 
 /** The color groups that exist in Start's token structure. */

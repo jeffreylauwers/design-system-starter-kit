@@ -9,7 +9,7 @@ import {
 import type { ColorMode } from '@dsn-starter-kit/theme-engine';
 import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
 import { fontLinks } from '../model/fonts';
-import { baseSettings, changedTokens } from '../model/theme';
+import { themeSettings, changedTokens } from '../model/theme';
 import type { ThemeConfig } from '../model/theme';
 import { PreviewFrame } from './PreviewFrame';
 import { PREVIEW_LINKS, loadTokenCss, previewStyles } from './previewStyles';
@@ -120,7 +120,7 @@ export function Preview({ config, mode, onModeChange }: PreviewProps) {
   );
   // Fonts that core does not load, from Fontsource.
   const links = useMemo(
-    () => [...PREVIEW_LINKS, ...fontLinks(baseSettings(config).typography)],
+    () => [...PREVIEW_LINKS, ...fontLinks(themeSettings(config).typography)],
     [config]
   );
 

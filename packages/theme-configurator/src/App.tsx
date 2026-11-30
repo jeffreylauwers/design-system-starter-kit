@@ -17,7 +17,7 @@ import { Tabs } from './candidates/Tabs/Tabs';
 import { exportGeneric, downloadJson } from './engine/export';
 import { fontInstructions } from './model/fonts';
 import {
-  baseSettings,
+  themeSettings,
   defaultConfig,
   exportTheme,
   groupNameProblem,
@@ -208,7 +208,7 @@ export function App() {
   }
 
   const files = () => exportTheme(config);
-  const settings = baseSettings(config);
+  const settings = themeSettings(config);
 
   return (
     <div className="tc-app" data-view={view}>
