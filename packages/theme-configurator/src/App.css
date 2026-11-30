@@ -438,3 +438,9 @@ code {
     transition: none;
   }
 }
+
+/* Een file input is zo breed als zijn knop plus de tekst ernaast, zonder
+   grens; in het smalle paneel liep hij er 10px uit. */
+.tc-file-input {
+  max-inline-size: 100%;
+}

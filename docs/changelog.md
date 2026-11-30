@@ -10,6 +10,19 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### theme-configurator: export als zip of CSS, delen en inlezen
+
+De configurator exporteert een thema dat direct in de starter kit past, of één CSS-bestand voor een project dat de packages van npm gebruikt (#528, onderdeel van #520).
+
+- **Zip:** `theme.config.json`, `base.json`, `colors-light.json` en `colors-dark.json` in een map, met een README met de stappen (uitpakken, `pnpm build`) en zo nodig de Fontsource-fonts. Standaard vervangt het thema Start (map `start/`); "komt naast Start" geeft een map met de naam van het thema, die de build vanzelf vindt (#523). Met de standaardinstellingen is "vervangt Start" byte voor byte gelijk aan de bestanden in de repo.
+- **Naam:** een veld voor de weergavenaam (`name` in `theme.config.json`). Daaruit volgt de map- en klassenaam (`Gemeente Utrecht` wordt `gemeente-utrecht`), gecontroleerd als mapnaam: geldig, geen bestaand thema, en hooguit 22 tekens voor de Figma-modes. Bij "komt naast Start" staat erbij hoeveel thema's in Figma passen (DR-2026-14).
+- **CSS voor npm:** light en dark onder `dsn-theme-{naam}` en `dsn-mode-dark`, met precies de regels die de build in `css/scoped/{naam}-light.css` en `-dark.css` zou schrijven als het thema een map naast Start en Wireframe was: alle tokens die per thema verschillen plus wat ernaar verwijst, componenttokens inbegrepen, en een regel per dichtheid bij een eigen schaal. Plus de light-kleuren in een Hero met een afbeelding en, bij eigen duren, een `prefers-reduced-motion`-blok. De kop noemt de versie van `design-tokens` en de link naar de configurator. Met de standaardinstellingen zijn de tokens en waarden gelijk aan `start-light.css`, `start-dark.css` en `start-light-hero-image.css`.
+- **Delen:** de config staat gecomprimeerd in de link (`#thema=…`, een paar honderd tekens) en gaat bij het openen voor de bewaarde sessie. Start zelf heeft geen hash. Een onbruikbare link meldt dat en laat het thema staan.
+- **Inlezen:** een `theme.config.json` uit de zip of uit een themamap opent weer in de configurator; een bestand met fouten of zonder de kleurgroepen van Start meldt wat er mis is.
+- **Weg:** de downloads per bestand en de Generieke JSON. De DTCG-, Tokens Studio- en Generic-functies uit de oude kleurgenerator zijn verwijderd.
+- **theme-engine:** het scoped-algoritme staat nu in `scoped.ts` (`scopedFiles`, `readDeclarations`, `themeModeSelector`, `densitySelectors`); de token-build gebruikt het via `scoped.js`, met byte voor byte dezelfde output. `flattenTokens` doet de CSS-transforms van de build ook voor tijdwaarden (`1500ms` wordt `1.5s`) en hex-kleuren (kleine letters, zes cijfers), en geeft het `$type` mee. Met componenttokens erbij is elk thema in de repo zo token voor token gelijk aan `dist/css`.
+- **Nieuwe dependency:** `fflate` in de configurator, voor de zip en de compressie van de link.
+
 ### design-tokens: thema's automatisch vinden
 
 Een thema toevoegen is een map neerzetten in `packages/design-tokens/src/tokens/themes/` (#523, onderdeel van #520). Een thema stond op zeven plekken geregistreerd, plus een achtste die niet in het issue stond: `hero.css` importeerde het hero-bestand van elk thema apart.

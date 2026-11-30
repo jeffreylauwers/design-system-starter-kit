@@ -68,7 +68,7 @@ De build vergelijkt de volledige configs. Wat op een as verschilt, en elke token
 
 ## Beslissing
 
-**Elk scoped bestand herhaalt de tokens die op zijn as verschillen en alle tokens die daarvan afhangen, met de declaratie uit de volledige config.** De logica staat in `packages/design-tokens/src/config/scoped.js` en draait na de volledige configs.
+**Elk scoped bestand herhaalt de tokens die op zijn as verschillen en alle tokens die daarvan afhangen, met de declaratie uit de volledige config.** De logica staat in `packages/theme-engine/src/scoped.ts` (tot #528 in `packages/design-tokens/src/config/scoped.js`, dat de declaraties nu inleest en de bestanden schrijft) en draait na de volledige configs. De CSS-export van de theme configurator gebruikt dezelfde regels.
 
 Vijf regels die hieruit volgen:
 

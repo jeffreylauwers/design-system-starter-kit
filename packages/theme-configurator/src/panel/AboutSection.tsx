@@ -70,10 +70,10 @@ export function AboutSection() {
               Activeer een kleur om de waarde te kopiëren, als HEX of OKLCH.
             </li>
             <li>
-              Exporteer <code>theme.config.json</code>, zet hem in{' '}
-              <code>packages/design-tokens/src/tokens/themes/start/</code> en
-              draai <code>pnpm build:tokens</code>. De build schrijft de kleuren
-              zelf.
+              Exporteer een zip voor de starter kit (het thema vervangt Start of
+              komt ernaast) en draai <code>pnpm build</code>, of een CSS-bestand
+              voor een project dat de packages van npm gebruikt. De link in de
+              adresbalk bevat het thema, dus je kunt hem delen.
             </li>
           </OrderedList>
         </Details>

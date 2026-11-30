@@ -21,9 +21,12 @@ export interface ResolvedToken {
   name: string;
   /** The value in CSS: a reference becomes `var()`, fluid() a clamp(). */
   value: string;
+  /** The `$type` of the token, when it has one. */
+  type?: string;
 }
 
 const REFERENCE = /\{([^}]+)\}/g;
+const HAS_REFERENCE = /\{[^}]+\}/;
 
 function isLeaf(node: unknown): node is TokenLeaf {
   return typeof node === 'object' && node !== null && '$value' in node;
@@ -67,6 +70,47 @@ function collectTokens(tree: TokenTree): Map<string, TokenLeaf> {
   return tokens;
 }
 
+/**
+ * A duration in seconds, the way Style Dictionary's `time/seconds` transform
+ * writes it: `1500ms` becomes `1.5s`, with no more decimals than needed.
+ */
+function durationInSeconds(value: string): string | null {
+  const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(value.trim());
+  if (!match) return null;
+  const parsed = Number(match[1]);
+  const seconds = Number(
+    (match[2] === 's' ? parsed : parsed / 1000).toPrecision(15)
+  );
+  const [coefficient, exponent] = `${seconds}`.split('e-');
+  const decimals =
+    (coefficient.split('.')[1] ?? '').length + Number(exponent ?? 0);
+  return `${seconds.toFixed(decimals)}s`;
+}
+
+/**
+ * A literal value as the CSS transforms of the build write it: a duration in
+ * seconds, a hex color in lowercase with six digits, `transparent` as
+ * rgba(). Everything else, such as oklch() and color-mix(), stays as it is.
+ */
+function cssLiteral(raw: string, type: string | undefined): string {
+  if (type === 'duration' || type === 'time') {
+    return durationInSeconds(raw) ?? raw;
+  }
+  if (type === 'color') {
+    // Style Dictionary's color/css transform writes this as rgba().
+    if (raw === 'transparent') return 'rgba(0, 0, 0, 0)';
+    const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw);
+    if (hex) {
+      const digits =
+        hex[1].length === 3
+          ? [...hex[1]].map((digit) => digit + digit).join('')
+          : hex[1];
+      return `#${digits.toLowerCase()}`;
+    }
+  }
+  return raw;
+}
+
 export function cssName(path: string): string {
   return `--${path.replace(/\./g, '-')}`;
 }
@@ -101,17 +145,21 @@ export function flattenTokens(
     let value: string;
     if (isFluidValue(raw)) {
       value = resolveFluid(resolveValue(path), viewport);
-    } else if (token.$type === 'color' && raw === 'transparent') {
-      // Style Dictionary's color/css transform writes this as rgba().
-      value = 'rgba(0, 0, 0, 0)';
-    } else {
+    } else if (HAS_REFERENCE.test(raw)) {
       value = raw.replace(REFERENCE, (_, ref: string) => {
         if (!tokens.has(ref))
           throw new Error(`${path}: onbekende verwijzing {${ref}}`);
         return `var(${cssName(ref)})`;
       });
+    } else {
+      value = cssLiteral(raw, token.$type);
     }
-    result.push({ path, name: cssName(path), value });
+    result.push({
+      path,
+      name: cssName(path),
+      value,
+      ...(token.$type ? { type: token.$type } : {}),
+    });
   }
   return result;
 }

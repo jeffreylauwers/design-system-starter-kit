@@ -1,6 +1,5 @@
-import { validateThemeConfig } from '@dsn-starter-kit/theme-engine';
 import type { ColorMode, ThemeConfig } from '@dsn-starter-kit/theme-engine';
-import { START_GROUP_NAMES } from './start';
+import { isUsableConfig } from './config';
 
 /**
  * The last session, kept in localStorage so a reload continues where you
@@ -35,12 +34,7 @@ function isSession(value: unknown): value is Session {
     (session.mode === 'light' || session.mode === 'dark') &&
     (session.format === 'oklch' || session.format === 'hex') &&
     typeof session.showInverse === 'boolean' &&
-    validateThemeConfig(session.config).length === 0 &&
-    // Start's groups cannot be removed in the configurator; a session
-    // without one of them is not ours.
-    START_GROUP_NAMES.every(
-      (name) => name in (session.config as ThemeConfig).colors.groups
-    )
+    isUsableConfig(session.config)
   );
 }
 

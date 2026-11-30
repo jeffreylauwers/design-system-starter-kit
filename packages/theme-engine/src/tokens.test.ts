@@ -36,8 +36,14 @@ describe('flattenTokens', () => {
         base: { $value: 'oklch(0.5 0.1 250)', $type: 'color' },
         alias: { $value: '{dsn.color.base}', $type: 'color' },
         none: { $value: 'transparent', $type: 'color' },
+        hex: { $value: '#FFF', $type: 'color' },
       },
       shadow: { $value: '0 1px 2px {dsn.color.base}' },
+      duration: {
+        pulse: { $value: '1500ms', $type: 'duration' },
+        // Zonder $type blijft een duur zoals hij is, net als in de build.
+        fast: { $value: '100ms' },
+      },
     },
   };
 
@@ -58,21 +64,41 @@ describe('flattenTokens', () => {
         path: 'dsn.color.base',
         name: '--dsn-color-base',
         value: 'oklch(0.5 0.1 250)',
+        type: 'color',
       },
       {
         path: 'dsn.color.alias',
         name: '--dsn-color-alias',
         value: 'var(--dsn-color-base)',
+        type: 'color',
       },
       {
         path: 'dsn.color.none',
         name: '--dsn-color-none',
         value: 'rgba(0, 0, 0, 0)',
+        type: 'color',
+      },
+      {
+        path: 'dsn.color.hex',
+        name: '--dsn-color-hex',
+        value: '#ffffff',
+        type: 'color',
       },
       {
         path: 'dsn.shadow',
         name: '--dsn-shadow',
         value: '0 1px 2px var(--dsn-color-base)',
+      },
+      {
+        path: 'dsn.duration.pulse',
+        name: '--dsn-duration-pulse',
+        value: '1.5s',
+        type: 'duration',
+      },
+      {
+        path: 'dsn.duration.fast',
+        name: '--dsn-duration-fast',
+        value: '100ms',
       },
     ]);
   });

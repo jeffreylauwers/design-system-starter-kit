@@ -23,6 +23,7 @@
     "@dsn-starter-kit/core": "workspace:*",
     "@dsn-starter-kit/design-tokens": "workspace:*",
     "@dsn-starter-kit/theme-engine": "workspace:*",
+    "fflate": "^0.8.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

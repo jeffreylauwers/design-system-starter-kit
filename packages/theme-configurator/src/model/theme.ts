@@ -166,6 +166,11 @@ function sameJson(a: unknown, b: unknown): boolean {
  * setting and changing it back leaves no trace, so the export with Start's
  * settings stays Start's theme.config.json.
  */
+/** Whether the config is Start's own, setting for setting. */
+export function isStartConfig(config: ThemeConfig): boolean {
+  return sameJson(config, START.config);
+}
+
 export function withoutStartSettings(config: ThemeConfig): ThemeConfig {
   const same = SETTING_KEYS.filter(
     (key) =>
