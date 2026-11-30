@@ -172,11 +172,36 @@ git push && git push --tags
 
 ### Publishing to npm
 
-Packages are published automatically via GitHub Actions when a version tag is pushed. The workflow (`.github/workflows/publish.yml`) builds all packages and runs `pnpm publish -r`.
+Packages are published automatically via GitHub Actions when a version tag is pushed. The workflow (`.github/workflows/publish.yml`) builds all packages and runs `pnpm publish -r --provenance`. Versions that are already on npm are skipped, so a failed run can simply be re-run.
 
-**Required secret:** `NPM_TOKEN` must be set in GitHub → Settings → Secrets and variables → Actions. Use a Granular Access Token from npmjs.com with "Read and write" on "All packages" and "Bypass 2FA" enabled.
+You can also trigger a publish manually without a tag via GitHub → Actions → "Publish to npm" → Run workflow, with mode `publish`. It publishes the versions that are in the `package.json` files and bumps nothing.
 
-You can also trigger a publish manually without a tag via GitHub → Actions → "Publish to npm" → Run workflow.
+#### Authentication: Trusted Publishing
+
+There is no npm token. The workflow authenticates with [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC): GitHub issues a short-lived ID token for the run, and npm exchanges it for a publish token if the package trusts this repository and workflow. That trust is configured per package on npmjs.com:
+
+1. Open the package on npmjs.com → Settings → Trusted publishing
+2. Add a GitHub Actions publisher: repository `jeffreylauwers/design-system-starter-kit`, workflow `publish.yml`, no environment
+3. Choose direct publishing. Staged publishing holds every release until someone approves it with 2FA, per package
+
+Do this for all five public packages: `design-tokens`, `core`, `components-html`, `components-web` and `components-react`.
+
+`pnpm publish` packs each package itself, which rewrites `workspace:*` dependencies to real version numbers, and hands the tarball to `npm publish`. npm does the OIDC exchange, which needs npm 11.5.1 or later; Node 24 ships a newer one. Two things follow from this:
+
+- **The workflow file name is part of the trust.** Renaming `publish.yml` stops publishing until every trusted publisher is updated.
+- **`setup-node` has no `registry-url`.** It would write an `.npmrc` with `_authToken=${NODE_AUTH_TOKEN}` and a placeholder token, which can get in the way of the OIDC token. The default registry is npmjs.org anyway.
+
+#### Checking the setup without publishing
+
+`scripts/check-npm-trusted-publishing.mjs` checks the npm version and, for every public package, does the same OIDC exchange npm does when it publishes. It runs before every publish, so a missing trusted publisher stops the release before anything is published. To run it on its own, start the workflow manually with mode `verify-oidc`; it publishes nothing.
+
+The check only works inside the workflow. npm looks at the workflow file that requested the ID token, so a copy of the check in another workflow would fail even when the setup is correct.
+
+A failing package shows up as an error annotation on the run, with the HTTP status npm returned. `401: OIDC token exchange error - unauthorized` means npm found no trusted publisher that matches this repository and workflow.
+
+#### Adding a public package
+
+As far as we know, a trusted publisher can only be added to a package that already exists on npm. The first version of a new public package therefore has to be published once by hand, with your own account and 2FA: `pnpm pack` in the package directory (plain `npm pack` would keep the `workspace:*` dependencies), then `npm publish <tarball> --access public`. After that, add its trusted publisher; the check above fails until you do.
 
 ### Verify against the registry, not against a local build
 
