@@ -10,3 +10,4 @@ export * from './space.ts';
 export * from './base.ts';
 export * from './shape.ts';
 export * from './interaction.ts';
+export * from './scoped.ts';

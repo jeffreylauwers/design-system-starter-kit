@@ -3,9 +3,11 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
+  densitySelectors,
   isFluidValue,
   readFluidViewport as readFluidViewportFromBase,
   resolveFluid,
+  themeModeSelector,
 } from '@dsn-starter-kit/theme-engine';
 import { DEFAULT_THEME, discoverThemes } from './themes.js';
 
@@ -233,20 +235,10 @@ const projectTypeSources = {
   'information-dense': ['src/tokens/project-types/information-dense/*.json'],
 };
 
-// Klassen waarmee thema, mode en density op runtime gekozen worden. De scoped
-// bestanden in dist/css/scoped/ gebruiken ze als selector (zie scoped.js).
-// De eerste waarde van elke as staat al op :root.
-const densitySelectors = {
-  default: ':root, .dsn-density-default',
-  'information-dense': '.dsn-density-dense',
-};
-
-// Dark geldt ook voor een thema-container binnen een dsn-mode-dark ouder.
-function themeModeSelector(theme, mode) {
-  return mode === 'light'
-    ? `.dsn-theme-${theme}`
-    : `.dsn-theme-${theme}.dsn-mode-${mode}, .dsn-mode-${mode} .dsn-theme-${theme}`;
-}
+// Klassen waarmee thema, mode en density op runtime gekozen worden
+// (densitySelectors, themeModeSelector): de scoped bestanden in
+// dist/css/scoped/ gebruiken ze als selector. Ze staan in de theme-engine,
+// zodat de CSS-export van de theme configurator dezelfde gebruikt.
 
 // =============================================================================
 // CONFIGURATION GENERATORS
