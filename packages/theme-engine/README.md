@@ -72,6 +72,7 @@ To add a font: check its license and weights on Fontsource (`https://api.fontsou
 
 ```json
 {
+  "name": "Start",
   "colors": {
     "intensity": 1,
     "groups": {
@@ -83,13 +84,14 @@ To add a font: check its license and weights on Fontsource (`https://api.fontsou
 }
 ```
 
+- `name` (optional): the display name, for instance in the Storybook theme toolbar. The token build writes it to `dist/json/themes.json`; without it the build takes the folder name
 - `base`: any CSS color. The group and its inverse group are generated from it
 - `alias`: the group refers to another group, token for token, including the inverse group. The target must have its own `base`
 - `intensity`: scales the chroma of every group; 1 is the default curve
 - `lock` (optional, with `base`): roles the base color is put on exactly, in light mode: `color-default` (4.5:1 on bg-default), `border-default` (3:1 on bg-default) and `inverse-bg-default` (inverse text 4.5:1 on all six inverse backgrounds, itself 3:1 on bg-default). Hover and active are derived from it. Dark mode derives as always. `checkLock()` gives the ratios per role, `suggestLockColor()` the nearest darker color that passes
 - `curves` (optional): `lightness` (-0.1 to 0.1, only with `linkedLightness: false`), `chroma` (0.3 to 2, on top of the intensity) and `hueShift` (-60 to 60 degrees at the darkest step)
 - `linkedLightness` (optional, default true): the same token has the same lightness in every group
-- `typography`, `viewport`, `space`, `shape`, `shadow`, `focus`, `motion`, `pointerTarget` (optional): see above. Without them `base.json` and the color files keep their own values: Start's config has only `colors`. The theme configurator writes them, and the matching `base.json`, when they differ from Start. The token build reads `base.json`; `tests/theme-colors.test.ts` checks that the two agree
+- `typography`, `viewport`, `space`, `shape`, `shadow`, `focus`, `motion`, `pointerTarget` (optional): see above. Without them `base.json` and the color files keep their own values: Start's config has only `name` and `colors`. The theme configurator writes them, and the matching `base.json`, when they differ from Start. The token build reads `base.json`; `tests/theme-colors.test.ts` checks that the two agree
 
 ```json
 {

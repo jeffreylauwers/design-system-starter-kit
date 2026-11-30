@@ -35,10 +35,10 @@ wireframe-dark-information-dense
 
 ```
 src/tokens/
-├── themes/
-│   ├── start/                    # Default theme
+├── themes/                       # Every folder here is a theme, found by the build
+│   ├── start/                    # Default theme, on :root
 │   │   ├── base.json             # Typography, min/max font sizes and spacing, sizing, borders, focus
-│   │   ├── theme.config.json     # Base color per color group, source of the color groups
+│   │   ├── theme.config.json     # Display name and base color per color group, source of the color groups
 │   │   ├── colors-light.json     # Light mode colors (color groups generated)
 │   │   └── colors-dark.json      # Dark mode colors (color groups generated)
 │   └── wireframe/                # Wireframe/prototype theme
@@ -173,7 +173,7 @@ import tokens from '@dsn-starter-kit/design-tokens';
 
 ### Runtime Theme Switching
 
-The simplest way is with classes: import `css` plus the files from `css/scoped/` and set `dsn-theme-{start|wireframe}`, `dsn-mode-dark` and `dsn-density-dense` on a container. See "Theming" in [`docs/00-getting-started.md`](../../docs/00-getting-started.md).
+The simplest way is with classes: import `css` plus the files from `css/scoped/` and set `dsn-theme-{theme}`, `dsn-mode-dark` and `dsn-density-dense` on a container. See "Theming" in [`docs/00-getting-started.md`](../../docs/00-getting-started.md).
 
 Each scoped file holds the tokens that differ on its axis plus every token that refers to them, component tokens included, copied from the full configurations. The build derives them in `src/config/scoped.js`, and `tests/scoped-tokens.test.ts` checks in Chromium that the classes give the same values as the full configuration (see DR-2026-18).
 
@@ -225,33 +225,52 @@ For existing consumers, these aliases are maintained:
 
 ## Adding a New Theme
 
-1. Create a new folder under `src/tokens/themes/`:
+A theme is a folder. The build finds every folder in `src/tokens/themes/`, so there is nothing to register.
 
-   ```
-   src/tokens/themes/my-theme/
-   ├── base.json
-   ├── colors-light.json
-   └── colors-dark.json
-   ```
-
-2. Copy an existing theme as a starting point:
+1. Copy Start as a starting point:
 
    ```bash
    cp -r src/tokens/themes/start src/tokens/themes/my-theme
    ```
 
-3. Update `src/config/config.js` to include your theme:
+   A theme folder needs `base.json`, `colors-light.json` and `colors-dark.json`; `theme.config.json` is optional. The folder name is the theme id in class names (`dsn-theme-my-theme`), file names and import paths: lowercase letters, digits and single hyphens, starting with a letter.
 
-   ```js
-   const themes = ['start', 'wireframe', 'my-theme'];
+2. Give the theme a display name in `theme.config.json`:
+
+   ```json
+   {
+     "name": "My theme",
+     "colors": { "intensity": 1, "groups": { "...": {} } }
+   }
    ```
 
-4. Customize the token values in your new theme files. Keep `theme.config.json` to generate the color groups from base colors (see "Generated Color Groups"), or delete it to write them by hand.
+   Storybook shows it in the theme toolbar. Without a `name`, or without a `theme.config.json` (like Wireframe), the build uses the folder name: `my-theme` becomes "My theme".
 
-5. Build:
+3. Customize the tokens. Keep `theme.config.json` to generate the color groups from base colors (see "Generated Color Groups"), or delete it to write them by hand. The theme configurator (`packages/theme-configurator`) exports `theme.config.json`, `base.json` and both color files.
+
+4. Build:
+
    ```bash
    pnpm build
    ```
+
+What follows from the folder, without further changes:
+
+- Four full configurations, `my-theme-{light|dark}-{default|information-dense}`, as CSS, SCSS, JS and JSON.
+- `css/scoped/my-theme-light` and `css/scoped/my-theme-dark` for the `dsn-theme-my-theme` class. The exports map has a wildcard for `./css/scoped/*`, so `package.json` needs no new entries.
+- Light colors in a Hero with an image: `css/scoped/hero-image` holds every theme, and `hero.css` imports that one file. `css/scoped/{theme}-hero-image-light` still exists per theme.
+- `dist/json/themes.json` (export `@dsn-starter-kit/design-tokens/themes.json`) lists the themes with their names, Start first. The Storybook theme toolbar and the theme select on the Design Tokens page read it.
+- The token description tests run over every theme folder.
+
+### Figma
+
+`pnpm build:figma` takes the new theme along too, but Figma Professional allows 10 modes per collection. `dsn/Density` gets three modes per theme (one per density and viewport, see [DR-2026-14](../../docs/decisions/DR-2026-14-density-collection-draagt-de-theme-as.md)), so three themes fit. With a fourth, the Figma build stops and says why; CSS, SCSS and JavaScript still build. A fourth theme in Figma needs a different layout of the collections, which is a decision of its own.
+
+### Replacing Start
+
+Start is the theme on `:root` and behind the default exports (`css`, `css/dark`, `scss`, the JavaScript tokens), and it comes first in every list. To make the system your own, change the files in `src/tokens/themes/start/` and its `name` instead of renaming the folder. The build expects a `start` folder and stops with a message when it is missing.
+
+Wireframe can stay as a low-fidelity theme. Removing it means also updating the tests that compare it with Start: `tests/scoped-tokens.test.ts` and the Figma plugin smoke test.
 
 ## Adding a New Project Type
 
@@ -328,7 +347,7 @@ pnpm --filter @dsn-starter-kit/design-tokens build
 
 Storybook is configured with three toolbar controls:
 
-- **Theme**: Switch between Start and Wireframe
+- **Theme**: Switch between the themes in `dist/json/themes.json` (Start and Wireframe, plus any theme folder you add)
 - **Mode**: Switch between Light and Dark
 - **Density**: Switch between Default (Fluid) and Information Dense (Fixed)
 

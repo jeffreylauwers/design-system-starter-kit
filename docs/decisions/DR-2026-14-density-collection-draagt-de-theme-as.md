@@ -77,9 +77,18 @@ Drie regels die hieruit volgen:
 
 ---
 
+## Naschrift (november 2026)
+
+Sinds het project type `default-fixed-space` weg is, heeft `dsn/Density` drie modes per theme: zes voor Start en Wireframe. Binnen Figma Professional passen zo drie themes; pas een vierde vraagt de andere indeling die hierboven onder Consequenties staat.
+
+De token-build vindt sinds #523 elke themamap in `design-tokens/src/tokens/themes/` vanzelf, ook voor Figma. Bij te veel modes stopt de Figma-build met een melding die naar deze beslissing verwijst; CSS, SCSS en JavaScript bouwen dan gewoon.
+
+---
+
 ## Gerelateerd
 
 - [DR-2026-05](DR-2026-05-figma-genereren-uit-code-via-plugin.md): Figma-library genereren uit code
 - [DR-2026-06](DR-2026-06-figma-bindingen-meten-plus-cssom.md): bindingen worden pas gelegd als het token de meting reproduceert
 - [DR-2026-13](DR-2026-13-fluid-schaal-met-min-max-per-maat.md): de fluid schaal zelf
 - Issue #328
+- Issue #523: thema's automatisch vinden
