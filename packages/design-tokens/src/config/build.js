@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   themes,
+  themeList,
   modes,
   projectTypes,
   fullConfigs,
@@ -33,7 +34,9 @@ distDirs.forEach((dir) => {
 
 console.log('🎨 Building design tokens...\n');
 console.log(`📊 Configuration matrix:`);
-console.log(`   Themes: ${themes.join(', ')}`);
+console.log(
+  `   Themes: ${themeList.map(({ id, name }) => `${id} (${name})`).join(', ')}`
+);
 console.log(`   Modes: ${modes.join(', ')}`);
 console.log(`   Project Types: ${projectTypes.join(', ')}`);
 console.log(`   Total combinations: ${Object.keys(fullConfigs).length}\n`);
@@ -192,7 +195,10 @@ function printSummary() {
   console.log(
     '   - dist/css/scoped/density-*.css (font-size and space tokens + dependents)'
   );
-  console.log('   - dist/css/scoped/*-hero-image.css (light colors in a hero)');
+  console.log(
+    '   - dist/css/scoped/*-hero-image.css (light colors in a hero, per theme and all themes)'
+  );
+  console.log('\n   Theme list: dist/json/themes.json');
 
   console.log('\n   Backward compatibility aliases:');
   console.log('   - dist/css/variables.css');
@@ -210,18 +216,41 @@ async function buildHeroImageForceLightConfigs() {
     '🦸 Building hero image force-light configs (light-mode colors scoped to .dsn-hero--image per theme)...\n'
   );
   const configs = createHeroImageForceLightConfigs();
+  const destinations = [];
   for (const config of configs) {
     const destination = config.platforms.css.files[0].destination;
     try {
       const sd = new StyleDictionary(config);
       await sd.buildAllPlatforms();
+      destinations.push(destination);
       console.log(`   ✅ dist/css/scoped/${destination}`);
     } catch (error) {
       console.error(`   ❌ Error building ${destination}:`, error.message);
       process.exit(1);
     }
   }
-  console.log();
+
+  // Alle thema's in één bestand, voor hero.css. Zo hoeft de component-CSS
+  // geen thema's te kennen: een nieuw thema komt hier vanzelf bij. De
+  // selectors (.dsn-theme-{thema} .dsn-hero--image) overlappen niet.
+  const scopedDir = path.join(__dirname, '..', '..', 'dist/css/scoped');
+  fs.writeFileSync(
+    path.join(scopedDir, 'hero-image.css'),
+    destinations
+      .map((destination) =>
+        fs.readFileSync(path.join(scopedDir, destination), 'utf8')
+      )
+      .join('\n')
+  );
+  console.log("   ✅ dist/css/scoped/hero-image.css (alle thema's)\n");
+}
+
+// De thema's met hun weergavenaam, voor Storybook en andere tools die een
+// keuzelijst tonen. Export: @dsn-starter-kit/design-tokens/themes.json.
+function writeThemeList() {
+  const file = path.join(__dirname, '..', '..', 'dist/json/themes.json');
+  fs.writeFileSync(file, `${JSON.stringify({ themes: themeList }, null, 2)}\n`);
+  console.log('📋 dist/json/themes.json\n');
 }
 
 async function main() {
@@ -229,6 +258,7 @@ async function main() {
   await appendReducedMotion();
   buildScoped();
   await buildHeroImageForceLightConfigs();
+  writeThemeList();
   createBackwardCompatibilityAliases();
   printSummary();
 }

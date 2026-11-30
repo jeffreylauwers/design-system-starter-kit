@@ -15,16 +15,21 @@ const TOKENS_DIR = path.resolve(
   '../packages/design-tokens/src/tokens'
 );
 
+// Elke map in themes/ is een thema; de token-build vindt ze net zo.
+const THEMES = readdirSync(path.join(TOKENS_DIR, 'themes'), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+
 const GROUPS: Record<string, string[]> = {
-  kleur: [
-    'themes/start/colors-light.json',
-    'themes/start/colors-dark.json',
-    'themes/wireframe/colors-light.json',
-    'themes/wireframe/colors-dark.json',
-  ],
+  kleur: THEMES.flatMap((theme) => [
+    `themes/${theme}/colors-light.json`,
+    `themes/${theme}/colors-dark.json`,
+  ]),
   base: [
-    'themes/start/base.json',
-    'themes/wireframe/base.json',
+    ...THEMES.map((theme) => `themes/${theme}/base.json`),
     'project-types/default/space.json',
     'project-types/default/typography.json',
     'project-types/information-dense/typography.json',

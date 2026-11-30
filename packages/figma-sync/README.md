@@ -559,12 +559,13 @@ alleen met de verkeerde waarden. Table ging van 97 naar 181 bindingen toen
 `button.css` erbij kwam.
 
 `@import` in een stylesheet wordt opgelost voordat de CSS de meetpagina in gaat,
-want in een inline `<style>` lost een relatief `@import` nooit op. Dat gaat ook
-via de `exports`-map van het package, want daar wijkt de exportnaam soms af van
-de bestandsnaam: `hero.css` importeert
-`@dsn-starter-kit/design-tokens/css/scoped/start-hero-image-light`, en dat is
-`dist/css/scoped/start-light-hero-image.css`. Bestaat het doel niet, dan gooit
-de build: liever stuklopen dan een component dat er is maar leeg.
+want in een inline `<style>` lost een relatief `@import` nooit op. Een import
+van een package lost Node op, via de `exports`-map en zijn wildcards, zoals een
+bundler dat bij een consument doet: `hero.css` importeert
+`@dsn-starter-kit/design-tokens/css/scoped/hero-image`, en dat is via
+`./css/scoped/*` het bestand `dist/css/scoped/hero-image.css`. Bestaat het doel
+niet, dan gooit de build: liever stuklopen dan een component dat er is maar
+leeg.
 
 ### Layoutmodellen die Figma niet kent
 

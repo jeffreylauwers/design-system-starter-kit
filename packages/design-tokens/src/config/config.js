@@ -7,6 +7,7 @@ import {
   readFluidViewport as readFluidViewportFromBase,
   resolveFluid,
 } from '@dsn-starter-kit/theme-engine';
+import { DEFAULT_THEME, discoverThemes } from './themes.js';
 
 const packageRoot = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -213,8 +214,10 @@ StyleDictionary.registerFormat({
 // CONFIGURATION AXES
 // =============================================================================
 
-// Available themes (branding/visual identity)
-const themes = ['start', 'wireframe'];
+// Thema's (branding/visual identity): elke map in src/tokens/themes/, met
+// Start voorop. Zie themes.js.
+const themeList = discoverThemes(path.join(packageRoot, 'src/tokens/themes'));
+const themes = themeList.map((theme) => theme.id);
 
 // Available modes (light/dark - affects only colors)
 const modes = ['light', 'dark'];
@@ -321,7 +324,7 @@ function createFullConfig(theme, mode, projectType) {
       },
       // Namen en descriptions verschillen niet per configuratie: één
       // documentatiebestand, uit de standaardconfiguratie, is genoeg.
-      ...(configName === 'start-light-default' && {
+      ...(configName === `${DEFAULT_THEME}-light-default` && {
         docs: {
           transformGroup: 'dsn/css',
           fluidViewport,
@@ -393,9 +396,9 @@ export function createHeroImageForceLightConfigs() {
 function createLegacyConfig() {
   return {
     // Legacy "light" = start-light-default
-    light: createFullConfig('start', 'light', 'default'),
+    light: createFullConfig(DEFAULT_THEME, 'light', 'default'),
     // Legacy "dark" = start-dark-default
-    dark: createFullConfig('start', 'dark', 'default'),
+    dark: createFullConfig(DEFAULT_THEME, 'dark', 'default'),
   };
 }
 
@@ -420,6 +423,7 @@ const legacyConfigs = createLegacyConfig();
 export {
   // Configuration axes (for build script)
   themes,
+  themeList,
   modes,
   projectTypes,
   projectTypeSources,
