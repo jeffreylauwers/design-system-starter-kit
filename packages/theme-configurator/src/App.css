@@ -357,3 +357,84 @@ code {
 .tc-code code {
   overflow-wrap: normal;
 }
+
+/* ===========================
+   Shape, shadow and interaction
+   =========================== */
+
+/* A few number fields next to each other, wrapping on a small screen. */
+.tc-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dsn-space-row-md) var(--dsn-space-column-lg);
+}
+
+.tc-actions--end {
+  align-items: flex-end;
+}
+
+/* The component strip: a frame as high as its content. */
+.tc-strip-frame {
+  display: block;
+  inline-size: 100%;
+  border: var(--dsn-border-width-thin) solid
+    var(--dsn-color-neutral-border-subtle);
+  border-radius: var(--dsn-border-radius-sm);
+}
+
+/* Contrast pairs of the focus indicator. */
+.tc-checks {
+  display: grid;
+  gap: var(--dsn-space-text-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--dsn-text-font-size-sm);
+  line-height: var(--dsn-text-line-height-sm);
+}
+
+/* Motion example: a dot per easing that crosses its track. */
+.tc-motion {
+  display: grid;
+  gap: var(--dsn-space-row-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tc-motion__track {
+  position: relative;
+  display: grid;
+  gap: var(--dsn-space-text-2xs);
+  padding-block-end: var(--dsn-space-block-xl);
+  border-block-end: var(--dsn-border-width-thin) solid
+    var(--dsn-color-neutral-border-subtle);
+}
+
+.tc-motion__label {
+  font-size: var(--dsn-text-font-size-sm);
+  color: var(--dsn-color-neutral-color-subtle);
+}
+
+.tc-motion__dot {
+  position: absolute;
+  inset-block-end: var(--dsn-space-block-xs);
+  inset-inline-start: 0;
+  inline-size: var(--dsn-space-inline-xl);
+  block-size: var(--dsn-space-inline-xl);
+  border-radius: var(--dsn-border-radius-round);
+  background-color: var(--dsn-color-accent-1-color-default);
+  transition: inset-inline-start var(--tc-motion-duration)
+    var(--tc-motion-easing);
+  forced-color-adjust: none;
+}
+
+.tc-motion__dot[data-played='true'] {
+  inset-inline-start: calc(100% - var(--dsn-space-inline-xl));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-motion__dot {
+    transition: none;
+  }
+}

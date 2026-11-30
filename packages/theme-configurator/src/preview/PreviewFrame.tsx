@@ -14,6 +14,11 @@ export interface PreviewFrameProps {
   styles: { id: string; css: string }[];
   className?: string;
   style?: CSSProperties;
+  /**
+   * Make the frame as high as its content. The frame's own styles must not
+   * give the body a minimum height (such as 100vh), or it can only grow.
+   */
+  autoHeight?: boolean;
   children: ReactNode;
 }
 
@@ -29,10 +34,25 @@ export function PreviewFrame({
   styles,
   className,
   style,
+  autoHeight = false,
   children,
 }: PreviewFrameProps) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [frameDocument, setFrameDocument] = useState<Document | null>(null);
+  const [height, setHeight] = useState<number | null>(null);
+
+  // The frame's own ResizeObserver: the body lives in the frame's window.
+  useEffect(() => {
+    if (!autoHeight || !frameDocument) return;
+    const view = frameDocument.defaultView as typeof globalThis | null;
+    if (!view?.ResizeObserver) return;
+    const body = frameDocument.body;
+    const observer = new view.ResizeObserver(() =>
+      setHeight(Math.ceil(body.getBoundingClientRect().height))
+    );
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [autoHeight, frameDocument]);
 
   useEffect(() => {
     const iframe = ref.current;
@@ -56,7 +76,7 @@ export function PreviewFrame({
         title={title}
         srcDoc={DOCUMENT}
         className={className}
-        style={style}
+        style={autoHeight && height ? { ...style, blockSize: height } : style}
       />
       {frameDocument &&
         createPortal(

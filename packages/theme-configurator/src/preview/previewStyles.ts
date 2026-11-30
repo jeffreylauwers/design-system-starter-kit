@@ -35,6 +35,7 @@ const TOKEN_LOADERS: Record<
 };
 
 const loaded = new Map<string, Promise<string>>();
+const ready = new Map<string, string>();
 
 /** Start's token CSS for a mode and density; loaded once, then cached. */
 export function loadTokenCss(
@@ -44,10 +45,25 @@ export function loadTokenCss(
   const key = `${mode}-${density}`;
   let css = loaded.get(key);
   if (!css) {
-    css = TOKEN_LOADERS[mode][density]().then((module) => module.default);
+    css = TOKEN_LOADERS[mode][density]().then((module) => {
+      ready.set(key, module.default);
+      return module.default;
+    });
     loaded.set(key, css);
   }
   return css;
+}
+
+/**
+ * The token CSS when it has loaded before: a frame that mounts again (the
+ * component strip on another tab) then renders with it right away, without
+ * a flash of unstyled components.
+ */
+export function loadedTokenCss(
+  mode: ColorMode,
+  density: Density
+): string | undefined {
+  return ready.get(`${mode}-${density}`);
 }
 
 /**

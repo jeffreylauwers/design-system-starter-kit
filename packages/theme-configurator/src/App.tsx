@@ -5,10 +5,15 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { Heading, Note, Paragraph } from '@dsn-starter-kit/components-react';
+import { Heading, Stack } from '@dsn-starter-kit/components-react';
+import { focusSurfaces } from '@dsn-starter-kit/theme-engine';
 import type {
   ColorGroupConfig,
   FluidViewport,
+  FocusConfig,
+  MotionConfig,
+  ShadowConfig,
+  ShapeConfig,
   SpaceConfig,
   TypographyConfig,
 } from '@dsn-starter-kit/theme-engine';
@@ -23,6 +28,7 @@ import {
   groupNameProblem,
   groupViews,
   sanitizeLocks,
+  sanitizeSettings,
   withoutStartSettings,
 } from './model/theme';
 import type { ThemeConfig } from './model/theme';
@@ -31,9 +37,13 @@ import { AboutSection } from './panel/AboutSection';
 import { ColorPanel } from './panel/ColorPanel';
 import type { DisplayFormat } from './panel/GroupEditor';
 import { ExportSection } from './panel/ExportSection';
+import { InteractionPanel } from './panel/InteractionPanel';
+import { ShadowPanel } from './panel/ShadowPanel';
+import { ShapePanel } from './panel/ShapePanel';
 import { SpacePanel } from './panel/SpacePanel';
 import { TypographyPanel } from './panel/TypographyPanel';
 import { copyText } from './panel/copy';
+import { ComponentStrip } from './preview/ComponentStrip';
 import { Preview } from './preview/Preview';
 import type { ColorMode } from './types';
 import './App.css';
@@ -53,14 +63,6 @@ function newGroupName(config: ThemeConfig): string {
   }
 }
 
-function Upcoming({ children }: { children: string }) {
-  return (
-    <Note variant="info" heading="Komt binnenkort" headingLevel={3}>
-      <Paragraph>{children}</Paragraph>
-    </Note>
-  );
-}
-
 /**
  * The theme configurator: settings on the left, the preview on the right;
  * on a small screen one of the two, with a switch at the top. The
@@ -77,6 +79,7 @@ export function App() {
   const [format, setFormat] = useState<DisplayFormat>(initial?.format ?? 'hex');
   const [showInverse, setShowInverse] = useState(initial?.showInverse ?? false);
   const [view, setView] = useState<View>('settings');
+  const [tab, setTab] = useState('color');
   const [announcement, setAnnouncement] = useState('');
 
   useEffect(() => {
@@ -105,15 +108,20 @@ export function App() {
    */
   function update(change: (config: ThemeConfig) => ThemeConfig) {
     const { config: sanitized, dropped } = sanitizeLocks(change(config));
-    const next = withoutStartSettings(sanitized);
+    const { config: settled, dropped: settings } = sanitizeSettings(sanitized);
+    const next = withoutStartSettings(settled);
     setConfig(next);
-    if (dropped.length) {
-      announce(
-        `Niet meer vastgezet: ${dropped
-          .map(({ group, role }) => `${group} op ${role}`)
-          .join(', ')}. De kleur haalt de eis daar niet meer.`
-      );
-    }
+    const messages = [
+      ...(dropped.length
+        ? [
+            `Niet meer vastgezet: ${dropped
+              .map(({ group, role }) => `${group} op ${role}`)
+              .join(', ')}. De kleur haalt de eis daar niet meer.`,
+          ]
+        : []),
+      ...(settings.length ? [`Terug naar Start: ${settings.join(', ')}.`] : []),
+    ];
+    if (messages.length) announce(messages.join(' '));
   }
 
   function handleIntensityChange(intensity: number) {
@@ -139,6 +147,45 @@ export function App() {
       setConfig((prev) => withoutStartSettings({ ...prev, space })),
     []
   );
+  const handleShapeChange = useCallback(
+    (shape: ShapeConfig) =>
+      setConfig((prev) => withoutStartSettings({ ...prev, shape })),
+    []
+  );
+  const handleShadowChange = useCallback(
+    (shadow: ShadowConfig) =>
+      setConfig((prev) => withoutStartSettings({ ...prev, shadow })),
+    []
+  );
+  // The focus panel only passes colors that reach their contrast.
+  const handleFocusChange = useCallback(
+    (focus: FocusConfig) =>
+      setConfig((prev) => withoutStartSettings({ ...prev, focus })),
+    []
+  );
+  const handleMotionChange = useCallback(
+    (motion: MotionConfig) =>
+      setConfig((prev) => withoutStartSettings({ ...prev, motion })),
+    []
+  );
+  const handlePointerTargetChange = useCallback(
+    (pointerTarget: number) =>
+      setConfig((prev) => withoutStartSettings({ ...prev, pointerTarget })),
+    []
+  );
+
+  // Only when the groups change: the shadow can be tinted by any of them.
+  const groupNames = useMemo(
+    () => Object.keys(deferredConfig.colors.groups),
+    [deferredConfig.colors.groups]
+  );
+  // The focus colors are checked against the theme's neutral surfaces,
+  // which only depend on the colors.
+  const deferredColors = deferredConfig.colors;
+  const surfaces = useMemo(
+    () => focusSurfaces({ colors: deferredColors }),
+    [deferredColors]
+  );
 
   function handleGroupChange(name: string, group: ColorGroupConfig) {
     update((prev) =>
@@ -151,10 +198,13 @@ export function App() {
     if (newName === name) return null;
     const problem = groupNameProblem(config, newName);
     if (problem) return problem;
-    // Groups that follow it follow it under its new name.
+    // Groups that follow it follow it under its new name, and so does a
+    // shadow tinted by it.
     update((prev) =>
       withGroups(
-        prev,
+        prev.shadow?.tint === name
+          ? { ...prev, shadow: { ...prev.shadow, tint: newName } }
+          : prev,
         Object.fromEntries(
           Object.entries(prev.colors.groups).map(([key, group]) => [
             key === name ? newName : key,
@@ -209,6 +259,15 @@ export function App() {
 
   const files = () => exportTheme(config);
   const settings = themeSettings(config);
+  // A few components with the theme, above the shape and shadow settings;
+  // only rendered on the tab that shows it.
+  const strip = (
+    <ComponentStrip
+      config={deferredConfig}
+      mode={mode}
+      title={`Componenten met het thema, ${mode} mode`}
+    />
+  );
 
   return (
     <div className="tc-app" data-view={view}>
@@ -237,6 +296,8 @@ export function App() {
           <div className="tc-panel__content">
             <Tabs
               label="Onderdelen van het thema"
+              selectedId={tab}
+              onSelect={setTab}
               tabs={[
                 {
                   id: 'color',
@@ -287,13 +348,43 @@ export function App() {
                   id: 'shape',
                   label: 'Vorm',
                   content: (
-                    <Upcoming>Hoekafronding en lijndiktes instellen.</Upcoming>
+                    <Stack space="3xl">
+                      {tab === 'shape' && strip}
+                      <ShapePanel
+                        shape={settings.shape}
+                        onShapeChange={handleShapeChange}
+                      />
+                    </Stack>
                   ),
                 },
                 {
                   id: 'shadow',
                   label: 'Schaduw',
-                  content: <Upcoming>Schaduwen instellen.</Upcoming>,
+                  content: (
+                    <Stack space="3xl">
+                      {tab === 'shadow' && strip}
+                      <ShadowPanel
+                        shadow={settings.shadow}
+                        groups={groupNames}
+                        onShadowChange={handleShadowChange}
+                      />
+                    </Stack>
+                  ),
+                },
+                {
+                  id: 'interaction',
+                  label: 'Interactie',
+                  content: (
+                    <InteractionPanel
+                      focus={settings.focus}
+                      surfaces={surfaces}
+                      motion={settings.motion}
+                      pointerTarget={settings.pointerTarget}
+                      onFocusChange={handleFocusChange}
+                      onMotionChange={handleMotionChange}
+                      onPointerTargetChange={handlePointerTargetChange}
+                    />
+                  ),
                 },
               ]}
             />

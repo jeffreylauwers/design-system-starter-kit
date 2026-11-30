@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Body,
   FormField,
@@ -8,12 +8,10 @@ import {
 } from '@dsn-starter-kit/components-react';
 import type { ColorMode } from '@dsn-starter-kit/theme-engine';
 import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
-import { fontLinks } from '../model/fonts';
-import { themeSettings, changedTokens } from '../model/theme';
 import type { ThemeConfig } from '../model/theme';
 import { PreviewFrame } from './PreviewFrame';
-import { PREVIEW_LINKS, loadTokenCss, previewStyles } from './previewStyles';
 import type { Density } from './previewStyles';
+import { usePreviewDocument } from './usePreviewDocument';
 import { ArticleScene } from './scenes/ArticleScene';
 import { ComponentsScene } from './scenes/ComponentsScene';
 import { FormScene } from './scenes/FormScene';
@@ -30,16 +28,6 @@ const SCENES: { value: Scene; label: string }[] = [
   { value: 'article', label: 'Artikel' },
   { value: 'typography', label: 'Typografie' },
 ];
-
-/** The frame's own page: Start's background behind every scene. */
-const FRAME_BASE_CSS = `html, body {
-  margin: 0;
-  min-block-size: 100%;
-  background-color: var(--dsn-color-neutral-bg-document);
-}
-.dsn-body {
-  min-block-size: 100vh;
-}`;
 
 function SceneContent({ scene }: { scene: Scene }) {
   if (scene === 'page') return <PageScene />;
@@ -98,31 +86,7 @@ export function Preview({ config, mode, onModeChange }: PreviewProps) {
   const [density, setDensity] = useState<Density>('default');
   const [stageRef, stage] = useSize<HTMLDivElement>();
 
-  // Start's tokens for this mode and density. Until a combination has
-  // loaded, the previous one stays, so the preview does not flash.
-  const [tokensCss, setTokensCss] = useState('');
-  useEffect(() => {
-    let current = true;
-    loadTokenCss(mode, density).then((css) => {
-      if (current) setTokensCss(css);
-    });
-    return () => {
-      current = false;
-    };
-  }, [mode, density]);
-
-  const styles = useMemo(
-    () => [
-      { id: 'base', css: FRAME_BASE_CSS },
-      ...previewStyles(tokensCss, changedTokens(config, mode, density)),
-    ],
-    [config, mode, density, tokensCss]
-  );
-  // Fonts that core does not load, from Fontsource.
-  const links = useMemo(
-    () => [...PREVIEW_LINKS, ...fontLinks(themeSettings(config).typography)],
-    [config]
-  );
+  const { styles, links } = usePreviewDocument(config, mode, density);
 
   // A viewport wider than the stage is shown scaled down, so the layout is
   // the one of that viewport, just smaller.
