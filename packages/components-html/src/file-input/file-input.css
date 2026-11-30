@@ -22,6 +22,12 @@
   /* Sizing */
   min-block-size: var(--dsn-file-input-min-block-size);
   min-inline-size: var(--dsn-file-input-min-inline-size);
+  /* A file input does not stretch: it is as wide as its button plus the
+     filename text, whatever the container. Cap it at the container so it
+     never overflows; the browser then truncates the filename. No inline-size
+     and no form-control max-inline-size: on wide screens the input keeps its
+     own width, so the filename text is not cut off earlier than before. */
+  max-inline-size: var(--dsn-form-control-inline-size-full);
 
   /* Display */
   display: block;

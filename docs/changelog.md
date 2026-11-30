@@ -10,6 +10,16 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### FileInput: loopt niet meer uit een smalle container
+
+`.dsn-file-input` had geen maximale breedte. Een `<input type="file">` rekt niet mee met zijn container: hij is zo breed als de knop plus de tekst ernaast, in Chrome op een breed scherm 389,5px. In het instelpaneel van de theme configurator (384px) liep het veld 10px uit, en in Storybook op een viewport van 320px 25px, met een horizontale scrollbalk.
+
+- **Begrensd op de container:** `max-inline-size: var(--dsn-form-control-inline-size-full)`. In een smalle container kort de browser de bestandsnaam in. Op een breed scherm verandert er niets: het veld houdt zijn eigen breedte, gemeten 389,5 bij 56px vóór en na.
+- **Waarom niet `--dsn-form-control-max-inline-size`:** die 25rem van TextInput, Select en TextArea is breder dan het paneel van 384px, dus alleen die grens lost het niet op. Samen met `inline-size: 100%`, zoals bij TextInput, zou het veld op een breed scherm 25rem worden, nauwelijks breder dan zijn eigen 389,5px; een browser met een langere tekst naast de knop zou de bestandsnaam dan eerder inkorten dan nu.
+- **Geen nieuwe token, geen wijziging in Figma:** het veld gebruikt de bestaande form-control-token, net als de andere velden. De gegenereerde Figma-set is gelijk gebleven.
+- **Theme configurator:** de lokale regel `.tc-file-input` uit #542 is weg.
+- **Docs:** de token-tabel van FileInput toont `--dsn-form-control-inline-size-full`, met uitleg over de breedte; `docs/03-components.md` noemt het ook.
+
 ### theme-configurator: export als zip of CSS, delen en inlezen
 
 De configurator exporteert een thema dat direct in de starter kit past, of één CSS-bestand voor een project dat de packages van npm gebruikt (#528, onderdeel van #520).

@@ -216,7 +216,6 @@ export function ExportSection({
             >
               <FileInput
                 id="import-config"
-                className="tc-file-input"
                 accept=".json,application/json"
                 invalid={importErrors.length > 0}
                 onChange={(event) => {
