@@ -112,20 +112,23 @@ export default config;
 - Decorator for dynamic token loading: also applies `dsn-body` to `document.body` so all story previews inherit document-level base styles
 - Story sorting
 
+De thema's komen uit `@dsn-starter-kit/design-tokens/themes.json`, de lijst die de token-build schrijft: elke map in `design-tokens/src/tokens/themes/`, met Start voorop en de naam uit `theme.config.json`. Een nieuw thema verschijnt zo zonder wijziging in Storybook in de toolbar en in de themakeuze van `TokenControls`.
+
 ```ts
 import type { Preview } from '@storybook/react';
+import themeList from '@dsn-starter-kit/design-tokens/themes.json';
 
 const preview: Preview = {
   globalTypes: {
     theme: {
       name: 'Theme',
-      defaultValue: 'start',
+      defaultValue: themeList.themes[0].id,
       toolbar: {
         icon: 'paintbrush',
-        items: [
-          { value: 'start', title: 'Start Theme' },
-          { value: 'wireframe', title: 'Wireframe' },
-        ],
+        items: themeList.themes.map(({ id, name }) => ({
+          value: id,
+          title: name,
+        })),
       },
     },
     mode: {
@@ -762,7 +765,7 @@ pnpm --filter storybook exec tsc --noEmit 2>&1 | grep "TS2304\|TS6133"
 
 ### Toolbar Controls
 
-- **Theme**: Switch between themes (start, wireframe)
+- **Theme**: Switch between the themes in `themes.json` (Start, Wireframe and any theme folder you add)
 - **Mode**: Switch between light/dark modes
 - **Density**: Switch between fluid text and spacing (`default`) and fixed sizes (`information-dense`)
 

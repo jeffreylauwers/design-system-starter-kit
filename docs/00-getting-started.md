@@ -154,6 +154,19 @@ If the theme is fixed for your application, import that one stylesheet instead a
 import '@dsn-starter-kit/design-tokens/css/dark';
 ```
 
+### Your own theme
+
+The npm packages contain Start and Wireframe. A theme of your own comes from a fork of the starter kit:
+
+1. Copy `packages/design-tokens/src/tokens/themes/start/` to a folder named after your theme, for example `themes/my-theme/`.
+2. Set its display name as `name` in `theme.config.json`.
+3. Adjust the tokens. The theme configurator exports `theme.config.json`, `base.json` and both color files.
+4. Run `pnpm build`.
+
+The build finds the folder by itself. `css/scoped/my-theme-light` and `-dark`, the class `dsn-theme-my-theme` and the Storybook theme toolbar follow without registering the theme anywhere.
+
+To make Start itself your theme, change the files in `themes/start/` instead of adding a folder: Start is what `css` and `css/dark` put on `:root`. More detail, including the limit Figma puts on the number of themes, is under "Adding a New Theme" in [`packages/design-tokens/README.md`](../packages/design-tokens/README.md).
+
 ---
 
 ## 5. HTML/CSS (no framework)

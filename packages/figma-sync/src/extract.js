@@ -8,6 +8,7 @@
  */
 
 import fs from 'fs';
+import { createRequire } from 'module';
 import path from 'path';
 
 import { createTokenReader, TRACKED_PROPERTIES } from './browser-tokens.js';
@@ -22,53 +23,35 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const monorepoRoot = path.resolve(__dirname, '..', '..', '..');
 
-/** `@dsn-starter-kit/x/y/z.css` -> absoluut pad binnen de monorepo. */
 /**
- * De `exports`-map van een package, als bestandspaden.
+ * `@dsn-starter-kit/x/y/z.css` -> absoluut pad binnen de monorepo.
  *
- * Nodig omdat de component-CSS haar afhankelijkheden via de package-exports
- * declareert en niet via een pad: `hero.css` doet
- * `@import '@dsn-starter-kit/design-tokens/css/scoped/start-hero-image-light'`,
- * en dat wijst naar `dist/css/scoped/start-light-hero-image.css`. De exportnaam
- * en de bestandsnaam verschillen daar, dus dat pad valt niet te raden.
+ * Eerst het letterlijke pad: de matrices schrijven
+ * `@dsn-starter-kit/components-html/src/button/button.css`, en dat staat niet
+ * in de exports-map. Anders lost Node het op zoals een bundler dat bij een
+ * consument doet, via de `exports`-map van het package, wildcards inbegrepen.
+ * De component-CSS declareert haar afhankelijkheden zo: `hero.css` doet
+ * `@import '@dsn-starter-kit/design-tokens/css/scoped/hero-image'`, en dat
+ * wijst via `./css/scoped/*` naar `dist/css/scoped/hero-image.css`.
+ *
+ * @param {string} specifier
+ * @param {string} from het bestand dat importeert; Node zoekt het package
+ *   vanaf daar, net als bij een gewone import
  */
-function exportsOf(packageName) {
-  const manifest = path.join(
-    monorepoRoot,
-    'packages',
-    packageName,
-    'package.json'
-  );
-  if (!fs.existsSync(manifest)) return new Map();
-
-  const { exports: map } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-  const entries = new Map();
-
-  for (const [key, value] of Object.entries(map ?? {})) {
-    const target = typeof value === 'string' ? value : value?.default;
-    if (typeof target !== 'string' || !target.endsWith('.css')) continue;
-    entries.set(key.replace(/^\.\//, ''), target.replace(/^\.\//, ''));
-  }
-
-  return entries;
-}
-
-function resolveCssPath(specifier) {
+function resolveCssPath(specifier, from = fileURLToPath(import.meta.url)) {
   const match = specifier.match(/^@dsn-starter-kit\/([^/]+)\/(.+)$/);
   if (!match) return path.resolve(monorepoRoot, specifier);
 
   const [, packageName, subpath] = match;
-  const packageRoot = path.join(monorepoRoot, 'packages', packageName);
-
-  // Eerst het letterlijke pad; de matrices schrijven `src/button/button.css`.
-  const direct = path.join(packageRoot, subpath);
+  const direct = path.join(monorepoRoot, 'packages', packageName, subpath);
   if (fs.existsSync(direct)) return direct;
 
-  // Anders de exports-map, waar de CSS zelf zijn afhankelijkheden mee aanwijst.
-  const exported = exportsOf(packageName).get(subpath);
-  if (exported) return path.join(packageRoot, exported);
-
-  return direct;
+  try {
+    return createRequire(from).resolve(specifier);
+  } catch {
+    // readStylesheet meldt een pad dat niet bestaat met een duidelijke fout.
+    return direct;
+  }
 }
 
 /**
@@ -97,7 +80,7 @@ function readStylesheet(file, seen = new Set()) {
     /@import\s+(?:url\()?['"]([^'"]+)['"]\)?\s*;/g,
     (statement, specifier) => {
       const target = specifier.startsWith('@dsn-starter-kit/')
-        ? resolveCssPath(specifier)
+        ? resolveCssPath(specifier, file)
         : path.resolve(path.dirname(file), specifier);
 
       if (!fs.existsSync(target)) {
@@ -188,7 +171,9 @@ function checkDeclaredDependencies(files, warnings) {
  * @returns {Promise<Array<{variant: object, tree: object}>>}
  */
 export async function extractMatrix(matrix) {
-  const files = [...BASE_CSS, ...matrix.css].map(resolveCssPath);
+  const files = [...BASE_CSS, ...matrix.css].map((specifier) =>
+    resolveCssPath(specifier)
+  );
   checkDeclaredDependencies(files, matrix.warnings ?? (matrix.warnings = []));
 
   const stylesheets = files.map((file) => readStylesheet(file)).join('\n');

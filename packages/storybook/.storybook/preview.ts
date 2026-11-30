@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/react-vite';
+import themeList from '@dsn-starter-kit/design-tokens/themes.json';
 import { getTokenLoader, toConfigName } from '../src/token-loader';
 
 // NOTE: We do NOT import the token CSS statically here anymore.
@@ -32,17 +33,19 @@ const preview: Preview = {
     },
   },
   globalTypes: {
-    // Theme selector (affects all tokens except colors and font-sizes)
+    // Theme selector (affects all tokens except colors and font-sizes).
+    // De thema's komen uit de token-build: elke map in
+    // design-tokens/src/tokens/themes/, met Start voorop.
     theme: {
       name: 'Theme',
       description: 'Design system theme (branding/visual identity)',
-      defaultValue: 'start',
+      defaultValue: themeList.themes[0].id,
       toolbar: {
         icon: 'paintbrush',
-        items: [
-          { value: 'start', title: 'Start Theme', icon: 'star' },
-          { value: 'wireframe', title: 'Wireframe', icon: 'outline' },
-        ],
+        items: themeList.themes.map(({ id, name }) => ({
+          value: id,
+          title: name,
+        })),
         dynamicTitle: true,
       },
     },

@@ -6,10 +6,10 @@
  * van elk tekstcomponent erin, en `align-center` verandert de uitlijning van
  * de hele inhoud.
  *
- * `hero.css` importeert zelf twee gescoopte token-bestanden via de
- * package-exports van design-tokens. De extractor lost die op via de
- * `exports`-map, want daar wijkt de exportnaam af van de bestandsnaam
- * (`css/scoped/start-hero-image-light` -> `start-light-hero-image.css`).
+ * `hero.css` importeert zelf een gescoopt token-bestand via de
+ * package-exports van design-tokens (`css/scoped/hero-image`, de light-kleuren
+ * van alle thema's). De extractor lost dat op zoals Node het doet, via de
+ * `exports`-map.
  */
 
 import { HEADING, TEKST } from '../text.js';

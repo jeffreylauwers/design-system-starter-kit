@@ -252,10 +252,12 @@ check(
 
 const density = state.collections.find((c) => c.name === 'dsn/Density');
 // Per theme: default is fluid (een mode per viewport), information-dense is
-// vast (één mode). Twee themes maal drie.
+// vast (één mode). Drie per theme, voor elk theme dat de token-build vond.
+const themeCount = read('packages/design-tokens/dist/json/themes.json').themes
+  .length;
 check(
-  'Density heeft 6 modes',
-  density && density.modes.length === 6,
+  `Density heeft ${themeCount * 3} modes`,
+  density && density.modes.length === themeCount * 3,
   density ? density.modes.map((m) => m.name).join(', ') : 'ontbreekt'
 );
 

@@ -10,6 +10,21 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### design-tokens: thema's automatisch vinden
+
+Een thema toevoegen is een map neerzetten in `packages/design-tokens/src/tokens/themes/` (#523, onderdeel van #520). Een thema stond op zeven plekken geregistreerd, plus een achtste die niet in het issue stond: `hero.css` importeerde het hero-bestand van elk thema apart.
+
+- **De build vindt de thema's:** `src/config/themes.js` leest de mappen, met Start voorop en de rest op naam. Een map zonder `base.json`, `colors-light.json` of `colors-dark.json`, een naam met andere tekens dan kleine letters, cijfers en streepjes, of een ontbrekende `start` laat de build stoppen met alle problemen tegelijk. Start blijft het thema op `:root` en achter de standaardexports; wie Start vervangt, past de bestanden in `themes/start/` aan.
+- **Weergavenaam:** `theme.config.json` kent `name` (in Start: "Start"). Zonder naam, of zonder `theme.config.json` zoals Wireframe, wordt het de mapnaam met een hoofdletter.
+- **`dist/json/themes.json`:** de lijst die de build schrijft, met `id` en `name` per thema. Export `@dsn-starter-kit/design-tokens/themes.json`. De Storybook-toolbar en de themakeuze op de pagina Design Tokens lezen hem; de titel in de toolbar is nu "Start" in plaats van "Start Theme", en de thema's hebben geen eigen icoon meer.
+- **Exports met wildcards:** de acht losse `css/scoped/*`-entries zijn twee patronen geworden, `./css/scoped/*` en `./css/scoped/*-hero-image-light` (de exportnaam wijkt daar af van de bestandsnaam `{thema}-light-hero-image.css`). Alle bestaande importpaden blijven werken; getest met Node, Vite en TypeScript.
+- **Hero:** het nieuwe `css/scoped/hero-image` bevat de light-kleuren van alle thema's, en `hero.css` importeert alleen dat bestand. Zo krijgt een nieuw thema in een hero met afbeelding ook in dark mode zijn light-kleuren.
+- **Figma:** de build stopt nog steeds boven de 10 modes van Figma Professional, maar legt nu uit waarom: elk thema krijgt drie Density-modes (DR-2026-14), dus er passen drie thema's in, en een vierde vraagt een andere indeling van de collections. De payload voor twee thema's is ongewijzigd. De smoke test van de plugin telt de verwachte modes uit `themes.json`.
+- **figma-sync:** lost `@import` van een package op met Node, via de exports-map en zijn wildcards, in plaats van de map letterlijk te lezen.
+- **Storybook:** `fromConfigName` kan een themanaam met een streepje aan (`gemeente-utrecht-light-default`).
+- **Tests:** `tests/token-descriptions.test.ts` loopt alle themamappen af; `tests/theme-discovery.test.ts` dekt de volgorde, de naam, de fouten en de Figma-melding; `tests/package-exports.test.ts` begrijpt wildcards en lost elk scoped pad per thema op met Node.
+- **Geprobeerd met een derde thema:** een kopie van Start met een andere accentkleur bouwde 12 configuraties, verscheen in de toolbar en de themakeuze, en kreeg in een hero met afbeelding zijn light-kleuren. De Figma-build gaf 9 Density-modes; met een vierde stopte hij met de uitleg.
+
 ### theme-configurator: vorm, schaduw, focus, beweging en klikdoel instellen
 
 De tabs Vorm en Schaduw zijn gevuld, en er is een tab Interactie bij (#527, onderdeel van #520).

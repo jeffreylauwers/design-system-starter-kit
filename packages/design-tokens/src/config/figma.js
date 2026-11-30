@@ -553,6 +553,54 @@ function collectionForToken(token) {
   return COLLECTIONS.primitives;
 }
 
+/** Waar de modes van een collection per thema vandaan komen. */
+const MODES_PER_THEME = {
+  [COLLECTIONS.primitives]: 'een per light/dark',
+  [COLLECTIONS.density]:
+    'een per density en viewport, zie DR-2026-14 in docs/decisions/',
+};
+
+/**
+ * Stopt de build als een collection meer modes krijgt dan Figma Professional
+ * toestaat, of een mode-naam die Figma te lang vindt. Figma weigert beide pas
+ * tijdens de import, en een half geïmporteerde collection is erger dan een
+ * build die stopt.
+ *
+ * De token-build vindt thema's vanzelf, de Figma-indeling niet: elk thema
+ * krijgt een vast aantal modes per collection, en bij te veel thema's moet de
+ * indeling zelf anders. De melding zegt dat, in plaats van alleen het getal.
+ *
+ * @param {[string, string[]][]} collections naam en mode-namen
+ * @param {number} themeCount
+ */
+export function checkModes(collections, themeCount) {
+  for (const [name, modeNames] of collections) {
+    if (modeNames.length > FIGMA_MODE_LIMIT) {
+      const perTheme = modeNames.length / themeCount;
+      const fits = Math.floor(FIGMA_MODE_LIMIT / perTheme);
+      const why = MODES_PER_THEME[name] ? ` (${MODES_PER_THEME[name]})` : '';
+      throw new Error(
+        [
+          `${name} krijgt ${modeNames.length} modes, Figma Professional staat er ${FIGMA_MODE_LIMIT} toe: ${modeNames.join(', ')}.`,
+          `Elk thema krijgt hier ${perTheme} modes${why}, dus er passen ${fits} thema's in en er zijn er ${themeCount}.`,
+          `Een extra thema vraagt een andere indeling van de Figma-collections, bijvoorbeeld per thema een eigen Density-collection, of het Organization-plan (20 modes); dat besluit hoort bij DR-2026-14.`,
+          `CSS, SCSS en JavaScript van het thema bouwen gewoon; alleen de Figma-export stopt.`,
+        ].join('\n')
+      );
+    }
+    const tooLong = modeNames.filter(
+      (modeName) => modeName.length > FIGMA_MODE_NAME_LIMIT
+    );
+    if (tooLong.length) {
+      throw new Error(
+        `${name}: mode-namen langer dan ${FIGMA_MODE_NAME_LIMIT} tekens weigert Figma: ${tooLong
+          .map((modeName) => `${modeName} (${modeName.length})`)
+          .join(', ')}`
+      );
+    }
+  }
+}
+
 /**
  * Bouwt de volledige Figma-variables payload.
  *
@@ -960,26 +1008,13 @@ export async function buildFigmaVariables({
     });
   }
 
-  for (const [name, modeNames] of [
-    [COLLECTIONS.primitives, primitiveModes],
-    [COLLECTIONS.density, densityModes],
-  ]) {
-    if (modeNames.length > FIGMA_MODE_LIMIT) {
-      throw new Error(
-        `${name} krijgt ${modeNames.length} modes, Figma Professional staat er ${FIGMA_MODE_LIMIT} toe: ${modeNames.join(', ')}`
-      );
-    }
-    const tooLong = modeNames.filter(
-      (modeName) => modeName.length > FIGMA_MODE_NAME_LIMIT
-    );
-    if (tooLong.length) {
-      throw new Error(
-        `${name}: mode-namen langer dan ${FIGMA_MODE_NAME_LIMIT} tekens weigert Figma: ${tooLong
-          .map((modeName) => `${modeName} (${modeName.length})`)
-          .join(', ')}`
-      );
-    }
-  }
+  checkModes(
+    [
+      [COLLECTIONS.primitives, primitiveModes],
+      [COLLECTIONS.density, densityModes],
+    ],
+    themes.length
+  );
 
   // Pas na het opschonen: een effect style bindt zijn kleuren aan
   // Primitives-variables, en alleen wat daar overbleef bestaat in Figma.

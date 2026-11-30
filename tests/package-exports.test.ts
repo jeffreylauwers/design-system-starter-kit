@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -143,6 +144,19 @@ describe('package exports: stylesheets', () => {
           if (entry.target.startsWith('./dist/') && !existsSync(distDir)) {
             return;
           }
+          if (entry.target.includes('*')) {
+            // Een wildcard (`./css/scoped/*`): minstens één bestand past erop.
+            expect(path.dirname(target)).not.toContain('*');
+            const [before, after] = path.basename(target).split('*');
+            const matches = readdirSync(path.dirname(target)).filter(
+              (file) =>
+                file.length > before.length + after.length &&
+                file.startsWith(before) &&
+                file.endsWith(after)
+            );
+            expect(matches.length).toBeGreaterThan(0);
+            return;
+          }
           expect(existsSync(target)).toBe(true);
         }
       );
@@ -163,4 +177,48 @@ describe('package exports: stylesheets', () => {
       });
     });
   }
+});
+
+describe('package exports: scoped tokens per thema', () => {
+  // De exports-map heeft wildcards, dus een nieuw thema heeft geen eigen
+  // entries nodig. Node lost de paden hier op zoals bij een consument, vanuit
+  // een package dat design-tokens als dependency heeft.
+  const tokensDir = path.join(PACKAGES_DIR, 'design-tokens');
+  const themesFile = path.join(tokensDir, 'dist/json/themes.json');
+  const resolve = createRequire(
+    path.join(PACKAGES_DIR, 'components-html', 'package.json')
+  ).resolve;
+  const scoped = (file: string) =>
+    path.join(tokensDir, 'dist/css/scoped', file);
+
+  it.skipIf(!existsSync(themesFile))(
+    'geeft elk thema zijn scoped bestanden, ook onder de oude hero-namen',
+    () => {
+      const { themes } = JSON.parse(readFileSync(themesFile, 'utf8')) as {
+        themes: { id: string; name: string }[];
+      };
+      expect(themes[0].id).toBe('start');
+
+      const expected: Record<string, string> = {
+        'hero-image': scoped('hero-image.css'),
+        'density-default': scoped('density-default.css'),
+        'density-information-dense': scoped('density-information-dense.css'),
+      };
+      for (const { id } of themes) {
+        expected[`${id}-light`] = scoped(`${id}-light.css`);
+        expected[`${id}-dark`] = scoped(`${id}-dark.css`);
+        // De exportnaam wijkt hier af van de bestandsnaam.
+        expected[`${id}-hero-image-light`] = scoped(
+          `${id}-light-hero-image.css`
+        );
+      }
+
+      for (const [subpath, file] of Object.entries(expected)) {
+        expect(
+          resolve(`@dsn-starter-kit/design-tokens/css/scoped/${subpath}`),
+          subpath
+        ).toBe(file);
+      }
+    }
+  );
 });

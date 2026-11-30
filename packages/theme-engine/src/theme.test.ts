@@ -50,6 +50,15 @@ function template() {
 describe('validateThemeConfig', () => {
   it('keurt een geldige config goed', () => {
     expect(validateThemeConfig(CONFIG)).toEqual([]);
+    expect(validateThemeConfig({ ...CONFIG, name: 'Gemeente' })).toEqual([]);
+  });
+
+  it('weigert een lege of niet-tekstuele naam', () => {
+    for (const name of ['', '  ', 3]) {
+      expect(validateThemeConfig({ ...CONFIG, name })).toEqual([
+        '`name` is een tekst die niet leeg is',
+      ]);
+    }
   });
 
   it('meldt elk probleem', () => {

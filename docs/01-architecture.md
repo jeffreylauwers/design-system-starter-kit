@@ -255,7 +255,8 @@ The build system generates all configurations automatically:
 
 ```javascript
 // config.js
-const themes = ['start', 'wireframe'];
+// Every folder in src/tokens/themes/, Start first (see themes.js)
+const themes = discoverThemes('src/tokens/themes'); // ['start', 'wireframe']
 const modes = ['light', 'dark'];
 const projectTypes = ['default', 'information-dense'];
 
@@ -342,11 +343,7 @@ A minimal theme for prototyping and development.
    cp -r src/tokens/themes/start src/tokens/themes/my-theme
    ```
 
-3. Update `src/config/config.js` to include your theme:
-
-   ```js
-   const themes = ['start', 'wireframe', 'my-theme'];
-   ```
+3. Set its display name as `name` in `theme.config.json`. Without one, the build uses the folder name.
 
 4. Customize the token values in your new theme files.
 
@@ -354,6 +351,8 @@ A minimal theme for prototyping and development.
    ```bash
    pnpm --filter @dsn-starter-kit/design-tokens build
    ```
+
+There is nothing to register: the build finds the folder, and the full configurations, scoped files, exports (a wildcard for `./css/scoped/*`) and the Storybook toolbar follow. See "Adding a New Theme" in [`packages/design-tokens/README.md`](../packages/design-tokens/README.md), also for replacing Start and the limit Figma puts on the number of themes.
 
 ### Adding a New Project Type
 

@@ -1,7 +1,7 @@
-/* Force light-mode kleurwaarden binnen image hero — voorkomt donkere tekst op foto.
-   Per thema gescoopt (.dsn-theme-{name} .dsn-hero--image); gegenereerd door token-build. */
-@import '@dsn-starter-kit/design-tokens/css/scoped/start-hero-image-light';
-@import '@dsn-starter-kit/design-tokens/css/scoped/wireframe-hero-image-light';
+/* Force light-mode kleurwaarden binnen image hero: voorkomt donkere tekst op foto.
+   Per thema gescoopt (.dsn-theme-{name} .dsn-hero--image), voor alle thema's in
+   één bestand; gegenereerd door token-build. */
+@import '@dsn-starter-kit/design-tokens/css/scoped/hero-image';
 
 /**
  * Hero Component
