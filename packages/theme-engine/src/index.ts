@@ -8,3 +8,5 @@ export * from './fonts.ts';
 export * from './typography.ts';
 export * from './space.ts';
 export * from './base.ts';
+export * from './shape.ts';
+export * from './interaction.ts';

@@ -13,6 +13,20 @@ import { validateSpace } from './space.ts';
 import type { SpaceConfig } from './space.ts';
 import { validateTypography, validateViewport } from './typography.ts';
 import type { TypographyConfig } from './typography.ts';
+import { validateShadow, validateShape } from './shape.ts';
+import type { ShadowConfig, ShapeConfig } from './shape.ts';
+import {
+  checkFocus,
+  validateFocusShape,
+  validateMotion,
+  validatePointerTarget,
+} from './interaction.ts';
+import type {
+  FocusConfig,
+  FocusSurfaces,
+  MotionConfig,
+} from './interaction.ts';
+import type { ColorGroup } from './types.ts';
 
 /** A group generated from its own base color. */
 export interface ColorGroupSource {
@@ -43,8 +57,9 @@ export interface ThemeColorsConfig {
 /**
  * The source of a theme, stored as `themes/{name}/theme.config.json`.
  *
- * `typography`, `viewport` and `space` are optional: without them base.json
- * keeps its own values (see base.ts). Start's config has only `colors`.
+ * Everything but `colors` is optional: without it base.json and the color
+ * files keep their own values (see base.ts). Start's config has only
+ * `colors`.
  */
 export interface ThemeConfig {
   colors: ThemeColorsConfig;
@@ -54,9 +69,29 @@ export interface ThemeConfig {
   viewport?: FluidViewport;
   /** The space scale. */
   space?: SpaceConfig;
+  /** Corner radius, border widths and the radius of form controls. */
+  shape?: ShapeConfig;
+  /** Intensity, distance, blur and tint of the three shadows. */
+  shadow?: ShadowConfig;
+  /** Colors and outline of the focus indicator. */
+  focus?: FocusConfig;
+  /** Durations and easings. */
+  motion?: MotionConfig;
+  /** The smallest pointer target in px: 48 (3rem) or more. */
+  pointerTarget?: number;
 }
 
-const CONFIG_KEYS = ['colors', 'typography', 'viewport', 'space'];
+const CONFIG_KEYS = [
+  'colors',
+  'typography',
+  'viewport',
+  'space',
+  'shape',
+  'shadow',
+  'focus',
+  'motion',
+  'pointerTarget',
+];
 
 /**
  * Token values per group, as they go into `$value`: an `oklch()` string for a
@@ -93,6 +128,15 @@ export function validateThemeConfig(config: unknown): string[] {
   }
   if (partial.space !== undefined) {
     errors.push(...validateSpace(partial.space));
+  }
+  if (partial.shape !== undefined) {
+    errors.push(...validateShape(partial.shape));
+  }
+  if (partial.motion !== undefined) {
+    errors.push(...validateMotion(partial.motion));
+  }
+  if (partial.pointerTarget !== undefined) {
+    errors.push(...validatePointerTarget(partial.pointerTarget));
   }
   if (typeof colors.intensity !== 'number' || !(colors.intensity > 0)) {
     errors.push('`colors.intensity` moet een getal groter dan 0 zijn');
@@ -152,7 +196,90 @@ export function validateThemeConfig(config: unknown): string[] {
       }
     }
   }
+
+  if (partial.shadow !== undefined) {
+    errors.push(...validateShadow(partial.shadow, Object.keys(groups)));
+  }
+  if (partial.focus !== undefined) {
+    const focusErrors = validateFocusShape(partial.focus);
+    errors.push(...focusErrors);
+    // The contrast needs the neutral group, so valid colors first.
+    if (!focusErrors.length && !errors.length) {
+      for (const check of checkFocus(
+        partial.focus,
+        focusSurfaces(partial as ThemeConfig)
+      )) {
+        if (!check.ok) {
+          errors.push(
+            `focus: ${check.label} haalt ${check.required}:1 niet (${check.ratio.toFixed(2)}:1)`
+          );
+        }
+      }
+    }
+  }
   return errors;
+}
+
+/** The group a group's colors come from: itself, or the group it follows. */
+function sourceGroup(
+  config: ThemeConfig,
+  name: string
+): { name: string; group: ColorGroupSource } | null {
+  const group = config.colors.groups[name];
+  if (!group) return null;
+  if (!isAlias(group)) return { name, group };
+  const target = config.colors.groups[group.alias];
+  return target && !isAlias(target)
+    ? { name: group.alias, group: target }
+    : null;
+}
+
+function builtGroup(
+  config: ThemeConfig,
+  name: string,
+  mode: ColorMode
+): ColorGroup | null {
+  const source = sourceGroup(config, name);
+  const base = source && parseToOklch(source.group.base);
+  if (!source || !base) return null;
+  return buildColorGroup(
+    source.name,
+    source.name,
+    source.group.base,
+    base,
+    mode,
+    config.colors.intensity,
+    paletteOptions(source.group)
+  );
+}
+
+/**
+ * The surfaces the focus colors are checked against: the page (neutral
+ * bg-document) and an inverse surface (neutral-inverse bg-document), per
+ * mode, as the export rounds them.
+ */
+export function focusSurfaces(config: ThemeConfig): FocusSurfaces {
+  const surfaces = (mode: ColorMode) => {
+    const neutral = builtGroup(config, 'neutral', mode);
+    if (!neutral) throw new Error('De config heeft geen groep neutral');
+    return {
+      page: neutral.tokens['bg-document'].oklch,
+      inverse: neutral.inverseTokens['inverse-bg-document'].oklch,
+    };
+  };
+  return { light: surfaces('light'), dark: surfaces('dark') };
+}
+
+/**
+ * The color that tints the shadow: the darkest text color (color-document,
+ * light mode) of the chosen group, the same in both modes. Undefined for a
+ * black shadow.
+ */
+export function shadowTintColor(config: ThemeConfig): string | undefined {
+  const tint = config.shadow?.tint;
+  if (!tint) return undefined;
+  const group = builtGroup(config, tint, 'light');
+  return group ? oklchToCss(group.tokens['color-document'].oklch) : undefined;
 }
 
 /** The palette options of a group, as the engine takes them. */

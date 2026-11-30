@@ -292,7 +292,7 @@ describe('validatie', () => {
         typograhpy: {},
       })
     ).toEqual([
-      'onbekend: `typograhpy`; een themaconfig heeft `colors`, `typography`, `viewport`, `space`',
+      'onbekend: `typograhpy`; een themaconfig heeft `colors`, `typography`, `viewport`, `space`, `shape`, `shadow`, `focus`, `motion`, `pointerTarget`',
     ]);
   });
 
