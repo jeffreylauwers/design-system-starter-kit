@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import themeList from '@dsn-starter-kit/design-tokens/themes.json';
 
 import { fromConfigName, getTokenLoader, toConfigName } from '../token-loader';
 
@@ -14,7 +15,9 @@ function readCurrentConfig() {
 export function TokenControls({ onRefresh }: TokenControlsProps) {
   // Start met de configuratie die de loader al heeft geladen
   const [initialConfig] = useState(readCurrentConfig);
-  const [theme, setTheme] = useState(initialConfig?.theme ?? 'start');
+  const [theme, setTheme] = useState(
+    initialConfig?.theme ?? themeList.themes[0].id
+  );
   const [mode, setMode] = useState(initialConfig?.mode ?? 'light');
   const [projectType, setProjectType] = useState(
     initialConfig?.projectType ?? 'default'
@@ -102,8 +105,11 @@ export function TokenControls({ onRefresh }: TokenControlsProps) {
             cursor: 'pointer',
           }}
         >
-          <option value="start">Start</option>
-          <option value="wireframe">Wireframe</option>
+          {themeList.themes.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
         </select>
       </div>
 

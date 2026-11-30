@@ -59,19 +59,21 @@ export function toConfigName(
 }
 
 /**
- * Splitst een configuratienaam weer uit. `projectType` kan zelf een streepje
- * bevatten (`information-dense`), dus alles na het tweede segment hoort erbij.
+ * Splitst een configuratienaam weer uit. Zowel het thema (`gemeente-utrecht`)
+ * als `projectType` (`information-dense`) kan een streepje bevatten, dus de
+ * mode in het midden is het scharnier.
  */
 export function fromConfigName(configName: string): {
   theme: string;
   mode: string;
   projectType: string;
 } {
-  const [theme, mode, ...projectType] = configName.split('-');
+  const [, theme, mode, projectType] =
+    /^(.+)-(light|dark)-(.+)$/.exec(configName) ?? [];
 
   return {
     theme: theme || 'start',
     mode: mode || 'light',
-    projectType: projectType.join('-') || 'default',
+    projectType: projectType || 'default',
   };
 }
