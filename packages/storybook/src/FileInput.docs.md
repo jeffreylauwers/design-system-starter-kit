@@ -75,9 +75,11 @@ Draait een hele formulierstap om het uploaden, dan mag de opsomming een echte li
 
 ## Design tokens
 
-<!-- tokens: file-input -->
+<!-- tokens: file-input --dsn-form-control-inline-size-full -->
 
 De knop (`::file-selector-button`) gebruikt de `--dsn-button-default-*`, `--dsn-button-size-default-*` en `--dsn-button-disabled-*` tokens rechtstreeks, zodat knopstijl altijd in sync blijft met de Button component.
+
+Een file input rekt niet mee met zijn container: hij is zo breed als de knop plus de tekst ernaast. `--dsn-form-control-inline-size-full` is zijn maximale breedte, zodat hij nooit buiten een smalle container loopt. Past de tekst dan niet meer, dan kort de browser de bestandsnaam in. Op een breed scherm houdt het veld zijn eigen breedte.
 
 ## Toegankelijkheid
 

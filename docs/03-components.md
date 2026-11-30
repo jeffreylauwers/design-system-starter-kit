@@ -3419,7 +3419,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/file-input.json`
 
-**Features:** Gestyled `<input type="file">` via `::file-selector-button` CSS pseudo-element. Knopstijl volgt `dsn-button--default` automatisch. Ondersteunt `multiple` en `accept` attributen. Geen wrapper element — de component is het `<input>` zelf.
+**Features:** Gestyled `<input type="file">` via `::file-selector-button` CSS pseudo-element. Knopstijl volgt `dsn-button--default` automatisch. Ondersteunt `multiple` en `accept` attributen. Geen wrapper element — de component is het `<input>` zelf. Nooit breder dan de container (`max-inline-size: var(--dsn-form-control-inline-size-full)`): in een smalle container kort de browser de bestandsnaam in, op een breed scherm houdt het veld zijn eigen breedte.
 
 **Props:** `invalid`, en alle native `<input type="file">` attributen (behalve `type`)
 
