@@ -52,6 +52,18 @@ To add a font: check its license and weights on Fontsource (`https://api.fontsou
 
 `readBaseSettings(base)` reads all of it from a `base.json`. `applyBaseSettings(template, settings)` writes the given parts back, changing only `$value`: font sizes in rem, and in a manual scale max as `calc(min * factor)` where that is exact, the way Start writes it. Reading Start and writing it back gives Start's `base.json` byte for byte.
 
+## Shape, shadow, focus and motion
+
+`shape.ts` and `interaction.ts` describe the rest of a theme outside its color groups, in px and ms.
+
+- **Shape:** radius `sm`, `md` and `lg` (`radiiFromBase` gives half, the base and twice; `RADIUS_PRESETS` has Hoekig 0, Subtiel 4, Zacht 8 (Start) and Rond 16), the radius token form controls point at, and the border widths thin ≤ medium ≤ thick. `square`, `round` and `none` are fixed.
+- **Shadow:** intensity, distance and blur for sm, md and lg at once, plus an optional tint group. `shadowValue` keeps Start's three layers (direct, ambient, highlight) and scales offset and blur; `shadowColors` mixes the tint with transparent (`color-mix(in srgb, …)`), 12/6% in light and 60/40% with an 8% white highlight in dark at intensity 1. Intensity 0 gives transparent colors, as Wireframe has. `shadowTintColor` takes the light color-document of the tint group.
+- **Focus:** background, text, outline and inverse ring per mode, style, width (at least 2px) and offset. `checkFocus` checks text 4.5:1 on the background, the outline 3:1 on the page (neutral bg-document) and the ring 3:1 on an inverse surface (neutral-inverse bg-document); `focusSurfaces` gives those surfaces from the config.
+- **Motion:** durations fast, normal, slow and slower in ms, and easings default, enter, exit and move as `cubic-bezier()` (x1 and x2 from 0 to 1) or `linear`. `instant` and `linear` are fixed.
+- **Pointer target:** 48px (3rem) or more.
+
+`readThemeSettings(base, { light, dark })` reads all of it, plus typography and space, from a theme's files. `applyBaseSettings` writes the base.json part, `applyColorSettings` the shadow and focus colors of one mode. Reading Start and writing it back gives Start's files exactly.
+
 ## Token trees to CSS
 
 `mergeTokenTrees()` merges token JSON the way Style Dictionary merges source files: a later tree wins per token. `flattenTokens()` turns the result into CSS custom properties as the build writes them with `outputReferences`: a reference stays a `var()`, a fluid token becomes a clamp(), and `transparent` becomes `rgba(0, 0, 0, 0)` like Style Dictionary's color transform. For Start, all 600 semantic tokens per mode match `dist/css` (tested in the theme configurator).
@@ -77,7 +89,7 @@ To add a font: check its license and weights on Fontsource (`https://api.fontsou
 - `lock` (optional, with `base`): roles the base color is put on exactly, in light mode: `color-default` (4.5:1 on bg-default), `border-default` (3:1 on bg-default) and `inverse-bg-default` (inverse text 4.5:1 on all six inverse backgrounds, itself 3:1 on bg-default). Hover and active are derived from it. Dark mode derives as always. `checkLock()` gives the ratios per role, `suggestLockColor()` the nearest darker color that passes
 - `curves` (optional): `lightness` (-0.1 to 0.1, only with `linkedLightness: false`), `chroma` (0.3 to 2, on top of the intensity) and `hueShift` (-60 to 60 degrees at the darkest step)
 - `linkedLightness` (optional, default true): the same token has the same lightness in every group
-- `typography`, `viewport`, `space` (optional): fonts, type scale and line heights; the range of the fluid scale; the space scale (see above). Without them `base.json` keeps its own values: Start's config has only `colors`. The theme configurator writes them, and the matching `base.json`, when they differ from Start. The token build reads `base.json`; `tests/theme-colors.test.ts` checks that the two agree
+- `typography`, `viewport`, `space`, `shape`, `shadow`, `focus`, `motion`, `pointerTarget` (optional): see above. Without them `base.json` and the color files keep their own values: Start's config has only `colors`. The theme configurator writes them, and the matching `base.json`, when they differ from Start. The token build reads `base.json`; `tests/theme-colors.test.ts` checks that the two agree
 
 ```json
 {
@@ -108,7 +120,7 @@ To add a font: check its license and weights on Fontsource (`https://api.fontsou
 
 A theme with its own type scale, space or viewport builds next to a theme that keeps Start's scale. Its fluid tokens then differ per theme and per density, and the theme files in `css/scoped/` get a rule per density for them (DR-2026-18, rule 4).
 
-`validateThemeConfig()` rejects unknown top-level keys, fonts outside the list, weights a font does not have, and sizes, ratios, line heights and multipliers outside their range. It also rejects a lock the color cannot reach, so no config produces a token with a contrast error. `src/options.test.ts` walks through base colors, curves, intensities and every possible lock to prove it.
+`validateThemeConfig()` rejects unknown top-level keys, fonts outside the list, weights a font does not have, sizes, ratios, line heights, multipliers, radii, widths, durations and shadow values outside their range, an unknown tint group, an invalid easing, and focus colors that miss their contrast. It also rejects a lock the color cannot reach, so no config produces a token with a contrast error. `src/options.test.ts` walks through base colors, curves, intensities and every possible lock to prove it.
 
 Every swatch also carries its APCA value (`apca`, Lc) next to the WCAG 2 ratio, as extra information: `apcaContrast()` follows the APCA-W3 0.0.98G-4g constants.
 

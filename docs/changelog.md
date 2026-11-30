@@ -10,6 +10,20 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### theme-configurator: vorm, schaduw, focus, beweging en klikdoel instellen
+
+De tabs Vorm en Schaduw zijn gevuld, en er is een tab Interactie bij (#527, onderdeel van #520).
+
+- **Vorm:** radius-presets Hoekig, Subtiel, Zacht (Start) en Rond, en een basisradius waaruit sm (de helft) en lg (het dubbele) volgen; per maat kun je afwijken. Kies welke radius formuliervelden krijgen. Lijndiktes thin, medium en thick in hele pixels, oplopend.
+- **Schaduw:** intensiteit, afstand, vervaging en een tint uit een kleurgroep, voor sm, md en lg tegelijk. Dark mode krijgt vanzelf een sterkere schaduw (zoals Start: 60/40% tegenover 12/6%). Intensiteit 0 maakt de schaduwkleuren transparant, zoals Wireframe. Elke schaduw houdt de drie lagen van Start, zodat `shadow.js` en de Figma effect styles hem blijven lezen.
+- **Focus:** achtergrond, tekst, outline en inverse ring per modus, met de contrastparen erbij: tekst 4,5:1 op de focusachtergrond, outline 3:1 op de pagina, inverse ring 3:1 op een inverse vlak. Het voorbeeld neemt de kleuren pas over als elk paar voldoet. Stijl, dikte (minimaal 2px) en afstand van de outline.
+- **Beweging:** de duur van fast, normal, slow en slower en de easing van default, enter, exit en move (presets of een eigen `cubic-bezier()`), met een voorbeeld dat stilstaat bij verminderde beweging. Het voorbeeld van het thema zet na een gewijzigde duur het `prefers-reduced-motion`-blok opnieuw, zodat verminderde beweging blijft winnen.
+- **Klikdoel:** vanaf 48px (3rem), alleen groter.
+- **Strook op componenten:** bij Vorm en Schaduw staan Button, TextInput, Card, StatusBadge, de drie schaduwen en de focusstaat met het thema, in een eigen iframe.
+- **Export:** de schaduw- en focuskleuren komen in `colors-light.json` en `colors-dark.json`, de rest in `base.json`. Met standaardinstellingen blijven alle bestanden gelijk aan Start.
+- **Na een kleurwijziging:** haalt een focuskleur zijn contrast niet meer, of verdwijnt de groep van de schaduwtint, dan zet de configurator dat deel terug op Start en meldt het.
+- **theme-engine:** `theme.config.json` kent `shape`, `shadow`, `focus`, `motion` en `pointerTarget`, met validatie (ook het focuscontrast). `readThemeSettings` leest ze uit de bestanden van een thema, `applyBaseSettings` en `applyColorSettings` schrijven ze terug. `tests/theme-colors.test.ts` bewaakt dat de JSON klopt met een config die ze heeft.
+
 ### design-tokens: een thema met een eigen fluid schaal bouwt
 
 Een thema met eigen lettergroottes, ruimte of viewport, zoals een export uit de theme configurator, liet `pnpm build:tokens` stoppen bij de scoped CSS zolang Wireframe de schaal van Start hield. Een fluid maat is in default een uitgerekende `clamp()` per thema en in information-dense een `var()` naar de min-waarde, dus de declaratie verschilde per thema én per dichtheid. Gemeten met een modulaire schaal in Start: 49 tokens.
