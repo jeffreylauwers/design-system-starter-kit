@@ -58,10 +58,15 @@ export interface ThemeColorsConfig {
  * The source of a theme, stored as `themes/{name}/theme.config.json`.
  *
  * Everything but `colors` is optional: without it base.json and the color
- * files keep their own values (see base.ts). Start's config has only
- * `colors`.
+ * files keep their own values (see base.ts). Start's config has only `name`
+ * and `colors`.
  */
 export interface ThemeConfig {
+  /**
+   * The display name, for instance in the theme toolbar of Storybook. Without
+   * it the token build takes the folder name.
+   */
+  name?: string;
   colors: ThemeColorsConfig;
   /** Fonts, the type scale and line heights. */
   typography?: TypographyConfig;
@@ -82,6 +87,7 @@ export interface ThemeConfig {
 }
 
 const CONFIG_KEYS = [
+  'name',
   'colors',
   'typography',
   'viewport',
@@ -119,6 +125,12 @@ export function validateThemeConfig(config: unknown): string[] {
     errors.push(
       `onbekend: ${unknown.map((key) => `\`${key}\``).join(', ')}; een themaconfig heeft ${CONFIG_KEYS.map((key) => `\`${key}\``).join(', ')}`
     );
+  }
+  if (
+    partial.name !== undefined &&
+    (typeof partial.name !== 'string' || !partial.name.trim())
+  ) {
+    errors.push('`name` is een tekst die niet leeg is');
   }
   if (partial.typography !== undefined) {
     errors.push(...validateTypography(partial.typography));

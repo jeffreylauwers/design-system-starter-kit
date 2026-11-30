@@ -75,8 +75,11 @@ describe.each(THEMES)('thema %s', (theme) => {
 
   it('base.json klopt met de instellingen buiten de kleurgroepen uit de config', () => {
     const base = readJson<object>(theme, 'base.json');
+    // Alles behalve de naam en de kleurgroepen staat in base.json.
     const settings = Object.fromEntries(
-      Object.entries(config).filter(([key]) => key !== 'colors')
+      Object.entries(config).filter(
+        ([key]) => key !== 'name' && key !== 'colors'
+      )
     );
     expect(applyBaseSettings(base, settings)).toEqual(base);
   });
