@@ -10,6 +10,15 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### ci: GitHub Release bij elke tag
+
+Een gepushte tag stond op GitHub alleen onder Tags. De enige Release was 4.3.0, met de hand gemaakt, en die bleef daardoor "Latest" terwijl 7.0.0 al op npm stond.
+
+- **Nieuwe job in `publish.yml`:** `github-release` draait na een geslaagde publish, alleen voor een tag, en maakt de Release aan. Hij heeft `contents: write`; de publish-job houdt `contents: read`. Bestaat de Release al, dan laat de job hem staan.
+- **Tekst uit de changelog:** `scripts/release-notes.mjs` neemt de inleiding van `## Version x.y.z`, tot de eerste subkop, met een link naar de hele sectie op de tag. Bij een versie die twee keer in de changelog staat (de nummering van vóór 1.0.0) neemt hij de bovenste. Zonder sectie faalt de job.
+- **Achteraf aangemaakt:** de Releases voor 5.0.0, 6.0.0 en 7.0.0, met hetzelfde script.
+- **Docs:** "GitHub Release" onder "Publishing to npm" in `docs/04-development-workflow.md`.
+
 ### theme-configurator: afronding, kandidaat-componenten naar de backlog
 
 De laatste stap van de theme configurator (#529, onderdeel van #520).
