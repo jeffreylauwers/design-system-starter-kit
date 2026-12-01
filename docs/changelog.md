@@ -10,6 +10,15 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### theme-configurator: afronding, kandidaat-componenten naar de backlog
+
+De laatste stap van de theme configurator (#529, onderdeel van #520).
+
+- **Kandidaten naar de backlog:** ColorInput (#546), ColorSwatch (#547) en RangeInput (#548) hebben een issue om systeemcomponent te worden, met een voorstel voor tokens, manifest en Figma-matrix. Tot die af zijn, blijven ze in `packages/theme-configurator/src/candidates/`.
+- **SegmentedControl en Tabs blijven kandidaat, zonder issue:** de UI van de configurator staat nog open, en daar komt mogelijk een andere oplossing voor. `candidates/README.md` en hun eigen README zeggen dat.
+- **Docs en deploy:** de verwijzingen naar de configurator vanuit de design-tokens README en de Storybook-introductie gingen al mee in 7.0.0. De deploy op GitHub Pages en de doorverwijzing vanaf `/color-palette-generator/` zijn gecontroleerd.
+- **Test:** de test die de CSS-export vergelijkt met een echte build krijgt een time-out van 30 seconden. Alleen duurt hij ongeveer 1,3 seconde, maar met de hele suite ernaast ging hij over de standaardgrens van 5 seconden.
+
 ## Version 7.0.0 (December 1, 2026)
 
 Major release. Het project type `default-fixed-space` is verwijderd: de bestanden `{theme}-{mode}-default-fixed-space.css`, de export `./css/scoped/density-default-fixed-space` en de klasse `.dsn-density-fixed-space` bestaan niet meer. Gebruik `default` of `information-dense`. Ook `<dsn-button variant="link">` in components-web is weg; die variant had nooit een stijl. Zichtbaar anders: de verduistering achter ModalDialog en Drawer komt nu uit de Backdrop-tokens (een andere kleur en 4px vervaging), en 126 kleurwaarden van Start zijn licht verschoven nu ze uit de theme engine komen. Wie thema, mode of dichtheid met klassen kiest, krijgt nu ook de componenttokens mee. Verder: de theme configurator (de opvolger van de color palette generator) met export als zip of CSS, thema's die de build zelf vindt plus de export `themes.json`, `autoComplete="bday"` op DateInputGroup, een FileInput die niet meer uit een smalle container loopt, een `api`-blok per component in de manifest, veel verbeteringen in Figma, en publiceren via npm Trusted Publishing in plaats van een token.

@@ -1,6 +1,6 @@
 # Tabs
 
-**Status: kandidaat.** Nog geen component van de starter kit; zie [het overzicht](../README.md).
+**Status: kandidaat.** Nog geen component van de starter kit, en er is bewust nog geen issue voor: de UI van de configurator staat nog open en wordt mogelijk een andere oplossing. Zie [het overzicht](../README.md).
 
 Wisselen tussen panelen die dezelfde plek delen, volgens het WAI-ARIA-patroon voor tabs.
 

@@ -1,6 +1,6 @@
 # ColorSwatch
 
-**Status: kandidaat.** Nog geen component van de starter kit; zie [het overzicht](../README.md).
+**Status: kandidaat.** Nog geen component van de starter kit. Het uitwerken tot systeemcomponent staat in [#547](https://github.com/jeffreylauwers/design-system-starter-kit/issues/547); zie ook [het overzicht](../README.md).
 
 Eén kleur met naam, waarde en eventueel het contrast. De swatch is een knop: de aanroeper bepaalt wat activeren doet, meestal de waarde kopiëren.
 
