@@ -163,7 +163,7 @@ The scripts use `--no-git-tag-version` so you control exactly what gets committe
 
 ### After bumping
 
-1. Add an entry to `docs/changelog.md` under the new version number
+1. Add an entry to `docs/changelog.md` under the new version number. Its intro becomes the text of the GitHub Release, see [GitHub Release](#github-release)
 2. Push commit and tag — this automatically triggers the npm publish workflow:
 
 ```bash
@@ -175,6 +175,18 @@ git push && git push --tags
 Packages are published automatically via GitHub Actions when a version tag is pushed. The workflow (`.github/workflows/publish.yml`) builds all packages and runs `pnpm publish -r --provenance`. Versions that are already on npm are skipped, so a failed run can simply be re-run.
 
 You can also trigger a publish manually without a tag via GitHub → Actions → "Publish to npm" → Run workflow, with mode `publish`. It publishes the versions that are in the `package.json` files and bumps nothing.
+
+#### GitHub Release
+
+A pushed tag only appears under Tags on GitHub, not under Releases. After a successful publish for a tag, the job `github-release` in the same workflow creates the Release. Its text is the intro of the changelog section `## Version x.y.z`, everything between that heading and its first subheading, followed by a link to the full section at that tag. So write that intro as a summary for consumers: what breaks, what changes visibly, what is new.
+
+The text comes from `scripts/release-notes.mjs`. To see it before tagging, run:
+
+```bash
+node scripts/release-notes.mjs 7.0.0
+```
+
+A changelog without a section for the version makes the job fail; the packages are on npm by then. Promote `## Unreleased` to the new version, merge, and re-run the job. A Release that already exists is left alone, so a rerun is safe and a Release written by hand is never overwritten. The manual run without a tag creates no Release.
 
 #### Authentication: Trusted Publishing
 
