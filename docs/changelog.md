@@ -10,6 +10,10 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+## Version 7.0.0 (December 1, 2026)
+
+Major release. Het project type `default-fixed-space` is verwijderd: de bestanden `{theme}-{mode}-default-fixed-space.css`, de export `./css/scoped/density-default-fixed-space` en de klasse `.dsn-density-fixed-space` bestaan niet meer. Gebruik `default` of `information-dense`. Ook `<dsn-button variant="link">` in components-web is weg; die variant had nooit een stijl. Zichtbaar anders: de verduistering achter ModalDialog en Drawer komt nu uit de Backdrop-tokens (een andere kleur en 4px vervaging), en 126 kleurwaarden van Start zijn licht verschoven nu ze uit de theme engine komen. Wie thema, mode of dichtheid met klassen kiest, krijgt nu ook de componenttokens mee. Verder: de theme configurator (de opvolger van de color palette generator) met export als zip of CSS, thema's die de build zelf vindt plus de export `themes.json`, `autoComplete="bday"` op DateInputGroup, een FileInput die niet meer uit een smalle container loopt, een `api`-blok per component in de manifest, veel verbeteringen in Figma, en publiceren via npm Trusted Publishing in plaats van een token.
+
 ### ci: publiceren via npm Trusted Publishing
 
 De publish-workflow gebruikt geen `NPM_TOKEN` meer, maar npm Trusted Publishing (OIDC): GitHub geeft de run een kortlevend ID-token en npm wisselt dat in als het package deze repository en `publish.yml` vertrouwt (#394). Het oude token moest elke 90 dagen opnieuw, met Bypass 2FA, en npm perkt zulke tokens in.
