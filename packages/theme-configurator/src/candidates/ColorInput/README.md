@@ -1,6 +1,6 @@
 # ColorInput
 
-**Status: kandidaat.** Nog geen component van de starter kit; zie [het overzicht](../README.md).
+**Status: kandidaat.** Nog geen component van de starter kit. Het uitwerken tot systeemcomponent staat in [#546](https://github.com/jeffreylauwers/design-system-starter-kit/issues/546); zie ook [het overzicht](../README.md).
 
 Een kleur intypen in elk CSS-formaat, of kiezen met de kleurkiezer van de browser.
 

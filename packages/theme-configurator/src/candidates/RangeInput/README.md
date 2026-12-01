@@ -1,6 +1,6 @@
 # RangeInput
 
-**Status: kandidaat.** Nog geen component van de starter kit; zie [het overzicht](../README.md).
+**Status: kandidaat.** Nog geen component van de starter kit. Het uitwerken tot systeemcomponent staat in [#548](https://github.com/jeffreylauwers/design-system-starter-kit/issues/548); zie ook [het overzicht](../README.md).
 
 Een getal kiezen binnen een bereik, met de schuifregelaar van de browser en de waarde ernaast.
 

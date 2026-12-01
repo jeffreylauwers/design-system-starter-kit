@@ -1,6 +1,6 @@
 # SegmentedControl
 
-**Status: kandidaat.** Nog geen component van de starter kit; zie [het overzicht](../README.md).
+**Status: kandidaat.** Nog geen component van de starter kit, en er is bewust nog geen issue voor: de UI van de configurator staat nog open en wordt mogelijk een andere oplossing. Zie [het overzicht](../README.md).
 
 Eén keuze uit een paar opties, als aaneengesloten knoppen. Voor een keuze die direct iets omzet, met twee tot vijf korte opties.
 

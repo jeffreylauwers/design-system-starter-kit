@@ -258,6 +258,9 @@ function rules(css: string): Map<string, Map<string, string>> {
 }
 
 describe('CSS-export', () => {
+  // Twee builds met Style Dictionary plus het scoped-algoritme over alle
+  // volledige configs: alleen ongeveer 1,3 s, maar naast de rest van de suite
+  // ging hij over de standaardgrens van 5 s.
   it('is wat de build schrijft als het thema een map naast de thema’s van de starter kit is', async () => {
     // Een eigen schaal (verschilt per thema én dichtheid), een andere
     // accentkleur en ronde hoeken.
@@ -322,5 +325,5 @@ describe('CSS-export', () => {
     for (const [selector, declarations] of built) {
       expect(exported.get(selector), selector).toEqual(declarations);
     }
-  });
+  }, 30_000);
 });
