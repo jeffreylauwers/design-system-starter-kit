@@ -1,6 +1,6 @@
 {
   "name": "@dsn-starter-kit/core",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Core styles and utilities for the design system",
   "type": "module",
   "main": "dist/index.cjs",
@@ -47,6 +47,15 @@
   ],
   "author": "Jeffrey Lauwers",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeffreylauwers/design-system-starter-kit.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://jeffreylauwers.github.io/design-system-starter-kit/",
+  "bugs": {
+    "url": "https://github.com/jeffreylauwers/design-system-starter-kit/issues"
+  },
   "publishConfig": {
     "access": "public"
   },

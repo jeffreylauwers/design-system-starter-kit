@@ -193,13 +193,15 @@ Do this for all five public packages: `design-tokens`, `core`, `components-html`
 
 #### Checking the setup without publishing
 
-`scripts/check-npm-trusted-publishing.mjs` checks the npm version and, for every public package, does the same OIDC exchange npm does when it publishes. It runs before every publish, so a missing trusted publisher stops the release before anything is published. To run it on its own, start the workflow manually with mode `verify-oidc`; it publishes nothing.
+`scripts/check-npm-trusted-publishing.mjs` checks the npm version, checks that every public package has a `repository.url` that points at this repository, and, for every public package, does the same OIDC exchange npm does when it publishes. It runs before every publish, so a missing trusted publisher stops the release before anything is published. To run it on its own, start the workflow manually with mode `verify-oidc`; it publishes nothing.
 
 The check only works inside the workflow. npm looks at the workflow file that requested the ID token, so a copy of the check in another workflow would fail even when the setup is correct.
 
 A failing package shows up as an error annotation on the run, with the HTTP status npm returned. `401: OIDC token exchange error - unauthorized` means npm found no trusted publisher that matches this repository and workflow.
 
 #### Adding a public package
+
+Give the package a `repository` field like the other public packages (`url` pointing at this repository, `directory` at the package folder). With trusted publishing npm adds provenance to every publish, and the registry rejects a package whose `repository.url` is missing or names another repository than the provenance does (`422 Unprocessable Entity`). The check above catches this before publishing, also when you run it locally.
 
 As far as we know, a trusted publisher can only be added to a package that already exists on npm. The first version of a new public package therefore has to be published once by hand, with your own account and 2FA: `pnpm pack` in the package directory (plain `npm pack` would keep the `workspace:*` dependencies), then `npm publish <tarball> --access public`. After that, add its trusted publisher; the check above fails until you do.
 

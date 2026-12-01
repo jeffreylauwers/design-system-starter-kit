@@ -1,6 +1,6 @@
 {
   "name": "@dsn-starter-kit/theme-engine",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "description": "Rekenlogica achter de thema's: kleurgroepen in OKLCH met WCAG-contrastregels, en het genereren van token-JSON uit een themaconfig",
   "type": "module",

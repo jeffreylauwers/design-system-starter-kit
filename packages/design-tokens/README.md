@@ -227,6 +227,8 @@ For existing consumers, these aliases are maintained:
 
 A theme is a folder. The build finds every folder in `src/tokens/themes/`, so there is nothing to register.
 
+The quickest way to make one is the [theme configurator](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/): set the colors, typography, space, shape, shadow, focus and motion with a live preview, and download the theme as a zip with this folder, or as one CSS file for a project that uses the npm packages. Its [README](../theme-configurator/README.md#thema-integreren) has the steps. By hand:
+
 1. Copy Start as a starting point:
 
    ```bash
@@ -246,7 +248,7 @@ A theme is a folder. The build finds every folder in `src/tokens/themes/`, so th
 
    Storybook shows it in the theme toolbar. Without a `name`, or without a `theme.config.json` (like Wireframe), the build uses the folder name: `my-theme` becomes "My theme".
 
-3. Customize the tokens. Keep `theme.config.json` to generate the color groups from base colors (see "Generated Color Groups"), or delete it to write them by hand. The theme configurator (`packages/theme-configurator`) exports these four files as a zip, in `start/` or in a folder of the theme's own, and as one CSS file for projects that use the npm packages.
+3. Customize the tokens. Keep `theme.config.json` to generate the color groups from base colors (see "Generated Color Groups"), or delete it to write them by hand. The theme configurator writes these four files for you, in `start/` or in a folder of the theme's own.
 
 4. Build:
 

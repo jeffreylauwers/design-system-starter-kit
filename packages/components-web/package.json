@@ -1,6 +1,6 @@
 {
   "name": "@dsn-starter-kit/components-web",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Web Components for the design system",
   "type": "module",
   "main": "dist/index.cjs",
@@ -37,6 +37,15 @@
   ],
   "author": "Jeffrey Lauwers",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeffreylauwers/design-system-starter-kit.git",
+    "directory": "packages/components-web"
+  },
+  "homepage": "https://jeffreylauwers.github.io/design-system-starter-kit/",
+  "bugs": {
+    "url": "https://github.com/jeffreylauwers/design-system-starter-kit/issues"
+  },
   "publishConfig": {
     "access": "public"
   },

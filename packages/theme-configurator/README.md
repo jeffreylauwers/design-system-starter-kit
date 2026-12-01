@@ -1,6 +1,6 @@
 # Theme Configurator
 
-Interactieve theme configurator voor het Design System Starter Kit, de opvolger van de color palette generator. Links stel je het thema in, rechts zie je het direct in een voorbeeld met echte componenten. Je stelt de kleuren in (een volledig semantisch kleurenpalet op basis van één basiskleur per kleurgroep), de typografie, de ruimte, de vorm, de schaduw, de focus, de beweging en het klikdoel (epic #520).
+Interactieve theme configurator voor het Design System Starter Kit. Links stel je het thema in, rechts zie je het direct in een voorbeeld met echte componenten. Je stelt de kleuren in (een volledig semantisch kleurenpalet op basis van één basiskleur per kleurgroep), de typografie, de ruimte, de vorm, de schaduw, de focus, de beweging en het klikdoel (epic #520).
 
 De configurator is zelf gebouwd met de componenten van de starter kit, in Start dark. Alleen het voorbeeld toont het thema dat je instelt.
 
@@ -42,8 +42,6 @@ De rekenlogica (kleurgroepen, contrastregels, fontlijst, typografie, ruimte, flu
 
 De tool is beschikbaar op:
 **https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/**
-
-Het oude adres `/color-palette-generator/` stuurt door.
 
 ## Lokaal ontwikkelen
 

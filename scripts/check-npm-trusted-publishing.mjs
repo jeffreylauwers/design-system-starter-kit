@@ -6,11 +6,17 @@
  * handmatige modus `verify-oidc`. Buiten GitHub Actions werkt hij niet, want
  * het ID-token komt van de runner.
  *
- * Twee controles:
+ * Drie controles:
  *
  * 1. De npm op het PATH is minstens 11.5.1. `pnpm publish` geeft de tarball
  *    aan `npm publish`, en npm doet de OIDC-uitwisseling.
- * 2. Per publiek package vraagt hij GitHub om een ID-token en wisselt dat bij
+ * 2. Elk publiek package heeft een `repository.url` die naar deze repository
+ *    wijst. Bij trusted publishing maakt npm zelf provenance aan, en de
+ *    registry weigert dan (422) een package waarvan `repository.url`
+ *    ontbreekt of naar een andere repository wijst dan de provenance noemt.
+ *    Deze controle werkt ook lokaal; zonder `GITHUB_REPOSITORY` kijkt hij
+ *    alleen of het veld naar een GitHub-repository wijst.
+ * 3. Per publiek package vraagt hij GitHub om een ID-token en wisselt dat bij
  *    npm in, met hetzelfde verzoek dat npm bij het publiceren doet. Mislukt
  *    dat, dan ontbreekt de trusted publisher op npmjs.com of noemt hij een
  *    andere repository, workflow of environment.
@@ -46,7 +52,7 @@ function isAtLeast(version, minimum) {
   return true;
 }
 
-/** De namen van alle packages in `packages/` zonder `private: true`. */
+/** De `package.json` van alle packages in `packages/` zonder `private: true`. */
 function publicPackages() {
   const packagesDir = path.join(root, 'packages');
   return fs
@@ -55,8 +61,22 @@ function publicPackages() {
     .filter((file) => fs.existsSync(file))
     .map((file) => JSON.parse(fs.readFileSync(file, 'utf8')))
     .filter((pkg) => pkg.private !== true)
-    .map((pkg) => pkg.name)
-    .sort();
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * `owner/repo` (kleine letters) uit het `repository`-veld, of `null` als het
+ * niet naar GitHub wijst. Kent de vormen die npm ook kent:
+ * `git+https://github.com/o/r.git`, `git@github.com:o/r.git`, `github:o/r`
+ * en `o/r`.
+ */
+function githubSlug(repository) {
+  const url = typeof repository === 'string' ? repository : repository?.url;
+  if (!url) return null;
+  const match =
+    url.match(/github\.com[/:]([^/]+\/[^/#?]+?)(?:\.git)?\/?$/i) ??
+    url.match(/^(?:github:)?([\w.-]+\/[\w.-]+?)(?:\.git)?$/i);
+  return match ? match[1].toLowerCase() : null;
 }
 
 /** Een fout als GitHub-annotatie, zodat hij bovenaan de run staat. */
@@ -136,6 +156,29 @@ async function main() {
     );
   }
 
+  const packages = publicPackages();
+  const expectedRepo = process.env.GITHUB_REPOSITORY?.toLowerCase();
+  const wrongRepository = packages.filter((pkg) => {
+    const slug = githubSlug(pkg.repository);
+    return !slug || (expectedRepo && slug !== expectedRepo);
+  });
+  if (wrongRepository.length === 0) {
+    console.log(
+      `✓ repository.url in alle ${packages.length} publieke packages${expectedRepo ? ` (${expectedRepo})` : ''}`
+    );
+  } else {
+    failed = true;
+    for (const pkg of wrongRepository) {
+      console.log(
+        `✗ ${pkg.name}  repository.url: ${githubSlug(pkg.repository) ?? 'ontbreekt'}`
+      );
+    }
+    annotate(
+      'repository.url ontbreekt of klopt niet',
+      `${wrongRepository.map((pkg) => pkg.name).join(', ')}. Met provenance weigert npm de publish (422) als repository.url niet naar ${expectedRepo ?? 'deze GitHub-repository'} wijst. Zet in package.json: "repository": { "type": "git", "url": "git+https://github.com/${expectedRepo ?? '<owner>/<repo>'}.git", "directory": "packages/<map>" }.`
+    );
+  }
+
   if (
     !process.env.ACTIONS_ID_TOKEN_REQUEST_URL ||
     !process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN
@@ -147,9 +190,8 @@ async function main() {
     process.exit(1);
   }
 
-  const packages = publicPackages();
   const failures = [];
-  for (const name of packages) {
+  for (const { name } of packages) {
     const error = await exchange(name, await githubIdToken());
     if (error) {
       failures.push(name);

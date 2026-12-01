@@ -20,7 +20,7 @@ Internal packages (not published to npm):
 - **[@dsn-starter-kit/figma-sync](./packages/figma-sync)** - Generates Figma node specs from the HTML/CSS layer
 - **[@dsn-starter-kit/figma-plugin](./packages/figma-plugin)** - Figma plugin that writes the generated variables and component specs into Figma
 - **[@dsn-starter-kit/theme-engine](./packages/theme-engine)** - The calculations behind the themes: OKLCH color groups with WCAG contrast rules, and generating a theme's color tokens from its `theme.config.json`
-- **[@dsn-starter-kit/theme-configurator](./packages/theme-configurator)** - Interactive theme configurator for white-label themes (formerly the color palette generator)
+- **[@dsn-starter-kit/theme-configurator](./packages/theme-configurator)** - Interactive theme configurator for white-label themes, live at [/theme-configurator/](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/)
 
 ## Quick Start
 

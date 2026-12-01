@@ -1,6 +1,6 @@
 {
   "name": "@dsn-starter-kit/components-html",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Pure HTML/CSS components for the design system",
   "style": "dist/components.css",
   "main": "dist/components.css",
@@ -317,6 +317,15 @@
   ],
   "author": "Jeffrey Lauwers",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeffreylauwers/design-system-starter-kit.git",
+    "directory": "packages/components-html"
+  },
+  "homepage": "https://jeffreylauwers.github.io/design-system-starter-kit/",
+  "bugs": {
+    "url": "https://github.com/jeffreylauwers/design-system-starter-kit/issues"
+  },
   "publishConfig": {
     "access": "public"
   },
