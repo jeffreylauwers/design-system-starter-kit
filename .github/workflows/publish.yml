@@ -4,15 +4,32 @@ name: Publish to npm
 # Actions tab. Run `pnpm version:patch` (or minor/major) first to bump all
 # package versions, then `git tag v<version> && git push --tags`.
 #
-# Required secret: NPM_TOKEN
-#   Settings → Secrets and variables → Actions → New repository secret
-#   Generate at https://www.npmjs.com/settings/<user>/tokens (Granular or Classic Automation token)
+# Authentication: npm Trusted Publishing (OIDC). There is no npm token.
+# Each public package has a trusted publisher on npmjs.com that names this
+# repository and this file, `publish.yml`, without an environment. Renaming
+# this file stops publishing until those trusted publishers are updated.
+#
+# `pnpm publish` packs each package itself, rewriting `workspace:*` to real
+# versions, and hands the tarball to `npm publish`, which does the OIDC
+# exchange. That needs npm >= 11.5.1; Node 24 ships a newer one.
+#
+# Run manually with mode `verify-oidc` to check the trusted publishers
+# without publishing anything. The same check runs before every publish.
+# See "Publishing to npm" in docs/04-development-workflow.md.
 
 on:
   push:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'publish: publish every version that is not on npm yet. verify-oidc: only check the trusted publishers, publish nothing.'
+        type: choice
+        options:
+          - publish
+          - verify-oidc
+        default: publish
 
 concurrency:
   group: publish
@@ -24,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write  # required for npm provenance attestations
+      id-token: write # OIDC: trusted publishing and provenance attestations
 
     steps:
       - name: Checkout
@@ -33,20 +50,26 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v6
 
+      # No `registry-url` here. It writes an .npmrc with
+      # `_authToken=${NODE_AUTH_TOKEN}` and a placeholder token, which can
+      # get in the way of the OIDC token. The default registry is npmjs.org.
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           cache: pnpm
 
+      - name: Check trusted publishing
+        run: node scripts/check-npm-trusted-publishing.mjs
+
       - name: Install dependencies
+        if: inputs.mode != 'verify-oidc'
         run: pnpm install --frozen-lockfile
 
       - name: Build all packages
+        if: inputs.mode != 'verify-oidc'
         run: pnpm build
 
       - name: Publish to npm
+        if: inputs.mode != 'verify-oidc'
         run: pnpm publish -r --access public --no-git-checks --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

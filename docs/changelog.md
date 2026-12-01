@@ -10,6 +10,15 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### ci: publiceren via npm Trusted Publishing
+
+De publish-workflow gebruikt geen `NPM_TOKEN` meer, maar npm Trusted Publishing (OIDC): GitHub geeft de run een kortlevend ID-token en npm wisselt dat in als het package deze repository en `publish.yml` vertrouwt (#394). Het oude token moest elke 90 dagen opnieuw, met Bypass 2FA, en npm perkt zulke tokens in.
+
+- **`publish.yml`:** zonder `NODE_AUTH_TOKEN` en zonder `registry-url` bij `setup-node`; die laatste schreef een `.npmrc` met een placeholder-token dat het OIDC-token in de weg kan zitten. `pnpm publish -r --provenance` blijft: pnpm pakt elk package in, herschrijft `workspace:*` naar echte versies en geeft de tarball aan `npm publish`, dat de uitwisseling doet.
+- **Controle vooraf:** `scripts/check-npm-trusted-publishing.mjs` controleert dat npm minstens 11.5.1 is en doet per publiek package dezelfde OIDC-uitwisseling als npm bij het publiceren, zonder iets te publiceren. Hij draait vóór elke publish, zodat een ontbrekende trusted publisher de release stopt voordat er iets op npm staat.
+- **Modus `verify-oidc`:** de workflow handmatig starten met deze modus draait alleen die controle.
+- **Docs:** "Publishing to npm" in `docs/04-development-workflow.md` beschrijft het instellen op npmjs.com, de controle, en de eerste publicatie van een nieuw publiek package.
+
 ### FileInput: loopt niet meer uit een smalle container
 
 `.dsn-file-input` had geen maximale breedte. Een `<input type="file">` rekt niet mee met zijn container: hij is zo breed als de knop plus de tekst ernaast, in Chrome op een breed scherm 389,5px. In het instelpaneel van de theme configurator (384px) liep het veld 10px uit, en in Storybook op een viewport van 320px 25px, met een horizontale scrollbalk.
