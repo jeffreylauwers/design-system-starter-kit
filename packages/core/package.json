@@ -47,6 +47,15 @@
   ],
   "author": "Jeffrey Lauwers",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeffreylauwers/design-system-starter-kit.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://jeffreylauwers.github.io/design-system-starter-kit/",
+  "bugs": {
+    "url": "https://github.com/jeffreylauwers/design-system-starter-kit/issues"
+  },
   "publishConfig": {
     "access": "public"
   },
