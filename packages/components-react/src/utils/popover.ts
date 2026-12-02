@@ -16,11 +16,51 @@ import React from 'react';
 export type PopoverPlacement = 'top' | 'bottom' | 'start' | 'end';
 
 // =============================================================================
-// Positioneringshelper
+// Plaatsing: CSS Anchor Positioning, met JavaScript als terugval
 // =============================================================================
+
+/**
+ * Of de browser de popover zelf bij de trigger kan zetten met CSS Anchor
+ * Positioning. Daarvoor zijn twee dingen nodig: `position-area` in CSS (de
+ * regels staan in popover.css en popover-menu.css), en de optie `source` van
+ * `showPopover()`, die de trigger tot impliciet anker van de popover maakt.
+ * Beide zitten in Chrome 137, Safari 26 en Firefox 147.
+ *
+ * `source` is niet met `CSS.supports()` te testen. De browser leest de opties
+ * van `showPopover()` wel vóórdat hij controleert of het element een popover
+ * is: een getter op `source` laat dus zien of hij die optie kent. Op een los
+ * element zonder `popover`-attribuut gooit de aanroep daarna een fout, en er
+ * opent niets.
+ */
+export function supportsAnchoredPopover(): boolean {
+  if (
+    typeof CSS === 'undefined' ||
+    typeof CSS.supports !== 'function' ||
+    !CSS.supports('position-area', 'self-block-end span-self-inline-end')
+  ) {
+    return false;
+  }
+
+  let readsSource = false;
+  try {
+    document.createElement('div').showPopover({
+      get source() {
+        readsSource = true;
+        return undefined;
+      },
+    });
+  } catch {
+    // Verwacht: het element is geen popover.
+  }
+  return readsSource;
+}
 
 const GAP = 4; // px afstand tussen trigger en popover
 
+/**
+ * Terugval voor browsers zonder Anchor Positioning: zet de popover met
+ * `top` en `left` bij de trigger, eenmalig bij openen.
+ */
 function positionPopover(
   popover: HTMLElement,
   trigger: HTMLElement,
@@ -80,6 +120,14 @@ function positionPopover(
   popover.style.left = `${left}px`;
   popover.style.right = 'auto';
   popover.style.bottom = 'auto';
+
+  /*
+   * De afstand tot de trigger zit al in GAP. De marge en position-area uit de
+   * CSS tellen hier niet mee: Chrome 129 tot en met 136 kent position-area
+   * wel, maar source nog niet, en komt dus ook hier terecht.
+   */
+  popover.style.margin = '0';
+  popover.style.positionArea = 'none';
 }
 
 // Zet focus op het eerste interactieve element in de popover
@@ -129,7 +177,14 @@ export interface UsePopoverOptions {
 
 /**
  * Opent en sluit een element met `popover="auto"` synchroon met `isOpen`,
- * positioneert het bij de trigger en houdt `aria-expanded` op de trigger bij.
+ * zet het bij de trigger en houdt `aria-expanded` op de trigger bij.
+ *
+ * De plaatsing doet de CSS, met Anchor Positioning: de popover opent met
+ * `showPopover({ source: trigger })`, zodat de trigger zijn anker is. Hij
+ * schuift dan mee als de pagina scrolt, en klapt om als er geen ruimte is.
+ * Kent de browser dat niet, dan zet `positionPopover()` hem bij openen met
+ * JavaScript neer. Zie
+ * docs/decisions/DR-2026-19-popover-plaatsing-met-css-anchor-positioning.md.
  *
  * Bij openen gaat de focus naar `initialFocusRef` (of de popover zelf als die
  * ref leeg is), en anders naar het eerste interactieve element. Bij sluiten
@@ -167,10 +222,14 @@ export function usePopover({
 
     if (isOpen) {
       dismissedByPointerRef.current = false;
-      el.showPopover();
       const trigger = triggerRef.current;
-      if (trigger) {
-        positionPopover(el, trigger, placement);
+      if (trigger && supportsAnchoredPopover()) {
+        el.showPopover({ source: trigger });
+      } else {
+        el.showPopover();
+        if (trigger) {
+          positionPopover(el, trigger, placement);
+        }
       }
       if (initialFocusRef) {
         (initialFocusRef.current ?? el).focus();

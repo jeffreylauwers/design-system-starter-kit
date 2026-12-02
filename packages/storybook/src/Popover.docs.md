@@ -12,7 +12,7 @@ De Popover is semantisch een niet-modale dialog (`role="dialog"`, `aria-modal="f
 
 Voor een lijst met acties of links is er [PopoverMenu](?path=/docs/components-popovermenu--docs): een lijst is geen dialoogvenster, en een screenreader zou hem in een Popover als "dialoog" aankondigen.
 
-**Implementatiekeuze:** De React-implementatie gebruikt de HTML Popover API (`popover="auto"`) voor ingebakken light-dismiss en top-layer gedrag. Positionering vindt plaats via JavaScript (`getBoundingClientRect`). Dit gedrag deelt de Popover met PopoverMenu.
+**Implementatiekeuze:** De Popover gebruikt de HTML Popover API (`popover="auto"`) voor ingebakken light-dismiss en top-layer gedrag. De plaatsing bij de trigger doet CSS Anchor Positioning, ook zonder JavaScript. De React-laag valt in oudere browsers terug op plaatsing met JavaScript. Dit gedrag deelt de Popover met PopoverMenu.
 
 ## Wel gebruiken als...
 
@@ -54,7 +54,11 @@ Kies de plaatsing (`placement`) op basis van de beschikbare ruimte:
 - `end`: rechts van de trigger (of links in RTL).
 - `start`: links van de trigger (of rechts in RTL).
 
-De React-implementatie klampt de popover automatisch binnen het viewport bij overschrijding van de randen.
+De popover lijnt uit met de beginrand van de trigger. Past hij niet aan de gekozen kant, dan klapt hij om: naar de andere kant van de trigger, of uitgelijnd met de eindrand. Scrolt de pagina terwijl hij open staat, dan schuift hij mee met de trigger. Dat doet de browser zelf, met CSS Anchor Positioning: in de HTML/CSS-laag vanaf Chrome 133, Safari 26 en Firefox 147, in de React-laag vanaf Chrome 137, Safari 26 en Firefox 147.
+
+In oudere browsers zet de React-laag de popover bij openen met JavaScript neer, binnen het viewport. Hij schuift dan niet mee bij scrollen.
+
+**Bekend probleem in Firefox.** Wijkt de schrijfrichting van de popover af van die van de pagina, zoals bij een Arabisch blok (`dir="rtl"`) op een Nederlandse pagina, dan zet Firefox de popover aan de verkeerde kant neer. Op een pagina die helemaal RTL is (`<html dir="rtl">`) klopt het wel, net als in Chrome en Safari.
 
 ### Trigger-element
 
@@ -68,11 +72,15 @@ Gebruik je alleen de HTML/CSS-laag, dan opent en sluit de popover zonder eigen J
 - Sluitknop: `popovertarget="popover-id" popovertargetaction="hide"`.
 - Heading: `autofocus` naast `tabindex="-1"`, zodat de focus bij openen op de titel komt.
 
-Escape, sluiten bij een klik buiten de popover en het terugzetten van de focus bij sluiten doet de browser zelf. Alleen de plaatsing bij de trigger vraagt JavaScript of CSS Anchor Positioning; zonder blijft de popover gecentreerd.
+Escape, sluiten bij een klik buiten de popover en het terugzetten van de focus bij sluiten doet de browser zelf. De plaatsing bij de trigger ook: met `popovertarget` is de trigger het anker van de popover, en de `placement`-modifier (`dsn-popover--placement-top` enzovoort) zet hem aan de goede kant. Een wrapper om trigger en popover is niet nodig.
 
-`popovertarget` werkt vanaf Chrome 114, Firefox 125 en Safari 17, dezelfde browsers als de Popover API zelf. Een terugval met JavaScript levert dus niets op.
+`popovertarget` werkt vanaf Chrome 114, Firefox 125 en Safari 17, dezelfde browsers als de Popover API zelf. De plaatsing bij de trigger vanaf Chrome 133, Safari 26 en Firefox 147; in oudere browsers staat de popover midden in beeld.
 
-**React.** Het React-component gebruikt `popovertarget` bewust niet. De open-staat zit in `isOpen`, en React is daarvan de bron; een invoker zou de browser de popover laten openen of sluiten buiten die staat om. De positionering bij de trigger vraagt bovendien toch JavaScript. Het component regelt hetzelfde gedrag zelf, inclusief `aria-expanded` op de trigger.
+Open je de popover met eigen JavaScript, geef dan de trigger mee: `popover.showPopover({ source: trigger })`. Zonder `source` heeft de popover geen anker en staat hij linksboven in beeld.
+
+**Verouderd: `dsn-popover-wrapper`.** De wrapper was nodig om een paneel zonder Popover API absoluut onder de trigger te hangen. Met Anchor Positioning heeft hij geen functie meer. Hij werkt nog, alleen voor een paneel zonder `popover`-attribuut, en verdwijnt in de volgende major.
+
+**React.** Het React-component gebruikt `popovertarget` bewust niet. De open-staat zit in `isOpen`, en React is daarvan de bron; een invoker zou de browser de popover laten openen of sluiten buiten die staat om. Het component opent de popover met `showPopover({ source: trigger })`, zodat de trigger toch het anker is, en regelt de rest zelf, inclusief `aria-expanded` op de trigger.
 
 ## Design tokens
 

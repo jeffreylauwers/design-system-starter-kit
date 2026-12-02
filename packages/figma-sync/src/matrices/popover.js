@@ -9,10 +9,10 @@
  * hoe ModalDialog en Drawer het hadden moeten doen: die twee erven de
  * tekstkleur niet en houden de zwarte `CanvasText` van de UA-stylesheet.
  *
- * De root is de popover zelf, niet de wrapper eromheen. Die wrapper bestaat
- * om de popover in CSS-only gebruik naast zijn trigger te positioneren, en
- * meet zonder trigger 0x0: de popover hing er absoluut aan, buiten beeld. Een
- * designer zet hem zelf op zijn plek.
+ * De root is de popover zelf. In code zet CSS Anchor Positioning hem naast
+ * zijn trigger; hier is er geen trigger, dus ook geen anker, en een designer
+ * zet hem in Figma zelf op zijn plek. De verouderde `dsn-popover-wrapper`
+ * staat er niet meer omheen.
  *
  * De body en de footer zijn slots, net als bij ModalDialog: de body met de
  * Paragraph als standaardinhoud, de footer met een instance van ActionGroup.
@@ -74,24 +74,22 @@ export default {
          </button>
        </li>`;
 
-    return `<div class="dsn-popover-wrapper">
-      <div class="dsn-popover" popover data-figma-root>
-        <div class="dsn-popover__header">
-          <h2 class="dsn-popover-heading">${HEADING}</h2>
-          <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only">
-            ${icon('x')}
-            <span class="dsn-button__label">Sluiten</span>
-          </button>
-        </div>
-        <div class="dsn-popover__body" data-figma-children="body">
-          <p class="dsn-paragraph">${TEKST}</p>
-        </div>
-        <div class="dsn-popover__footer" data-figma-children="footer">
-          <ul class="dsn-action-group" aria-label="Acties">
-            ${button('strong')}
-            ${button('subtle')}
-          </ul>
-        </div>
+    return `<div class="dsn-popover" popover data-figma-root>
+      <div class="dsn-popover__header">
+        <h2 class="dsn-popover-heading">${HEADING}</h2>
+        <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only">
+          ${icon('x')}
+          <span class="dsn-button__label">Sluiten</span>
+        </button>
+      </div>
+      <div class="dsn-popover__body" data-figma-children="body">
+        <p class="dsn-paragraph">${TEKST}</p>
+      </div>
+      <div class="dsn-popover__footer" data-figma-children="footer">
+        <ul class="dsn-action-group" aria-label="Acties">
+          ${button('strong')}
+          ${button('subtle')}
+        </ul>
       </div>
     </div>`;
   },

@@ -10,6 +10,17 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Popover, PopoverMenu: plaatsing bij de trigger met CSS Anchor Positioning
+
+Popover en PopoverMenu zetten zich nu met CSS Anchor Positioning bij hun trigger, ook in de HTML/CSS-laag zonder JavaScript (#425, DR-2026-19). In de HTML/CSS-laag stond een popover tot nu toe nooit bij zijn trigger: zonder wrapper linksboven in beeld, met de wrapper uit de docs net onder beeld (gemeten op `main` in Chrome 158: y=818 in een viewport van 813px). De docs zeiden dat hij gecentreerd stond.
+
+- **CSS:** een popover die opent via `popovertarget` (of `commandfor`, of `showPopover({ source })`) heeft zijn trigger als impliciet anker. Per `placement`-modifier zet `position-area` hem in het juiste vak, met `self-*`-waarden zodat `start` en `end` ook in een RTL-blok op een LTR-pagina spiegelen. Met `position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline` klapt hij om als er geen ruimte is. De afstand tot de trigger is een marge van `--dsn-space-block-sm` of `--dsn-space-inline-sm`. Zonder ondersteuning (Safari vóór 26, Firefox vóór 147) staat hij midden in beeld.
+- **React:** `usePopover` opent met `showPopover({ source: trigger })` als de browser Anchor Positioning en de optie `source` kent (Chrome 137, Safari 26, Firefox 147); de popover schuift dan mee bij scrollen, wat de JS-plaatsing niet deed. Anders zet `positionPopover()` hem zoals voorheen met JavaScript neer. Geen wijziging in de React-API.
+- **Gemeten:** in Chrome 158 en Safari 27.2 alle gevallen goed (vier plaatsingen, LTR en RTL, omklappen bij de randen, `source`), ook met een RTL-blok op een LTR-pagina. Firefox 161 klopt op een pagina die helemaal LTR of helemaal RTL is, maar zet de popover verkeerd neer als zijn schrijfrichting afwijkt van die van `<html>`. Dat staat als bekend probleem in de docs.
+- **Verouderd:** `dsn-popover-wrapper` en `dsn-popover-menu-wrapper`, plus de placement-regels binnen de wrapper. Ze werken nog, alleen voor een paneel zonder `popover`-attribuut, en verdwijnen in de volgende major. Voorbeelden, docs en de Figma-matrices gebruiken ze niet meer; de gegenereerde Figma-sets zijn gelijk gebleven.
+- **Tests:** `supportsAnchoredPopover()` (detectie) en per pad of `usePopover` `source` meegeeft of inline `top` en `left` zet. jsdom kent Anchor Positioning niet, dus de plaatsing zelf is in de browser nagemeten.
+- **Docs:** "Plaatsing" en "Zonder JavaScript" bij Popover en PopoverMenu, `docs/03-components.md`, en DR-2026-19.
+
 ### ci: GitHub Release bij elke tag
 
 Een gepushte tag stond op GitHub alleen onder Tags. De enige Release was 4.3.0, met de hand gemaakt, en die bleef daardoor "Latest" terwijl 7.0.0 al op npm stond.
