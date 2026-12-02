@@ -3,9 +3,9 @@
  *
  * Het paneel van de Popover (alle visuele tokens delegeren naar
  * `--dsn-popover-*`) met een lijst MenuButtons erin, zonder kop en zonder
- * sluitknop. Net als bij Popover is de root het paneel zelf en niet de
- * wrapper: die positioneert het paneel naast zijn trigger, en een designer
- * zet het in Figma zelf op zijn plek. Daarom is `placement` geen as.
+ * sluitknop. Net als bij Popover is de root het paneel zelf: in code zet
+ * CSS Anchor Positioning het naast zijn trigger, en een designer zet het in
+ * Figma zelf op zijn plek. Daarom is `placement` geen as.
  *
  * De lijst is het slot `items`: een designer zet er zelf MenuButtons in of
  * haalt ze eruit. De lijst is zelf geen Menu-instance
@@ -61,12 +61,10 @@ export default {
          </button>
        </li>`;
 
-    return `<div class="dsn-popover-menu-wrapper">
-      <div class="dsn-popover-menu dsn-popover-menu--placement-bottom" popover data-figma-root>
-        <ul class="dsn-menu" role="list" data-figma-instance="none" data-figma-children="items">
-          ${item()}${item()}${item()}
-        </ul>
-      </div>
+    return `<div class="dsn-popover-menu dsn-popover-menu--placement-bottom" popover data-figma-root>
+      <ul class="dsn-menu" role="list" data-figma-instance="none" data-figma-children="items">
+        ${item()}${item()}${item()}
+      </ul>
     </div>`;
   },
 };

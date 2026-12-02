@@ -4,7 +4,9 @@
  * dsn-popover — Contextgebonden overlay verankerd aan een triggerelement
  *
  * Gebruik de HTML Popover API (popover="auto") voor light-dismiss en top-layer gedrag.
- * Positionering vereist JavaScript (getBoundingClientRect) of CSS Anchor Positioning.
+ * Plaatsing bij de trigger met CSS Anchor Positioning: een popover die opent
+ * via popovertarget heeft zijn trigger als anker, zonder JavaScript. Zie
+ * "Plaatsing bij de trigger" hieronder.
  *
  * Toegankelijkheid:
  * - role="dialog" aria-modal="false" — niet-modaal: achtergrond blijft interactief
@@ -18,58 +20,57 @@
  *
  * HTML-structuur (volledig — met header en footer):
  *
- * <div class="dsn-popover-wrapper">
- *   <button
- *     type="button"
- *     class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only"
- *     popovertarget="popover-id"
- *   >
- *     <svg class="dsn-icon" aria-hidden="true"><!-- dots-vertical --></svg>
- *     <span class="dsn-button__label">Acties</span>
- *   </button>
+ * <button
+ *   type="button"
+ *   class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only"
+ *   popovertarget="popover-id"
+ * >
+ *   <svg class="dsn-icon" aria-hidden="true"><!-- dots-vertical --></svg>
+ *   <span class="dsn-button__label">Acties</span>
+ * </button>
  *
- *   <div
- *     id="popover-id"
- *     popover="auto"
- *     class="dsn-popover dsn-popover--placement-bottom"
- *     role="dialog"
- *     aria-modal="false"
- *     aria-labelledby="popover-heading-id"
- *   >
- *     <div class="dsn-popover__header">
- *       <h2 class="dsn-popover-heading" id="popover-heading-id" tabindex="-1" autofocus>Titel</h2>
- *       <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only" popovertarget="popover-id" popovertargetaction="hide">
- *         <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
- *         <span class="dsn-button__label">Sluiten</span>
- *       </button>
- *     </div>
- *     <div class="dsn-popover__body">
- *       <!-- slot content -->
- *     </div>
- *     <div class="dsn-popover__footer">
- *       <!-- acties -->
- *     </div>
+ * <div
+ *   id="popover-id"
+ *   popover="auto"
+ *   class="dsn-popover dsn-popover--placement-bottom"
+ *   role="dialog"
+ *   aria-modal="false"
+ *   aria-labelledby="popover-heading-id"
+ * >
+ *   <div class="dsn-popover__header">
+ *     <h2 class="dsn-popover-heading" id="popover-heading-id" tabindex="-1" autofocus>Titel</h2>
+ *     <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only" popovertarget="popover-id" popovertargetaction="hide">
+ *       <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
+ *       <span class="dsn-button__label">Sluiten</span>
+ *     </button>
+ *   </div>
+ *   <div class="dsn-popover__body">
+ *     <!-- slot content -->
+ *   </div>
+ *   <div class="dsn-popover__footer">
+ *     <!-- acties -->
  *   </div>
  * </div>
  *
- * HTML-structuur (minimaal — alleen body, bijv. voor Menu):
+ * HTML-structuur (minimaal — alleen body):
  *
- * <div class="dsn-popover-wrapper">
- *   <button popovertarget="popover-id" ...>...</button>
- *   <div id="popover-id" popover="auto" class="dsn-popover dsn-popover--placement-bottom"
- *        role="dialog" aria-modal="false" aria-label="Acties">
- *     <div class="dsn-popover__body">
- *       <!-- Menu component -->
- *     </div>
+ * <button popovertarget="popover-id" ...>...</button>
+ * <div id="popover-id" popover="auto" class="dsn-popover dsn-popover--placement-bottom"
+ *      role="dialog" aria-modal="false" aria-label="Info">
+ *   <div class="dsn-popover__body">
+ *     <!-- inhoud -->
  *   </div>
  * </div>
  */
 
-/* ===== Wrapper ===== */
+/* ===== Wrapper (verouderd) ===== */
 
 /*
- * Relatief gepositioneerde container voor CSS-only gebruik.
- * In de React-implementatie wordt positionering via JS afgehandeld.
+ * Verouderd, verdwijnt in de volgende major. Relatief gepositioneerde
+ * container voor een paneel zónder popover-attribuut, dat er absoluut aan
+ * hangt (zie de placement modifiers onderaan). Een popover met het
+ * popover-attribuut heeft hem niet nodig: die staat in de top layer en
+ * plaatst zich met Anchor Positioning bij zijn trigger.
  */
 .dsn-popover-wrapper {
   position: relative;
@@ -171,35 +172,99 @@
   }
 }
 
-/* ===== Placement modifiers (CSS-only / wrapper-based positionering) ===== */
+/* ===== Plaatsing bij de trigger: CSS Anchor Positioning ===== */
 
 /*
- * Voor CSS-only gebruik: de .dsn-popover-wrapper is relatief gepositioneerd en
- * de popover gebruikt position: absolute (niet de Popover API top-layer).
- * De React-implementatie gebruikt JS-positionering via inline styles (top/left).
+ * Een popover die opent via popovertarget, commandfor of
+ * showPopover({ source }) heeft zijn trigger als impliciet anker.
+ * position-area zet hem in een vak naast dat anker, zonder JavaScript.
  *
- * Let op: deze modifiers werken alleen zonder de Popover API (bijv. pure HTML demo).
- * Met popover="auto" staat het element in de top-layer (position: fixed via JS).
+ * - self-waarden: start en end volgen de schrijfrichting van de popover
+ *   zelf, dus ook in een RTL-deel van een LTR-pagina. De gewone logische
+ *   waarden (block-end, inline-end) volgen die van het containing block, en
+ *   dat is voor een popover in de top layer altijd de richting van <html>.
+ * - span-self-inline-end en span-self-block-end lijnen de popover uit met de
+ *   beginrand van de trigger.
+ * - position-try-fallbacks: past de popover niet, dan probeert de browser
+ *   de andere kant (flip-block), de andere uitlijning (flip-inline), of
+ *   beide. De marge klapt mee om.
+ * - De afstand tot de trigger is een marge aan de kant van de trigger.
+ * - Alleen met het popover-attribuut. Een paneel zonder dat attribuut heeft
+ *   geen anker; het hangt aan de verouderde wrapper.
+ *
+ * Zonder anker, bijvoorbeeld na showPopover() zonder source, heeft
+ * position-area geen effect en staat de popover linksboven in beeld.
+ *
+ * Bekend probleem: Firefox (gemeten in 161) zet de popover verkeerd neer als
+ * zijn schrijfrichting afwijkt van die van <html>, zoals een RTL-blok op een
+ * LTR-pagina. Op een pagina die helemaal LTR of helemaal RTL is, klopt het.
  */
-.dsn-popover-wrapper .dsn-popover--placement-bottom {
+@supports (position-area: self-block-end span-self-inline-end) {
+  .dsn-popover[popover] {
+    position-area: self-block-end span-self-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+    margin-block-start: var(--dsn-space-block-sm);
+  }
+
+  .dsn-popover--placement-top[popover] {
+    position-area: self-block-start span-self-inline-end;
+    margin-block: 0 var(--dsn-space-block-sm);
+  }
+
+  .dsn-popover--placement-end[popover] {
+    position-area: self-inline-end span-self-block-end;
+    margin-block: 0;
+    margin-inline-start: var(--dsn-space-inline-sm);
+  }
+
+  .dsn-popover--placement-start[popover] {
+    position-area: self-inline-start span-self-block-end;
+    margin-block: 0;
+    margin-inline-end: var(--dsn-space-inline-sm);
+  }
+}
+
+/*
+ * Browsers zonder Anchor Positioning (Safari vóór 26, Firefox vóór 147):
+ * de popover staat midden in beeld, zoals de UA-stylesheet hem neerzet.
+ * De React-laag zet hem daar met JavaScript bij de trigger; met een inline
+ * top en left worden de automatische marges weer 0.
+ */
+@supports not (position-area: self-block-end span-self-inline-end) {
+  .dsn-popover:popover-open {
+    margin: auto;
+  }
+}
+
+/* ===== Placement modifiers zonder popover-attribuut (verouderd) ===== */
+
+/*
+ * Verouderd, net als de wrapper. Voor een paneel zónder het
+ * popover-attribuut, binnen .dsn-popover-wrapper: het paneel hangt absoluut
+ * aan de wrapper. Met het popover-attribuut doet Anchor Positioning dit.
+ */
+.dsn-popover-wrapper .dsn-popover--placement-bottom:not([popover]) {
   position: absolute;
   inset-block-start: calc(100% + var(--dsn-space-block-sm));
   inset-inline-start: 0;
 }
 
-.dsn-popover-wrapper .dsn-popover--placement-top {
+.dsn-popover-wrapper .dsn-popover--placement-top:not([popover]) {
   position: absolute;
   inset-block-end: calc(100% + var(--dsn-space-block-sm));
   inset-inline-start: 0;
 }
 
-.dsn-popover-wrapper .dsn-popover--placement-end {
+.dsn-popover-wrapper .dsn-popover--placement-end:not([popover]) {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: calc(100% + var(--dsn-space-inline-sm));
 }
 
-.dsn-popover-wrapper .dsn-popover--placement-start {
+.dsn-popover-wrapper .dsn-popover--placement-start:not([popover]) {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: calc(100% + var(--dsn-space-inline-sm));

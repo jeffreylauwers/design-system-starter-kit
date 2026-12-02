@@ -67,7 +67,8 @@ export interface PopoverProps extends Omit<
  * (`role="dialog"`, `aria-modal="false"`).
  *
  * Gebaseerd op de HTML Popover API (`popover="auto"`) voor ingebakken
- * light-dismiss en top-layer gedrag. Positionering via JavaScript.
+ * light-dismiss en top-layer gedrag. De plaatsing bij de trigger doet CSS
+ * Anchor Positioning, met JavaScript als terugval in oudere browsers.
  *
  * Voor een lijst met acties of links: gebruik `PopoverMenu`. Een lijst is
  * geen dialoogvenster.

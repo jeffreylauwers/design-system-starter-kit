@@ -2198,12 +2198,15 @@ const [isOpen, setIsOpen] = React.useState(false);
 **Features:**
 
 - Gebaseerd op de HTML Popover API (`popover="auto"`): ingebakken light-dismiss en top-layer gedrag zonder extra JavaScript voor stacking context
-- Positionering via JavaScript (`getBoundingClientRect` + `offsetWidth`/`offsetHeight`): RTL-bewust, automatisch viewport-clamping (8px marge)
+- Plaatsing bij de trigger met CSS Anchor Positioning: `position-area` met `self-*`-waarden per `placement`-modifier (RTL-bewust, ook in een RTL-blok op een LTR-pagina), `position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline` om om te klappen bij te weinig ruimte, en een marge (`--dsn-space-block-sm`/`--dsn-space-inline-sm`) als afstand tot de trigger. Werkt zonder JavaScript: met `popovertarget` is de trigger het impliciete anker. De popover schuift mee bij scrollen (DR-2026-19)
+- React opent met `showPopover({ source: trigger })` als de browser Anchor Positioning en de optie `source` ondersteunt (Chrome 137, Safari 26, Firefox 147); anders zet `positionPopover()` hem bij openen met JavaScript neer (`getBoundingClientRect`, RTL-bewust, binnen het viewport met 8px marge)
+- Zonder Anchor Positioning staat een popover uit de HTML/CSS-laag midden in beeld (`margin: auto` binnen `@supports not`)
+- Bekend probleem: Firefox (gemeten in 161) zet de popover aan de verkeerde kant als zijn schrijfrichting afwijkt van die van `<html>`, zoals een RTL-blok op een LTR-pagina
 - CSS `max-inline-size: min(var(--dsn-popover-max-width), calc(100vw - 1rem))`: nooit breder dan het viewport op smalle schermen
 - Compound component patroon met React Context: `headingId` en `onClose` automatisch doorgegeven aan sub-componenten
 - `aria-labelledby` automatisch gekoppeld aan `PopoverHeading` via `React.useId()` (popovers met heading); `aria-label` via `label` prop (popovers zonder zichtbare heading)
 - Semantisch een niet-modale dialog. Voor een lijst met acties of links: gebruik `PopoverMenu` (geen dialog-rol)
-- Openen, positioneren, sluiten en focusherstel gedeeld met `PopoverMenu` via de interne hook `usePopover` (`packages/components-react/src/utils/popover.ts`)
+- Openen, plaatsen, sluiten en focusherstel gedeeld met `PopoverMenu` via de interne hook `usePopover` (`packages/components-react/src/utils/popover.ts`)
 - `aria-expanded` op het triggerelement: synchroon bijgehouden via `triggerRef` prop
 - Sluitknop (`dsn-button--icon-only`) automatisch geïnjecteerd in `PopoverHeader`
 - Open/sluitanimatie via `@starting-style`, `opacity`, `transform: scale` en `allow-discrete` voor `display` en `overlay`
@@ -2214,22 +2217,22 @@ const [isOpen, setIsOpen] = React.useState(false);
 - Focus bij openen op de `PopoverHeading` (`tabindex="-1"`), zonder heading op de popover zelf (DR-2026-12); bij sluiten alleen terug naar de trigger als de focus nog in de popover stond
 - `level` prop op `PopoverHeading` (1–6, default `2`): visueel uiterlijk altijd gelijk
 - Reduceer-motie-ondersteuning via `prefers-reduced-motion: reduce`
-- HTML/CSS-laag zonder eigen JavaScript: `popovertarget` op de trigger (geen vaste `aria-expanded`, de browser geeft die status zelf door), `popovertargetaction="hide"` op de sluitknop, `autofocus` op de heading. De React-laag gebruikt `popovertarget` bewust niet: daar is `isOpen` de bron van de open-staat, en de positionering vraagt toch JavaScript
+- HTML/CSS-laag zonder eigen JavaScript: `popovertarget` op de trigger (geen vaste `aria-expanded`, de browser geeft die status zelf door), `popovertargetaction="hide"` op de sluitknop, `autofocus` op de heading. De React-laag gebruikt `popovertarget` bewust niet: daar is `isOpen` de bron van de open-staat. Met `showPopover({ source })` is de trigger daar toch het anker
 
 **CSS klassen:**
 
-| Klasse                          | Element | Beschrijving                                                  |
-| ------------------------------- | ------- | ------------------------------------------------------------- |
-| `dsn-popover-wrapper`           | `<div>` | Relatief-gepositioneerde container voor CSS-only gebruik      |
-| `dsn-popover`                   | `<div>` | Root: `popover="auto"`; `role="dialog"`; animaties en stijl   |
-| `dsn-popover--placement-bottom` | `<div>` | CSS-only plaatsing onder de trigger (default)                 |
-| `dsn-popover--placement-top`    | `<div>` | CSS-only plaatsing boven de trigger                           |
-| `dsn-popover--placement-end`    | `<div>` | CSS-only plaatsing rechts (LTR) / links (RTL)                 |
-| `dsn-popover--placement-start`  | `<div>` | CSS-only plaatsing links (LTR) / rechts (RTL)                 |
-| `dsn-popover__header`           | `<div>` | Flexbox header met heading + sluitknop; border-block-end      |
-| `dsn-popover-heading`           | `<h2>`  | Heading sub-component; `flex: 1`; typografie via eigen tokens |
-| `dsn-popover__body`             | `<div>` | Inhoudssectie; padding via tokens                             |
-| `dsn-popover__footer`           | `<div>` | Actiesectie; border-block-start; `flex-shrink: 0`             |
+| Klasse                          | Element | Beschrijving                                                                                   |
+| ------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| `dsn-popover`                   | `<div>` | Root: `popover="auto"`; `role="dialog"`; animaties en stijl                                    |
+| `dsn-popover--placement-bottom` | `<div>` | Onder de trigger (default), via Anchor Positioning                                             |
+| `dsn-popover--placement-top`    | `<div>` | Boven de trigger, via Anchor Positioning                                                       |
+| `dsn-popover--placement-end`    | `<div>` | Rechts (LTR) / links (RTL), via Anchor Positioning                                             |
+| `dsn-popover--placement-start`  | `<div>` | Links (LTR) / rechts (RTL), via Anchor Positioning                                             |
+| `dsn-popover-wrapper`           | `<div>` | **Verouderd**, weg in de volgende major: alleen nog voor een paneel zonder `popover`-attribuut |
+| `dsn-popover__header`           | `<div>` | Flexbox header met heading + sluitknop; border-block-end                                       |
+| `dsn-popover-heading`           | `<h2>`  | Heading sub-component; `flex: 1`; typografie via eigen tokens                                  |
+| `dsn-popover__body`             | `<div>` | Inhoudssectie; padding via tokens                                                              |
+| `dsn-popover__footer`           | `<div>` | Actiesectie; border-block-start; `flex-shrink: 0`                                              |
 
 **Props (React: Popover):**
 
@@ -2245,46 +2248,44 @@ const [isOpen, setIsOpen] = React.useState(false);
 **HTML/CSS:**
 
 ```html
-<div class="dsn-popover-wrapper">
-  <button
-    type="button"
-    class="dsn-button dsn-button--default dsn-button--size-default"
-    popovertarget="popover-filters"
-  >
-    <span class="dsn-button__label">Filters</span>
-  </button>
+<button
+  type="button"
+  class="dsn-button dsn-button--default dsn-button--size-default"
+  popovertarget="popover-filters"
+>
+  <span class="dsn-button__label">Filters</span>
+</button>
 
-  <div
-    id="popover-filters"
-    popover="auto"
-    class="dsn-popover dsn-popover--placement-bottom"
-    role="dialog"
-    aria-modal="false"
-    tabindex="-1"
-    aria-labelledby="popover-filters-heading"
-  >
-    <div class="dsn-popover__header">
-      <h2
-        class="dsn-popover-heading"
-        id="popover-filters-heading"
-        tabindex="-1"
-        autofocus
-      >
-        Filters
-      </h2>
-      <button
-        type="button"
-        class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only"
-        popovertarget="popover-filters"
-        popovertargetaction="hide"
-      >
-        <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
-        <span class="dsn-button__label">Sluiten</span>
-      </button>
-    </div>
-    <div class="dsn-popover__body">
-      <p class="dsn-paragraph">Pas filters toe op de resultaten.</p>
-    </div>
+<div
+  id="popover-filters"
+  popover="auto"
+  class="dsn-popover dsn-popover--placement-bottom"
+  role="dialog"
+  aria-modal="false"
+  tabindex="-1"
+  aria-labelledby="popover-filters-heading"
+>
+  <div class="dsn-popover__header">
+    <h2
+      class="dsn-popover-heading"
+      id="popover-filters-heading"
+      tabindex="-1"
+      autofocus
+    >
+      Filters
+    </h2>
+    <button
+      type="button"
+      class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only"
+      popovertarget="popover-filters"
+      popovertargetaction="hide"
+    >
+      <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
+      <span class="dsn-button__label">Sluiten</span>
+    </button>
+  </div>
+  <div class="dsn-popover__body">
+    <p class="dsn-paragraph">Pas filters toe op de resultaten.</p>
   </div>
 </div>
 ```
@@ -2636,18 +2637,18 @@ const [isOpen, setIsOpen] = React.useState(false);
 - Géén dialog: geen `role`, geen `aria-modal`, geen `aria-label` op het paneel. Ook bewust geen `role="menu"`/`menuitem`
 - Rendert zelf `<ul class="dsn-menu" role="list">`; `role="list"` omdat `.dsn-menu` de lijstmarkering verbergt (Safari/VoiceOver)
 - Sluit zichzelf na het activeren van een `MenuButton` of `MenuLink` (roept `onClose` aan, na het eigen `onClick` van het item). De uitklapknop van een `MenuLink` met sub-items sluit niet
-- Gedeeld gedrag met `Popover` via `usePopover`: Popover API, JS-positionering (RTL-bewust, viewport-clamping), `aria-expanded` op de trigger, focus naar het eerste item bij openen, focusherstel alleen als de focus nog in het paneel stond
+- Gedeeld gedrag met `Popover` via `usePopover`: Popover API, plaatsing met CSS Anchor Positioning en JS als terugval (zie Popover), `aria-expanded` op de trigger, focus naar het eerste item bij openen, focusherstel alleen als de focus nog in het paneel stond
 - Uiterlijk en binnenruimte gelijk aan `Popover`: alle tokens delegeren naar `dsn.popover.*`
 - Inverse `PageHeader` zet de menu-kleuren in `.dsn-popover-menu` terug naar standaard, net als bij `.dsn-popover`
-- HTML/CSS-laag zonder eigen JavaScript: `popovertarget` op de trigger (geen vaste `aria-expanded`, de browser geeft die status zelf door); na een keuze `hidePopover()` aanroepen. De React-laag gebruikt `popovertarget` bewust niet: daar is `isOpen` de bron van de open-staat, en de positionering vraagt toch JavaScript
+- HTML/CSS-laag zonder eigen JavaScript: `popovertarget` op de trigger (geen vaste `aria-expanded`, de browser geeft die status zelf door); na een keuze `hidePopover()` aanroepen. De React-laag gebruikt `popovertarget` bewust niet: daar is `isOpen` de bron van de open-staat. Met `showPopover({ source })` is de trigger daar toch het anker
 
 **CSS klassen:**
 
-| Klasse                                    | Element         | Beschrijving                                             |
-| ----------------------------------------- | --------------- | -------------------------------------------------------- |
-| `dsn-popover-menu-wrapper`                | `<div>`         | Relatief-gepositioneerde container voor CSS-only gebruik |
-| `dsn-popover-menu`                        | `<div popover>` | Paneel: stijl, animatie; geen rol                        |
-| `dsn-popover-menu--placement-{placement}` | `<div popover>` | CSS-only plaatsing: `bottom`, `top`, `end`, `start`      |
+| Klasse                                    | Element         | Beschrijving                                                                                   |
+| ----------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
+| `dsn-popover-menu`                        | `<div popover>` | Paneel: stijl, animatie; geen rol                                                              |
+| `dsn-popover-menu--placement-{placement}` | `<div popover>` | Plaatsing via Anchor Positioning: `bottom`, `top`, `end`, `start`                              |
+| `dsn-popover-menu-wrapper`                | `<div>`         | **Verouderd**, weg in de volgende major: alleen nog voor een paneel zonder `popover`-attribuut |
 
 **Props (React: PopoverMenu):**
 

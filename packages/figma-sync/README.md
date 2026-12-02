@@ -1872,11 +1872,11 @@ de oude variant met footer over naar de nieuwe naam (`side=left, footer=with-foo
 wordt `side=left`), zodat geplaatste instances eraan blijven hangen; de
 varianten zonder footer schuiven naar achteren en ruimt een designer zelf op.
 
-De root van Popover is de popover zelf, niet `dsn-popover-wrapper`. Die wrapper
-plaatst de popover in CSS-only gebruik naast zijn trigger, en meet zonder
-trigger 0x0, met de popover er absoluut aan, buiten beeld. Een designer zet
-hem zelf op zijn plek. De set heet daardoor `dsn-popover`: een nieuwe set in
-Figma, naast de oude `dsn-popover-wrapper`.
+De root van Popover is de popover zelf, niet `dsn-popover-wrapper`. In code
+zet CSS Anchor Positioning de popover naast zijn trigger; in de matrix is er
+geen trigger, en een designer zet hem zelf op zijn plek. De set heet daardoor
+`dsn-popover`: een nieuwe set in Figma, naast de oude `dsn-popover-wrapper`.
+De wrapper zelf is verouderd en staat ook niet meer in de matrix.
 
 PopoverMenu volgt dezelfde regel: de root is het paneel, en `placement`
 (boven, onder, begin of eind van de trigger) is daardoor geen as. Het paneel

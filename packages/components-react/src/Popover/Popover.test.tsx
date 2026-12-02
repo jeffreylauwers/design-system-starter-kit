@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
@@ -160,6 +160,50 @@ describe('Popover', () => {
   it('does not call showPopover when isOpen is false', () => {
     render(<DefaultPopover isOpen={false} />);
     expect(HTMLElement.prototype.showPopover).not.toHaveBeenCalled();
+  });
+
+  // ===========================
+  // Plaatsing bij de trigger
+  // ===========================
+
+  describe('placement', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('opens with the trigger as source and leaves placement to CSS when anchor positioning is supported', () => {
+      vi.stubGlobal('CSS', { supports: () => true });
+      // Een showPopover die de optie `source` leest, zoals een browser met
+      // Anchor Positioning; daaraan herkent het component de ondersteuning.
+      const showPopover = vi.fn(function (
+        this: HTMLElement,
+        options?: ShowPopoverOptions
+      ) {
+        void options?.source;
+        this.setAttribute('data-test-popover-open', '');
+      });
+      HTMLElement.prototype.showPopover = showPopover;
+
+      const { container, getByText } = render(<DefaultPopover />);
+      const trigger = getByText('Trigger').closest('button')!;
+      const popover = container.querySelector<HTMLElement>('.dsn-popover')!;
+
+      expect(showPopover).toHaveBeenCalledWith({ source: trigger });
+      expect(popover.style.top).toBe('');
+      expect(popover.style.left).toBe('');
+    });
+
+    it('positions with JavaScript when anchor positioning is not supported', () => {
+      vi.stubGlobal('CSS', { supports: () => false });
+
+      const { container } = render(<DefaultPopover />);
+      const popover = container.querySelector<HTMLElement>('.dsn-popover')!;
+
+      expect(HTMLElement.prototype.showPopover).toHaveBeenCalledWith();
+      expect(popover.style.top).toMatch(/px$/);
+      expect(popover.style.left).toMatch(/px$/);
+      expect(popover.style.margin).toBe('0px');
+    });
   });
 
   // ===========================

@@ -12,7 +12,8 @@
  * --dsn-popover-*.
  *
  * Gebruik de HTML Popover API (popover="auto") voor light-dismiss en top-layer gedrag.
- * Positionering vereist JavaScript (getBoundingClientRect) of CSS Anchor Positioning.
+ * Plaatsing bij de trigger met CSS Anchor Positioning, zonder JavaScript:
+ * een paneel dat opent via popovertarget heeft zijn trigger als anker.
  *
  * Toegankelijkheid:
  * - Geen role="menu"/menuitem: die rollen beloven pijltjesnavigatie en zetten
@@ -50,11 +51,11 @@
  * </div>
  */
 
-/* ===== Wrapper ===== */
+/* ===== Wrapper (verouderd) ===== */
 
 /*
- * Relatief gepositioneerde container voor CSS-only gebruik.
- * In de React-implementatie wordt positionering via JS afgehandeld.
+ * Verouderd, verdwijnt in de volgende major. Alleen voor een paneel zónder
+ * popover-attribuut; zie popover.css.
  */
 .dsn-popover-menu-wrapper {
   position: relative;
@@ -143,32 +144,73 @@
   }
 }
 
-/* ===== Placement modifiers (CSS-only / wrapper-based positionering) ===== */
+/* ===== Plaatsing bij de trigger: CSS Anchor Positioning ===== */
 
 /*
- * Alleen voor gebruik zonder de Popover API (bijv. pure HTML-demo), binnen
- * .dsn-popover-menu-wrapper. Met popover="auto" staat het paneel in de top
- * layer en positioneert JavaScript het.
+ * Gelijk aan dsn-popover; zie popover.css voor de uitleg en het bekende
+ * probleem in Firefox. Een paneel dat opent via popovertarget, commandfor of
+ * showPopover({ source }) heeft zijn trigger als impliciet anker.
  */
-.dsn-popover-menu-wrapper .dsn-popover-menu--placement-bottom {
+@supports (position-area: self-block-end span-self-inline-end) {
+  .dsn-popover-menu[popover] {
+    position-area: self-block-end span-self-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+    margin-block-start: var(--dsn-space-block-sm);
+  }
+
+  .dsn-popover-menu--placement-top[popover] {
+    position-area: self-block-start span-self-inline-end;
+    margin-block: 0 var(--dsn-space-block-sm);
+  }
+
+  .dsn-popover-menu--placement-end[popover] {
+    position-area: self-inline-end span-self-block-end;
+    margin-block: 0;
+    margin-inline-start: var(--dsn-space-inline-sm);
+  }
+
+  .dsn-popover-menu--placement-start[popover] {
+    position-area: self-inline-start span-self-block-end;
+    margin-block: 0;
+    margin-inline-end: var(--dsn-space-inline-sm);
+  }
+}
+
+/* Zonder Anchor Positioning: midden in beeld, zie popover.css. */
+@supports not (position-area: self-block-end span-self-inline-end) {
+  .dsn-popover-menu:popover-open {
+    margin: auto;
+  }
+}
+
+/* ===== Placement modifiers zonder popover-attribuut (verouderd) ===== */
+
+/*
+ * Verouderd, net als de wrapper. Voor een paneel zónder het
+ * popover-attribuut, binnen .dsn-popover-menu-wrapper.
+ */
+.dsn-popover-menu-wrapper .dsn-popover-menu--placement-bottom:not([popover]) {
   position: absolute;
   inset-block-start: calc(100% + var(--dsn-space-block-sm));
   inset-inline-start: 0;
 }
 
-.dsn-popover-menu-wrapper .dsn-popover-menu--placement-top {
+.dsn-popover-menu-wrapper .dsn-popover-menu--placement-top:not([popover]) {
   position: absolute;
   inset-block-end: calc(100% + var(--dsn-space-block-sm));
   inset-inline-start: 0;
 }
 
-.dsn-popover-menu-wrapper .dsn-popover-menu--placement-end {
+.dsn-popover-menu-wrapper .dsn-popover-menu--placement-end:not([popover]) {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: calc(100% + var(--dsn-space-inline-sm));
 }
 
-.dsn-popover-menu-wrapper .dsn-popover-menu--placement-start {
+.dsn-popover-menu-wrapper .dsn-popover-menu--placement-start:not([popover]) {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: calc(100% + var(--dsn-space-inline-sm));
