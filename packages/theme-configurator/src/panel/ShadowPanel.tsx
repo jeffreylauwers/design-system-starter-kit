@@ -3,12 +3,12 @@ import {
   FormField,
   Heading,
   Paragraph,
+  RangeInput,
   Select,
   Stack,
 } from '@dsn-starter-kit/components-react';
 import { SHADOW_LIMITS } from '@dsn-starter-kit/theme-engine';
 import type { ShadowConfig } from '@dsn-starter-kit/theme-engine';
-import { RangeInput } from '../candidates/RangeInput/RangeInput';
 import { without } from '../model/theme';
 import { formatNumber } from './NumberField';
 

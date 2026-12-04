@@ -1,0 +1,102 @@
+/**
+ * RangeInput Component
+ * Een getal kiezen binnen een bereik, met een schuifregelaar en de waarde ernaast.
+ *
+ * De schuifregelaar is de native input type="range": toetsenbord en screenreader
+ * komen van de browser. accent-color kleurt hem, zonder de onderdelen per browser
+ * na te bouwen. De zichtbare waarde is aria-hidden; de regelaar leest hem voor via
+ * aria-valuetext.
+ *
+ * Met --editable staat er een invulveld (dsn-text-input) in plaats van de waarde,
+ * zodat de gebruiker de waarde ook kan typen. Het label wijst met for naar het
+ * invulveld; de regelaar krijgt dezelfde naam via aria-labelledby.
+ *
+ * Usage:
+ * <!-- Basis -->
+ * <label for="intensity">Intensiteit</label>
+ * <div class="dsn-range-input">
+ *   <input id="intensity" class="dsn-range-input__input" type="range"
+ *     min="0.3" max="2" step="0.1" value="1.2" aria-valuetext="1,2×" />
+ *   <span class="dsn-range-input__value" aria-hidden="true">1,2×</span>
+ * </div>
+ *
+ * <!-- Met invulveld -->
+ * <label for="intensity-number" id="intensity-label">Intensiteit</label>
+ * <div class="dsn-range-input dsn-range-input--editable">
+ *   <input id="intensity" class="dsn-range-input__input" type="range"
+ *     min="0.3" max="2" step="0.1" value="1.2" aria-valuetext="1,2"
+ *     aria-labelledby="intensity-label" />
+ *   <input id="intensity-number" type="text" inputmode="decimal" autocomplete="off"
+ *     class="dsn-text-input dsn-text-input--inline-size-sm dsn-range-input__number"
+ *     value="1,2" />
+ * </div>
+ */
+
+/* ===========================
+   Base layout
+   =========================== */
+
+.dsn-range-input {
+  display: flex;
+  align-items: center;
+  gap: var(--dsn-range-input-gap);
+  max-inline-size: var(--dsn-form-control-max-inline-size);
+  font-family: var(--dsn-text-font-family-default);
+  font-size: var(--dsn-text-font-size-md);
+  line-height: var(--dsn-text-line-height-md);
+}
+
+/* ===========================
+   Input
+   =========================== */
+
+/* De input is zo hoog als een pointer target, zodat de hele strook rond de
+   rail aanraakbaar is, niet alleen de knop. */
+.dsn-range-input__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: var(--dsn-pointer-target-min-block-size);
+  margin: 0;
+  accent-color: var(--dsn-range-input-accent-color);
+  cursor: pointer;
+}
+
+.dsn-range-input__input:focus-visible {
+  outline: var(--dsn-focus-outline-width) var(--dsn-focus-outline-style)
+    var(--dsn-focus-outline-color);
+  outline-offset: var(--dsn-focus-outline-offset);
+  box-shadow: 0 0 0
+    calc(var(--dsn-focus-outline-offset) + var(--dsn-focus-outline-width))
+    var(--dsn-focus-inverse-outline-color);
+}
+
+.dsn-range-input__input:disabled {
+  cursor: not-allowed;
+}
+
+/* ===========================
+   Value
+   =========================== */
+
+.dsn-range-input__value {
+  flex: 0 0 auto;
+  min-inline-size: var(--dsn-range-input-value-min-inline-size);
+  color: var(--dsn-range-input-value-color);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.dsn-range-input__input:disabled + .dsn-range-input__value {
+  color: var(--dsn-range-input-disabled-color);
+}
+
+/* ===========================
+   Editable: invulveld
+   =========================== */
+
+/* Het invulveld is een dsn-text-input; de breedte komt van de inline-size-
+   modifier. Het krimpt niet, zodat de regelaar de overgebleven ruimte neemt. */
+.dsn-range-input__number {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}

@@ -7,6 +7,7 @@ import {
   Heading,
   Note,
   Paragraph,
+  RangeInput,
   Select,
   Stack,
   TextInput,
@@ -33,7 +34,6 @@ import type {
   MotionConfig,
 } from '@dsn-starter-kit/theme-engine';
 import { ColorInput } from '../candidates/ColorInput/ColorInput';
-import { RangeInput } from '../candidates/RangeInput/RangeInput';
 import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
 import { formatNumber } from './NumberField';
 

@@ -1,0 +1,137 @@
+{
+  "name": "RangeInput",
+  "cssBlock": "dsn-range-input",
+  "category": "form-input",
+  "purpose": "A number within a range, chosen with the browser's slider, with the value shown next to it or, when editable, a number field to type it.",
+  "platforms": ["html-css", "react"],
+  "primaryProps": [
+    {
+      "name": "editable",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "api": {
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "figma": [
+          {
+            "kind": "none",
+            "reason": "Koppelt elementen in code, niet het uiterlijk."
+          }
+        ]
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "figma": [
+          {
+            "kind": "text",
+            "property": "value",
+            "instance": "TextInput"
+          }
+        ]
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "required": true,
+        "figma": [
+          {
+            "kind": "none",
+            "reason": "Bepaalt met value de stand van de knop. Rail en knop tekent de browser zelf, dus er valt niets van te meten (zie de matrix)."
+          }
+        ]
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": true,
+        "figma": [
+          {
+            "kind": "none",
+            "reason": "Bepaalt met value de stand van de knop; zie min."
+          }
+        ]
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "required": true,
+        "figma": [
+          {
+            "kind": "none",
+            "reason": "Gedrag, geen uiterlijk."
+          }
+        ]
+      },
+      {
+        "name": "onChange",
+        "type": "function",
+        "required": true,
+        "figma": [
+          {
+            "kind": "none",
+            "reason": "Gedrag, geen uiterlijk."
+          }
+        ]
+      },
+      {
+        "name": "formatValue",
+        "type": "function",
+        "figma": [
+          {
+            "kind": "none",
+            "reason": "De opmaak zie je in de tekst van value."
+          }
+        ]
+      },
+      {
+        "name": "editable",
+        "type": "boolean",
+        "default": false,
+        "figma": [
+          {
+            "kind": "variant",
+            "property": "editable"
+          }
+        ]
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "default": false,
+        "native": true,
+        "figma": [
+          {
+            "kind": "variant",
+            "property": "disabled"
+          }
+        ]
+      }
+    ],
+    "slots": [],
+    "states": [
+      {
+        "name": "focus",
+        "selector": ":focus-visible",
+        "figma": [
+          {
+            "kind": "variant",
+            "property": "state",
+            "value": "focus"
+          }
+        ]
+      }
+    ]
+  }
+}

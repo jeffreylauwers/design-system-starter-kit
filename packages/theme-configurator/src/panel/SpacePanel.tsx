@@ -5,6 +5,7 @@ import {
   FormField,
   Heading,
   Paragraph,
+  RangeInput,
   Stack,
   Table,
 } from '@dsn-starter-kit/components-react';
@@ -20,7 +21,6 @@ import type {
   SpaceConcept,
   SpaceConfig,
 } from '@dsn-starter-kit/theme-engine';
-import { RangeInput } from '../candidates/RangeInput/RangeInput';
 import { NumberField, formatNumber } from './NumberField';
 
 const CONCEPTS: Record<SpaceConcept, { label: string; description: string }> = {

@@ -1,0 +1,7 @@
+/**
+ * RangeInput Component Styles for React
+ * Imports the base styles from components-html. The number field of
+ * `editable` is a NumberInput, which brings the TextInput styles.
+ */
+
+@import '../../../components-html/src/range-input/range-input.css';
