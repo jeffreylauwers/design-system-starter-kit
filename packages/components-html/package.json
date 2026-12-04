@@ -243,6 +243,10 @@
       "types": "./css.d.ts",
       "default": "./src/radio-option/radio-option.css"
     },
+    "./range-input": {
+      "types": "./css.d.ts",
+      "default": "./src/range-input/range-input.css"
+    },
     "./search-input": {
       "types": "./css.d.ts",
       "default": "./src/search-input/search-input.css"

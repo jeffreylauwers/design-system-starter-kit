@@ -1,0 +1,35 @@
+{
+  "dsn": {
+    "range-input": {
+      "accent-color": {
+        "$value": "{dsn.form-control.accent-color}",
+        "$type": "color",
+        "$description": "Kleur van het gevulde deel van de rail en van de knop."
+      },
+      "gap": {
+        "$value": "{dsn.space.inline.sm}",
+        "$type": "spacing",
+        "$description": "Ruimte tussen de regelaar en de waarde of het invulveld."
+      },
+      "value": {
+        "color": {
+          "$value": "{dsn.color.neutral.color-default}",
+          "$type": "color",
+          "$description": "Voorgrondkleur van de waarde."
+        },
+        "min-inline-size": {
+          "$value": "{dsn.pointer-target.min-inline-size}",
+          "$type": "dimension",
+          "$description": "Minimale breedte van de waarde, zodat de regelaar niet verspringt."
+        }
+      },
+      "disabled": {
+        "color": {
+          "$value": "{dsn.color.neutral.color-subtle}",
+          "$type": "color",
+          "$description": "Voorgrondkleur van de waarde bij ‘disabled’ status."
+        }
+      }
+    }
+  }
+}

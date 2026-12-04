@@ -165,7 +165,7 @@ Token categories:
 - **Shadows** - 3 elevation levels
 - **Focus States** - Accessible focus indicators
 - **Form Controls** - Border, spacing, typography, and color tokens for form elements (7 states)
-- **Form Components** - 26 form components, covered by 22 token files (EmailInput, NumberInput, TelephoneInput, FormFieldset and FormFieldLegend define none of their own and reuse the shared `form-control` tokens)
+- **Form Components** - 27 form components, covered by 23 token files (EmailInput, NumberInput, TelephoneInput, FormFieldset and FormFieldLegend define none of their own and reuse the shared `form-control` tokens)
 
 All tokens (~1540 per configuration) are built with [Style Dictionary](https://amzn.github.io/style-dictionary/) and exported as:
 
@@ -276,7 +276,7 @@ All components are fully typed with TypeScript and include comprehensive JSDoc d
 | ------------ | -------- | ----- | ------------- |
 | **SkipLink** | Yes      | Yes   | No            |
 
-**Form Components (26)**
+**Form Components (27)**
 
 | Component                 | HTML/CSS | React | Web Component |
 | ------------------------- | -------- | ----- | ------------- |
@@ -300,6 +300,7 @@ All components are fully typed with TypeScript and include comprehensive JSDoc d
 | **Radio**                 | Yes      | Yes   | No            |
 | **RadioGroup**            | Yes      | Yes   | No            |
 | **RadioOption**           | Yes      | Yes   | No            |
+| **RangeInput**            | Yes      | Yes   | No            |
 | **SearchInput**           | Yes      | Yes   | No            |
 | **Select**                | Yes      | Yes   | No            |
 | **TelephoneInput**        | Yes      | Yes   | No            |

@@ -3306,7 +3306,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ## Form Components
 
-**Status:** Complete (HTML/CSS, React): 26 components total
+**Status:** Complete (HTML/CSS, React): 27 components total
 
 **Location:** `packages/components-{html|react}/src/`
 
@@ -3431,6 +3431,37 @@ const [isOpen, setIsOpen] = React.useState(false);
 ```
 
 **Tests:** React (14 tests)
+
+#### RangeInput
+
+**Tokens:** `tokens/components/range-input.json`, `accent-color` references `form-control.accent-color`
+
+**Features:** Native `<input type="range">`, gekleurd met `accent-color`, met de waarde ernaast (`aria-hidden`; de regelaar leest hem voor via `aria-valuetext`). De input is een pointer target hoog. Met `editable` staat er een `NumberInput` (`inlineSize="sm"`, id `{id}-number`) in plaats van de waarde: het label wijst naar het invulveld, de regelaar krijgt dezelfde naam via `aria-labelledby`. Het veld begrenst bij blur en Enter op `min`/`max` en rondt af op `step`; een half getypt getal (`1,`) verandert de waarde niet. `formatValue` geldt dan alleen voor `aria-valuetext`.
+
+**Props:** `id`, `value`, `min`, `max`, `step`, `onChange`, `formatValue`, `editable`, `disabled`, en de native attributen van de regelaar
+
+**HTML:**
+
+```html
+<label class="dsn-form-field-label" for="intensity">Intensiteit</label>
+<div class="dsn-range-input">
+  <input
+    id="intensity"
+    class="dsn-range-input__input"
+    type="range"
+    min="0.3"
+    max="2"
+    step="0.1"
+    value="1.2"
+    aria-valuetext="1,2"
+  />
+  <span class="dsn-range-input__value" aria-hidden="true">1,2</span>
+</div>
+```
+
+**Figma:** rail en knop tekent de browser in de shadow DOM; de matrix meldt dat met een `warnings`-regel. Assen `state` (`default`, `focus`), `disabled`, `editable` (met een TextInput-instance).
+
+**Tests:** React (25 tests)
 
 ### Selection Components
 

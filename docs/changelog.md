@@ -10,6 +10,16 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### RangeInput: een getal kiezen binnen een bereik, met een schuifregelaar
+
+Nieuw component RangeInput (#548), uit de kandidaten van de theme configurator.
+
+- **HTML/CSS:** `dsn-range-input` met de native `input type="range"` (`dsn-range-input__input`), gekleurd met `accent-color`, en de waarde ernaast (`dsn-range-input__value`, `aria-hidden`; de regelaar leest hem voor via `aria-valuetext`). De input is een pointer target hoog. Export `@dsn-starter-kit/components-html/range-input`.
+- **Variant met invulveld:** `dsn-range-input--editable` zet een `dsn-text-input` met `inline-size-sm` (`dsn-range-input__number`) in plaats van de waarde, zodat de gebruiker de waarde ook kan typen. Dat helpt mensen die een regelaar niet precies kunnen bedienen. In React is dat `editable`: het veld krijgt het id `{id}-number`, het label wijst ernaar en de regelaar krijgt dezelfde naam via `aria-labelledby`. Tijdens het typen schuift de regelaar mee; bij blur en Enter wordt de waarde begrensd op `min`/`max` en afgerond op `step`, zonder foutmelding.
+- **Tokens:** `range-input.json`; `accent-color` verwijst naar `form-control.accent-color`, net als Checkbox en Radio (de kandidaat gebruikte `accent-1-inverse.bg-default`).
+- **Manifest en Figma:** `range-input.manifest.json` en de matrix `range-input.js` met de assen `state`, `disabled` en `editable`. Rail en knop tekent de browser zelf; de matrix meldt dat met een `warnings`-regel.
+- **Theme configurator:** gebruikt het systeemcomponent; `candidates/RangeInput/` is weg.
+
 ### Popover, PopoverMenu: plaatsing bij de trigger met CSS Anchor Positioning
 
 Popover en PopoverMenu zetten zich nu met CSS Anchor Positioning bij hun trigger, ook in de HTML/CSS-laag zonder JavaScript (#425, DR-2026-19). In de HTML/CSS-laag stond een popover tot nu toe nooit bij zijn trigger: zonder wrapper linksboven in beeld, met de wrapper uit de docs net onder beeld (gemeten op `main` in Chrome 158: y=818 in een viewport van 813px). De docs zeiden dat hij gecentreerd stond.

@@ -1,0 +1,59 @@
+import { Meta, Story, Controls, Markdown } from '@storybook/addon-docs/blocks';
+import * as RangeInputStories from './RangeInput.stories';
+import docs from './RangeInput.docs.md?raw';
+import { PreviewFrame, CodeTabs, DocsMarkdown } from './components';
+
+export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
+
+<Meta of={RangeInputStories} />
+
+<Markdown>{intro}</Markdown>
+
+## Voorbeeld
+
+<PreviewFrame>
+  <Story of={RangeInputStories.Default} />
+</PreviewFrame>
+
+<CodeTabs
+  of={RangeInputStories.Default}
+  react={`const [value, setValue] = useState(1.2);
+
+<FormField label="Intensiteit" htmlFor="intensity">
+  <RangeInput id="intensity" value={value} min={0.3} max={2} step={0.1} onChange={setValue} />
+</FormField>`}
+  html={`<label class="dsn-form-field-label" for="intensity">Intensiteit</label>
+<div class="dsn-range-input">
+  <input id="intensity" class="dsn-range-input__input" type="range"
+    min="0.3" max="2" step="0.1" value="1.2" aria-valuetext="1,2" />
+  <span class="dsn-range-input__value" aria-hidden="true">1,2</span>
+</div>`}
+/>
+
+<Controls of={RangeInputStories.Default} />
+
+## Met invulveld
+
+<PreviewFrame>
+  <Story of={RangeInputStories.Editable} />
+</PreviewFrame>
+
+<CodeTabs
+  of={RangeInputStories.Editable}
+  react={`const [value, setValue] = useState(1.2);
+
+<FormField label="Intensiteit" htmlFor="intensity-number" description="Tussen 0,3 en 2.">
+  <RangeInput id="intensity" editable value={value} min={0.3} max={2} step={0.1} onChange={setValue} />
+</FormField>`}
+  html={`<label class="dsn-form-field-label" for="intensity-number" id="intensity-label">Intensiteit</label>
+<div class="dsn-range-input dsn-range-input--editable">
+  <input id="intensity" class="dsn-range-input__input" type="range"
+    min="0.3" max="2" step="0.1" value="1.2" aria-valuetext="1,2"
+    aria-labelledby="intensity-label" />
+  <input id="intensity-number" type="text" inputmode="decimal" autocomplete="off"
+    class="dsn-text-input dsn-text-input--inline-size-sm dsn-range-input__number"
+    value="1,2" />
+</div>`}
+/>
+
+<DocsMarkdown>{rest}</DocsMarkdown>
