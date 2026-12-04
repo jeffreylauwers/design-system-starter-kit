@@ -5,10 +5,10 @@ import {
   Heading,
   Icon,
   Paragraph,
+  RangeInput,
   Stack,
 } from '@dsn-starter-kit/components-react';
 import type { ColorMode } from '@dsn-starter-kit/theme-engine';
-import { RangeInput } from '../candidates/RangeInput/RangeInput';
 import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
 import { aliasTargets, dependents } from '../model/theme';
 import type { GroupView, ThemeConfig } from '../model/theme';

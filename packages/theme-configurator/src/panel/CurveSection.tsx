@@ -3,6 +3,7 @@ import {
   Details,
   FormField,
   Paragraph,
+  RangeInput,
   Stack,
 } from '@dsn-starter-kit/components-react';
 import { CURVE_RANGES, parseToOklch } from '@dsn-starter-kit/theme-engine';
@@ -11,7 +12,6 @@ import type {
   ColorGroupSource,
   TokenMap,
 } from '@dsn-starter-kit/theme-engine';
-import { RangeInput } from '../candidates/RangeInput/RangeInput';
 import { without } from '../model/theme';
 import { CurveChart } from './CurveChart';
 
