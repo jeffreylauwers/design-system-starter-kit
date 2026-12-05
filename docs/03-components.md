@@ -3306,7 +3306,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ## Form Components
 
-**Status:** Complete (HTML/CSS, React): 27 components total
+**Status:** Complete (HTML/CSS, React): 28 components total
 
 **Location:** `packages/components-{html|react}/src/`
 
@@ -3462,6 +3462,43 @@ const [isOpen, setIsOpen] = React.useState(false);
 **Figma:** rail en knop tekent de browser in de shadow DOM; de matrix meldt dat met een `warnings`-regel. Assen `state` (`default`, `focus`), `disabled`, `editable` (met een TextInput-instance).
 
 **Tests:** React (25 tests)
+
+#### ColorInput
+
+**Tokens:** `tokens/components/color-input.json`; de kiezer leent rand, hoekafronding, achtergrond en de toestanden hover en disabled van `form-control` en `text-input`
+
+**Features:** Een `dsn-text-input` (`dsn-color-input__text`, monospace) voor een kleur in elk CSS-formaat, met de native `<input type="color">` ernaast (`dsn-color-input__picker`, een pointer target groot). De kiezer heeft een eigen, visueel verborgen label (`pickerLabel`) en het id `{id}-picker`. De kiezer kent alleen `#rrggbb`: `pickerValue` is dezelfde kleur als hex, omgerekend door de aanroeper. Een gekozen kleur gaat naar `onPick`, of anders naar `onChange`, en vervangt het formaat door hex. `invalid` zet `aria-invalid` alleen op het tekstveld. De ref wijst naar het tekstveld. Afhankelijk van `text-input.css`; de React-CSS importeert die zelf.
+
+**Props:** `id`, `value`, `pickerValue`, `pickerLabel`, `onChange`, `onPick`, `invalid`, `disabled`, en de native attributen van het tekstveld
+
+**HTML:**
+
+```html
+<label class="dsn-form-field-label" for="accent">Basiskleur</label>
+<div class="dsn-color-input">
+  <label for="accent-picker" class="dsn-visually-hidden"
+    >Kleurkiezer voor accent-1</label
+  >
+  <input
+    id="accent-picker"
+    type="color"
+    class="dsn-color-input__picker"
+    value="#0057b0"
+  />
+  <input
+    id="accent"
+    type="text"
+    class="dsn-text-input dsn-color-input__text"
+    value="oklch(0.468 0.164 255.8)"
+    spellcheck="false"
+    autocomplete="off"
+  />
+</div>
+```
+
+**Figma:** het kleurvlak is `::-webkit-color-swatch`, een pseudo-element; de matrix meldt dat met een `warnings`-regel. Assen `state` (`default`, `hover`, `focus`, op het tekstveld), `disabled`, `invalid`. Het tekstveld is een TextInput-instance.
+
+**Tests:** React (14 tests)
 
 ### Selection Components
 

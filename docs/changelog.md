@@ -10,6 +10,16 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### ColorInput: een kleur intypen in elk CSS-formaat, of kiezen met de kleurkiezer
+
+Nieuw component ColorInput (#546), uit de kandidaten van de theme configurator.
+
+- **HTML/CSS:** `dsn-color-input` met de native `input type="color"` (`dsn-color-input__picker`, een pointer target groot) en een `dsn-text-input` (`dsn-color-input__text`, monospace) voor een kleur in elk CSS-formaat, zoals `oklch()`. De kiezer volgt hover en disabled van het tekstveld; invalid staat alleen op het tekstveld. Export `@dsn-starter-kit/components-html/color-input`.
+- **React:** `ColorInput` met `id`, `value`, `pickerValue` (dezelfde kleur als `#rrggbb`), `pickerLabel` (visueel verborgen label van de kiezer), `onChange`, `onPick` en `invalid`. De ref wijst naar het tekstveld. De React-CSS importeert ook `text-input.css`, zodat ColorInput los te gebruiken is.
+- **Tokens:** `color-input.json`, met de toestanden hover en disabled voor de kiezer erbij.
+- **Manifest en Figma:** `color-input.manifest.json` en de matrix `color-input.js` met de assen `state`, `disabled` en `invalid`. Het tekstveld is een TextInput-instance; het kleurvlak is een pseudo-element en staat als `warnings`-regel in de matrix.
+- **Theme configurator:** gebruikt het systeemcomponent; `candidates/ColorInput/` is weg.
+
 ### RangeInput: een getal kiezen binnen een bereik, met een schuifregelaar
 
 Nieuw component RangeInput (#548), uit de kandidaten van de theme configurator.

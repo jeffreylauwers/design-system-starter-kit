@@ -1,0 +1,9 @@
+/**
+ * ColorInput Component Styles for React
+ * Imports the base styles from components-html. The text field is a
+ * dsn-text-input, so the TextInput styles come along: ColorInput works on its
+ * own, without a separate TextInput import.
+ */
+
+@import '../../../components-html/src/text-input/text-input.css';
+@import '../../../components-html/src/color-input/color-input.css';

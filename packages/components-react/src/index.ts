@@ -44,6 +44,7 @@ export * from './DateInputGroup';
 export * from './Select';
 export * from './TextArea';
 export * from './RangeInput';
+export * from './ColorInput';
 
 // Form Options
 export * from './Checkbox';
