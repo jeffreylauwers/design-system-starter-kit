@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Button,
+  ColorInput,
   Details,
   FormField,
   Icon,
@@ -22,7 +23,6 @@ import type {
   LockRole,
   SwatchData,
 } from '@dsn-starter-kit/theme-engine';
-import { ColorInput } from '../candidates/ColorInput/ColorInput';
 import { without } from '../model/theme';
 import type { GroupView } from '../model/theme';
 import { CurveSection } from './CurveSection';
