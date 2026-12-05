@@ -923,6 +923,103 @@
       }
     },
     {
+      "name": "ColorInput",
+      "cssBlock": "dsn-color-input",
+      "category": "form-input",
+      "purpose": "Text field for a color in any CSS format, with the browser's color picker next to it.",
+      "platforms": ["html-css", "react"],
+      "primaryProps": [
+        { "name": "invalid", "type": "boolean", "default": false },
+        { "name": "disabled", "type": "boolean", "default": false }
+      ],
+      "api": {
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "Koppelt elementen in code, niet het uiterlijk."
+              }
+            ]
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "figma": [
+              { "kind": "text", "property": "value", "instance": "TextInput" }
+            ]
+          },
+          {
+            "name": "pickerValue",
+            "type": "string",
+            "required": true,
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "De kleur van het kleurvlak. Dat vlak is een pseudo-element van de browser en komt niet mee naar Figma (zie de matrix)."
+              }
+            ]
+          },
+          {
+            "name": "pickerLabel",
+            "type": "string",
+            "required": true,
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "Tekst voor schermlezers; niet zichtbaar."
+              }
+            ]
+          },
+          {
+            "name": "onChange",
+            "type": "function",
+            "required": true,
+            "figma": [{ "kind": "none", "reason": "Gedrag, geen uiterlijk." }]
+          },
+          {
+            "name": "onPick",
+            "type": "function",
+            "figma": [{ "kind": "none", "reason": "Gedrag, geen uiterlijk." }]
+          },
+          {
+            "name": "invalid",
+            "type": "boolean",
+            "default": false,
+            "figma": [{ "kind": "variant", "property": "invalid" }]
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": false,
+            "native": true,
+            "figma": [{ "kind": "variant", "property": "disabled" }]
+          }
+        ],
+        "slots": [],
+        "states": [
+          {
+            "name": "hover",
+            "selector": ":hover",
+            "figma": [
+              { "kind": "variant", "property": "state", "value": "hover" }
+            ]
+          },
+          {
+            "name": "focus",
+            "selector": ":focus",
+            "figma": [
+              { "kind": "variant", "property": "state", "value": "focus" }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "Container",
       "cssBlock": "dsn-container",
       "category": "layout",
