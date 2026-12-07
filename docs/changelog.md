@@ -10,6 +10,14 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### TextInput, TextArea, Select: uitgeschakeld veld toont weer de disabled-stijl
+
+Een uitgeschakeld tekstveld kreeg de read-only-stijl, met een transparante rand, in plaats van de disabled-stijl (#554). Een `disabled` `<input>` of `<textarea>` matcht ook `:read-only`, en die regel stond na de `:disabled`-regel, met dezelfde specificiteit. Zichtbaar werd het bij ColorInput, waar de kleurkiezer de disabled-rand wel had.
+
+- **CSS:** in `text-input.css` en `text-area.css` staat de `:disabled`-regel nu na `:read-only`. Geen hogere specificiteit, en hover sluit disabled en read-only nog steeds uit. Dat geldt ook voor de velden die op `dsn-text-input` bouwen, zoals DateInput, TimeInput, SearchInput en ColorInput.
+- **Select:** `.dsn-text-input.dsn-select:disabled` zet nu ook `--dsn-text-input-disabled-color`; de `:read-only`-regel van Select zette de gewone tekstkleur terug.
+- **Figma:** in de sets TextInput, TextArea en Select veranderen alleen de varianten met `disabled=true` (28, 20 en 7): rand of tekstkleur volgt nu de disabled-tokens.
+
 ### ColorInput: een kleur intypen in elk CSS-formaat, of kiezen met de kleurkiezer
 
 Nieuw component ColorInput (#546), uit de kandidaten van de theme configurator.
