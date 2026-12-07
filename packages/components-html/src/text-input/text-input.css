@@ -65,20 +65,21 @@
     var(--dsn-text-input-focus-box-shadow-color);
 }
 
-/* Disabled state */
-.dsn-text-input:disabled {
-  color: var(--dsn-text-input-disabled-color);
-  background-color: var(--dsn-text-input-disabled-background-color);
-  border-color: var(--dsn-text-input-disabled-border-color);
-  cursor: not-allowed;
-}
-
 /* Read-only state */
 .dsn-text-input:read-only {
   color: var(--dsn-text-input-read-only-color);
   background-color: var(--dsn-text-input-read-only-background-color);
   border-color: var(--dsn-text-input-read-only-border-color);
   cursor: default;
+}
+
+/* Disabled state: na read-only, want een uitgeschakeld veld matcht ook
+   :read-only. Met dezelfde specificiteit wint zo de disabled-stijl. */
+.dsn-text-input:disabled {
+  color: var(--dsn-text-input-disabled-color);
+  background-color: var(--dsn-text-input-disabled-background-color);
+  border-color: var(--dsn-text-input-disabled-border-color);
+  cursor: not-allowed;
 }
 
 /* Invalid state (using aria-invalid or :invalid) */

@@ -68,21 +68,22 @@
     var(--dsn-text-area-focus-box-shadow-color);
 }
 
-/* Disabled state */
-.dsn-text-area:disabled {
-  color: var(--dsn-text-area-disabled-color);
-  background-color: var(--dsn-text-area-disabled-background-color);
-  border-color: var(--dsn-text-area-disabled-border-color);
-  cursor: not-allowed;
-  resize: none;
-}
-
 /* Read-only state */
 .dsn-text-area:read-only {
   color: var(--dsn-text-area-read-only-color);
   background-color: var(--dsn-text-area-read-only-background-color);
   border-color: var(--dsn-text-area-read-only-border-color);
   cursor: default;
+}
+
+/* Disabled state: na read-only, want een uitgeschakeld veld matcht ook
+   :read-only. Met dezelfde specificiteit wint zo de disabled-stijl. */
+.dsn-text-area:disabled {
+  color: var(--dsn-text-area-disabled-color);
+  background-color: var(--dsn-text-area-disabled-background-color);
+  border-color: var(--dsn-text-area-disabled-border-color);
+  cursor: not-allowed;
+  resize: none;
 }
 
 /* Invalid state (using aria-invalid or :invalid) */

@@ -63,6 +63,7 @@
 }
 
 .dsn-text-input.dsn-select:disabled {
+  color: var(--dsn-text-input-disabled-color);
   background-color: var(--dsn-text-input-disabled-background-color);
   border-color: var(--dsn-text-input-disabled-border-color);
   cursor: not-allowed;
