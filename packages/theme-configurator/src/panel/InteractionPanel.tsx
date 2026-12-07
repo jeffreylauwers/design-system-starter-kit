@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
   Button,
+  ColorInput,
   FormField,
   FormFieldset,
   Heading,
@@ -33,7 +34,6 @@ import type {
   FocusSurfaces,
   MotionConfig,
 } from '@dsn-starter-kit/theme-engine';
-import { ColorInput } from '../candidates/ColorInput/ColorInput';
 import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
 import { formatNumber } from './NumberField';
 

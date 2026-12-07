@@ -1,0 +1,86 @@
+import { Meta, Story, Controls, Markdown } from '@storybook/addon-docs/blocks';
+import * as ColorInputStories from './ColorInput.stories';
+import docs from './ColorInput.docs.md?raw';
+import { PreviewFrame, CodeTabs, DocsMarkdown } from './components';
+
+export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
+
+<Meta of={ColorInputStories} />
+
+<Markdown>{intro}</Markdown>
+
+## Voorbeeld
+
+<PreviewFrame>
+  <Story of={ColorInputStories.Default} />
+</PreviewFrame>
+
+<CodeTabs
+  of={ColorInputStories.Default}
+  react={`const [draft, setDraft] = useState('#0057b0');
+
+<FormField label="Basiskleur" htmlFor="accent">
+  <ColorInput
+    id="accent"
+    value={draft}
+    pickerValue={toHex(draft)}
+    pickerLabel="Kleurkiezer voor accent-1"
+    invalid={!isValidColor(draft)}
+    onChange={setDraft}
+  />
+</FormField>`}
+  html={`<label class="dsn-form-field-label" for="accent">Basiskleur</label>
+<div class="dsn-color-input">
+  <label for="accent-picker" class="dsn-visually-hidden">Kleurkiezer voor accent-1</label>
+  <input id="accent-picker" type="color" class="dsn-color-input__picker" value="#0057b0" />
+  <input id="accent" type="text" class="dsn-text-input dsn-color-input__text"
+    value="#0057b0" spellcheck="false" autocomplete="off" />
+</div>`}
+/>
+
+<Controls of={ColorInputStories.Default} />
+
+## In oklch()
+
+<PreviewFrame>
+  <Story of={ColorInputStories.Oklch} />
+</PreviewFrame>
+
+<CodeTabs
+  of={ColorInputStories.Oklch}
+  react={`<FormField label="Basiskleur" htmlFor="accent">
+  <ColorInput
+    id="accent"
+    value="oklch(0.468 0.164 255.8)"
+    pickerValue="#0057b0"
+    pickerLabel="Kleurkiezer voor accent-1"
+    onChange={setDraft}
+  />
+</FormField>`}
+/>
+
+## Ongeldige waarde
+
+<PreviewFrame>
+  <Story of={ColorInputStories.Invalid} />
+</PreviewFrame>
+
+<CodeTabs
+  of={ColorInputStories.Invalid}
+  react={`<FormField
+  label="Basiskleur"
+  htmlFor="accent"
+  error="Dit is geen kleur. Gebruik bijvoorbeeld #0057b0 of oklch(0.47 0.16 256)."
+>
+  <ColorInput
+    id="accent"
+    value="oklch(0.4"
+    pickerValue="#0057b0"
+    pickerLabel="Kleurkiezer voor accent-1"
+    invalid
+    onChange={setDraft}
+  />
+</FormField>`}
+/>
+
+<DocsMarkdown>{rest}</DocsMarkdown>

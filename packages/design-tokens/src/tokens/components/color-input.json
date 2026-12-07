@@ -1,0 +1,72 @@
+{
+  "dsn": {
+    "color-input": {
+      "gap": {
+        "$value": "{dsn.space.inline.xs}",
+        "$type": "spacing",
+        "$description": "Ruimte tussen de kleurkiezer en het tekstveld."
+      },
+      "font-family": {
+        "$value": "{dsn.text.font-family.monospace}",
+        "$type": "fontFamily",
+        "$description": "Lettertype van het tekstveld, met even brede tekens zodat kleurwaarden makkelijk te vergelijken zijn."
+      },
+      "picker": {
+        "background-color": {
+          "$value": "{dsn.form-control.background-color}",
+          "$type": "color",
+          "$description": "Achtergrondkleur van de kleurkiezer, rond het kleurvlak."
+        },
+        "border-color": {
+          "$value": "{dsn.form-control.border-color}",
+          "$type": "color",
+          "$description": "Lijnkleur van de rand van de kleurkiezer."
+        },
+        "border-radius": {
+          "$value": "{dsn.form-control.border-radius}",
+          "$type": "dimension",
+          "$description": "Hoekafronding van de kleurkiezer. Het kleurvlak krijgt een afronding die daarbinnen past."
+        },
+        "border-width": {
+          "$value": "{dsn.form-control.border-width}",
+          "$type": "dimension",
+          "$description": "Lijndikte van de rand van de kleurkiezer."
+        },
+        "padding": {
+          "$value": "{dsn.space.inline.2xs}",
+          "$type": "spacing",
+          "$description": "Ruimte tussen de rand en het kleurvlak."
+        },
+        "size": {
+          "$value": "{dsn.pointer-target.min-block-size}",
+          "$type": "dimension",
+          "$description": "Breedte en minimale hoogte van de kleurkiezer, zodat hij een volwaardig aanraakdoel is."
+        },
+        "hover": {
+          "box-shadow-spread": {
+            "$value": "{dsn.text-input.hover.box-shadow-spread}",
+            "$type": "dimension",
+            "$description": "Spreiding van de schaduw die de rand dikker laat lijken, bij ‘hover’ status."
+          },
+          "box-shadow-color": {
+            "$value": "{dsn.text-input.hover.box-shadow-color}",
+            "$type": "color",
+            "$description": "Kleur van de schaduw bij ‘hover’ status."
+          }
+        },
+        "disabled": {
+          "background-color": {
+            "$value": "{dsn.form-control.disabled.background-color}",
+            "$type": "color",
+            "$description": "Achtergrondkleur van de kleurkiezer bij ‘disabled’ status."
+          },
+          "border-color": {
+            "$value": "{dsn.form-control.disabled.border-color}",
+            "$type": "color",
+            "$description": "Lijnkleur van de rand bij ‘disabled’ status."
+          }
+        }
+      }
+    }
+  }
+}

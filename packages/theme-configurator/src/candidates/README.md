@@ -12,7 +12,6 @@ Wat er nu al is, per kandidaat:
 
 | Kandidaat                                        | Waarvoor in de configurator                                                       | Vervolg                                                                                       |
 | ------------------------------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [ColorInput](./ColorInput/README.md)             | De basiskleur van een kleurgroep                                                  | [#546](https://github.com/jeffreylauwers/design-system-starter-kit/issues/546)                |
 | [ColorSwatch](./ColorSwatch/README.md)           | Elke schakering van een kleurgroep, met contrast en kopiëren                      | [#547](https://github.com/jeffreylauwers/design-system-starter-kit/issues/547)                |
 | [SegmentedControl](./SegmentedControl/README.md) | Modus, viewport, dichtheid, weergave van waarden, Instellen of Voorbeeld          | Geen issue: de UI van de configurator staat nog open, mogelijk wordt het een andere oplossing |
 | [Tabs](./Tabs/README.md)                         | De onderdelen van het thema: Kleur, Typografie, Ruimte, Vorm, Schaduw, Interactie | Geen issue: zelfde reden als SegmentedControl                                                 |

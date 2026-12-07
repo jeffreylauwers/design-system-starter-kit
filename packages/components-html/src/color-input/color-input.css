@@ -1,29 +1,24 @@
 /**
- * ColorInput: een kleur intypen in elk CSS-formaat, of kiezen met de
- * kleurkiezer van de browser.
- * Kandidaat-component (zie README.md): de lokale tokens staan hier op het
- * block en verwijzen naar bestaande tokens.
+ * ColorInput Component
+ * Een kleur intypen in elk CSS-formaat, of kiezen met de kleurkiezer van de
+ * browser.
  *
- * Het tekstveld is een gewone dsn-text-input; deze CSS zet alleen de
- * kleurkiezer ernaast.
+ * Het tekstveld is een gewone dsn-text-input: toestanden als hover, focus,
+ * invalid en disabled komen van TextInput. Deze CSS zet de kleurkiezer ernaast
+ * en geeft hem de rand, hoekafronding en toestanden van een formulierveld,
+ * zodat kiezer en veld als één geheel lezen. Invalid staat alleen op het
+ * tekstveld: de kiezer heeft altijd een geldige #rrggbb.
+ *
+ * Usage:
+ * <label for="accent">Basiskleur</label>
+ * <div class="dsn-color-input">
+ *   <label for="accent-picker" class="dsn-visually-hidden">Kleurkiezer voor accent-1</label>
+ *   <input id="accent-picker" type="color" class="dsn-color-input__picker" value="#0057b0" />
+ *   <input id="accent" type="text" class="dsn-text-input dsn-color-input__text"
+ *     value="oklch(0.468 0.164 255.8)" spellcheck="false" autocomplete="off" />
+ * </div>
  */
 /* @dsn-depends-on: text-input */
-
-/* ===========================
-   Local tokens
-   =========================== */
-
-.dsn-color-input {
-  --dsn-color-input-gap: var(--dsn-space-inline-xs);
-  --dsn-color-input-picker-background-color: var(
-    --dsn-form-control-background-color
-  );
-  --dsn-color-input-picker-border-color: var(--dsn-form-control-border-color);
-  --dsn-color-input-picker-border-radius: var(--dsn-form-control-border-radius);
-  --dsn-color-input-picker-border-width: var(--dsn-form-control-border-width);
-  --dsn-color-input-picker-padding: var(--dsn-space-inline-2xs);
-  --dsn-color-input-picker-size: var(--dsn-pointer-target-min-block-size);
-}
 
 /* ===========================
    Base layout
@@ -43,7 +38,7 @@
 .dsn-text-input.dsn-color-input__text {
   flex: 1 1 auto;
   min-inline-size: 0;
-  font-family: var(--dsn-text-font-family-monospace);
+  font-family: var(--dsn-color-input-font-family);
 }
 
 /* ===========================
@@ -64,6 +59,7 @@
   cursor: pointer;
 }
 
+/* Het kleurvlak: een afronding die concentrisch binnen de rand past. */
 .dsn-color-input__picker::-webkit-color-swatch-wrapper {
   padding: 0;
 }
@@ -84,6 +80,15 @@
   );
 }
 
+/* ===========================
+   States
+   =========================== */
+
+.dsn-color-input__picker:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 var(--dsn-color-input-picker-hover-box-shadow-spread)
+    var(--dsn-color-input-picker-hover-box-shadow-color);
+}
+
 .dsn-color-input__picker:focus-visible {
   outline: var(--dsn-focus-outline-width) var(--dsn-focus-outline-style)
     var(--dsn-focus-outline-color);
@@ -94,5 +99,7 @@
 }
 
 .dsn-color-input__picker:disabled {
+  background-color: var(--dsn-color-input-picker-disabled-background-color);
+  border-color: var(--dsn-color-input-picker-disabled-border-color);
   cursor: not-allowed;
 }
