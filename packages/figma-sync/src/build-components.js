@@ -1,8 +1,8 @@
 /**
- * Runner: rendert de matrices en schrijft de Figma node specs weg.
+ * Runner: renders the matrices and writes out the Figma node specs.
  *
- *   node src/build-components.js            # alle matrices
- *   node src/build-components.js button     # één matrix
+ *   node src/build-components.js            # all matrices
+ *   node src/build-components.js button     # one matrix
  */
 
 import fs from 'fs';
@@ -41,20 +41,20 @@ async function loadMatrices(requested) {
 }
 
 /**
- * Ruimt specs op waar geen matrix meer bij hoort.
+ * Cleans up specs that no longer have a matrix.
  *
- * `dist/` staat in `.gitignore` en overleeft dus een branchwissel. Een matrix
- * die op de ene branch bestaat en op de andere niet laat daar zijn JSON achter,
- * en die wordt daarna gewoon meegenomen door `pnpm test:figma-plugin` en door
- * de plugin. Dan test je een spec van de ene branch tegen een plugin van de
- * andere, zonder dat iets je waarschuwt.
+ * `dist/` is in `.gitignore` and so survives a branch switch. A matrix
+ * that exists on one branch and not on the other leaves its JSON behind there,
+ * and that is then simply picked up by `pnpm test:figma-plugin` and by
+ * the plugin. Then you test a spec from one branch against a plugin from the
+ * other, without anything warning you.
  *
- * Alleen bij een volledige build: draait er een filter mee (`build-components
- * button`), dan zegt het ontbreken van de andere bestanden niets over hun
- * bestaansrecht en zou opruimen juist weggooien wat er hoort te staan.
+ * Only on a full build: if a filter is running (`build-components
+ * button`), the absence of the other files says nothing about their
+ * right to exist, and cleaning up would discard exactly what should be there.
  *
- * `icons.json` blijft altijd staan: dat bestand komt van `build-icons.js` en
- * heeft geen matrix.
+ * `icons.json` always stays: that file comes from `build-icons.js` and
+ * has no matrix.
  */
 function pruneStaleSpecs(matrices) {
   const expected = new Set([
@@ -73,15 +73,15 @@ function pruneStaleSpecs(matrices) {
 }
 
 /**
- * Wat een instance van een set moet weten: de naam, de pagina, de varianten
- * om mee te vergelijken, en hoe de plugin de root bouwt (`rootShapeOf` in het
+ * What an instance of a set must know: the name, the page, the variants
+ * to compare against, and how the plugin builds the root (`rootShapeOf` in the
  * contract).
  *
- * Een component dat tot één tekstlaag of icoon inklapt (Heading, Paragraph)
- * kan in Figma zichzelf niet zijn: de plugin zet er een frame omheen, en dan
- * zit de tekst binnen de instance één laag dieper. Dat is `wrapped`. Een SVG
- * die geen icoon is (Logo) wordt zelf het component, met de vormen er direct
- * in: geen frame eromheen, dus ook geen laag `[0]`. Dat is `flatSvg`.
+ * A component that collapses into one text layer or icon (Heading, Paragraph)
+ * cannot be itself in Figma: the plugin puts a frame around it, and then
+ * the text inside the instance sits one layer deeper. That is `wrapped`. An SVG
+ * that is not an icon (Logo) itself becomes the component, with the shapes directly
+ * inside: no frame around it, so no layer `[0]` either. That is `flatSvg`.
  */
 function targetFrom(spec) {
   const set = spec.componentSet;
@@ -97,8 +97,8 @@ function targetFrom(spec) {
     variantFromTag: set.variantFromTag,
     mergeAdornments: set.mergeAdornments,
     absoluteAdornments: set.absoluteAdornments,
-    // Van slot naar property, voor de iconen die een instance swap zijn: een
-    // ander icoon daar is een property op de instance en geen andere opbouw.
+    // From slot to property, for the icons that are an instance swap: a
+    // different icon there is a property on the instance and not a different structure.
     swaps: new Map(
       (set.componentProperties ?? [])
         .filter((property) => property.type === 'INSTANCE_SWAP')
@@ -107,7 +107,7 @@ function targetFrom(spec) {
   };
 }
 
-/** De sets uit een eerdere build, voor zover ze niet in deze run zitten. */
+/** The sets from an earlier build, insofar as they are not in this run. */
 function loadBuiltTargets(inThisRun) {
   const targets = new Map();
   if (!fs.existsSync(outputDir)) return targets;
@@ -117,7 +117,7 @@ function loadBuiltTargets(inThisRun) {
     const spec = JSON.parse(
       fs.readFileSync(path.join(outputDir, file), 'utf8')
     );
-    // De sleutel, niet de naam in Figma: `__item` staat op meer pagina's.
+    // The key, not the name in Figma: `__item` exists on several pages.
     const name = spec.componentSet?.key ?? spec.componentSet?.name;
     if (!name || inThisRun.has(name)) continue;
     targets.set(name, targetFrom(spec));
@@ -137,7 +137,7 @@ async function main() {
   fs.mkdirSync(outputDir, { recursive: true });
   console.log('🧩 Building Figma component specs...\n');
 
-  // Alleen bij een volledige build; zie pruneStaleSpecs.
+  // Only on a full build; see pruneStaleSpecs.
   const stale = requested.length ? [] : pruneStaleSpecs(matrices);
   if (stale.length) {
     console.log(
@@ -145,9 +145,9 @@ async function main() {
     );
   }
 
-  // De variables bepalen wat er te binden valt. Ontbreken ze, dan draait de
-  // build gewoon door met vaste waarden; de componenten volgen dan alleen de
-  // theme-schakelaar in Figma nog niet.
+  // The variables determine what can be bound. If they are missing, the
+  // build simply continues with fixed values; the components then just do not
+  // follow the theme switch in Figma yet.
   const variablesPayload = loadVariablesPayload();
   if (!variablesPayload) {
     console.warn(
@@ -155,10 +155,10 @@ async function main() {
     );
   }
 
-  // Eerst alles meten, dan omzetten. Een matrix met instances heeft bij het
-  // omzetten de spec van zijn doelsets nodig (de variant wordt gekozen door te
-  // vergelijken), dus die moeten eerder omgezet zijn. Welke dat zijn blijkt
-  // pas uit de meting.
+  // Measure everything first, then convert. A matrix with instances needs the
+  // spec of its target sets when converting (the variant is chosen by
+  // comparing), so those must be converted earlier. Which ones that are only becomes
+  // clear from the measurement.
   const measured = new Map();
   for (const { key, matrix } of matrices) {
     const started = Date.now();
@@ -169,8 +169,8 @@ async function main() {
     });
   }
 
-  // Welke set hoort bij welke matrix: uit deze run, en anders uit dist/ van
-  // een eerdere build (bij `build-components heading-group`).
+  // Which set belongs to which matrix: from this run, and otherwise from dist/ of
+  // an earlier build (with `build-components heading-group`).
   const keyForSet = new Map();
   for (const [key, { matrix, extracted }] of measured) {
     keyForSet.set(setNameFor(matrix, extracted), key);
@@ -192,11 +192,11 @@ async function main() {
   for (const key of order) {
     const { matrix, extracted, seconds: measuredSeconds } = measured.get(key);
     const started = Date.now();
-    // Eén index per gemeten breedte. De modes van `dsn/Density` hangen aan die
-    // breedte, en de verificatie van een binding eist dat het token de gemeten
-    // waarde reproduceert in dezelfde theme-, mode- en viewportstand. Een
-    // matrix met varianten op twee viewports heeft dus twee indexen, en elke
-    // variant wordt tegen die van zijn eigen breedte geverifieerd.
+    // One index per measured width. The modes of `dsn/Density` hang on that
+    // width, and the verification of a binding requires the token to reproduce the measured
+    // value in the same theme, mode and viewport setting. A
+    // matrix with variants on two viewports therefore has two indexes, and every
+    // variant is verified against the one for its own width.
     const widths = matrix.viewports
       ? [
           ...new Set(
@@ -219,7 +219,7 @@ async function main() {
     const spec = toComponentSet(matrix, extracted, variableIndexes, {
       targets,
     });
-    // Vanaf nu kan een volgende matrix er instances van maken.
+    // From now on a next matrix can make instances of it.
     targets.set(
       spec.componentSet.key ?? spec.componentSet.name,
       targetFrom(spec)

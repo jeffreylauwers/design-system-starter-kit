@@ -1,11 +1,11 @@
 /**
- * Variant-matrix voor FormFieldStatus.
+ * Variant matrix for FormFieldStatus.
  *
- * Statusregel onder een veld, bijvoorbeeld het aantal resterende tekens. De
- * drie varianten verschillen structureel en niet alleen in kleur: `default` is
- * een blok zonder icoon, terwijl `positive` en `warning` een flexrij met een
- * icoon zijn. Daarmee is dit de toets of één component set twee verschillende
- * layoutmodellen naast elkaar kan dragen.
+ * Status line below a field, for example the number of remaining characters. The
+ * three variants differ structurally and not only in color: `default` is
+ * a block without an icon, while `positive` and `warning` are a flex row with an
+ * icon. That makes this the test of whether one component set can carry two different
+ * layout models side by side.
  */
 
 import { icon } from '../icons.js';
@@ -36,8 +36,8 @@ export default {
     variant: axisValues('FormFieldStatus', 'variant'),
   },
 
-  // `showIcon` zet alleen de icoonlaag aan of uit, dus een property en geen
-  // as. `default` heeft geen icoon, vandaar `optional`.
+  // `showIcon` only turns the icon layer on or off, so a property and not an
+  // axis. `default` has no icon, hence `optional`.
   componentProperties: [
     { name: 'label', type: 'TEXT', slot: 'label' },
     {

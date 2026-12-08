@@ -1,11 +1,11 @@
 /**
- * Variant-matrix voor OrderedList.
+ * Variant matrix for OrderedList.
  *
- * Zelfde opbouw als UnorderedList: een slot met 3 instances van `__item`
- * (`dsn-ordered-list__item`) als standaardinhoud. Het nummer is in het item
- * een TEXT-property (`number`), en de lijst zet 1 tot en met 3 neer. Een
- * instance weet niet op welke plek hij staat, dus wie een item toevoegt of
- * weghaalt nummert zelf door; zie de toelichting bij het item.
+ * The same structure as UnorderedList: a slot with 3 instances of `__item`
+ * (`dsn-ordered-list__item`) as default content. The number is a
+ * TEXT property (`number`) in the item, and the list puts in 1 to 3. An
+ * instance does not know its position, so whoever adds or removes an item
+ * renumbers themselves; see the explanation of the item.
  */
 
 import { TEKST } from '../text.js';

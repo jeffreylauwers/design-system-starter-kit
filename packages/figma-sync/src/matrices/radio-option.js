@@ -1,12 +1,12 @@
 /**
- * Variant-matrix voor RadioOption.
+ * Variant matrix for RadioOption.
  *
- * Zelfde opbouw als CheckboxOption, met een radio in plaats van een checkbox.
- * De radio hierin is een gemeten laag en geen instance van de Radio-set; zie
+ * The same structure as CheckboxOption, with a radio instead of a checkbox.
+ * The radio in here is a measured layer and not an instance of the Radio set; see
  * issue #369.
  *
- * De tekstlengte is geen as: het frame staat op HUG (`hugRoot`) en groeit mee
- * met het label dat de designer zelf typt.
+ * The text length is not an axis: the frame is on HUG (`hugRoot`) and grows
+ * with the label the designer types.
  */
 
 import { TEKST } from '../text.js';
@@ -38,8 +38,8 @@ export default {
     invalid: FLAG,
   },
 
-  // Dezelfde assen en weglatingen als Radio: `invalid` heeft net als
-  // `disabled` geen eigen hover- of active-stijl.
+  // The same axes and omissions as Radio: `invalid`, like
+  // `disabled`, has no hover or active style of its own.
   skipVariant: skipFlagCombinations({
     flags: ['disabled', 'invalid'],
     base: { interaction: 'default' },
@@ -47,7 +47,7 @@ export default {
 
   pseudoStates: { hover: 'hover', active: 'active' },
 
-  // Zie CheckboxOption: het mikpunt is de input, niet het midden van het label.
+  // See CheckboxOption: the target is the input, not the centre of the label.
   pseudoTarget: '.dsn-radio__input',
 
   hugRoot: true,

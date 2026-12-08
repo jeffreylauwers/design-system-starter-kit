@@ -1,12 +1,12 @@
 /**
- * Runner: leest de SVG-iconen en schrijft de Figma node spec voor de iconset.
+ * Runner: reads the SVG icons and writes the Figma node spec for the icon set.
  *
  *   node src/build-icons.js
  *
- * Dit is een ander type generator dan build-components.js. Daar wordt in een
- * browser gemeten omdat de eindwaarde pas uit de cascade volgt; hier is de
- * bron een bestand met een vaste viewBox. Er valt niets te meten, dus er wordt
- * niet gemeten: de SVG gaat na normalisatie ongewijzigd naar de plugin.
+ * This is a different type of generator from build-components.js. There it is measured in a
+ * browser because the final value only follows from the cascade; here the
+ * source is a file with a fixed viewBox. There is nothing to measure, so nothing
+ * is measured: after normalization the SVG goes to the plugin unchanged.
  */
 
 import fs from 'fs';
@@ -30,28 +30,28 @@ const registryFile = path.join(
 const outputDir = path.join(packageRoot, 'dist');
 
 /**
- * Iconen zijn in de browser `currentColor`; Figma kent dat begrip niet en maakt
- * er zwart van. Een losstaand icooncomponent heeft geen tekstouder om de kleur
- * van te erven, dus krijgt het de neutrale tekstkleur als vertrekpunt, gebonden
- * aan de variable zodat het icoon de theme-schakelaar volgt. Een instance kan
- * die kleur overschrijven, precies zoals `currentColor` in de browser.
+ * Icons are `currentColor` in the browser; Figma does not know that concept and turns
+ * it black. A standalone icon component has no text parent to inherit the color
+ * from, so it gets the neutral text color as a starting point, bound
+ * to the variable so the icon follows the theme switch. An instance can
+ * override that color, exactly like `currentColor` in the browser.
  *
- * Let op: dit is een gekozen standaard, geen gemeten binding. De verificatie
- * uit DR-2026-06 (gemeten waarde moet gelijk zijn aan de tokenwaarde) geldt
- * hier niet, want er is geen meting om tegen af te zetten.
+ * Note: this is a chosen default, not a measured binding. The verification
+ * from DR-2026-06 (measured value must equal the token value) does not apply
+ * here, because there is no measurement to check against.
  */
 const COLOR = {
   collection: 'dsn/Primitives',
   name: 'color/neutral/color-default',
 };
 
-/** De basisgrootte in Figma. Alle iconen hebben viewBox `0 0 24 24`. */
+/** The base size in Figma. All icons have viewBox `0 0 24 24`. */
 const SIZE = 24;
 
 /**
- * Haalt de namen uit de gegenereerde registry, zodat code en Figma
- * aantoonbaar dezelfde term gebruiken in plaats van allebei toevallig hetzelfde
- * uit de bestandsnamen af te leiden.
+ * Takes the names from the generated registry, so code and Figma
+ * demonstrably use the same term instead of both happening to derive the same
+ * from the file names.
  */
 function registryNames() {
   if (!fs.existsSync(registryFile)) return null;
@@ -62,30 +62,30 @@ function registryNames() {
 }
 
 /**
- * De 24x24-hulppath die Tabler in 31 van de 51 bestanden meelevert.
+ * The 24x24 helper path Tabler ships in 31 of the 51 files.
  *
- * Hij tekent niets (`fill="none"` en `stroke="none"`) en dient alleen om de
- * afmeting vast te zetten. In Figma levert hij wel een extra vectorlaag op, en
- * dat is precies wat een instance swap laat mislukken: het aantal lagen
- * verschilt dan per icoon, en Figma legt de kleuroverride op de verkeerde laag.
- * De maat komt hier uit de expliciete `width`/`height`, dus de path kan weg.
+ * It draws nothing (`fill="none"` and `stroke="none"`) and only serves to fix the
+ * size. In Figma it does yield an extra vector layer, and
+ * that is exactly what makes an instance swap fail: the number of layers
+ * then differs per icon, and Figma puts the color override on the wrong layer.
+ * The size comes from the explicit `width`/`height` here, so the path can go.
  */
 const BOUNDING_PATH =
   /<path\s+stroke="none"\s+d="M0 0h24v24H0z"\s+fill="none"\s*\/>/g;
 
 /**
- * Maakt de SVG klaar voor `figma.createNodeFromSvg`.
+ * Prepares the SVG for `figma.createNodeFromSvg`.
  *
- * - `class` eruit: de Tabler-klassen zeggen in Figma niets en worden anders
- *   wel de laagnaam van de vector.
- * - `width` en `height` expliciet op 24: 31 van de 51 bestanden hebben ze,
- *   20 niet, en zonder maat leidt Figma de grootte af uit de viewBox. Dat
- *   klopt hier toevallig, maar niet als er ooit een icoon met een andere
- *   viewBox bijkomt.
+ * - `class` removed: the Tabler classes mean nothing in Figma and would otherwise
+ *   become the layer name of the vector.
+ * - `width` and `height` explicitly 24: 31 of the 51 files have them,
+ *   20 do not, and without a size Figma derives the size from the viewBox. That
+ *   happens to be right here, but not if an icon with a different
+ *   viewBox is ever added.
  *
- * `fill="currentColor"` en `stroke="currentColor"` blijven staan. Figma maakt
- * er zwart van; de plugin kleurt daarna precies die vullingen en lijnen die de
- * SVG had, en houdt zo het verschil tussen een gevuld en een lijn-icoon intact.
+ * `fill="currentColor"` and `stroke="currentColor"` stay. Figma turns them
+ * black; the plugin then colors exactly the fills and strokes the
+ * SVG had, and so keeps the difference between a filled and a line icon intact.
  */
 function normalizeSvg(source) {
   const opening = source.match(/<svg\b[^>]*>/);
@@ -97,8 +97,8 @@ function normalizeSvg(source) {
     .replace(/\sheight="[^"]*"/g, '')
     .replace(/<svg/, `<svg width="${SIZE}" height="${SIZE}"`);
 
-  // Inspringing tussen elementen wordt in Figma een lege tekstnode noch iets
-  // anders nuttigs; eruit houdt de spec leesbaar in de diff.
+  // Indentation between elements becomes neither an empty text node nor anything
+  // else useful in Figma; removing it keeps the spec readable in the diff.
   return source
     .replace(opening[0], tag)
     .replace(/\s*\n\s*/g, '')
@@ -144,9 +144,9 @@ function main() {
     });
   }
 
-  // De registry is de lijst waar de code mee werkt. Loopt die uit de pas met
-  // wat hier de deur uit gaat, dan verwijzen straks instance swap properties
-  // naar een icoon dat in Figma anders heet dan in de code.
+  // The registry is the list the code works with. If it gets out of step with
+  // what goes out the door here, instance swap properties will point
+  // to an icon that has a different name in Figma than in the code.
   const registry = registryNames();
   if (!registry) {
     warnings.push(
@@ -177,8 +177,8 @@ function main() {
       icons,
     },
     warnings,
-    // Dezelfde vorm als bij de componenten, zodat de plugin één controle heeft
-    // op "zijn de variables er al?".
+    // The same shape as for the components, so the plugin has one check
+    // for "are the variables there yet?".
     bindings: { collections: [COLOR.collection] },
   };
 

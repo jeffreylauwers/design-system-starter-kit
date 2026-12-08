@@ -1,19 +1,19 @@
 /**
- * Lookup van CSS custom property naar Figma variable.
+ * Lookup from CSS custom property to Figma variable.
  *
- * De generator weet na het meten alleen de naam van de custom property
- * (`--dsn-button-strong-background-color`); de plugin heeft de naam van de
- * variable nodig (`button/strong/background-color` in `dsn/Components`). Die
- * twee zijn hetzelfde token in een andere notatie:
+ * After measuring, the generator only knows the name of the custom property
+ * (`--dsn-button-strong-background-color`); the plugin needs the name of the
+ * variable (`button/strong/background-color` in `dsn/Components`). Those
+ * two are the same token in a different notation:
  *
  *   token path   dsn . button . strong . background-color
  *   css          --dsn-button-strong-background-color      (path.join('-'))
  *   figma        button/strong/background-color            (path.slice(1).join('/'))
  *
- * De vertaling is dus een tekstomzetting, maar de *lijst* komt uit
- * `variables.json`: alleen tokens die het tot een Figma-variable geschopt
- * hebben mogen gebonden worden. Wat daar is afgevallen (shadows, transitions)
- * moet een vaste waarde houden.
+ * The translation is therefore a text conversion, but the *list* comes from
+ * `variables.json`: only tokens that made it to a Figma variable
+ * may be bound. What was dropped there (shadows, transitions)
+ * must keep a fixed value.
  */
 
 import fs from 'fs';
@@ -32,13 +32,13 @@ export function cssNameFor(variableName) {
 }
 
 /**
- * Kiest per collection de mode waarin de generator meet.
+ * Chooses per collection the mode in which the generator measures.
  *
- * De verificatie vergelijkt de waarde van het token met de gemeten waarde, dus
- * beide moeten uit dezelfde hoek komen: dezelfde theme, dezelfde light/dark
- * stand en dezelfde viewport. De matrix zegt met welke token-CSS hij rendert
- * (`start-light-default.css`) en op welke breedte (360px), en dat is precies
- * genoeg om de modes te kiezen.
+ * The verification compares the value of the token with the measured value, so
+ * both must come from the same angle: the same theme, the same light/dark
+ * setting and the same viewport. The matrix says which token CSS it renders with
+ * (`start-light-default.css`) and at which width (360px), and that is exactly
+ * enough to choose the modes.
  */
 export function modesForMatrix(matrix, collections, width) {
   const source = (matrix.css ?? []).find((file) =>
@@ -51,13 +51,13 @@ export function modesForMatrix(matrix, collections, width) {
   const [, theme = 'start', appearance = 'light', density = 'default'] =
     parsed ?? [];
 
-  // De Density-collection heeft een mode per theme x project-type, plus een
-  // viewport-achtervoegsel zodra een project-type fluid is (#328). Is het dat
-  // niet, dan is er één mode zonder viewport.
+  // The Density collection has a mode per theme x project type, plus a
+  // viewport suffix as soon as a project type is fluid (#328). If it is
+  // not, there is one mode without viewport.
   //
-  // De breedte komt als argument binnen, want een matrix kan varianten op
-  // verschillende viewports hebben (PageHeader meet small op 360 en large op
-  // 1440). Zonder argument geldt de viewport van de matrix als geheel.
+  // The width comes in as an argument, because a matrix can have variants at
+  // different viewports (PageHeader measures small at 360 and large at
+  // 1440). Without an argument the viewport of the matrix as a whole applies.
   const measured = width ?? matrix.viewport?.width ?? 360;
   const viewport = measured > 360 ? 'vp-large' : 'vp-small';
 
@@ -80,10 +80,10 @@ export function modesForMatrix(matrix, collections, width) {
 }
 
 /**
- * Bouwt de index uit een `variables.json`-payload.
+ * Builds the index from a `variables.json` payload.
  *
  * @param {object} payload
- * @param {Record<string, string>} modes mode per collection, voor de verificatie
+ * @param {Record<string, string>} modes mode per collection, for the verification
  */
 export function createVariableIndex(payload, modes) {
   const byKey = new Map();
@@ -102,8 +102,8 @@ export function createVariableIndex(payload, modes) {
       byKey.set(`${collection.name}|${variable.name}`, entry);
 
       const cssName = cssNameFor(variable.name);
-      // Twee variables die op dezelfde custom property uitkomen zouden een
-      // gok worden; dan liever niets binden.
+      // Two variables that resolve to the same custom property would be a
+      // guess; better to bind nothing then.
       if (byCssName.has(cssName)) ambiguous.add(cssName);
       byCssName.set(cssName, entry);
     }
@@ -111,7 +111,7 @@ export function createVariableIndex(payload, modes) {
 
   for (const cssName of ambiguous) byCssName.delete(cssName);
 
-  /** Volgt de aliasketen tot de variable die de waarde daadwerkelijk draagt. */
+  /** Follows the alias chain to the variable that actually carries the value. */
   const sourceOf = (entry, depth = 0) => {
     if (depth > 10) return undefined;
     if (!entry.alias) return entry;
@@ -119,7 +119,7 @@ export function createVariableIndex(payload, modes) {
     return target ? sourceOf(target, depth + 1) : undefined;
   };
 
-  /** De waarde in de mode waarin de generator meet. */
+  /** The value in the mode in which the generator measures. */
   const valueOf = (entry) => {
     const source = sourceOf(entry);
     if (!source) return undefined;
@@ -128,7 +128,7 @@ export function createVariableIndex(payload, modes) {
     return mode in values ? values[mode] : undefined;
   };
 
-  // Effect styles op dezelfde manier: `box-shadow/md` is `--dsn-box-shadow-md`.
+  // Effect styles the same way: `box-shadow/md` is `--dsn-box-shadow-md`.
   const effectStyles = new Map(
     (payload.effectStyles ?? []).map((style) => [cssNameFor(style.name), style])
   );
@@ -138,9 +138,9 @@ export function createVariableIndex(payload, modes) {
     ambiguous: [...ambiguous],
     size: byCssName.size,
     /**
-     * Een effect style, met de kleur van elke laag zoals de gebonden variable
-     * hem in de meetmode oplevert. Zo vergelijkt effects.js de style met de
-     * gemeten schaduw in dezelfde theme- en light/dark-stand.
+     * An effect style, with the color of each layer as the bound variable
+     * yields it in the measurement mode. That way effects.js compares the style with the
+     * measured shadow in the same theme and light/dark setting.
      */
     effectStyle(cssName) {
       const style = effectStyles.get(cssName);
@@ -170,9 +170,9 @@ export function createVariableIndex(payload, modes) {
 }
 
 /**
- * Leest `variables.json` van schijf.
- * Retourneert null als het bestand er nog niet is; de componentbuild moet dan
- * doorlopen zonder bindingen in plaats van om te vallen.
+ * Reads `variables.json` from disk.
+ * Returns null if the file does not exist yet; the component build must then
+ * continue without bindings instead of falling over.
  */
 export function loadVariablesPayload() {
   const file = path.join(monorepoRoot, VARIABLES_FILE);

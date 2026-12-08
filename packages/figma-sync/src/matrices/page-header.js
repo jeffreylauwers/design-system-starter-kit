@@ -1,39 +1,39 @@
 /**
- * Variant-matrix voor PageHeader.
+ * Variant matrix for PageHeader.
  *
- * Het zwaarste component van het systeem: 603 regels CSS en drie layouts die
- * elkaar per viewport aflossen. De small-layout is altijd in de DOM en wordt
- * boven 64em met `display: none` verborgen; de large- en compact-layout zijn
- * daaronder onzichtbaar.
+ * The heaviest component in the system: 603 lines of CSS and three layouts that
+ * take over from each other per viewport. The small layout is always in the DOM and is
+ * hidden above 64em with `display: none`; the large and compact layouts are
+ * invisible below that.
  *
- * Daarom meet deze matrix op twee viewports in plaats van op één. De `viewport`
- * -as kiest de breedte: `small` op 360px (de layout van een telefoon, en de
- * header loopt daar van rand tot rand, dus de wrapper is net zo breed als de
- * viewport) en `large` op 1440px. `modesForMatrix` leidt uit die breedte af
- * welke mode van `dsn/Density` geldt, dus de bindingen van de small-varianten
- * worden tegen `start-default-vp-small` geverifieerd en die van de large-varianten
- * tegen `start-default-vp-large`.
+ * That is why this matrix measures at two viewports instead of one. The `viewport`
+ * axis chooses the width: `small` at 360px (the layout of a phone, and the
+ * header runs from edge to edge there, so the wrapper is as wide as the
+ * viewport) and `large` at 1440px. `modesForMatrix` derives from that width
+ * which mode of `dsn/Density` applies, so the bindings of the small variants
+ * are verified against `start-default-vp-small` and those of the large variants
+ * against `start-default-vp-large`.
  *
- * De assen volgen de props van Storybook, zodat een designer dezelfde knoppen
- * ziet als een developer: `layout` (default/compact) en `colorScheme`
- * (default/inverse). Op `viewport=small` is er tussen `layout=default` en
- * `layout=compact` geen verschil te zien, precies zoals in de browser: beide
- * layouts zijn daar verborgen en de mobiele balk staat er. Die twee varianten
- * zijn dus met opzet gelijk en niet weggelaten.
+ * The axes follow the Storybook props, so a designer sees the same controls
+ * as a developer: `layout` (default/compact) and `colorScheme`
+ * (default/inverse). At `viewport=small` there is no visible difference between `layout=default` and
+ * `layout=compact`, exactly as in the browser: both
+ * layouts are hidden there and the mobile bar is shown. Those two variants
+ * are therefore deliberately equal and not left out.
  *
- * `sticky` en `auto-hide` staan bewust niet op een as. Die veranderen `position`
- * en een `data-hidden`-attribuut, en dat is scrollgedrag: in Figma is er geen
- * verschil te zien tussen een sticky en een niet-sticky header.
+ * `sticky` and `auto-hide` are deliberately not on an axis. They change `position`
+ * and a `data-hidden` attribute, and that is scroll behaviour: in Figma there is no
+ * visible difference between a sticky and a non-sticky header.
  *
- * `searchOpen` is `initialSearchOpen`: het zoekpaneel onder de balk, met een
- * sluitknop. Alleen op small en in de compact-layout; de large-layout heeft
- * het zoekveld altijd in de balk.
+ * `searchOpen` is `initialSearchOpen`: the search panel below the bar, with a
+ * close button. Only on small and in the compact layout; the large layout always has
+ * the search field in the bar.
  *
- * Net als in React zijn de onderdelen componenten: het logo een Logo, de
- * navigatie-items MenuLinks, de knoppen Buttons en de zoekvelden SearchInputs,
- * allemaal instances. De knoppen en zoekvelden zijn exposed, zodat een
- * designer de labels en de placeholder op de instance aanpast. Het logo en de
- * twee navigaties staan in slots (zie `LOGO` en `menu`).
+ * Just like in React the parts are components: the logo a Logo, the
+ * navigation items MenuLinks, the buttons Buttons and the search fields SearchInputs,
+ * all instances. The buttons and search fields are exposed, so a
+ * designer adjusts the labels and the placeholder on the instance. The logo and the
+ * two navigations sit in slots (see `LOGO` and `menu`).
  */
 
 import { icon } from '../icons.js';
@@ -42,14 +42,14 @@ import { logo } from '../logo.js';
 import { fieldTextAttributes } from '../field-text.js';
 
 /**
- * Het logo zoals PageHeader het plaatst, in het slot `logo`: een designer zet
- * er het logo van zijn eigen organisatie in, zoals `logoSlot` in React.
+ * The logo as PageHeader places it, in the slot `logo`: a designer puts
+ * the logo of their own organisation in it, like `logoSlot` in React.
  */
 const LOGO = `<div class="dsn-page-header__logo" data-figma-children="logo">
   ${logo('data-figma-instance="dsn-logo"')}
 </div>`;
 
-/** De items van de hoofdnavigatie; dezelfde als in de Storybook-template. */
+/** The items of the main navigation; the same as in the Storybook template. */
 const PRIMARY_ITEMS = [
   { label: 'Homepage' },
   { label: 'Level 1a', current: true },
@@ -57,13 +57,13 @@ const PRIMARY_ITEMS = [
   { label: 'Level 1c' },
 ];
 
-/** De items van het servicemenu. */
+/** The items of the service menu. */
 const SECONDARY_ITEMS = [{ label: 'English' }, { label: 'Mijn omgeving' }];
 
 /**
- * Een icoon dat in de Button-set een laag is maar hier niet getoond wordt. De
- * set heeft een icoon vooraan en achteraan; een instance moet die lagen ook
- * hebben. In de browser nemen ze zo geen ruimte in, in Figma staan ze uit.
+ * An icon that is a layer in the Button set but is not shown here. The
+ * set has an icon at the start and at the end; an instance must have those layers
+ * too. In the browser they take up no space this way, in Figma they are off.
  */
 const hiddenIcon = (name, slot) =>
   icon(name, { slot }).replace(
@@ -72,14 +72,14 @@ const hiddenIcon = (name, slot) =>
   );
 
 /**
- * Een navigatie als slot (`primary-navigation`, `secondary-navigation`): een
- * designer voegt er items aan toe of haalt ze weg, zoals met
- * `primaryNavigation` en `secondaryNavigation` in React.
+ * A navigation as a slot (`primary-navigation`, `secondary-navigation`): a
+ * designer adds or removes items, as with
+ * `primaryNavigation` and `secondaryNavigation` in React.
  *
- * De items zijn MenuLink-instances, zoals `<MenuLink>` in React. Het icoon
- * vooraan, de badge en het icoon achteraan staan in de set uit; hier staan ze
- * visueel verborgen in de markup. In een horizontaal menu staat de indicator
- * onderaan in plaats van links: dat gaat als override mee.
+ * The items are MenuLink instances, like `<MenuLink>` in React. The start icon,
+ * the badge and the end icon are off in the set; here they are
+ * visually hidden in the markup. In a horizontal menu the indicator sits
+ * at the bottom instead of on the left: that goes along as an override.
  */
 const menu = (
   items,
@@ -102,8 +102,8 @@ const menu = (
 </ul>`;
 
 /**
- * Een knop als instance van de Button-set, met het icoon vooraan aan.
- * `slot` is de laag die een BOOLEAN-property van PageHeader aan- en uitzet.
+ * A button as an instance of the Button set, with the start icon on.
+ * `slot` is the layer a BOOLEAN property of PageHeader turns on and off.
  */
 const iconButton = (name, label, slot) =>
   `<button type="button" class="dsn-button dsn-button--subtle dsn-button--size-default" data-figma-slot="${slot}" data-figma-variant="variant=subtle,size=default,state=default" data-figma-properties="showIconStart=true">
@@ -112,14 +112,14 @@ const iconButton = (name, label, slot) =>
      ${hiddenIcon('chevron-right', 'icon-end')}
    </button>`;
 
-/** De icon-only zoekknop van de compact-layout. */
+/** The icon-only search button of the compact layout. */
 const iconOnlyButton = (name, label, slot) =>
   `<button type="button" class="dsn-button dsn-button--subtle dsn-button--size-default dsn-button--icon-only" data-figma-slot="${slot}" data-figma-variant="variant=subtle,size=default,state=default">
      ${icon(name, { slot: 'icon' })}
      <span class="dsn-button__label" data-figma-slot="label">${label}</span>
    </button>`;
 
-/** Een SearchInput-instance met alleen de placeholder. */
+/** A SearchInput instance with only the placeholder. */
 const searchInput = (
   placeholder
 ) => `<div class="dsn-search-input-wrapper" data-figma-instance="dsn-search-input" data-figma-variant="inlineSize=auto">
@@ -127,15 +127,15 @@ const searchInput = (
     <input type="search" class="dsn-text-input dsn-search-input" data-figma-instance="none"${fieldTextAttributes({ showPlaceholder: 'true' }, { placeholder })} aria-label="Zoekopdracht">
   </div>`;
 
-/** Het zoekveld rechtsboven in de large-layout (`searchSlot`). */
+/** The search field at the top right in the large layout (`searchSlot`). */
 const SEARCHBOX = `<div class="dsn-page-header__searchbox" data-figma-slot="searchbox">
   ${searchInput('Zoeken')}
 </div>`;
 
 /**
- * Het zoekpaneel onder de balk, zoals React het rendert zodra de zoekknop
- * open is: een zoekveld en een knop. Alleen in de DOM bij `searchOpen=open`;
- * dicht heeft het `hidden` en meet het niets.
+ * The search panel below the bar, as React renders it as soon as the search button
+ * is open: a search field and a button. Only in the DOM with `searchOpen=open`;
+ * closed it has `hidden` and measures nothing.
  */
 const SEARCH_PANEL = `<div class="dsn-page-header__search-panel">
   <div class="dsn-page-header__search-inner">
@@ -174,21 +174,21 @@ export default {
     layout: axisValues('PageHeader', 'layout'),
     colorScheme: axisValues('PageHeader', 'colorScheme'),
     viewport: ['small', 'large'],
-    // `initialSearchOpen`: het zoekpaneel onder de balk, en de zoekknop wordt
-    // een sluitknop. Een as en geen boolean: het paneel verandert de hoogte,
-    // en de knop krijgt een ander icoon en label.
+    // `initialSearchOpen`: the search panel below the bar, and the search button becomes
+    // a close button. An axis and not a boolean: the panel changes the height,
+    // and the button gets a different icon and label.
     searchOpen: ['closed', 'open'],
   },
 
-  // Op large is er bij `layout=default` geen zoekknop en geen paneel: het
-  // zoekveld staat daar altijd in de balk.
+  // On large with `layout=default` there is no search button and no panel: the
+  // search field is always in the bar there.
   skipVariant: ({ layout, viewport, searchOpen }) =>
     searchOpen === 'open' && viewport === 'large' && layout === 'default',
 
   /**
-   * Aan en uit, zoals `hideMenuButton`, `hideSearchButton` en `searchSlot` in
-   * React. Optioneel: de menuknop bestaat alleen op small, de zoekknop op
-   * small en in de compact-layout, het zoekveld alleen in de large-layout.
+   * On and off, like `hideMenuButton`, `hideSearchButton` and `searchSlot` in
+   * React. Optional: the menu button only exists on small, the search button on
+   * small and in the compact layout, the search field only in the large layout.
    */
   componentProperties: [
     {
@@ -214,10 +214,10 @@ export default {
     },
   ],
 
-  // De as die de meetbreedte kiest, en de breedtes zelf. Een header loopt van
-  // rand tot rand en zet zijn eigen padding, dus de wrapper is hier net zo
-  // breed als de viewport en niet 328 zoals bij een component dat binnen de
-  // paginabreedte staat.
+  // The axis that chooses the measurement width, and the widths themselves. A header runs from
+  // edge to edge and sets its own padding, so the wrapper here is as
+  // wide as the viewport and not 328 as for a component that sits within the
+  // page width.
   viewportAxis: 'viewport',
   viewports: {
     small: { width: 360, wrapperStyle: 'width: 360px;' },
@@ -250,8 +250,8 @@ export default {
       ${open ? SEARCH_PANEL : ''}
     </div>`;
 
-    // Net als in `PageHeader.tsx`: de large-layout staat alleen in de DOM bij
-    // `layout="default"` en de compact-layout alleen bij `layout="compact"`.
+    // Just like in `PageHeader.tsx`: the large layout is only in the DOM with
+    // `layout="default"` and the compact layout only with `layout="compact"`.
     const largeLayout = `<div class="dsn-page-header__large-layout">
       <div class="dsn-page-header__masthead">
         <div class="dsn-page-header__masthead-inner">

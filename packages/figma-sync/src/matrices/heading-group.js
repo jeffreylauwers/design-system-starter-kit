@@ -1,29 +1,29 @@
 /**
- * Variant-matrix voor HeadingGroup.
+ * Variant matrix for HeadingGroup.
  *
- * Een kop met een pre-heading erboven, als één blok. De root draagt drie
- * klassen (`dsn-heading dsn-heading--{appearance} dsn-heading-group`) en de
- * setnaam komt normaal uit de eerste; zonder `setName` zou deze set dus
- * `dsn-heading` gaan heten en niet van de Heading-set te onderscheiden zijn.
+ * A heading with a pre-heading above it, as one block. The root carries three
+ * classes (`dsn-heading dsn-heading--{appearance} dsn-heading-group`) and the
+ * set name normally comes from the first; without `setName` this set would therefore
+ * be called `dsn-heading` and could not be told apart from the Heading set.
  *
- * Dit is ook het component waar de regel over inverse containers uit CLAUDE.md
- * op aangrijpt: PreHeading heeft een eigen kleurtoken, en dat is precies het
- * token dat op een donkere achtergrond vergeten wordt. In Figma is dat nu een
- * eigen laag met een eigen binding, dus zichtbaar.
+ * This is also the component the rule about inverse containers from CLAUDE.md
+ * applies to: PreHeading has its own color token, and that is exactly the
+ * token that is forgotten on a dark background. In Figma it is now a
+ * layer of its own with its own binding, so visible.
  *
- * Dit is de eerste matrix op `instances: true`: in Figma is HeadingGroup een
- * frame met een instance van `dsn-pre-heading` en een van `dsn-heading`, geen
- * eigen nagebouwde typografie. De PreHeading herkent de generator aan zijn
- * klasse. De Heading niet, want die is hier de root zelf en geen kind: de
- * tekst hangt direct in de `<h2>`. Vandaar `data-figma-instance` op de span
- * eromheen. De appearance zoekt de generator zelf uit door te vergelijken. Het
- * level niet: dat haalt de Heading uit de tag, en de span is geen `<h*>`. Het
- * level is dat van de `<h2>` eromheen, dus `data-figma-variant="level=2"`. Een
- * designer zet het in het paneel om, want de Heading is exposed.
+ * This is the first matrix on `instances: true`: in Figma HeadingGroup is a
+ * frame with an instance of `dsn-pre-heading` and one of `dsn-heading`, not
+ * its own rebuilt typography. The generator recognises the PreHeading by its
+ * class. Not the Heading, because here it is the root itself and not a child: the
+ * text sits directly in the `<h2>`. Hence `data-figma-instance` on the span
+ * around it. The generator works out the appearance itself by comparing. Not the
+ * level: the Heading takes that from the tag, and the span is not an `<h*>`. The
+ * level is that of the `<h2>` around it, so `data-figma-variant="level=2"`. A
+ * designer switches it in the panel, because the Heading is exposed.
  *
- * Geen eigen component properties meer. Beide instances zijn "exposed", dus
- * de `label` van de Heading en die van de PreHeading staan gewoon in het
- * paneel van de HeadingGroup.
+ * No component properties of its own anymore. Both instances are "exposed", so
+ * the `label` of the Heading and that of the PreHeading simply appear in the
+ * panel of the HeadingGroup.
  */
 
 import { HEADING, TEKST } from '../text.js';

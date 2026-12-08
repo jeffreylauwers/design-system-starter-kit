@@ -1,39 +1,39 @@
 /**
- * Variant-matrix voor PageFooter.
+ * Variant matrix for PageFooter.
  *
- * Een volle-breedte balk met een begrensde binnenkant. De opbouw erin is niet
- * vrij: `PageFooter.tsx` zet in `__inner` een `Grid` met vier `GridItem`s, één
- * per slot, elk met `colSpan={12}` en `colSpanLg={3}`. Die `lg`-klassen zitten
- * in `grid.css` achter `@media (min-width: 64em)`, dus de vier slots stapelen
- * op een telefoon en staan vanaf 64em in vier kolommen naast elkaar.
+ * A full-width bar with a constrained inner part. The structure inside is not
+ * free: `PageFooter.tsx` puts a `Grid` with four `GridItem`s in `__inner`, one
+ * per slot, each with `colSpan={12}` and `colSpanLg={3}`. Those `lg` classes are
+ * in `grid.css` behind `@media (min-width: 64em)`, so the four slots stack
+ * on a phone and sit in four columns side by side from 64em.
  *
- * Daarom meet deze matrix op twee viewports: `small` op 360px en `large` op
- * 1440px. Een footer loopt van rand tot rand en zet zijn eigen
- * `padding-inline`, dus de wrapper is net zo breed als de viewport.
+ * That is why this matrix measures at two viewports: `small` at 360px and `large` at
+ * 1440px. A footer runs from edge to edge and sets its own
+ * `padding-inline`, so the wrapper is as wide as the viewport.
  *
- * De vier slots zijn gevuld zoals de Storybook-template ze vult: een logo, een
- * alinea met een link, en twee lijsten met links. Dat is geen willekeurige
- * keuze. De inverse variant overschrijft precies de kleurtokens van die vier
- * componenten (`--dsn-logo-color-primary`, `--dsn-logo-color-label`,
+ * The four slots are filled the way the Storybook template fills them: a logo, a
+ * paragraph with a link, and two lists of links. That is not an arbitrary
+ * choice. The inverse variant overrides exactly the color tokens of those four
+ * components (`--dsn-logo-color-primary`, `--dsn-logo-color-label`,
  * `--dsn-paragraph-color`, `--dsn-link-color`, `--dsn-link-hover-color`,
- * `--dsn-link-text-decoration-color`, `--dsn-unordered-list-color` en
- * `--dsn-unordered-list-marker-color`), dus met deze inhoud is per laag in
- * Figma te zien of die override er ook echt is.
+ * `--dsn-link-text-decoration-color`, `--dsn-unordered-list-color` and
+ * `--dsn-unordered-list-marker-color`), so with this content it can be seen per layer in
+ * Figma whether that override really exists.
  *
- * Een Heading of PreHeading in een slot zou die override níet krijgen; die
- * staan niet in de lijst van de footer. Dat is een vraag voor de codekant en
- * niet voor de generator, dus hier staat alleen de inhoud die de inverse
- * variant wél dekt.
+ * A Heading or PreHeading in a slot would not get that override; those
+ * are not in the footer's list. That is a question for the code side and
+ * not for the generator, so only the content the inverse
+ * variant does cover is here.
  *
- * Grid en GridItem zijn layoutcomponenten en hebben geen eigen set in Figma
- * (ze tekenen niets). Ze komen hier als gemeten laag mee, net als bij elk
- * ander samengesteld component; zie issue #369.
+ * Grid and GridItem are layout components and have no set of their own in Figma
+ * (they draw nothing). They come along here as a measured layer, just like in any
+ * other composite component; see issue #369.
  */
 
 import { axisValues } from '../manifest.js';
 import { logo } from '../logo.js';
 
-/** Het logo zoals PageFooter het in slot 1 krijgt. */
+/** The logo as PageFooter gets it in slot 1. */
 const LOGO = `<a href="/">
   ${logo()}
 </a>`;

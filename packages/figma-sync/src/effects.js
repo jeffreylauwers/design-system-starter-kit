@@ -1,31 +1,31 @@
 /**
- * Een gemeten `box-shadow` omzetten naar Figma effects.
+ * Converts a measured `box-shadow` to Figma effects.
  *
- * Twee soorten schaduw in dit design system, en elk krijgt zijn eigen route:
+ * Two kinds of shadow in this design system, and each gets its own route:
  *
- * - **Elevatie**: `box-shadow: var(--dsn-drawer-box-shadow)`, een keten die
- *   eindigt bij een schaduwprimitief (`--dsn-box-shadow-lg`). Dat wordt in
- *   Figma een effect style (`box-shadow/lg`), want een designer moet dezelfde
- *   schaduw op zijn eigen lagen kunnen zetten.
- * - **Losse velden**: de focusring (`0 0 0 calc(...) var(--dsn-focus-...)`) en
- *   de dikkere rand van een tekstveld (`inset 0 0 0 var(--spread)
- *   var(--color)`). Daar is geen style voor; die worden effects op de laag,
- *   met een variable-binding op elk veld dat uit één token komt.
+ * - **Elevation**: `box-shadow: var(--dsn-drawer-box-shadow)`, a chain that
+ *   ends at a shadow primitive (`--dsn-box-shadow-lg`). In Figma that becomes
+ *   an effect style (`box-shadow/lg`), because a designer must be able to put the same
+ *   shadow on their own layers.
+ * - **Separate fields**: the focus ring (`0 0 0 calc(...) var(--dsn-focus-...)`) and
+ *   the thicker border of a text field (`inset 0 0 0 var(--spread)
+ *   var(--color)`). There is no style for those; they become effects on the layer,
+ *   with a variable binding on each field that comes from a single token.
  *
- * In beide gevallen staan de gemeten effects in de spec. De style of de
- * binding komt er alleen bij als het token de gemeten waarde reproduceert;
- * zelfde asymmetrie als in bindings.js: een misser kan een binding kosten,
- * maar nooit een verkeerde opleveren.
+ * In both cases the measured effects are in the spec. The style or the
+ * binding is only added if the token reproduces the measured value;
+ * the same asymmetry as in bindings.js: a miss can cost a binding,
+ * but never produce a wrong one.
  */
 
 import { parseBoxShadow } from '../../design-tokens/src/config/shadow.js';
 import { parseCssColor } from './css-color.js';
 import { CHANNEL_TOLERANCE, NUMBER_TOLERANCE } from './tolerances.js';
 
-/** De velden van een schaduw, in de volgorde van de lengtes in CSS. */
+/** The fields of a shadow, in the order of the lengths in CSS. */
 const LENGTH_FIELDS = ['offsetX', 'offsetY', 'radius', 'spread'];
 
-/** De gemeten waarde van een effectveld. */
+/** The measured value of an effect field. */
 function valueOf(effect, field) {
   if (field === 'offsetX') return effect.offset.x;
   if (field === 'offsetY') return effect.offset.y;
@@ -37,7 +37,7 @@ function sameColor(a, b) {
   const alphaA = a.a ?? 1;
   const alphaB = b.a ?? 1;
   if (Math.abs(alphaA - alphaB) >= CHANNEL_TOLERANCE) return false;
-  // Volledig transparant is transparant, welke kanalen er ook onder zitten.
+  // Fully transparent is transparent, whatever channels are underneath.
   if (alphaA === 0) return true;
   return ['r', 'g', 'b'].every(
     (channel) => Math.abs(a[channel] - b[channel]) < CHANNEL_TOLERANCE
@@ -47,8 +47,8 @@ function sameColor(a, b) {
 const sameNumber = (a, b) => Math.abs(a - b) <= NUMBER_TOLERANCE;
 
 /**
- * De gemeten schaduw als Figma effects, zonder bindingen.
- * @returns {Array<object>|null} `null` als de waarde niet te lezen is.
+ * The measured shadow as Figma effects, without bindings.
+ * @returns {Array<object>|null} `null` if the value cannot be read.
  */
 export function measuredEffects(boxShadow) {
   const layers = parseBoxShadow(boxShadow);
@@ -59,9 +59,9 @@ export function measuredEffects(boxShadow) {
     const [x, y, radius = 0, spread = 0] = layer.lengths.map((length) =>
       Number.parseFloat(length)
     );
-    // Zonder kleur tekent de browser in `currentColor`; die staat in de
-    // computed waarde altijd uitgeschreven, dus een ontbrekende kleur is hier
-    // een waarde die niet te lezen is.
+    // Without a color the browser draws in `currentColor`; that is always
+    // written out in the computed value, so a missing color here is
+    // a value that cannot be read.
     const color = layer.color ? parseCssColor(layer.color) : null;
     if (!color || ![x, y, radius, spread].every(Number.isFinite)) return null;
     effects.push({
@@ -75,7 +75,7 @@ export function measuredEffects(boxShadow) {
   return effects;
 }
 
-/** Waarom de effects van een style niet de gemeten schaduw zijn, of null. */
+/** Why the effects of a style are not the measured shadow, or null. */
 function styleMismatch(styleEffects, measured) {
   if (styleEffects.length !== measured.length) {
     return `de style heeft ${styleEffects.length} lagen, gemeten ${measured.length}`;
@@ -100,12 +100,12 @@ function styleMismatch(styleEffects, measured) {
 }
 
 /**
- * Bindt elk veld van de effects dat in de authored CSS uit één token komt.
+ * Binds each field of the effects that comes from a single token in the authored CSS.
  *
- * `layers` komt uit de browser (browser-tokens.js): per laag de delen van de
- * declaratie, elk met zijn var()-keten. Welk deel welk veld is volgt uit de
- * grammatica (zie shadow.js); een `var()` is een kleur als zijn token een
- * COLOR-variable is.
+ * `layers` comes from the browser (browser-tokens.js): per layer the parts of the
+ * declaration, each with its var() chain. Which part is which field follows from the
+ * grammar (see shadow.js); a `var()` is a color if its token is a
+ * COLOR variable.
  */
 function bindEffectFields(effects, layers, index, report) {
   if (layers.length !== effects.length) {
@@ -141,7 +141,7 @@ function bindEffectFields(effects, layers, index, report) {
       if (role === 'inset') continue;
       const field = role === 'color' ? 'color' : LENGTH_FIELDS[lengthIndex++];
       const part = parts[position];
-      // Een kaal getal of een kleurwoord is geen token, en dus geen misser.
+      // A bare number or a color keyword is not a token, and so not a miss.
       if (!/var\(/i.test(part.text)) continue;
 
       const candidates = candidatesOf(part);
@@ -186,11 +186,11 @@ function bindEffectFields(effects, layers, index, report) {
 }
 
 /**
- * De effects (en eventueel effect style) voor één node.
+ * The effects (and possibly effect style) for one node.
  *
- * @param {string} boxShadow de gemeten `box-shadow`
- * @param {object} [source] herkomst van `box-shadow` uit de browser
- * @param {object} [bindings] `{ index, report }`, zoals in to-figma.js
+ * @param {string} boxShadow the measured `box-shadow`
+ * @param {object} [source] origin of `box-shadow` from the browser
+ * @param {object} [bindings] `{ index, report }`, as in to-figma.js
  * @returns {{effects?: object[], effectStyle?: string, unreadable?: boolean}}
  */
 export function effectsFor(boxShadow, source, bindings) {
@@ -203,8 +203,8 @@ export function effectsFor(boxShadow, source, bindings) {
   const report = bindings?.report;
 
   if (index && report && source?.chain?.length) {
-    // Elevatie: de keten loopt van het component-token naar de primitief. De
-    // eerste schakel die een style is én de gemeten schaduw oplevert wint.
+    // Elevation: the chain runs from the component token to the primitive. The
+    // first link that is a style and yields the measured shadow wins.
     let mismatch;
     for (const cssName of source.chain) {
       const style = index.effectStyle(cssName);
@@ -222,8 +222,8 @@ export function effectsFor(boxShadow, source, bindings) {
     bindEffectFields(effects, source.layers, index, report);
   }
 
-  // Een laag die niets tekent en aan niets hangt, kan weg. Met een binding
-  // blijft hij staan: in een andere mode kan dezelfde variable zichtbaar zijn.
+  // A layer that draws nothing and is bound to nothing can go. With a binding
+  // it stays: in another mode the same variable can be visible.
   const visible = effects.filter(
     (effect) => effect.color.a > 0 || effect.boundVariables?.color
   );

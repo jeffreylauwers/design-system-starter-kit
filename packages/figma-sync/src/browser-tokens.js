@@ -1,23 +1,23 @@
 /**
- * Leest uit welk token een computed waarde kwam.
+ * Reads which token a computed value came from.
  *
- * De extractor meet de *uitgerekende* waarde (`rgb(27, 89, 164)`), maar voor
- * een Figma-binding is de *naam* nodig (`--dsn-button-strong-background-color`).
- * Die naam staat alleen in de authored CSS, dus die kant moet wel via de CSSOM.
+ * The extractor measures the *computed* value (`rgb(27, 89, 164)`), but a
+ * Figma binding needs the *name* (`--dsn-button-strong-background-color`).
+ * That name only exists in the authored CSS, so that side has to go via the CSSOM.
  *
- * Let op het verschil met CSS parsen als vervanging van meten: hier wordt de
- * gemeten waarde niet vervangen, alleen van een herkomst voorzien. Klopt de
- * herkomst niet, dan valt dat om in de verificatie in `bindings.js` (waarde van
- * het token tegenover de gemeten waarde) en wordt er niet gebonden.
+ * Note the difference with parsing CSS as a replacement for measuring: here the
+ * measured value is not replaced, only given an origin. If the
+ * origin is wrong, that fails in the verification in `bindings.js` (value of
+ * the token against the measured value) and nothing is bound.
  *
- * Deze module wordt als tekst de browser in geschoten (`Function.prototype
- * .toString`), dus alles moet binnen de factory staan: imports en closures over
- * modulescope overleven die oversteek niet.
+ * This module is shot into the browser as text (`Function.prototype
+ * .toString`), so everything must live inside the factory: imports and closures over
+ * module scope do not survive that crossing.
  */
 
 /**
- * Longhands waarvan de herkomst wordt bijgehouden. Alles wat hier niet in staat
- * kan nooit gebonden worden.
+ * Longhands whose origin is tracked. Anything not listed here
+ * can never be bound.
  */
 export const TRACKED_PROPERTIES = [
   'background-color',
@@ -45,40 +45,40 @@ export const TRACKED_PROPERTIES = [
   'font-family',
   'font-size',
   'font-weight',
-  // Niet om te binden, maar om te zien of de regelhoogte een verhouding is.
+  // Not for binding, but to see whether the line height is a ratio.
   'line-height',
-  // Niet om te binden, maar om te weten óf de CSS de maat expliciet zet.
-  // Computed `width` is altijd een pixelwaarde, dus daaruit valt niet af te
-  // lezen of hij van een declaratie komt of van de inhoud. Uit de cascade wel.
+  // Not for binding, but to know whether the CSS sets the size explicitly.
+  // Computed `width` is always a pixel value, so it cannot tell
+  // whether it comes from a declaration or from the content. The cascade can.
   'width',
   'height',
-  // Een schaduw wordt een effect style (één token voor de hele waarde) of
-  // losse effects met per veld een binding; zie effects.js.
+  // A shadow becomes an effect style (one token for the whole value) or
+  // separate effects with a binding per field; see effects.js.
   'box-shadow',
-  // De maximale breedte van een gecentreerd blok, en de marges die het
-  // centreren (`margin-inline: auto`); zie `maxWidthFrom` in to-figma.js.
+  // The maximum width of a centered block, and the margins that
+  // center it (`margin-inline: auto`); see `maxWidthFrom` in to-figma.js.
   'max-width',
   'margin-left',
   'margin-right',
-  // Niet om te binden, maar om `fr` te zien: computed is elke kolom een
-  // pixelmaat. Zie `rowGridLayoutFrom` in to-figma.js.
+  // Not for binding, but to see `fr`: computed, every column is a
+  // pixel size. See `rowGridLayoutFrom` in to-figma.js.
   'grid-template-columns',
-  // De vormen in een SVG die geen icoon is, zoals de cirkels van Spinner.
+  // The shapes in an SVG that is not an icon, such as the circles of Spinner.
   'fill',
   'stroke',
   'stroke-width',
 ];
 
 /**
- * Bouwt de lezer die in de browser draait.
+ * Builds the reader that runs in the browser.
  *
  * @returns {(element: Element) => Record<string, {chain: string[], value: string}>}
  */
-/* c8 ignore start - draait in de browsercontext, niet in Node */
+/* c8 ignore start - runs in the browser context, not in Node */
 export function createTokenReader(trackedProperties) {
   const TRACKED = new Set(trackedProperties);
 
-  /** Properties die overerven; zonder eigen declaratie telt die van de ouder. */
+  /** Properties that inherit; without a declaration of its own, the parent's counts. */
   const INHERITED = new Set([
     'color',
     'font-family',
@@ -106,12 +106,12 @@ export function createTokenReader(trackedProperties) {
   const BORDER_WIDTH_KEYWORDS = new Set(['thin', 'medium', 'thick']);
 
   // ===========================================================================
-  // TEKST-HULPJES
+  // TEXT HELPERS
   // ===========================================================================
 
   /**
-   * Splitst op een scheidingsteken buiten haakjes en quotes.
-   * `var(--a, 1px) solid` mag niet middenin een var() uit elkaar vallen.
+   * Splits on a separator outside parentheses and quotes.
+   * `var(--a, 1px) solid` must not fall apart in the middle of a var().
    */
   function splitTop(input, separator) {
     const parts = [];
@@ -148,13 +148,13 @@ export function createTokenReader(trackedProperties) {
   }
 
   /**
-   * Specificiteit van één selector-tak.
+   * Specificity of one selector branch.
    *
-   * Benadering, geen volledige implementatie: `:is()` en `:has()` tellen hun
-   * argumenten mee in plaats van het maximum te nemen. Die komen in dit design
-   * system niet voor, en een misrekening kan hier geen verkeerde binding
-   * opleveren: de gekozen kandidaat wordt in `bindings.js` alsnog tegen de
-   * gemeten waarde gehouden.
+   * An approximation, not a full implementation: `:is()` and `:has()` count their
+   * arguments instead of taking the maximum. They do not occur in this design
+   * system, and a miscalculation cannot yield a wrong binding here:
+   * the chosen candidate is still checked against the
+   * measured value in `bindings.js`.
    */
   function specificityOf(selector) {
     let rest = selector.replace(/:where\([^)]*\)/g, '');
@@ -181,11 +181,11 @@ export function createTokenReader(trackedProperties) {
   }
 
   /**
-   * Leest de authored declaraties uit een regel.
+   * Reads the authored declarations from a rule.
    *
-   * Niet via `rule.style.getPropertyValue`: zodra een shorthand een `var()`
-   * bevat stelt de browser de expansie uit, en geven de longhands een lege
-   * string terug. De shorthand-tekst zelf staat wel nog in `cssText`.
+   * Not via `rule.style.getPropertyValue`: as soon as a shorthand contains a `var()`
+   * the browser postpones the expansion, and the longhands return an empty
+   * string. The shorthand text itself is still in `cssText`.
    */
   function parseDeclarations(cssText) {
     const declarations = [];
@@ -195,7 +195,7 @@ export function createTokenReader(trackedProperties) {
       if (colon < 1) continue;
 
       const rawName = part.slice(0, colon).trim();
-      // Custom properties zijn hoofdlettergevoelig, gewone properties niet.
+      // Custom properties are case-sensitive, ordinary properties are not.
       const name = rawName.startsWith('--') ? rawName : rawName.toLowerCase();
 
       let value = part.slice(colon + 1).trim();
@@ -209,20 +209,20 @@ export function createTokenReader(trackedProperties) {
   }
 
   // ===========================================================================
-  // SHORTHAND-EXPANSIE
+  // SHORTHAND EXPANSION
   // ===========================================================================
 
   /**
-   * `1px 2px` -> [boven, rechts, onder, links].
-   * Werkt ook voor de hoeken van border-radius, die dezelfde 1-2-3-4-regel
-   * volgen (linksboven, rechtsboven, rechtsonder, linksonder).
+   * `1px 2px` -> [top, right, bottom, left].
+   * Also works for the corners of border-radius, which follow the same 1-2-3-4 rule
+   * (top-left, top-right, bottom-right, bottom-left).
    */
   function fourValues(parts) {
     const [a, b = a, c = a, d = b] = parts;
     return [a, b, c, d];
   }
 
-  /** Fysieke naam van een logische zijde, binnen writing-mode horizontal-tb. */
+  /** Physical name of a logical side, within writing-mode horizontal-tb. */
   function physicalSides(direction) {
     const rtl = direction === 'rtl';
     return {
@@ -233,7 +233,7 @@ export function createTokenReader(trackedProperties) {
     };
   }
 
-  /** Fysieke hoek van een logische hoeknaam (`start-start` -> `top-left`). */
+  /** Physical corner of a logical corner name (`start-start` -> `top-left`). */
   function physicalCorners(direction) {
     const sides = physicalSides(direction);
     const corner = (block, inline) =>
@@ -247,14 +247,14 @@ export function createTokenReader(trackedProperties) {
   }
 
   /**
-   * `border: var(--w) solid var(--c)` -> width- en color-longhands.
+   * `border: var(--w) solid var(--c)` -> width and color longhands.
    *
-   * De grammatica staat elke volgorde toe, dus wat geen stijl-keyword is wordt
-   * eerst op vorm geclassificeerd (een getal is een breedte, een kleurnaam een
-   * kleur). Wat dan nog een kale `var()` is, wordt op naam geplaatst
-   * (`-width` / `-color`) en anders in de gebruikelijke volgorde.
-   * Een verkeerde gok kan geen verkeerde binding worden: `bindings.js` eist dat
-   * het variable-type bij het veld past.
+   * The grammar allows any order, so whatever is not a style keyword is
+   * first classified by form (a number is a width, a color name a
+   * color). Whatever is still a bare `var()` is then placed by name
+   * (`-width` / `-color`) and otherwise in the usual order.
+   * A wrong guess cannot become a wrong binding: `bindings.js` requires the
+   * variable type to fit the field.
    */
   function expandBorder(sides, value) {
     const slots = { width: null, color: null };
@@ -297,7 +297,7 @@ export function createTokenReader(trackedProperties) {
   const ALL_CORNERS = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
 
   /**
-   * Zet één authored declaratie om naar de longhands die wij volgen.
+   * Converts one authored declaration to the longhands we track.
    * @returns {Array<[string, string]>}
    */
   function expand(name, value, direction) {
@@ -329,8 +329,8 @@ export function createTokenReader(trackedProperties) {
 
     // -- border-radius --------------------------------------------------------
     if (name === 'border-radius') {
-      // De elliptische vorm (`10px / 20px`) heeft twee radii per hoek; Figma
-      // kent er maar één, dus daar valt niets te binden.
+      // The elliptical form (`10px / 20px`) has two radii per corner; Figma
+      // knows only one, so there is nothing to bind there.
       if (value.includes('/')) return [];
       return fourValues(parts).map((part, index) => [
         `border-${ALL_CORNERS[index]}-radius`,
@@ -404,28 +404,28 @@ export function createTokenReader(trackedProperties) {
     // -- min-size -------------------------------------------------------------
     const minLogical = name.match(/^min-(block|inline)-size$/);
     if (minLogical) {
-      // Binnen writing-mode horizontal-tb is block de hoogte en inline de
-      // breedte; de richting (ltr/rtl) doet er voor een maat niet toe.
+      // Within writing-mode horizontal-tb block is the height and inline the
+      // width; the direction (ltr/rtl) does not matter for a size.
       return [[minLogical[1] === 'block' ? 'min-height' : 'min-width', value]];
     }
 
     // -- size -----------------------------------------------------------------
-    // Alleen om te weten óf de CSS een maat vastzet (zie `width` in
-    // TRACKED_PROPERTIES). Het design system schrijft logische properties, dus
-    // zonder deze vertaling zag de generator de breedte van Drawer en
-    // ModalDialog niet en liet hij ze om hun inhoud krimpen.
+    // Only to know whether the CSS fixes a size (see `width` in
+    // TRACKED_PROPERTIES). The design system writes logical properties, so
+    // without this translation the generator did not see the width of Drawer and
+    // ModalDialog and let them shrink to their content.
     const sizeLogical = name.match(/^(block|inline)-size$/);
     if (sizeLogical) {
       return [[sizeLogical[1] === 'block' ? 'height' : 'width', value]];
     }
 
     // -- background -----------------------------------------------------------
-    // `background: var(--dsn-modal-dialog-background-color)` zet de
-    // achtergrondkleur, net als de longhand. Zonder deze vertaling hield de
-    // root van ModalDialog, Popover en Drawer een vaste witte fill, die in
-    // dark mode wit bleef; en omdat er dan geen winnaar is, ook zonder
-    // melding. De kleur staat in de laatste laag. Een gok op het verkeerde deel
-    // kan geen verkeerde binding worden: bindings.js vergelijkt de waarde.
+    // `background: var(--dsn-modal-dialog-background-color)` sets the
+    // background color, just like the longhand. Without this translation the
+    // root of ModalDialog, Popover and Drawer kept a fixed white fill, which
+    // stayed white in dark mode; and because there is no winner then, also without
+    // a message. The color is in the last layer. A guess at the wrong part
+    // cannot become a wrong binding: bindings.js compares the value.
     if (name === 'background') {
       const layers = splitTop(value, ',');
       const last = splitTop(layers[layers.length - 1] ?? '', ' ');
@@ -455,7 +455,7 @@ export function createTokenReader(trackedProperties) {
 
   let rules = null;
 
-  /** Alle style rules in documentvolgorde, media queries meegerekend. */
+  /** All style rules in document order, media queries included. */
   function collectRules() {
     const collected = [];
 
@@ -489,7 +489,7 @@ export function createTokenReader(trackedProperties) {
     };
 
     for (const sheet of document.styleSheets) {
-      // Een cross-origin stylesheet (de webfont-CDN) laat zich niet uitlezen.
+      // A cross-origin stylesheet (the webfont CDN) cannot be read.
       try {
         visit(sheet.cssRules);
       } catch {
@@ -503,19 +503,19 @@ export function createTokenReader(trackedProperties) {
   const winnerCache = new WeakMap();
 
   /**
-   * Pseudo-elementen die de lezer kent. Een regel als
-   * `.dsn-text-input::placeholder` matcht niet op het element zelf
-   * (`element.matches` gooit er zelfs een fout op), dus die wordt apart gelezen:
-   * het pseudo-deel eraf, en de rest tegen het element houden.
+   * Pseudo-elements the reader knows. A rule like
+   * `.dsn-text-input::placeholder` does not match the element itself
+   * (`element.matches` even throws on it), so it is read separately:
+   * the pseudo part removed, and the rest checked against the element.
    */
   const PSEUDO_ELEMENTS = new Set(['::placeholder', '::marker']);
 
   /**
-   * De winnende declaratie per longhand voor één element.
+   * The winning declaration per longhand for one element.
    *
-   * Volgorde zoals de cascade: `!important` eerst, dan specificiteit, dan
-   * documentvolgorde. Alle regels hebben dezelfde origin (author), dus verder
-   * speelt er niets mee.
+   * Order as in the cascade: `!important` first, then specificity, then
+   * document order. All rules have the same origin (author), so nothing else
+   * plays a role.
    */
   function winnersFor(element, pseudo = null) {
     const byPseudo = winnerCache.get(element) ?? new Map();
@@ -571,13 +571,13 @@ export function createTokenReader(trackedProperties) {
         const trimmed = branch.trim();
         let target = trimmed;
         if (pseudo) {
-          // Alleen regels voor dit pseudo-element, en dan zonder dat deel.
+          // Only rules for this pseudo-element, and then without that part.
           if (!trimmed.endsWith(pseudo)) continue;
           target = trimmed.slice(0, -pseudo.length);
-          // `.dsn-unordered-list ::marker` heeft een spatie voor het
-          // pseudo-deel: dat is `.dsn-unordered-list *::marker`, de marker van
-          // elk element erbinnen. Zonder de `*` matcht de rest op de lijst
-          // zelf, en krijgt het item de markerkleur niet.
+          // `.dsn-unordered-list ::marker` has a space before the
+          // pseudo part: that is `.dsn-unordered-list *::marker`, the marker of
+          // every element inside it. Without the `*` the rest matches on the list
+          // itself, and the item does not get the marker color.
           if (!target.trim() || /[\s>+~]$/.test(target)) target += '*';
         }
         try {
@@ -585,7 +585,7 @@ export function createTokenReader(trackedProperties) {
         } catch {
           continue;
         }
-        // Een pseudo-element telt in de specificiteit als één element.
+        // A pseudo-element counts as one element in the specificity.
         specificity = Math.max(
           specificity,
           specificityOf(target) + (pseudo ? 1 : 0)
@@ -595,7 +595,7 @@ export function createTokenReader(trackedProperties) {
       apply(rule.declarations, specificity);
     }
 
-    // Een style-attribuut wint van elke selector, maar geldt niet voor een
+    // A style attribute beats every selector, but does not apply to a
     // pseudo-element.
     if (!pseudo && element.getAttribute('style')) {
       apply(parseDeclarations(element.style.cssText), 1000000);
@@ -605,7 +605,7 @@ export function createTokenReader(trackedProperties) {
     return winners;
   }
 
-  /** Waarde van een custom property: eigen declaratie, anders die van een voorouder. */
+  /** Value of a custom property: own declaration, otherwise that of an ancestor. */
   function customPropertyValue(element, name) {
     for (let node = element; node; node = node.parentElement) {
       const found = winnersFor(node).get(name);
@@ -615,11 +615,11 @@ export function createTokenReader(trackedProperties) {
   }
 
   /**
-   * Volgt `var(--a)` -> `--a: var(--b)` tot de keten ophoudt.
+   * Follows `var(--a)` -> `--a: var(--b)` until the chain stops.
    *
-   * Alleen een waarde die *helemaal* uit één `var()` bestaat telt mee. Een
-   * `calc(var(--a) + var(--b))` combineert twee tokens en heeft geen enkele
-   * variable die de waarde kan leveren; die hoort in het report, niet in een
+   * Only a value that consists *entirely* of one `var()` counts. A
+   * `calc(var(--a) + var(--b))` combines two tokens and has no single
+   * variable that can supply the value; it belongs in the report, not in a
    * binding.
    */
   function chainFor(element, value) {
@@ -645,7 +645,7 @@ export function createTokenReader(trackedProperties) {
   }
 
   /**
-   * Herkomst van elke gevolgde property op dit element.
+   * Origin of every tracked property on this element.
    * @returns {Record<string, {chain: string[], value: string}>}
    */
   return function readTokenSources(element, pseudo = null) {
@@ -654,18 +654,18 @@ export function createTokenReader(trackedProperties) {
 
     for (const property of TRACKED) {
       let owner = element;
-      // Een pseudo-element erft van zijn eigen element. Zonder eigen declaratie
-      // voor die property geldt dus die van het element, en daarna de gewone
-      // overerving.
+      // A pseudo-element inherits from its own element. Without a declaration of its own
+      // for that property, the element's applies, and after that ordinary
+      // inheritance.
       let winner =
         (pseudo && winnersFor(owner, pseudo).get(property)) ||
         winnersFor(owner).get(property);
 
-      // `color: inherit` is geen waarde maar een verwijzing: het element neemt
-      // de berekende waarde van zijn ouder over. Zonder deze stap zou het als
-      // winnaar zonder var()-keten binnenkomen en dus als "de waarde komt niet
-      // uit één token" wegvallen. Een icoon in een StatusBadge kreeg zo een
-      // vaste kleur en volgde de theme-schakelaar niet.
+      // `color: inherit` is not a value but a reference: the element takes over
+      // the computed value of its parent. Without this step it would come in as a
+      // winner without a var() chain and so drop out as "the value does not come
+      // from one token". An icon in a StatusBadge got a fixed color that way
+      // and did not follow the theme switch.
       const isInherit = (candidate) =>
         candidate && candidate.value.trim().toLowerCase() === 'inherit';
 
@@ -684,9 +684,9 @@ export function createTokenReader(trackedProperties) {
         value: winner.value,
       };
 
-      // Een schaduw met losse tokens per veld (`inset 0 0 0
-      // var(--spread) var(--color)`) heeft als geheel geen keten, maar elk
-      // deel wel. Per laag, per deel, in de volgorde van de declaratie.
+      // A shadow with separate tokens per field (`inset 0 0 0
+      // var(--spread) var(--color)`) has no chain as a whole, but each
+      // part does. Per layer, per part, in the order of the declaration.
       if (property === 'box-shadow') {
         sources[property].layers = splitTop(winner.value, ',').map((layer) =>
           splitTop(layer, ' ').map((part) => ({

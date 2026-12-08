@@ -1,19 +1,19 @@
 /**
- * Variant-matrix voor CheckboxGroup.
+ * Variant matrix for CheckboxGroup.
  *
- * Een flexkolom met een vaste gap tussen de opties: precies één token, en
- * verder niets eigens. Dat maakt hem grensgeval voor de regel over
- * layoutcomponenten uit de README.
+ * A flex column with a fixed gap between the options: exactly one token, and
+ * nothing else of its own. That makes it a borderline case for the rule about
+ * layout components in the README.
  *
- * Toch een matrix, en niet overgeslagen als "layoutgedrag": de gap is een
- * ontwerpbesluit dat je in Figma moet kunnen aflezen, en anders dan bij Stack
- * of Grid staat hier vast wát erin zit. Een designer die drie opties onder
- * elkaar zet moet niet zelf hoeven raden hoeveel ruimte ertussen hoort.
+ * Still a matrix, and not skipped as "layout behaviour": the gap is a
+ * design decision you must be able to read in Figma, and unlike Stack
+ * or Grid it is fixed here what goes in it. A designer who stacks three options
+ * should not have to guess how much space goes between them.
  *
- * De opties staan in een slot (`data-figma-children`, issue #450), met drie
- * CheckboxOptions als standaardinhoud. Het aantal was eerder een as
- * (`options`); een designer zet er nu zelf opties bij of haalt ze weg. De gap
- * hangt aan het slot, zodat een toegevoegde optie dezelfde ruimte krijgt.
+ * The options sit in a slot (`data-figma-children`, issue #450), with three
+ * CheckboxOptions as default content. The number used to be an axis
+ * (`options`); a designer now adds or removes options themselves. The gap
+ * is bound to the slot, so an added option gets the same space.
  */
 
 import { icon } from '../icons.js';
@@ -24,11 +24,11 @@ export default {
 
   instances: true,
 
-  // Een CheckboxOption is in CSS `width: fit-content`: hij krimpt om zijn tekst
-  // en breekt pas af bij de rand van de groep. Figma kent geen maximale
-  // breedte die meebeweegt met de ouder, dus de opties vullen de groep. Dat
-  // ziet er hetzelfde uit (het label heeft geen achtergrond) en een lang label
-  // breekt dan op de breedte van de groep af, net als in de browser.
+  // A CheckboxOption is `width: fit-content` in CSS: it shrinks around its text
+  // and only wraps at the edge of the group. Figma has no maximum
+  // width that moves with the parent, so the options fill the group. That
+  // looks the same (the label has no background) and a long label
+  // then wraps at the width of the group, just like in the browser.
   fillRootChildren: true,
 
   fonts: [
@@ -47,8 +47,8 @@ export default {
   wrapperStyle: 'width: 328px;',
 
   render() {
-    // De opties staan in een slot; een designer zet er zelf opties bij of
-    // haalt ze weg. Drie is de standaardinhoud.
+    // The options sit in a slot; a designer adds or removes options
+    // themselves. Three is the default content.
     const count = 3;
 
     const option = (checked) =>

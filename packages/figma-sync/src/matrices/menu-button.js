@@ -1,18 +1,18 @@
 /**
- * Variant-matrix voor MenuButton.
+ * Variant matrix for MenuButton.
  *
- * Hetzelfde uiterlijk als een MenuLink, maar het is een `<button>` in plaats
- * van een `<a>`: voor een actie die geen navigatie is. Anders dan bij
- * ButtonLink en LinkButton is dit géén doublure, want MenuButton heeft eigen
- * klassen en eigen tokens.
+ * The same appearance as a MenuLink, but it is a `<button>` instead
+ * of an `<a>`: for an action that is not navigation. Unlike
+ * ButtonLink and LinkButton this is not a duplicate, because MenuButton has its own
+ * classes and its own tokens.
  *
- * De iconen werken zoals bij Button: twee slots die altijd gerenderd worden,
- * elk met een boolean die ze aanzet en een instance swap die het icoon kiest.
- * Dezelfde namen als de props `iconStart` en `iconEnd` in React. Een icoon is
- * geen as: welk icoon er staat, of dat er een staat, verandert geen gemeten
- * token. Zie issue #400.
+ * The icons work as with Button: two slots that are always rendered,
+ * each with a boolean that turns them on and an instance swap that chooses the icon.
+ * The same names as the props `iconStart` and `iconEnd` in React. An icon is
+ * not an axis: which icon is shown, or whether one is shown, changes no measured
+ * token. See issue #400.
  *
- * Bewust nog niet hier: `dotBadge`.
+ * Deliberately not here yet: `dotBadge`.
  */
 
 import { icon } from '../icons.js';
@@ -21,15 +21,15 @@ import { TEKST } from '../text.js';
 export default {
   component: 'MenuButton',
 
-  // De DotBadge is een instance van zijn eigen set; de variant kiest een
-  // designer daar. Hij staat direct in de knop, zoals in menu-button.css:
-  // hij is absoluut gepositioneerd ten opzichte van de knop. React zet hem in
-  // het label, maar dat label is geen positioneringscontext, dus het beeld is
-  // hetzelfde.
+  // The DotBadge is an instance of its own set; a designer chooses the variant
+  // there. It sits directly in the button, as in menu-button.css:
+  // it is absolutely positioned relative to the button. React puts it in
+  // the label, but that label is not a positioning context, so the result is
+  // the same.
   instances: true,
 
-  // De dot hangt met `inset-inline-end` en `inset-block-start` in de
-  // rechterbovenhoek van de knop, en blijft daar als de knop breder wordt.
+  // The dot hangs with `inset-inline-end` and `inset-block-start` in the
+  // top right corner of the button, and stays there when the button gets wider.
   absoluteConstraints: { 'dot-badge': { horizontal: 'MAX', vertical: 'MIN' } },
 
   fonts: [
@@ -52,9 +52,9 @@ export default {
   pseudoStates: { hover: 'hover', active: 'active' },
 
   /**
-   * `showIconStart` staat standaard aan, anders dan bij Button: de oude
-   * standaardvariant van deze set had een icoon, en een menu-item heeft er
-   * vaker een dan een knop.
+   * `showIconStart` is on by default, unlike with Button: the old
+   * default variant of this set had an icon, and a menu item has one
+   * more often than a button.
    */
   componentProperties: [
     { name: 'label', type: 'TEXT', slot: 'label' },

@@ -1,14 +1,14 @@
 /**
- * De API van een component, gelezen uit `components-html/manifest.json`.
+ * The API of a component, read from `components-html/manifest.json`.
  *
- * Een matrix noemt de assen van een component set. Waar een as een prop is
- * (`variant`, `size`), staan de waarden en hun volgorde al in de `api` van het
- * component in de manifest. Een matrix die ze daar leest, kan niet stil uit de
- * pas lopen met de code: de manifest wordt in een test vergeleken met het
- * props-type in React, en met de matrix zelf (`manifest.test.ts`).
+ * A matrix names the axes of a component set. Where an axis is a prop
+ * (`variant`, `size`), the values and their order are already in the `api` of the
+ * component in the manifest. A matrix that reads them from there cannot silently get
+ * out of step with the code: the manifest is compared in a test with the
+ * props type in React, and with the matrix itself (`manifest.test.ts`).
  *
- * Assen die geen prop zijn (`state`) en keuzes die alleen voor Figma gelden
- * (welke combinaties weg kunnen) blijven in de matrix.
+ * Axes that are not a prop (`state`) and choices that only apply to Figma
+ * (which combinations can go) stay in the matrix.
  */
 
 import fs from 'fs';
@@ -26,13 +26,13 @@ const MANIFEST = path.resolve(
 
 let components;
 
-/** Alle componenten uit de manifest; één keer gelezen per build. */
+/** All components from the manifest; read once per build. */
 export function manifestComponents() {
   components ??= JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).components;
   return components;
 }
 
-/** De manifest-entry van een component, of een fout als die er niet is. */
+/** The manifest entry of a component, or an error if there is none. */
 export function manifestComponent(name) {
   const component = manifestComponents().find((entry) => entry.name === name);
   if (!component) {
@@ -42,18 +42,18 @@ export function manifestComponent(name) {
 }
 
 /**
- * De waarden van de prop die in Figma de as `axis` is.
+ * The values of the prop that is the axis `axis` in Figma.
  *
- * Normaal zijn dat de `values` van de prop, in de volgorde van de manifest (en
- * dus van de union in React). Spelt Figma ze anders, dan staan ze in `values`
- * van de binding: `16-9` voor `16:9`, een andere volgorde, of een deel van
- * de enum. Heeft de prop geen default, dan staat de waarde voor "niet gezet"
- * (`unset`, zoals `auto`) vooraan. Getallen worden tekst (`level` 1 wordt
- * '1'), want een Figma-variant is altijd tekst.
+ * Normally those are the `values` of the prop, in the order of the manifest (and
+ * so of the union in React). If Figma spells them differently, they are in `values`
+ * of the binding: `16-9` for `16:9`, a different order, or part of
+ * the enum. If the prop has no default, the value for "not set"
+ * (`unset`, like `auto`) comes first. Numbers become text (`level` 1 becomes
+ * '1'), because a Figma variant is always text.
  *
- * Gooit een fout als de manifest die as niet aan een enum-prop koppelt. Een
- * matrix die stil terugvalt op een eigen lijst, is precies de drift die dit
- * moet voorkomen.
+ * Throws an error if the manifest does not map that axis to an enum prop. A
+ * matrix that silently falls back to its own list is exactly the drift this
+ * must prevent.
  */
 export function axisValues(componentName, axis) {
   const { api } = manifestComponent(componentName);

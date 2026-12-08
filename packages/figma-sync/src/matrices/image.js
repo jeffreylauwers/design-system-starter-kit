@@ -1,21 +1,21 @@
 /**
- * Variant-matrix voor Image.
+ * Variant matrix for Image.
  *
- * De bron is een ingebakken data-URI en geen bestand: de meetpagina heeft geen
- * netwerk, en een `<img>` die niet laadt heeft geen intrinsieke maat, waardoor
- * de `aspect-ratio` niets zou opleveren om te meten.
+ * The source is an embedded data URI and not a file: the measurement page has no
+ * network, and an `<img>` that does not load has no intrinsic size, so
+ * the `aspect-ratio` would yield nothing to measure.
  *
- * `object-fit` heeft in Figma een tegenhanger (de schaalmodus van een image
- * fill), maar de extractor levert hier een frame zonder vulling: er is geen
- * echte afbeelding om te plaatsen. Wat overkomt is de verhouding en het kader,
- * en dat is precies wat een designer nodig heeft om er zijn eigen beeld in te
- * zetten.
+ * `object-fit` has a counterpart in Figma (the scale mode of an image
+ * fill), but the extractor yields a frame without a fill here: there is no
+ * real image to place. What comes across is the ratio and the frame,
+ * and that is exactly what a designer needs to put their own image in
+ * it.
  */
 
 import { TEKST } from '../text.js';
 import { axisValues } from '../manifest.js';
 
-/** Eén grijze pixel; de verhouding komt van `aspect-ratio`, niet van de bron. */
+/** One grey pixel; the ratio comes from `aspect-ratio`, not from the source. */
 const PIXEL =
   'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjMiPjxyZWN0IHdpZHRoPSI0IiBoZWlnaHQ9IjMiIGZpbGw9IiNjY2MiLz48L3N2Zz4=';
 

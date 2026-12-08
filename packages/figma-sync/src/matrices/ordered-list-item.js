@@ -1,15 +1,15 @@
 /**
- * Variant-matrix voor het list item van OrderedList.
+ * Variant matrix for the list item of OrderedList.
  *
- * Zelfde opbouw als het item van UnorderedList: een rij met een markerkolom en
- * de tekst, de kolom zo breed als de inspringing van de lijst. Het verschil is
- * de marker. Een nummer volgt in de browser uit de positie van het item, en dat
- * kan Figma niet: een instance weet niet waar hij staat. Het nummer is daarom
- * een TEXT-property, `number`, naast `label`. De lijst zet 1 tot en met 10 neer;
- * zet een designer er een uit, dan nummert hij zelf door.
+ * The same structure as the item of UnorderedList: a row with a marker column and
+ * the text, the column as wide as the indentation of the list. The difference is
+ * the marker. In the browser a number follows from the position of the item, and Figma
+ * cannot do that: an instance does not know where it is. The number is therefore
+ * a TEXT property, `number`, next to `label`. The list puts in 1 to 10;
+ * if a designer turns one off, they renumber themselves.
  *
- * Een geneste OrderedList begint in de CSS weer bij 1, op elk niveau. Dat is
- * wat `level` hier laat zien: alleen de inspringing verschilt.
+ * A nested OrderedList starts at 1 again in the CSS, at every level. That is
+ * what `level` shows here: only the indentation differs.
  */
 
 import { TEKST } from '../text.js';
@@ -18,9 +18,9 @@ export default {
   component: 'OrderedListItem',
   setName: 'dsn-ordered-list__item',
 
-  // Hoort bij de lijst en wordt nooit los geplaatst. Daarom staat het op de
-  // pagina van de lijst, links ervan, en heet het in Figma `__item`: met de
-  // underscore ervoor publiceert Figma het niet naar de bibliotheek.
+  // Belongs to the list and is never placed on its own. That is why it is on the
+  // page of the list, to the left of it, and is called `__item` in Figma: with the
+  // underscore in front Figma does not publish it to the library.
   partOf: 'OrderedList',
 
   fonts: [
@@ -44,8 +44,8 @@ export default {
   ],
 
   render({ level }) {
-    // `data-figma-marker-slot` hangt de property aan de markerlaag die de
-    // extractor maakt; in de markup is er geen element voor.
+    // `data-figma-marker-slot` attaches the property to the marker layer the
+    // extractor creates; there is no element for it in the markup.
     const item = `<li data-figma-root data-figma-marker-slot="number"><span data-figma-slot="label">${TEKST}</span></li>`;
 
     let markup = `<ol class="dsn-ordered-list">${item}</ol>`;

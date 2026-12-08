@@ -1,30 +1,30 @@
 /**
- * Geneste componenten worden instances in plaats van gemeten lagen.
+ * Nested components become instances instead of measured layers.
  *
- * Een CheckboxOption bevat een Checkbox, een Alert een Heading en een
- * Paragraph. Zonder deze stap wordt elk van die subbomen opnieuw gemeten en
- * nagebouwd, en dan kunnen de twee stil uit elkaar lopen: bij Checkbox gebeurde
- * dat al met een overgetypt vinkje. Als instance volgt de laag zijn component,
- * en een wijziging aan Heading werkt overal door.
+ * A CheckboxOption contains a Checkbox, an Alert a Heading and a
+ * Paragraph. Without this step each of those subtrees is measured and
+ * rebuilt again, and then the two can silently drift apart: with Checkbox
+ * that already happened with a hand-copied check mark. As an instance the layer follows its component,
+ * and a change to Heading propagates everywhere.
  *
- * Drie stappen, alle drie hier:
+ * Three steps, all three here:
  *
- * 1. **Herkennen.** Een element waarvan een klasse precies een `cssBlock` uit
- *    `components-html/manifest.json` is, ís dat component. Dat is geen raden op
- *    klassenaam: `dsn-checkbox__control` is een BEM-element en geen blok, en
- *    matcht dus niet. Wat in de klassen niet te zien is (de Heading in een
- *    HeadingGroup is de root zelf, niet een kind) wijst de matrix aan met
+ * 1. **Recognise.** An element of which one class is exactly a `cssBlock` from
+ *    `components-html/manifest.json` is that component. That is not guessing by
+ *    class name: `dsn-checkbox__control` is a BEM element and not a block, and
+ *    so does not match. What cannot be seen in the classes (the Heading in a
+ *    HeadingGroup is the root itself, not a child) the matrix points out with
  *    `data-figma-instance`.
- * 2. **De variant kiezen.** Uit de klassen is die niet altijd af te lezen: of
- *    een Checkbox aangevinkt is zit in het `<input>`, en hover is een
- *    pseudo-toestand. De subboom wordt daarom gewoon gemeten en vergeleken met
- *    elke variant van de doelset; de variant met de minste verschillen wint.
- *    Is dat niet eenduidig, dan stopt de build en wijst de matrix hem aan met
+ * 2. **Choose the variant.** It cannot always be read from the classes: whether
+ *    a Checkbox is checked lives in the `<input>`, and hover is a
+ *    pseudo state. The subtree is therefore simply measured and compared with
+ *    every variant of the target set; the variant with the fewest differences wins.
+ *    If that is ambiguous, the build stops and the matrix points it out with
  *    `data-figma-variant`.
- * 3. **Overrides.** Wat na die keuze nog verschilt gaat als override mee: de
- *    kop in een Alert heeft een andere kleur dan een losse Heading. De
- *    bindingen in die overrides zijn tijdens het meten al geverifieerd (zie
- *    DR-2026-06), dus een override kan geen verkeerde binding leggen.
+ * 3. **Overrides.** Whatever still differs after that choice goes along as an override: the
+ *    heading in an Alert has a different color than a standalone Heading. The
+ *    bindings in those overrides were already verified during measurement (see
+ *    DR-2026-06), so an override cannot set a wrong binding.
  */
 
 import fs from 'fs';
@@ -36,13 +36,13 @@ import { manifestComponents } from './manifest.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * Blokken die nooit een instance worden.
+ * Blocks that never become an instance.
  *
- * De layoutcomponenten tekenen niets en hebben bewust geen set (zie "Welke
- * componenten wel en niet een matrix krijgen" in de README). Behalve een
- * layoutcomponent dat toch een matrix heeft: ActionGroup, waarvan de knoppen
- * in een slot staan. Dat is dan een set, en dus een instance. `dsn-icon` heeft
- * zijn eigen route: een `<svg>` wordt een instance van de iconset via
+ * The layout components draw nothing and deliberately have no set (see "Welke
+ * componenten wel en niet een matrix krijgen" in the README). Except for a
+ * layout component that does have a matrix: ActionGroup, whose buttons
+ * sit in a slot. That is then a set, and so an instance. `dsn-icon` has
+ * its own route: an `<svg>` becomes an instance of the icon set via
  * `data-icon`.
  */
 const SKIPPED_CATEGORIES = new Set(['layout']);
@@ -50,16 +50,16 @@ const SKIPPED_BLOCKS = new Set(['dsn-icon', 'dsn-body']);
 
 const MATRICES = path.resolve(__dirname, 'matrices');
 
-/** Heeft dit blok een eigen matrix, en dus een set in Figma? */
+/** Does this block have its own matrix, and so a set in Figma? */
 const hasMatrix = (block) =>
   fs.existsSync(path.join(MATRICES, `${block.replace(/^dsn-/, '')}.js`));
 
-/** De opt-out in de markup: `data-figma-instance="none"`. */
+/** The opt-out in the markup: `data-figma-instance="none"`. */
 const OPT_OUT = 'none';
 
 let manifestBlocks;
 
-/** Alle `cssBlock`s uit de manifest die een instance kunnen worden. */
+/** All `cssBlock`s from the manifest that can become an instance. */
 export function instanceBlocks() {
   if (!manifestBlocks) {
     manifestBlocks = new Set(
@@ -77,11 +77,11 @@ export function instanceBlocks() {
 }
 
 /**
- * Welk component dit element ís, of `null`.
+ * Which component this element is, or `null`.
  *
- * `ownBlocks` zijn de blokken van de root van de matrix. Een HeadingGroup-root
- * draagt `dsn-heading` én `dsn-heading-group`; een kind met `dsn-heading` zou
- * daar een tweede kop zijn, maar de root zelf is geen instance van zichzelf.
+ * `ownBlocks` are the blocks of the root of the matrix. A HeadingGroup root
+ * carries `dsn-heading` and `dsn-heading-group`; a child with `dsn-heading` would
+ * be a second heading there, but the root itself is not an instance of itself.
  */
 export function blockOf(node, ownBlocks) {
   if (node.instance === OPT_OUT) return null;
@@ -97,9 +97,9 @@ export function blockOf(node, ownBlocks) {
 }
 
 /**
- * Alle blokken die in een gemeten boom als instance in aanmerking komen, ook
- * die van matrices die (nog) niet op instances staan. De build print die, zodat
- * zichtbaar is waar het patroon nog niet geldt.
+ * All blocks in a measured tree that qualify as an instance, including
+ * those of matrices that are not (yet) on instances. The build prints them, so
+ * it is visible where the pattern does not apply yet.
  */
 export function findCandidates(tree) {
   const own = new Set(tree.classes ?? []);
@@ -116,16 +116,16 @@ export function findCandidates(tree) {
 }
 
 // =============================================================================
-// VERGELIJKEN
+// COMPARING
 // =============================================================================
 
 /**
- * De velden die een override kunnen worden.
+ * The fields that can become an override.
  *
- * Bewust zonder maat en plaatsing: die horen op de instance zelf en komen uit
- * de host (een Heading die in een Alert de cel vult). Ook zonder de auto-layout
- * stand: een ander `layoutMode` is een andere opbouw, en dat is geen override
- * maar een ander component.
+ * Deliberately without size and placement: those belong on the instance itself and come from
+ * the host (a Heading that fills the cell in an Alert). Also without the auto layout
+ * mode: a different `layoutMode` is a different structure, and that is not an override
+ * but a different component.
  */
 const OVERRIDE_FIELDS = [
   'characters',
@@ -159,14 +159,14 @@ const OVERRIDE_FIELDS = [
 ];
 
 /**
- * Sizing hoort bij de plek in de host, niet bij het component. Een label dat in
- * een losse CheckboxOption hugt, vult in een CheckboxGroup de breedte; dat is
- * dezelfde CheckboxOption op een andere plek, en dus een override en geen
- * andere opbouw.
+ * Sizing belongs to the place in the host, not to the component. A label that
+ * hugs in a standalone CheckboxOption fills the width in a CheckboxGroup; that is
+ * the same CheckboxOption in another place, and so an override and not a
+ * different structure.
  */
 const SIZING_FIELDS = ['layoutSizingHorizontal', 'layoutSizingVertical'];
 
-/** De overrides van een instance zonder hun sizing, om op opbouw te vergelijken. */
+/** The overrides of an instance without their sizing, to compare on structure. */
 function withoutSizing(overrides) {
   return (overrides ?? [])
     .map((override) => {
@@ -178,13 +178,13 @@ function withoutSizing(overrides) {
 }
 
 /**
- * Overrides zonder de maten die aan een token hangen.
+ * Overrides without the sizes that are bound to a token.
  *
- * Een geneste instance die op een andere viewport gemeten is (de NumberBadge
- * in een MenuLink van PageHeader op 1440px) krijgt van de fluid tokens een
- * andere padding en lettergrootte dan in de set, die op de smalle viewport
- * gemeten is. Dat is hetzelfde token in een andere mode, geen andere opbouw.
- * Een kleur telt wel: daar is een andere binding een ander uiterlijk.
+ * A nested instance measured at another viewport (the NumberBadge
+ * in a MenuLink of PageHeader at 1440px) gets a different padding and font size
+ * from the fluid tokens than in the set, which was measured at the narrow viewport.
+ * That is the same token in another mode, not a different structure.
+ * A color does count: there a different binding is a different appearance.
  */
 function withoutTokenSizes(overrides) {
   const KEEP = new Set(['fills', 'strokes', 'effects']);
@@ -204,10 +204,10 @@ function withoutTokenSizes(overrides) {
     .filter((override) => Object.keys(override).length > 1);
 }
 
-/** Tekstinhoud telt niet mee voor de keuze van een variant, wel als override. */
+/** Text content does not count for choosing a variant, but does as an override. */
 const CONTENT_FIELDS = new Set(['characters']);
 
-/** Getallen op vier decimalen, zodat 0.1 + 0.2 niet als verschil telt. */
+/** Numbers to four decimals, so 0.1 + 0.2 does not count as a difference. */
 function normalised(value) {
   return JSON.stringify(value, (_key, item) =>
     typeof item === 'number' ? Math.round(item * 10000) / 10000 : item
@@ -226,13 +226,13 @@ function sameReference(a, b) {
 }
 
 /**
- * Een opbouw die niet als override uit te drukken is: een ander aantal lagen,
- * een ander type laag, of een ander icoon. Figma zoekt overrides terug via het
- * laagpad, dus zodra dat pad verschilt is er niets om op te leggen.
+ * A structure that cannot be expressed as an override: a different number of layers,
+ * a different layer type, or a different icon. Figma finds overrides back via the
+ * layer path, so as soon as that path differs there is nothing to apply them to.
  *
- * Behalve een ander icoon op een laag die aan een instance swap hangt (het
- * `x` van een sluitknop in de Button-set): dat is een property op de
- * instance. Zie `collectSwaps`. `swaps` wijst van slot naar property.
+ * Except a different icon on a layer bound to an instance swap (the
+ * `x` of a close button in the Button set): that is a property on the
+ * instance. See `collectSwaps`. `swaps` maps from slot to property.
  */
 function structuralDifference(measured, target, label, swaps = new Map()) {
   if (measured.type !== target.type) {
@@ -283,13 +283,13 @@ function structuralDifference(measured, target, label, swaps = new Map()) {
 }
 
 /**
- * De verschillen tussen een gemeten subboom en een variant van de doelset, per
- * laag.
+ * The differences between a measured subtree and a variant of the target set, per
+ * layer.
  *
- * `path` volgt de lagen zoals ze in Figma staan. Een component dat tot één
- * tekstlaag inklapt (Heading, Paragraph) krijgt in de plugin een frame om zich
- * heen, en dan zit die tekst op `[0]` binnen de instance en niet op de
- * instance zelf. `rootPath` geeft dat verschil mee.
+ * `path` follows the layers as they are in Figma. A component that collapses to a single
+ * text layer (Heading, Paragraph) gets a frame around itself in the plugin,
+ * and then that text sits at `[0]` within the instance and not on the
+ * instance itself. `rootPath` passes on that difference.
  */
 function collectDifferences(
   measured,
@@ -306,13 +306,13 @@ function collectDifferences(
     if (!(field in measured) && !(field in target)) continue;
     if (same(measured[field], target[field])) continue;
     if (measured[field] === undefined) {
-      // Een rand die het component wel heeft en de host niet: dat is een
-      // lege lijst, geen ontbrekend veld.
+      // A border the component has and the host does not: that is an
+      // empty list, not a missing field.
       if (field === 'strokes' || field === 'fills' || field === 'effects') {
         fields[field] = [];
       }
-      // Een schaduw die het component wel heeft en de host niet: de style
-      // moet eraf, anders blijft hij op de instance staan.
+      // A shadow the component has and the host does not: the style
+      // must be removed, otherwise it stays on the instance.
       if (field === 'effectStyle') fields[field] = '';
       continue;
     }
@@ -320,8 +320,8 @@ function collectDifferences(
     if (!CONTENT_FIELDS.has(field)) tally.values += 1;
   }
 
-  // Een binding hoort bij zijn veld: dezelfde waarde aan een ander token is
-  // net zo goed een verschil, want in een andere mode lopen ze uiteen.
+  // A binding belongs to its field: the same value bound to another token is
+  // just as much a difference, because in another mode they diverge.
   const bound = new Set([
     ...Object.keys(measured.boundVariables ?? {}),
     ...Object.keys(target.boundVariables ?? {}),
@@ -337,8 +337,8 @@ function collectDifferences(
         tally.tokens += 1;
       }
     } else if (theirs && field in fields) {
-      // De host zet hier een vaste waarde neer waar het component een token
-      // heeft. Zonder losmaken wint de binding van het component.
+      // The host sets a fixed value here where the component has a token.
+      // Without detaching, the component's binding wins.
       unbind.push(field);
     }
   }
@@ -350,9 +350,9 @@ function collectDifferences(
   ) {
     into.push({
       path: nodePath,
-      // Een icoon is in Figma een instance met vectoren erin; zijn kleur hoort
-      // op die vectoren en niet op de instance zelf. Zie `applyOverrides` in
-      // de plugin.
+      // In Figma an icon is an instance with vectors in it; its color belongs
+      // on those vectors and not on the instance itself. See `applyOverrides` in
+      // the plugin.
       ...(target.type === 'VECTOR' ? { icon: true } : {}),
       ...fields,
       ...(Object.keys(bindings).length ? { boundVariables: bindings } : {}),
@@ -360,22 +360,22 @@ function collectDifferences(
     });
   }
 
-  // Een geneste instance draagt zijn eigen overrides. Op de sizing na zijn die
-  // al gelijk bevonden (zie `structuralDifference`); wat aan sizing verschilt
-  // gaat als override op de laag binnen die instance, met het pad erdoorheen.
+  // A nested instance carries its own overrides. Apart from sizing they have
+  // already been found equal (see `structuralDifference`); whatever differs in sizing
+  // goes as an override on the layer within that instance, with the path through it.
   if (measured.type === 'INSTANCE') {
-    // Een verborgen geneste instance (de NumberBadge die in een MenuLink uit
-    // staat) is gemeten terwijl hij weggeknipt was. Zijn maat zegt niets; als
-    // override zou hij de badge 1px maken zodra een designer hem aanzet.
+    // A hidden nested instance (the NumberBadge that is turned off in a MenuLink)
+    // was measured while clipped away. Its size means nothing; as an
+    // override it would make the badge 1px as soon as a designer turns it on.
     if (measured.visible !== false) {
       collectSizingDifferences(measured, target, nodePath, into);
     }
     return into;
   }
 
-  // Een SVG die geen icoon is (het logo) draagt zijn kleuren per vorm. In
-  // Figma is elke vorm een laag in de vector; een andere kleur daar, zoals
-  // het logo in een inverse PageHeader, is een override op die laag.
+  // An SVG that is not an icon (the logo) carries its colors per shape. In
+  // Figma every shape is a layer in the vector; a different color there, like
+  // the logo in an inverse PageHeader, is an override on that layer.
   if (measured.shapes && target.shapes?.length === measured.shapes.length) {
     measured.shapes.forEach((shape, index) =>
       collectDifferences(
@@ -402,11 +402,11 @@ function collectDifferences(
 }
 
 /**
- * De iconen die via een instance swap anders zijn dan in de doelset, als
- * `{ property: icoonnaam }`. De plugin zet ze met `setProperties`.
+ * The icons that differ from the target set via an instance swap, as
+ * `{ property: iconName }`. The plugin sets them with `setProperties`.
  *
- * Niet dieper dan een geneste instance: die heeft zijn eigen properties, en
- * een verschil daar is al als opbouw afgewezen.
+ * Not deeper than a nested instance: that has its own properties, and
+ * a difference there has already been rejected as structure.
  */
 function collectSwaps(measured, target, swaps, into = {}) {
   if (
@@ -424,8 +424,8 @@ function collectSwaps(measured, target, swaps, into = {}) {
 }
 
 /**
- * De sizing die bij een geneste instance anders is dan in de doelset: op de
- * instance zelf, en op de lagen die zijn eigen overrides aanwijzen.
+ * The sizing of a nested instance that differs from the target set: on the
+ * instance itself, and on the layers its own overrides point to.
  */
 function collectSizingDifferences(measured, target, nodePath, into) {
   const push = (path, fields) => {
@@ -443,9 +443,9 @@ function collectSizingDifferences(measured, target, nodePath, into) {
   }
   push(nodePath, own);
 
-  // Per laag binnen de instance: wat de host daar zet tegenover wat de
-  // doelset er zet. Ontbreekt het aan één kant, dan is dat de standaard van
-  // het component zelf, en voor een laag in auto layout is dat HUG.
+  // Per layer within the instance: what the host sets there versus what the
+  // target set sets there. If one side is missing, that is the default of
+  // the component itself, and for a layer in auto layout that is HUG.
   const paths = new Map();
   for (const override of [
     ...(measured.overrides ?? []),
@@ -472,13 +472,12 @@ function collectSizingDifferences(measured, target, nodePath, into) {
 }
 
 /**
- * Hoe ver een variant van de meting af zit.
+ * How far a variant is from the measurement.
  *
- * Een andere waarde telt zwaarder dan dezelfde waarde aan een ander token. Een
- * kop met eigen tokens die op de maat van `heading-4` uitkomen zou anders even
- * ver van elke Heading-variant af zitten, en dan is er niets te kiezen. Het
- * token gaat wel als override mee, zodat de laag aan het token van de host
- * blijft hangen.
+ * A different value weighs more than the same value bound to another token. A
+ * heading with its own tokens that come out at the size of `heading-4` would otherwise be equally
+ * far from every Heading variant, and then there is nothing to choose. The
+ * token does go along as an override, so the layer stays bound to the token of the host.
  */
 function score({ values, tokens }) {
   return values + tokens / 1000;
@@ -501,7 +500,7 @@ function matchesVariant(component, wanted) {
 }
 
 /**
- * Kiest de variant van de doelset die bij de gemeten subboom hoort.
+ * Chooses the variant of the target set that matches the measured subtree.
  *
  * @returns {{ component: object, overrides: object[] }}
  */
@@ -546,15 +545,15 @@ function chooseVariant(measured, target, explicit, label) {
     const properties = target.swaps?.size
       ? collectSwaps(measured, component.node, target.swaps)
       : {};
-    // Een ander icoon telt als verschil, zodat een variant met het juiste
-    // standaardicoon wint van een variant waar het geswapt moet worden.
+    // A different icon counts as a difference, so a variant with the right
+    // default icon wins over a variant where it has to be swapped.
     tally.values += Object.keys(properties).length;
     scored.push({ component, overrides, properties, score: score(tally) });
   }
 
   if (!scored.length) {
-    // De variant waar de opbouw het diepst overeenkomt zit er het dichtst bij;
-    // die reden zegt het meest over wat er mis is.
+    // The variant whose structure matches deepest is the closest;
+    // that reason says the most about what is wrong.
     const depth = (reason) => reason.split(' > ').length;
     const closest = [...rejected].sort((a, b) => depth(b) - depth(a))[0];
     throw new Error(
@@ -565,8 +564,8 @@ function chooseVariant(measured, target, explicit, label) {
   scored.sort((a, b) => a.score - b.score);
   const [best, next] = scored;
 
-  // Twee varianten die even dichtbij zitten maar wel verschillen: dan is de
-  // keuze een gok, en een gok hoort niet stil in een library te belanden.
+  // Two variants that are equally close but do differ: then the
+  // choice is a guess, and a guess should not silently end up in a library.
   if (
     !explicit &&
     next &&
@@ -583,11 +582,11 @@ function chooseVariant(measured, target, explicit, label) {
 }
 
 /**
- * Booleans die de matrix op een instance zet met `data-figma-properties`:
- * `showIconStart=true`. Een icoon wisselen volgt uit de meting (zie
- * `collectSwaps`), maar of een laag aan of uit staat niet: een zichtbare
- * chevron in de host kan net zo goed de standaardopbouw van de set zijn. Daarom
- * expliciet, net als `data-figma-variant`.
+ * Booleans the matrix sets on an instance with `data-figma-properties`:
+ * `showIconStart=true`. Swapping an icon follows from the measurement (see
+ * `collectSwaps`), but whether a layer is on or off does not: a visible
+ * chevron in the host might just as well be the default structure of the set. Hence
+ * explicit, just like `data-figma-variant`.
  */
 function explicitProperties(node, target, label) {
   if (!node.instanceProperties) return {};
@@ -614,13 +613,13 @@ function explicitProperties(node, target, label) {
 }
 
 /**
- * De variant die de markup al vastlegt, voordat er gemeten wordt.
+ * The variant the markup already fixes, before anything is measured.
  *
- * Meestal alleen `data-figma-variant`. Een set met `variantFromTag` (Heading)
- * haalt daarnaast een as uit de tag: zes levels van dezelfde appearance zien
- * er hetzelfde uit, dus de meting kan er niet tussen kiezen en pakt anders
- * stil de eerste. Een `<h2>` wordt `level=2`; de meting kiest dan alleen nog
- * de appearance. Wijst `data-figma-variant` die as zelf aan, dan wint dat.
+ * Usually only `data-figma-variant`. A set with `variantFromTag` (Heading)
+ * additionally takes an axis from the tag: six levels of the same appearance look
+ * the same, so the measurement cannot choose between them and otherwise
+ * silently picks the first. An `<h2>` becomes `level=2`; the measurement then only chooses
+ * the appearance. If `data-figma-variant` sets that axis itself, that wins.
  */
 function variantHint(node, target, label) {
   const explicit = node.instanceVariant;
@@ -638,7 +637,7 @@ function variantHint(node, target, label) {
   return [explicit, `${rule.axis}=${value}`].filter(Boolean).join(', ');
 }
 
-/** De velden die over de plek van de instance in de host gaan. */
+/** The fields about the place of the instance in the host. */
 const HOST_PLACEMENT_FIELDS = [
   'x',
   'y',
@@ -654,12 +653,12 @@ const HOST_PLACEMENT_FIELDS = [
 ];
 
 /**
- * Zet een gemeten subboom om naar een instance van zijn component.
+ * Converts a measured subtree to an instance of its component.
  *
- * @param {object} measured de gemeten spec van de subboom, mét zijn plaatsing
- *   in de host
- * @param {object} node de gemeten DOM-node, voor `data-figma-variant`
- * @param {object} target de doelset: `{ name, page, components, wrapped,
+ * @param {object} measured the measured spec of the subtree, including its placement
+ *   in the host
+ * @param {object} node the measured DOM node, for `data-figma-variant`
+ * @param {object} target the target set: `{ name, page, components, wrapped,
  *   exposed }`
  */
 export function toInstance(measured, node, target, label) {
@@ -680,20 +679,20 @@ export function toInstance(measured, node, target, label) {
   for (const field of HOST_PLACEMENT_FIELDS) {
     if (measured[field] !== undefined) instance[field] = measured[field];
   }
-  // Visueel verborgen in de host, zoals de NumberBadge die in een MenuLink
-  // uit staat; zie `collectDifferences`.
+  // Visually hidden in the host, like the NumberBadge that is turned off
+  // in a MenuLink; see `collectDifferences`.
   if (measured.visible === false) instance.visible = false;
 
-  // De sizing van de instance komt uit de host. Een component dat tot tekst
-  // inklapt heeft er zelf geen (een tekstlaag hugt), en staat in de host dan
-  // op de breedte die de tekst daar kreeg.
+  // The sizing of the instance comes from the host. A component that collapses to text
+  // has none itself (a text layer hugs), and in the host it then sits
+  // at the width the text got there.
   instance.layoutSizingHorizontal = measured.layoutSizingHorizontal ?? 'HUG';
 
-  // Een vaste breedte die gelijk is aan de natuurlijke breedte van het
-  // component zegt niets over de host: dan hugt de instance, net als het
-  // component zelf. Zonder dit stond een Button in de footer van een
-  // ModalDialog op een vaste 129px, gemeten mét de chevrons die in Figma via
-  // `showIconStart` en `showIconEnd` uit staan, en was hij daar dus te breed.
+  // A fixed width equal to the natural width of the
+  // component says nothing about the host: then the instance hugs, just like the
+  // component itself. Without this a Button in the footer of a
+  // ModalDialog sat at a fixed 129px, measured including the chevrons that are off in Figma via
+  // `showIconStart` and `showIconEnd`, and so it was too wide there.
   if (
     instance.layoutSizingHorizontal === 'FIXED' &&
     component.node.layoutSizingHorizontal === 'HUG' &&
@@ -705,10 +704,10 @@ export function toInstance(measured, node, target, label) {
     ? 'HUG'
     : (measured.layoutSizingVertical ?? 'HUG');
 
-  // Hetzelfde voor de hoogte. Een absoluut geplaatste instance (de knop in
-  // DateInput) staat in de host altijd vast, maar met precies de hoogte van
-  // het component. Vast zou hem op `vp-large` op de gemeten 40px houden,
-  // terwijl de Button zelf daar meegroeit met zijn gebonden icon-size (#328).
+  // The same for the height. An absolutely placed instance (the button in
+  // DateInput) is always fixed in the host, but with exactly the height of
+  // the component. Fixed would keep it at the measured 40px on `vp-large`,
+  // while the Button itself grows there with its bound icon size (#328).
   if (
     instance.layoutSizingVertical === 'FIXED' &&
     component.node.layoutSizingVertical === 'HUG' &&
@@ -717,10 +716,10 @@ export function toInstance(measured, node, target, label) {
     instance.layoutSizingVertical = 'HUG';
   }
 
-  // Een Logo: een vaste maat, en de verhouding staat in het component vast.
-  // Op FILL of HUG zou Figma de vormen in één richting uitrekken. De hoogte
-  // hangt aan zijn token (`page-header/logo/max-block-size`), zoals in de
-  // CSS. De rest van de verschillen zit op de vormen; zie `collectDifferences`.
+  // A Logo: a fixed size, and the aspect ratio is fixed in the component.
+  // On FILL or HUG Figma would stretch the shapes in one direction. The height
+  // is bound to its token (`page-header/logo/max-block-size`), as in the
+  // CSS. The rest of the differences are on the shapes; see `collectDifferences`.
   if (target.flatSvg) {
     instance.layoutSizingHorizontal = 'FIXED';
     instance.layoutSizingVertical = 'FIXED';
@@ -735,20 +734,20 @@ export function toInstance(measured, node, target, label) {
     overrides.push(...rest);
   }
 
-  // De tekst binnen zo'n instance moet meerekken, anders breekt hij niet af
-  // als de instance in de host de breedte vult. Dat is een override op de
-  // geneste laag, en een van de dingen die in Figma zelf te bevestigen zijn.
+  // The text inside such an instance must stretch along, otherwise it does not wrap
+  // when the instance fills the width in the host. That is an override on the
+  // nested layer, and one of the things to confirm in Figma itself.
   if (target.wrapped && instance.layoutSizingHorizontal === 'FILL') {
     const existing = overrides.find((override) => override.path.length === 1);
     if (existing) existing.layoutSizingHorizontal = 'FILL';
     else overrides.push({ path: [0], layoutSizingHorizontal: 'FILL' });
   }
 
-  // Een instance die in de host zijn inhoud hugt, terwijl een kind in de
-  // doelset de breedte vult. De MenuLink-set is gemeten in een verticaal menu,
-  // waar de link het hele item vult; in het horizontale menu van PageHeader
-  // is het item zo breed als zijn link. Een FILL-kind in een HUG-instance
-  // rekt het item in Figma op, dus het kind hugt hier ook.
+  // An instance that hugs its content in the host, while a child in the
+  // target set fills the width. The MenuLink set is measured in a vertical menu,
+  // where the link fills the whole item; in the horizontal menu of PageHeader
+  // the item is as wide as its link. A FILL child in a HUG instance
+  // stretches the item in Figma, so the child hugs here too.
   if (
     instance.layoutSizingHorizontal === 'HUG' &&
     component.node.layoutMode === 'HORIZONTAL'
@@ -771,9 +770,9 @@ export function toInstance(measured, node, target, label) {
     ...explicitProperties(node, target, label),
   };
   if (Object.keys(all).length) instance.properties = all;
-  // Een instance van een component met eigen properties wordt "exposed": dan
-  // staan de label en de opties van de Heading gewoon in het paneel van de
-  // HeadingGroup, zonder dat de host ze opnieuw hoeft te declareren.
+  // An instance of a component with its own properties becomes "exposed": then
+  // the label and the options of the Heading simply appear in the panel of the
+  // HeadingGroup, without the host having to declare them again.
   if (target.exposed) instance.exposed = true;
   if (measured.componentSlot) instance.componentSlot = measured.componentSlot;
 
@@ -781,16 +780,15 @@ export function toInstance(measured, node, target, label) {
 }
 
 // =============================================================================
-// VOLGORDE
+// ORDER
 // =============================================================================
 
 /**
- * Zet de matrices op een volgorde waarin elke doelset vóór zijn samenstelling
- * komt.
+ * Sorts the matrices in an order where every target set comes before its composition.
  *
  * @param {string[]} keys
- * @param {(key: string) => string[]} dependenciesOf de matrixsleutels waar een
- *   matrix van afhangt
+ * @param {(key: string) => string[]} dependenciesOf the matrix keys a
+ *   matrix depends on
  */
 export function dependencyOrder(keys, dependenciesOf) {
   const ordered = [];

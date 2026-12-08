@@ -1,15 +1,15 @@
 /**
- * Het logo voor in een matrix, uit hetzelfde bestand als het component.
+ * The logo for use in a matrix, from the same file as the component.
  *
- * Logo, PageHeader en PageFooter tekenden het logo eerst met overgetypte
- * paden, en daar ontbraken de letters: in Figma stond een lege rechthoek. Hier
- * wordt `components-html/src/logo/logo_starter-kit.svg` gelezen, net zoals
- * `icons.js` de iconen uit de assets-map leest.
+ * Logo, PageHeader and PageFooter first drew the logo with hand-copied
+ * paths, and the letters were missing there: Figma showed an empty rectangle. Here
+ * `components-html/src/logo/logo_starter-kit.svg` is read, just like
+ * `icons.js` reads the icons from the assets folder.
  *
- * In dat bestand dragen de paden een vaste kleur. In het component hangen ze
- * aan een klasse, en via `logo.css` aan een token: het eerste kleur wordt
- * `dsn-logo__primary` (de rechthoek en de letters), het tweede
- * `dsn-logo__label` (het vlak erbinnen), zoals in `Logo.tsx`.
+ * In that file the paths carry a fixed color. In the component they are bound
+ * to a class, and via `logo.css` to a token: the first color becomes
+ * `dsn-logo__primary` (the rectangle and the letters), the second
+ * `dsn-logo__label` (the area inside it), as in `Logo.tsx`.
  */
 
 import fs from 'fs';
@@ -28,7 +28,7 @@ const file = path.resolve(
 );
 
 /**
- * @param {string} [attributes] extra attributen op de `<svg>`, zoals
+ * @param {string} [attributes] extra attributes on the `<svg>`, like
  *   `data-figma-root`
  */
 export function logo(attributes = '') {

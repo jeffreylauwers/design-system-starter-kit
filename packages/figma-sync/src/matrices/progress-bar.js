@@ -1,14 +1,14 @@
 /**
- * Variant-matrix voor ProgressBar.
+ * Variant matrix for ProgressBar.
  *
- * De balk zelf is een native `<progress>`. Dat element tekent zijn vulling in
- * de shadow DOM, dus er valt niets in te meten: in Figma komt het als één vlak
- * met de achtergrondkleur en de radius van de baan terug. De vulling en het
- * percentage zijn daarmee handwerk in Figma, en dat is de reden dat de
- * `value`-as er niet is: elke waarde zou dezelfde lege balk opleveren.
+ * The bar itself is a native `<progress>`. That element draws its fill in
+ * the shadow DOM, so there is nothing to measure in it: in Figma it comes back as a single area
+ * with the background color and radius of the track. The fill and the
+ * percentage are therefore manual work in Figma, and that is the reason there is no
+ * `value` axis: every value would yield the same empty bar.
  *
- * Wat wél meekomt is de opbouw eromheen: de kop met het percentage, de balk en
- * de beschrijving eronder, met de juiste tokens voor spacing en typografie.
+ * What does come along is the structure around it: the heading with the percentage, the bar and
+ * the description below it, with the right tokens for spacing and typography.
  */
 
 import { TEKST } from '../text.js';
@@ -26,7 +26,7 @@ export default {
     '@dsn-starter-kit/components-html/src/progress-bar/progress-bar.css',
   ],
 
-  // Mobile-first: 360px viewport met 16px padding aan weerszijden.
+  // Mobile-first: 360px viewport with 16px padding on either side.
   wrapperStyle: 'width: 328px;',
 
   axes: {

@@ -1,29 +1,29 @@
 /**
- * Variant-matrix voor ModalDialog.
+ * Variant matrix for ModalDialog.
  *
- * Een native `<dialog>` die alleen bestaat als hij open is: zonder `[open]`
- * geldt de `display: none` uit de UA-stylesheet, en dan valt er niets te meten.
- * Het attribuut staat er daarom altijd op, en `state` gaat over wat er ín de
- * dialoog staat, niet over open of dicht.
+ * A native `<dialog>` that only exists when it is open: without `[open]`
+ * the `display: none` from the UA stylesheet applies, and then there is nothing to measure.
+ * The attribute is therefore always set, and `state` is about what is inside the
+ * dialog, not about open or closed.
  *
- * De body is een slot (`data-figma-children="body"`, issue #450), met de
- * Paragraph als standaardinhoud: in code is ModalDialogBody een houder voor
- * willekeurige inhoud. De header is bewust geen slot. ModalDialogHeader zet de
- * sluitknop er in code altijd zelf in, en een slot laat een designer die
- * weghalen.
+ * The body is a slot (`data-figma-children="body"`, issue #450), with the
+ * Paragraph as default content: in code ModalDialogBody is a container for
+ * arbitrary content. The header is deliberately not a slot. In code ModalDialogHeader always
+ * puts the close button in itself, and a slot would let a designer
+ * remove it.
  *
- * De footer is ook een slot (`data-figma-children="footer"`), met een
- * instance van ActionGroup als standaardinhoud. Een designer past de knoppen
- * aan in het slot van die ActionGroup, of zet iets anders in de footer. De
- * `footer`-as die het aantal knoppen eerder regelde is weg, en daarmee is
- * ModalDialog een los component. De footer zelf is het
- * slot, en niet een frame erin: hij hangt direct onder de root, en alleen
- * daar blijft de inhoud van een designer een tweede import staan. Zijn
- * padding en de scheidingslijn erboven horen bij het slot.
+ * The footer is a slot too (`data-figma-children="footer"`), with an
+ * instance of ActionGroup as default content. A designer adjusts the buttons
+ * in the slot of that ActionGroup, or puts something else in the footer. The
+ * `footer` axis that used to control the number of buttons is gone, and with it
+ * ModalDialog is a standalone component. The footer itself is the
+ * slot, and not a frame in it: it hangs directly below the root, and only
+ * there does a designer's content survive a second import. Its
+ * padding and the separator line above it belong to the slot.
  *
- * De `::backdrop` komt niet mee. Dat is een pseudo-element, net als
- * `::file-selector-button`, en het is bovendien Backdrop, dat volgens de
- * README bewust geen eigen component in Figma is.
+ * The `::backdrop` is not carried over. That is a pseudo-element, just like
+ * `::file-selector-button`, and moreover it is Backdrop, which according to the
+ * README deliberately is not a component of its own in Figma.
  */
 
 import { icon } from '../icons.js';
@@ -32,12 +32,12 @@ import { HEADING, TEKST } from '../text.js';
 export default {
   component: 'ModalDialog',
 
-  // De Paragraph en de ActionGroup in de footer zijn instances van hun eigen
-  // sets. De knoppen in de ActionGroup renderen dezelfde opbouw als de
-  // ActionGroup-set, zodat die instance geen overrides nodig heeft: de
-  // knoppen pas je aan in het slot van de geneste ActionGroup.
+  // The Paragraph and the ActionGroup in the footer are instances of their own
+  // sets. The buttons in the ActionGroup render the same structure as the
+  // ActionGroup set, so that instance needs no overrides: you adjust the
+  // buttons in the slot of the nested ActionGroup.
   //
-  // De sluitknop is een instance van de icon-only Button, met `x` via de
+  // The close button is an instance of the icon-only Button, with `x` via the
   // instance swap `icon` (issue #451).
   instances: true,
 

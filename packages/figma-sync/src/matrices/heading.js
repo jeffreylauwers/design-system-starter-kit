@@ -1,20 +1,20 @@
 /**
- * Variant-matrix voor Heading.
+ * Variant matrix for Heading.
  *
- * De eenvoudigste vorm die er is: één element dat alleen tekst bevat. De
- * extractor klapt dat tot één TEXT-node in plaats van een frame met een
- * tekstnode erin, dus dit is meteen de toets of die stap ook op een root
- * werkt.
+ * The simplest form there is: one element that only contains text. The
+ * extractor collapses that to one TEXT node instead of a frame with a
+ * text node in it, so this is also the test of whether that step works on a root
+ * too.
  *
- * Twee assen, net als de twee props in React: `level` is het `<h*>`-element,
- * `appearance` is hoe de kop eruitziet (`dsn-heading--heading-2`). Die staan
- * los van elkaar: `<h1 class="dsn-heading dsn-heading--heading-3">` is geldig.
+ * Two axes, just like the two props in React: `level` is the `<h*>` element,
+ * `appearance` is how the heading looks (`dsn-heading--heading-2`). Those are
+ * independent of each other: `<h1 class="dsn-heading dsn-heading--heading-3">` is valid.
  *
- * Dat geeft 36 varianten, waarvan er per appearance zes er hetzelfde uitzien.
- * Daar is bewust voor gekozen (issue #400): Figma kent naast varianten geen
- * keuzelijst, en een level dat alleen in een laagnaam of beschrijving staat
- * ziet een designer niet in het paneel. Elke variant bindt aan de tokens van
- * zijn appearance; het level verandert geen gemeten waarde.
+ * That gives 36 variants, six of which look the same per appearance.
+ * That was a deliberate choice (issue #400): apart from variants Figma has no
+ * dropdown, and a level that is only in a layer name or description
+ * is not seen by a designer in the panel. Every variant binds to the tokens of
+ * its appearance; the level changes no measured value.
  */
 
 import { HEADING } from '../text.js';
@@ -38,11 +38,11 @@ export default {
   },
 
   /**
-   * Als instance in een andere set (de kop van een Alert) is het level niet
-   * te meten: zes varianten zien er hetzelfde uit. Het staat wel in de markup,
-   * als tag. Een `<h3>` wordt daarom een variant met `level=3`, en de meting
-   * kiest daarbinnen de appearance. Zonder `<h*>`-element moet de host het
-   * level zelf aanwijzen met `data-figma-variant`.
+   * As an instance in another set (the heading of an Alert) the level cannot
+   * be measured: six variants look the same. It is in the markup, though,
+   * as the tag. An `<h3>` therefore becomes a variant with `level=3`, and the measurement
+   * chooses the appearance within it. Without an `<h*>` element the host must point out the
+   * level itself with `data-figma-variant`.
    */
   variantFromTag: {
     axis: 'level',

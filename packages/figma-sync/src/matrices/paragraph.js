@@ -1,9 +1,9 @@
 /**
- * Variant-matrix voor Paragraph.
+ * Variant matrix for Paragraph.
  *
- * Drie maten tekst: de lopende tekst, de inleidende `lead` en de kleine
- * `small-print`. Meer assen heeft het component niet, en dat is de bedoeling:
- * kleur komt van de context waar de paragraaf in staat, niet van een modifier.
+ * Three text sizes: the body text, the introductory `lead` and the small
+ * `small-print`. The component has no more axes, and that is intentional:
+ * color comes from the context the paragraph sits in, not from a modifier.
  */
 
 import { TEKST } from '../text.js';

@@ -1,9 +1,9 @@
 /**
- * Variant-matrix voor RadioGroup.
+ * Variant matrix for RadioGroup.
  *
- * Zelfde afweging als CheckboxGroup: één gap-token, maar wel een ontwerpbesluit
- * dat in Figma afleesbaar hoort te zijn. En net als daar staan de opties in
- * een slot, met drie RadioOptions als standaardinhoud.
+ * The same trade-off as CheckboxGroup: one gap token, but still a design decision
+ * that should be readable in Figma. And just like there the options sit in
+ * a slot, with three RadioOptions as default content.
  */
 
 import { TEKST } from '../text.js';
@@ -13,9 +13,9 @@ export default {
 
   instances: true,
 
-  // Een RadioOption is in CSS `width: fit-content`, net als een
-  // CheckboxOption: hij krimpt om zijn tekst en breekt pas af bij de rand van
-  // de groep. In Figma vullen de opties de groep, zie CheckboxGroup.
+  // A RadioOption is `width: fit-content` in CSS, just like a
+  // CheckboxOption: it shrinks around its text and only wraps at the edge of
+  // the group. In Figma the options fill the group, see CheckboxGroup.
   fillRootChildren: true,
 
   fonts: [
@@ -33,8 +33,8 @@ export default {
   wrapperStyle: 'width: 328px;',
 
   render() {
-    // De opties staan in een slot; een designer zet er zelf opties bij of
-    // haalt ze weg. Drie is de standaardinhoud.
+    // The options sit in a slot; a designer adds or removes options
+    // themselves. Three is the default content.
     const count = 3;
 
     const option = (checked) =>

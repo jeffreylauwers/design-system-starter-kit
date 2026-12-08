@@ -1,17 +1,17 @@
 /**
- * Variant-matrix voor Details.
+ * Variant matrix for Details.
  *
- * Een native `<details>` met een eigen chevron. De open en dichte stand zijn
- * echt verschillend gemeten: dicht is de inhoud er niet, en het icoon staat
- * 180 graden gedraaid zodra `[open]` geldt. Dat die twee dingen ook in Figma
- * te zien zijn is nieuw: een dichte `<details>` verbergt zijn inhoud in een
- * slot die de browser niet rendert (zie de walker in extract.js), en een
- * `transform: rotate()` werd niet overgenomen (zie `rotationFrom`).
+ * A native `<details>` with its own chevron. The open and closed states are
+ * really measured differently: when closed the content is not there, and the icon is
+ * rotated 180 degrees as soon as `[open]` applies. That those two things can also be seen in Figma
+ * is new: a closed `<details>` hides its content in a
+ * slot the browser does not render (see the walker in extract.js), and a
+ * `transform: rotate()` was not taken over (see `rotationFrom`).
  *
- * De native driehoek van de browser is `::-webkit-details-marker` en
- * `list-style` op de `<summary>`. Allebei pseudo-elementen, dus onbereikbaar
- * voor de extractor. Dat geeft hier niets: de CSS verbergt ze en tekent een
- * eigen `dsn-details__icon`, en dat is een echte laag die wel overkomt.
+ * The browser's native triangle is `::-webkit-details-marker` and
+ * `list-style` on the `<summary>`. Both pseudo-elements, so unreachable
+ * for the extractor. That does not matter here: the CSS hides them and draws
+ * its own `dsn-details__icon`, and that is a real layer that does come across.
  */
 
 import { icon } from '../icons.js';
@@ -38,15 +38,15 @@ export default {
     interaction: ['default', 'hover', 'active'],
   },
 
-  // De hover- en active-stijlen hangen aan de summary. Bij een open details
-  // valt het midden van de root in de inhoud, dus daar mikt de muis niet.
+  // The hover and active styles hang on the summary. With an open details
+  // the centre of the root falls in the content, so the mouse does not aim there.
   pseudoStates: { hover: 'hover', active: 'active' },
   pseudoTarget: '.dsn-details__summary',
 
-  // De summary en de content rekken mee met de breedte van het component. In
-  // CSS doen ze dat niet (de summary is `width: fit-content`, de content heeft
-  // een eigen marge), maar een vaste breedte laat een designer met een
-  // component zitten dat niet schaalt. Zie `fillRootChildren` in to-figma.js.
+  // The summary and the content stretch with the width of the component. In
+  // CSS they do not (the summary is `width: fit-content`, the content has
+  // a margin of its own), but a fixed width leaves a designer with a
+  // component that does not scale. See `fillRootChildren` in to-figma.js.
   fillRootChildren: true,
 
   componentProperties: [{ name: 'summary', type: 'TEXT', slot: 'summary' }],

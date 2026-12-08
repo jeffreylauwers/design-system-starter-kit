@@ -1,19 +1,19 @@
 /**
- * Variant-matrix voor DataList.
+ * Variant matrix for DataList.
  *
- * Een `<dl>` met per rij een key, een value en optioneel een actie. De termen
- * heten in de docs bewust key en value, niet sleutelcel en waardecel.
+ * A `<dl>` with a key, a value and optionally an action per row. The docs
+ * deliberately call them key and value, not key cell and value cell.
  *
- * Twee weergaven, en ze staan allebei in Figma. Onder 44em is de rij een
- * gestapelde flexkolom; vanaf 44em zet de CSS de lijst op `display: grid` met
- * drie kolommen en de rij op `grid-template-columns: subgrid`. De `viewport`-as
- * kiest de meetbreedte: `small` op 360px met een wrapper van 328, `large` op
- * 1440px met een wrapper van 1168. Die 1168 is waar DataList in een pagina
- * staat: `--dsn-page-max-inline-size` (75rem) min twee keer
+ * Two views, and both are in Figma. Below 44em the row is a
+ * stacked flex column; from 44em the CSS puts the list on `display: grid` with
+ * three columns and the row on `grid-template-columns: subgrid`. The `viewport` axis
+ * chooses the measurement width: `small` at 360px with a wrapper of 328, `large` at
+ * 1440px with a wrapper of 1168. That 1168 is where DataList sits in a page:
+ * `--dsn-page-max-inline-size` (75rem) minus twice
  * `--dsn-page-body-padding-inline` (16px).
  *
- * Figma kent geen subgrid. De rij krijgt daarom de tracks van de lijst
- * opgelegd; zie `resolveSubgrid` in to-figma.js.
+ * Figma has no subgrid. The row therefore gets the tracks of the list
+ * imposed; see `resolveSubgrid` in to-figma.js.
  */
 
 import { TEKST } from '../text.js';
@@ -37,10 +37,10 @@ export default {
     viewport: ['small', 'large'],
   },
 
-  // DataList staat binnen `dsn-page-body__inner`, dus de brede meting is de
-  // inhoudsbreedte van een desktoppagina: `--dsn-page-max-inline-size` (75rem)
-  // min twee keer `--dsn-page-body-padding-inline` (16px). De viewport zelf
-  // moet wel 1440 zijn, want de layout-switch is een media query op 44em.
+  // DataList sits inside `dsn-page-body__inner`, so the wide measurement is the
+  // content width of a desktop page: `--dsn-page-max-inline-size` (75rem)
+  // minus twice `--dsn-page-body-padding-inline` (16px). The viewport itself
+  // must be 1440, though, because the layout switch is a media query at 44em.
   viewportAxis: 'viewport',
   viewports: {
     small: { width: 360, wrapperStyle: 'width: 328px;' },

@@ -1,32 +1,32 @@
 /**
- * Variant-matrix voor File.
+ * Variant matrix for File.
  *
- * Een bestand met een media-vlak, een naam, metadata en een actie-kolom. De
- * opbouw volgt File.tsx: wat er in de actie-kolom staat hangt af van de status
- * en van de acties, en die twee zijn hier de assen.
+ * A file with a media area, a name, metadata and an action column. The
+ * structure follows File.tsx: what is in the action column depends on the status
+ * and on the actions, and those two are the axes here.
  *
- * - `status`: default, loading (Spinner), uploaded (vinkje) en error (rode rand
- *   en een FormFieldErrorMessage onder de naam).
- * - `actions`: none, delete (verwijderknop, `onDelete`), view (de hele rij is
- *   klikbaar: de naam is een stretched link) en download (een aparte
- *   downloadknop). In React volgen die uit `onDelete`, `href` en `ctaVariant`.
- * - `state`: hover en active, alleen bij view; alleen daar heeft de CSS ze.
+ * - `status`: default, loading (Spinner), uploaded (check mark) and error (red border
+ *   and a FormFieldErrorMessage below the name).
+ * - `actions`: none, delete (delete button, `onDelete`), view (the whole row is
+ *   clickable: the name is a stretched link) and download (a separate
+ *   download button). In React these follow from `onDelete`, `href` and `ctaVariant`.
+ * - `state`: hover and active, only with view; only there does the CSS have them.
  *
- * Alleen de combinaties die React echt rendert staan erin. Bij loading en
- * uploaded toont React geen verwijderknop, en view en download zijn er alleen
- * in de rusttoestand van de upload.
+ * Only the combinations React actually renders are included. With loading and
+ * uploaded React shows no delete button, and view and download only exist
+ * in the resting state of the upload.
  *
- * Het media-vlak toont het icoon van `mediaType` (instance swap `mediaIcon`).
- * `showPreview` zet er een preview-laag overheen, zonder vulling: een designer
- * zet er zijn eigen beeld in als image fill. In code vervangt de `<img>` het
- * icoon; hier ligt de laag er absoluut overheen, zodat het icoon verdwijnt
- * zodra er een beeld in staat. Dat is een keuze voor Figma, geen nagebootste
- * CSS: daarom staat de positionering inline in de matrix.
+ * The media area shows the icon of `mediaType` (instance swap `mediaIcon`).
+ * `showPreview` puts a preview layer over it, without a fill: a designer
+ * puts their own image in it as an image fill. In code the `<img>` replaces the
+ * icon; here the layer lies absolutely over it, so the icon disappears
+ * as soon as there is an image in it. That is a choice for Figma, not simulated
+ * CSS: that is why the positioning is inline in the matrix.
  *
- * De knoppen in de actie-kolom zijn instances van de Link-set (zie
- * `linkInstance`), de foutmelding een instance van FormFieldErrorMessage. De
- * naam draagt `dsn-link` maar heeft een andere opbouw dan de Link-set, en de
- * Spinner heeft hier geen zichtbaar label: die blijven gemeten lagen
+ * The buttons in the action column are instances of the Link set (see
+ * `linkInstance`), the error message an instance of FormFieldErrorMessage. The
+ * name carries `dsn-link` but has a different structure than the Link set, and the
+ * Spinner has no visible label here: those stay measured layers
  * (`data-figma-instance="none"`).
  */
 
@@ -34,7 +34,7 @@ import { icon } from '../icons.js';
 import { TEKST } from '../text.js';
 import { axisValues } from '../manifest.js';
 
-/** De cirkel van de Spinner, zoals in de Spinner-matrix. */
+/** The circle of the Spinner, as in the Spinner matrix. */
 const SPINNER = `<div class="dsn-spinner" role="status" data-figma-instance="none">
   <svg class="dsn-spinner__circle" viewBox="0 0 24 24" aria-hidden="true">
     <circle class="dsn-spinner__track" cx="12" cy="12" r="10"></circle>
@@ -43,17 +43,17 @@ const SPINNER = `<div class="dsn-spinner" role="status" data-figma-instance="non
 </div>`;
 
 /**
- * Een knop in de actie-kolom als instance van de Link-set: de verwijderknop is
- * in code een LinkButton (`<button class="dsn-link dsn-link-button">`), de
- * downloadknop een `<a class="dsn-link">`. LinkButton heeft geen eigen set; in
- * Figma is het een Link (zie "Welke componenten wel en niet een matrix
+ * A button in the action column as an instance of the Link set: the delete button is
+ * a LinkButton in code (`<button class="dsn-link dsn-link-button">`), the
+ * download button an `<a class="dsn-link">`. LinkButton has no set of its own; in
+ * Figma it is a Link (see "Welke componenten wel en niet een matrix
  * krijgen").
  *
- * De opbouw is die van de Link-set: icoon vooraan, label, icoon achteraan.
- * Het icoon vooraan staat aan (`data-figma-properties`) en wordt het icoon van
- * de knop via de instance swap. Het icoon achteraan staat in de set uit, en
- * staat hier visueel verborgen in de markup, zodat het in de browser geen
- * ruimte inneemt.
+ * The structure is that of the Link set: icon at the start, label, icon at the end.
+ * The start icon is on (`data-figma-properties`) and becomes the icon of
+ * the button via the instance swap. The end icon is off in the set, and
+ * is visually hidden in the markup here, so it takes up no space
+ * in the browser.
  */
 function linkInstance(tag, iconName, label) {
   const href = tag === 'a' ? ' href="#"' : ' type="button"';
@@ -101,12 +101,12 @@ export default {
   },
 
   pseudoStates: { hover: 'hover', active: 'active' },
-  // De active-stijl hangt aan `:has(.dsn-file__name--stretched:active)`: de
-  // muis moet op de link zelf drukken. In het midden van de rij werd alleen
-  // hover gemeten.
+  // The active style hangs on `:has(.dsn-file__name--stretched:active)`: the
+  // mouse must press on the link itself. In the middle of the row only
+  // hover was measured.
   pseudoTarget: '.dsn-file__name',
 
-  // De preview-laag rekt mee met het media-vlak.
+  // The preview layer stretches with the media area.
   absoluteConstraints: {
     preview: { horizontal: 'STRETCH', vertical: 'STRETCH' },
   },
@@ -149,8 +149,8 @@ export default {
            </p>`
         : '';
 
-    // Zonder actie rendert React een lege kolom. Die blijft in het grid
-    // staan, maar wordt geen laag: een leeg frame van 0x0 weigert Figma.
+    // Without an action React renders an empty column. It stays in the grid,
+    // but does not become a layer: Figma refuses an empty 0x0 frame.
     let action = '';
     if (actions === 'delete') {
       action = linkInstance('button', 'trash', 'Verwijder');

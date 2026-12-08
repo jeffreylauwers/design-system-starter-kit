@@ -1,21 +1,21 @@
 /**
- * Variant-matrix voor FormFieldLabel.
+ * Variant matrix for FormFieldLabel.
  *
- * Het label met een optioneel suffix ("(niet verplicht)"), dat een eigen kleur en
- * gewicht heeft en dus een eigen laag met een eigen binding wordt.
+ * The label with an optional suffix ("(niet verplicht)"), which has its own color and
+ * weight and so becomes a layer of its own with its own binding.
  *
- * Het suffix staat altijd in de markup en is in Figma een BOOLEAN-property,
- * net als de iconen van Button. Dat is de enige opzet waarin een designer
- * zowel het suffix aan en uit kan zetten als zijn tekst kan typen: een
- * TEXT-property moet in élke variant een laag hebben, en op een as met
- * `false` zou die laag er niet zijn. Figma toont een BOOLEAN net zo als een
- * as met twee waarden, namelijk als schakelaar, dus in het panel is het
- * verschil er niet.
+ * The suffix is always in the markup and is a BOOLEAN property in Figma,
+ * just like the icons of Button. That is the only setup in which a designer
+ * can both turn the suffix on and off and type its text: a
+ * TEXT property must have a layer in every variant, and on an axis with
+ * `false` that layer would not exist. Figma shows a BOOLEAN the same way as an
+ * axis with two values, namely as a toggle, so in the panel there is
+ * no difference.
  *
- * De marge onder het label verschilt met `:has(+ .dsn-form-field-description)`:
- * staat er een beschrijving achter, dan is de marge kleiner. In Figma zie je
- * die marge niet (een component set draagt geen marges naar buiten), maar de
- * binding legt wel vast wélk token het is.
+ * The margin below the label differs with `:has(+ .dsn-form-field-description)`:
+ * if a description follows, the margin is smaller. In Figma you do not see
+ * that margin (a component set carries no margins outward), but the
+ * binding does record which token it is.
  */
 
 import { TEKST } from '../text.js';
@@ -34,12 +34,12 @@ export default {
 
   wrapperStyle: 'width: 328px;',
 
-  // Geen assen: dit component heeft niets dat per variant verschilt. Een
-  // component set in Figma moet een as hebben, dus dit wordt geen set maar een
-  // los component. Zie "Een matrix zonder assen" in de README.
-  // Twee properties op dezelfde laag: de boolean zet hem aan en uit, de
-  // TEXT-property vult zijn tekst. Dezelfde opzet als `showIconStart` en
-  // `iconStart` bij Button.
+  // No axes: this component has nothing that differs per variant. A
+  // component set in Figma must have an axis, so this becomes not a set but a
+  // standalone component. See "Een matrix zonder assen" in the README.
+  // Two properties on the same layer: the boolean turns it on and off, the
+  // TEXT property fills its text. The same setup as `showIconStart` and
+  // `iconStart` on Button.
   componentProperties: [
     { name: 'label', type: 'TEXT', slot: 'label' },
     { name: 'showSuffix', type: 'BOOLEAN', slot: 'suffix', default: false },

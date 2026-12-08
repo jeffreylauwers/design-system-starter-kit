@@ -1,14 +1,14 @@
 /**
- * Variant-matrix voor FormFieldErrorMessage.
+ * Variant matrix for FormFieldErrorMessage.
  *
- * Een flexrij met een icoon dat via `color: inherit` de foutkleur van de
- * tekst overneemt. Dat is precies het geval waar de cascade-nabootsing voor
- * uitgebreid is: `inherit` is een verwijzing en geen waarde, dus zonder
- * doorlopen naar de ouder zou het icoon een vaste kleur krijgen en de
- * theme-schakelaar niet volgen.
+ * A flex row with an icon that takes over the error color of the text via `color: inherit`.
+ * That is exactly the case the cascade simulation was
+ * extended for: `inherit` is a reference and not a value, so without
+ * walking up to the parent the icon would get a fixed color and not follow the
+ * theme switch.
  *
- * De tekstlengte is geen as: het frame staat op HUG (`hugRoot`) en groeit mee
- * met de foutmelding die de designer zelf typt.
+ * The text length is not an axis: the frame is on HUG (`hugRoot`) and grows
+ * with the error message the designer types.
  */
 
 import { icon } from '../icons.js';
@@ -29,13 +29,13 @@ export default {
 
   wrapperStyle: 'width: 328px;',
 
-  // Geen assen: dit component heeft niets dat per variant verschilt. Een
-  // component set in Figma moet een as hebben, dus dit wordt geen set maar een
-  // los component. Zie "Een matrix zonder assen" in de README.
+  // No axes: this component has nothing that differs per variant. A
+  // component set in Figma must have an axis, so this becomes not a set but a
+  // standalone component. See "Een matrix zonder assen" in the README.
   hugRoot: true,
 
-  // `showIcon` zet alleen de icoonlaag aan of uit; zonder icoon is er ook
-  // geen gap, dus er verandert geen token. Daarom een property en geen as.
+  // `showIcon` only turns the icon layer on or off; without an icon there is no
+  // gap either, so no token changes. Hence a property and not an axis.
   componentProperties: [
     { name: 'label', type: 'TEXT', slot: 'label' },
     { name: 'showIcon', type: 'BOOLEAN', slot: 'icon', default: true },

@@ -1,20 +1,20 @@
 /**
- * Variant-matrix voor Table.
+ * Variant matrix for Table.
  *
- * De zwaarste vertaling van allemaal: een `<table>` is `display: table`, een
- * layoutmodel dat Figma niet kent. Wat het wél is, is een verticale stapel
- * rijen waarvan de cellen naast elkaar staan, en dat is precies verticale en
- * horizontale auto layout. De promotie van blokelementen doet dat nu, en dit
- * component is de reden dat die ook horizontaal moest werken.
+ * The heaviest translation of all: a `<table>` is `display: table`, a
+ * layout model Figma does not know. What it is, though, is a vertical stack of
+ * rows whose cells sit side by side, and that is exactly vertical and
+ * horizontal auto layout. The promotion of block elements now does that, and this
+ * component is the reason it had to work horizontally too.
  *
- * De sorteerknop is een echte `dsn-button` in de subtle-variant, icon-only, met
- * alle drie de sorteericonen erin; de CSS toont de juiste op basis van
- * `aria-sort` op de `<th>`. Zonder een gesorteerde kolom in de matrix zie je in
- * Figma alleen de neutrale stand, dus die staat op een as.
+ * The sort button is a real `dsn-button` in the subtle variant, icon-only, with
+ * all three sort icons in it; the CSS shows the right one based on
+ * `aria-sort` on the `<th>`. Without a sorted column in the matrix you only see
+ * the neutral state in Figma, so that is on an axis.
  *
- * `table.css` declareert `@dsn-depends-on: button`, dus button.css hoort in de
- * css-lijst hieronder. Zonder die import krijgt de knop de standaard
- * knop-chrome van de browser en blijft het label naast het icoon staan.
+ * `table.css` declares `@dsn-depends-on: button`, so button.css belongs in the
+ * css list below. Without that import the button gets the browser's default
+ * button chrome and the label stays next to the icon.
  */
 
 import { icon } from '../icons.js';
@@ -23,9 +23,9 @@ import { TEKST } from '../text.js';
 export default {
   component: 'Table',
 
-  // De sorteerknop is een instance van de icon-only Button. Van de drie
-  // iconen wordt alleen het zichtbare gemeten, en dat gaat als instance swap
-  // `icon` mee.
+  // The sort button is an instance of the icon-only Button. Of the three
+  // icons only the visible one is measured, and that goes along as the instance swap
+  // `icon`.
   instances: true,
 
   fonts: [
@@ -45,16 +45,16 @@ export default {
     sort: ['unsorted', 'ascending'],
   },
 
-  // De caption is in code verplicht en altijd zichtbaar, dus hij staat in
-  // elke variant. De tekst is een property, geen as.
+  // The caption is required in code and always visible, so it is in
+  // every variant. The text is a property, not an axis.
   componentProperties: [{ name: 'caption', type: 'TEXT', slot: 'caption' }],
 
   render({ sort }) {
     const captionMarkup = `<caption class="dsn-table__caption" data-figma-slot="caption">${TEKST}</caption>`;
 
-    // Alle drie de iconen staan in de knop; de CSS kiest op `aria-sort` welke
-    // er zichtbaar is. Dat is ook waarom `sort` een as is en geen property: de
-    // stand zit op de `<th>` en bepaalt wat er getekend wordt.
+    // All three icons are in the button; the CSS chooses via `aria-sort` which one
+    // is visible. That is also why `sort` is an axis and not a property: the
+    // state is on the `<th>` and determines what is drawn.
     const sortIcons = [
       icon('arrows-sort', { className: 'dsn-table__sort-icon--none' }),
       icon('sort-ascending', { className: 'dsn-table__sort-icon--ascending' }),

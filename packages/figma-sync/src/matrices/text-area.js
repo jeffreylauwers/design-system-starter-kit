@@ -1,9 +1,9 @@
 /**
- * Variant-matrix voor TextArea.
+ * Variant matrix for TextArea.
  *
- * Zelfde tokens als TextInput, maar met een eigen `min-block-size` voor
- * meerdere regels en `resize: vertical`. Dat laatste heeft in Figma geen
- * tegenhanger; wat overkomt is de hoogte waarmee het veld begint.
+ * The same tokens as TextInput, but with its own `min-block-size` for
+ * multiple lines and `resize: vertical`. The latter has no counterpart in Figma;
+ * what comes across is the height the field starts with.
  */
 
 import {
@@ -35,7 +35,7 @@ export default {
     disabled: FLAG,
     invalid: FLAG,
     ...FIELD_TEXT_AXES,
-    // Uit de manifest: `auto` (niet gezet) en daarna de maten uit React.
+    // From the manifest: `auto` (not set) followed by the sizes from React.
     inlineSize: axisValues('TextArea', 'inlineSize'),
   },
 
@@ -59,7 +59,7 @@ export default {
     const disabled = variant.disabled === 'true' ? ' disabled' : '';
     const invalid = variant.invalid === 'true' ? ' aria-invalid="true"' : '';
 
-    // Een textarea draagt zijn waarde als inhoud, niet als attribuut.
+    // A textarea carries its value as content, not as an attribute.
     const text = fieldTextAttributes(variant, {
       value: TEKST,
       placeholder: 'Placeholder',
@@ -69,9 +69,9 @@ export default {
       variant.showPlaceholder === 'true' ? ' placeholder="Placeholder"' : '';
     const content = variant.showValue === 'true' ? TEKST : '';
 
-    // `rows="4"` is de standaard van het component (`rows = 4` in TextArea.tsx);
-    // een kale textarea is er in de browser 2 hoog en dat is niet wat een
-    // designer in code krijgt.
+    // `rows="4"` is the default of the component (`rows = 4` in TextArea.tsx);
+    // a bare textarea is 2 rows high in the browser and that is not what a
+    // designer gets in code.
     return `<textarea class="${classes}" rows="4"${placeholder}${text}${disabled}${invalid} data-figma-root>${content}</textarea>`;
   },
 };

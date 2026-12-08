@@ -1,12 +1,12 @@
 /**
- * Variant-matrix voor Logo.
+ * Variant matrix for Logo.
  *
- * Twee kleurlagen, allebei aan een token gebonden, zodat het logo de
- * theme-schakelaar volgt. Verder is er niets: geen maten, geen states.
+ * Two color layers, both bound to a token, so the logo follows the
+ * theme switch. Apart from that there is nothing: no sizes, no states.
  *
- * De paden komen uit `logo_starter-kit.svg` (zie `src/logo.js`): een
- * rechthoek, een label-vlak erin en de letters. Een designer vervangt ze door
- * zijn eigen merk terwijl de tokenbinding blijft staan.
+ * The paths come from `logo_starter-kit.svg` (see `src/logo.js`): a
+ * rectangle, a label area in it and the letters. A designer replaces them with
+ * their own brand while the token binding stays.
  */
 
 import { logo } from '../logo.js';
@@ -23,9 +23,9 @@ export default {
     '@dsn-starter-kit/components-html/src/logo/logo.css',
   ],
 
-  // Geen assen: dit component heeft niets dat per variant verschilt. Een
-  // component set in Figma moet een as hebben, dus dit wordt geen set maar een
-  // los component. Zie "Een matrix zonder assen" in de README.
+  // No axes: this component has nothing that differs per variant. A
+  // component set in Figma must have an axis, so this becomes not a set but a
+  // standalone component. See "Een matrix zonder assen" in the README.
   render() {
     return logo('data-figma-root');
   },

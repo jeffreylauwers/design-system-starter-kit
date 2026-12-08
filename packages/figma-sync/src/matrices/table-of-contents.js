@@ -1,12 +1,12 @@
 /**
- * Variant-matrix voor TableOfContents.
+ * Variant matrix for TableOfContents.
  *
- * Een kop met een ongeordende lijst links eronder. De `plain`-variant is geen
- * kleurverschil maar een ander kopniveau (heading-5 in plaats van heading-3) en
- * een ander kader, dus een echte as.
+ * A heading with an unordered list of links below it. The `plain` variant is not a
+ * color difference but a different heading level (heading-5 instead of heading-3) and
+ * a different frame, so a real axis.
  *
- * De bolletjes van de lijst komen uit `::marker`, dat de extractor als eigen
- * laag tekent; zie "Markers van lijsten" in de README.
+ * The bullets of the list come from `::marker`, which the extractor draws as a layer of its own;
+ * see "Markers van lijsten" in the README.
  */
 
 import { HEADING, TEKST } from '../text.js';

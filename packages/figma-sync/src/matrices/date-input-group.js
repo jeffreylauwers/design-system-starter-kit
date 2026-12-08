@@ -1,18 +1,17 @@
 /**
- * Variant-matrix voor DateInputGroup.
+ * Variant matrix for DateInputGroup.
  *
- * Drie losse velden voor dag, maand en jaar, elk met een eigen label erboven.
- * De buitenste flexrij lijnt uit op `flex-end`, zodat de velden op één lijn
- * staan ook als een label over twee regels loopt.
+ * Three separate fields for day, month and year, each with its own label above it.
+ * The outer flex row aligns on `flex-end`, so the fields line up
+ * even if a label runs over two lines.
  *
- * De velden zijn instances van de TextInput-set, exposed: per veld staan
- * `showValue`, `showPlaceholder`, `value` en `placeholder` in het paneel. De
- * matrix toont ze ingevuld. De breedte kiest geen variant (een vaste breedte
- * is ook een override), dus `inlineSize` staat er met `data-figma-variant`
- * bij.
+ * The fields are instances of the TextInput set, exposed: per field
+ * `showValue`, `showPlaceholder`, `value` and `placeholder` appear in the panel. The
+ * matrix shows them filled in. The width does not choose a variant (a fixed width
+ * is also an override), so `inlineSize` is given with `data-figma-variant`.
  */
 
-/** Zoals in DateInputGroup.tsx: dag en maand krijgen `xs`, het jaar `sm`. */
+/** As in DateInputGroup.tsx: day and month get `xs`, the year `sm`. */
 const FIELDS = [
   { label: 'Dag', inlineSize: 'xs', value: '01' },
   { label: 'Maand', inlineSize: 'xs', value: '01' },
@@ -45,7 +44,7 @@ export default {
     invalid: FLAG,
   },
 
-  // Een veld is niet tegelijk uitgeschakeld en ongeldig, net als bij TextInput.
+  // A field is not disabled and invalid at the same time, just like with TextInput.
   skipVariant: skipFlagCombinations({ flags: ['disabled', 'invalid'] }),
 
   render({ disabled: isDisabled, invalid: isInvalid }) {

@@ -1,26 +1,26 @@
 /**
- * Variant-matrix voor BreadcrumbNavigation.
+ * Variant matrix for BreadcrumbNavigation.
  *
- * Een `<ol>` met per item een link, een chevron als scheiding en een laatste
- * item zonder link. De scheiding staat achter élk item; de CSS verbergt hem bij
- * het laatste, en de extractor slaat een verborgen element over.
+ * An `<ol>` with a link per item, a chevron as separator and a last
+ * item without a link. The separator follows every item; the CSS hides it on
+ * the last one, and the extractor skips a hidden element.
  *
- * De compacte variant is een container query, geen andere markup: onder 32rem
- * verbergt hij alle items en toont alleen `:nth-last-child(2)`, het
- * bovenliggende niveau, met een pijl terug. Boven die breedte toont hij
- * hetzelfde volledige kruimelpad als de default-variant. Beide varianten
- * renderen daarom dezelfde volledige lijst en de CSS bepaalt wat er zichtbaar
- * is. Met één item in de markup matcht die selector niets en blijft het hele
- * component leeg.
+ * The compact variant is a container query, not different markup: below 32rem
+ * it hides all items and only shows `:nth-last-child(2)`, the
+ * parent level, with a back arrow. Above that width it shows
+ * the same full breadcrumb trail as the default variant. Both variants
+ * therefore render the same full list and the CSS determines what is visible.
+ * With a single item in the markup that selector matches nothing and the whole
+ * component stays empty.
  *
- * Daarom staat die breedte op een as. Op `viewport=small` is de compacte
- * variant ingeklapt, op `large` niet; de default-variant verschilt tussen de
- * twee in breedte en in de fluid typografie.
+ * That is why that width is on an axis. At `viewport=small` the compact
+ * variant is collapsed, at `large` it is not; the default variant differs between the
+ * two in width and in the fluid typography.
  *
- * Het terug-icoon staat in élk item; het is standaard `display: none` en de
- * container query zet het alleen in het ouder-item aan. De extractor slaat een
- * verborgen element over, dus in Figma komt het terecht op de plek waar het
- * zichtbaar is.
+ * The back icon is in every item; it is `display: none` by default and the
+ * container query only turns it on in the parent item. The extractor skips a
+ * hidden element, so in Figma it ends up in the place where it is
+ * visible.
  */
 
 import { icon } from '../icons.js';
@@ -45,13 +45,13 @@ export default {
     viewport: ['small', 'large'],
   },
 
-  // De compacte variant klapt in zolang het component zelf 32rem (512px) of
-  // smaller is, en dat hangt aan de wrapper en niet aan de viewport: het is een
-  // container query. De viewport schuift toch mee, want een breadcrumb van
-  // 1168px staat in werkelijkheid op een desktoppagina, en daar staat de fluid
-  // typografie op haar bovengrens en `dsn/Density` op `start-default-vp-large`. Zou de
-  // viewport op 360 blijven, dan kwam er een variant uit die in de browser niet
-  // bestaat: desktopbreedte met mobiele typografie.
+  // The compact variant collapses as long as the component itself is 32rem (512px) or
+  // narrower, and that depends on the wrapper and not on the viewport: it is a
+  // container query. The viewport shifts along anyway, because a breadcrumb of
+  // 1168px in reality sits on a desktop page, and there the fluid
+  // typography is at its upper bound and `dsn/Density` on `start-default-vp-large`. If the
+  // viewport stayed at 360, a variant would come out that does not exist in the browser:
+  // desktop width with mobile typography.
   viewportAxis: 'viewport',
   viewports: {
     small: { width: 360, wrapperStyle: 'width: 328px;' },

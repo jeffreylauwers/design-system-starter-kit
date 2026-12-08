@@ -1,29 +1,29 @@
 /**
- * Koppelt de gemeten eigenschappen van een node aan Figma-variables.
+ * Links the measured properties of a node to Figma variables.
  *
- * Zonder deze stap krijgt een gegenereerde Button een fill van `#1b59a4` en
- * verandert er niets als de designer in Figma naar `start-dark` schakelt. Met
- * een binding wijst de laag naar `dsn/Components -> button/strong/background-
- * color`, en volgt hij de hele delegatieketen die de variables-import al legt.
+ * Without this step a generated Button gets a fill of `#1b59a4` and
+ * nothing changes when the designer switches to `start-dark` in Figma. With
+ * a binding the layer points to `dsn/Components -> button/strong/background-
+ * color`, and follows the whole delegation chain the variables import already sets up.
  *
- * De herkomst komt uit `browser-tokens.js` (welk token leverde deze property),
- * de vertaling naar een variable uit `variable-index.js`. Wat hier gebeurt is
- * de derde stap: het veld in Figma kiezen, en controleren of het token
- * werkelijk de gemeten waarde oplevert.
+ * The origin comes from `browser-tokens.js` (which token supplied this property),
+ * the translation to a variable from `variable-index.js`. What happens here is
+ * the third step: choosing the field in Figma, and checking that the token
+ * actually yields the measured value.
  */
 
 import { CHANNEL_TOLERANCE, NUMBER_TOLERANCE } from './tolerances.js';
 
 /**
- * De maat van een node, als de CSS die vastzet (`inline-size:
- * var(--dsn-checkbox-size)`). Zonder binding houdt een checkbox of icoon in
- * Figma de gemeten maat van één viewport en schaalt hij niet mee met de
- * artboard-schakelaar.
+ * The size of a node, if the CSS fixes it (`inline-size:
+ * var(--dsn-checkbox-size)`). Without a binding a checkbox or icon in
+ * Figma keeps the measured size of one viewport and does not scale with the
+ * artboard switch.
  *
- * `optional`: een `width: fit-content` of `auto` is geen token maar een
- * instructie, en dat is geen gemiste binding. Alleen een maat die wél uit een
- * token komt maar niet klopt wordt gemeld. Of de as in Figma vast is, beslist
- * `dropUnfixedSizeBindings` pas als de boom af is.
+ * `optional`: a `width: fit-content` or `auto` is not a token but an
+ * instruction, and that is not a missed binding. Only a size that does come from a
+ * token but does not match is reported. Whether the axis is fixed in Figma is only decided by
+ * `dropUnfixedSizeBindings` once the tree is complete.
  */
 function sizeFields() {
   return [
@@ -33,18 +33,18 @@ function sizeFields() {
 }
 
 /**
- * Velden die Figma aan een variable laat binden, met de CSS-longhand die de
- * waarde leverde.
+ * Fields Figma lets you bind to a variable, with the CSS longhand that supplied the
+ * value.
  *
- * `fills` en `strokes` staan er als veldnaam bij, maar zijn in de Plugin API
- * geen node-veld: een paint wordt gebonden via `setBoundVariableForPaint`.
- * De plugin herkent ze aan de naam.
+ * `fills` and `strokes` are listed as field names, but in the Plugin API they are
+ * not node fields: a paint is bound via `setBoundVariableForPaint`.
+ * The plugin recognizes them by name.
  */
 const FRAME_FIELDS = [
-  // `materialise` betekent: bestaat de paint niet, laat de plugin hem dan
-  // aanmaken. Voor een fill kan dat, want een transparante fill tekent niets.
-  // Voor een stroke niet: een frame zonder rand heeft in Figma wel een
-  // standaard strokeWeight, dus daar zou een lijn ontstaan die de CSS niet heeft.
+  // `materialise` means: if the paint does not exist, let the plugin
+  // create it. For a fill that is fine, because a transparent fill draws nothing.
+  // For a stroke it is not: a frame without a border does have a default
+  // strokeWeight in Figma, so a line would appear there that the CSS does not have.
   {
     field: 'fills',
     property: 'background-color',
@@ -74,9 +74,9 @@ const FRAME_FIELDS = [
   ...sizeFields(),
   { field: 'minWidth', property: 'min-width', kind: 'number' },
   { field: 'minHeight', property: 'min-height', kind: 'number' },
-  // Alleen als de laag een `maxWidth` heeft (een gecentreerd blok, zie
-  // `maxWidthFrom` in to-figma.js); een alinea met een maximale breedte
-  // krijgt er in Figma geen, en dan valt er ook niets te binden of te missen.
+  // Only if the layer has a `maxWidth` (a centered block, see
+  // `maxWidthFrom` in to-figma.js); a paragraph with a maximum width
+  // gets none in Figma, and then there is nothing to bind or to miss either.
   { field: 'maxWidth', property: 'max-width', kind: 'number', ifPresent: true },
   { field: 'paddingTop', property: 'padding-top', kind: 'number' },
   { field: 'paddingRight', property: 'padding-right', kind: 'number' },
@@ -85,16 +85,16 @@ const FRAME_FIELDS = [
 ];
 
 /**
- * De randvelden, aan de zijde die de rand daadwerkelijk tekent.
+ * The border fields, on the side that actually draws the border.
  *
- * Een rand die maar aan één kant loopt (de accentrand van Note, de scheidslijn
- * in een tabelrij) heeft aan de andere zijden helemaal geen token. Binden aan
- * `border-top-color` zou daar niets vinden, of erger: het token van een zijde
- * die niets tekent.
+ * A border that runs on one side only (the accent border of Note, the divider
+ * in a table row) has no token at all on the other sides. Binding to
+ * `border-top-color` would find nothing there, or worse: the token of a side
+ * that draws nothing.
  *
- * Verschillen de zijden, dan zet de generator per zijde een `stroke*Weight`;
- * dan is dát het veld dat gebonden moet worden, want `strokeWeight` zet in
- * Figma alle vier de zijden tegelijk en zou de rand rondom laten lopen.
+ * If the sides differ, the generator sets a `stroke*Weight` per side;
+ * then that is the field that must be bound, because `strokeWeight` sets
+ * all four sides at once in Figma and would make the border run all around.
  */
 function strokeFieldsFor(spec) {
   const side = spec.strokeSide ?? 'top';
@@ -109,11 +109,11 @@ function strokeFieldsFor(spec) {
 }
 
 /**
- * `line-height` staat hier bewust niet tussen. Het token is een verhouding
- * (1.5), en Figma leest een getal op `lineHeight` als pixels. Binden zou elke
- * regel 1,5px hoog maken; de verificatie hieronder houdt dat tegen, maar het
- * probleem zelf is dat de pixelwaarde van twee assen afhangt (font-size per
- * viewport, verhouding per theme). Zie issue #328.
+ * `line-height` is deliberately not in here. The token is a ratio
+ * (1.5), and Figma reads a number on `lineHeight` as pixels. Binding would make every
+ * line 1.5px high; the verification below prevents that, but the
+ * problem itself is that the pixel value depends on two axes (font size per
+ * viewport, ratio per theme). See issue #328.
  */
 const TEXT_FIELDS = [
   { field: 'fills', property: 'color', kind: 'paint', materialise: true },
@@ -123,8 +123,8 @@ const TEXT_FIELDS = [
 ];
 
 /**
- * Een vorm in een SVG die geen icoon is (de cirkels van Spinner). Een `fill:
- * none` komt uit geen token, en dat is geen gemis.
+ * A shape in an SVG that is not an icon (the circles of Spinner). A `fill:
+ * none` comes from no token, and that is not a miss.
  */
 const SHAPE_FIELDS = [
   { field: 'fills', property: 'fill', kind: 'paint', optional: true },
@@ -142,7 +142,7 @@ const VECTOR_FIELDS = [
   ...sizeFields(),
 ];
 
-/** De gemeten waarde die bij een veld hoort, uit de al opgebouwde node spec. */
+/** The measured value belonging to a field, from the node spec built so far. */
 function measuredValue(spec, field) {
   switch (field) {
     case 'fills':
@@ -165,9 +165,9 @@ function measuredValue(spec, field) {
 }
 
 /**
- * Velden die in Figma alleen bestaan bij auto layout. Op een frame zonder
- * layoutMode is er domweg geen padding of minimum-maat om aan te binden, ook al
- * staat er in de CSS wel een token.
+ * Fields that only exist in Figma with auto layout. On a frame without
+ * layoutMode there is simply no padding or minimum size to bind to, even though
+ * the CSS does have a token.
  */
 function unavailableReason(spec, field) {
   const needsAutoLayout =
@@ -181,12 +181,12 @@ function unavailableReason(spec, field) {
 }
 
 /**
- * Klopt de waarde van het token met wat er gemeten is?
+ * Does the value of the token match what was measured?
  *
- * Dit is de vangnetcontrole onder de cascade-benadering in `browser-tokens.js`.
- * Een verkeerd gekozen token levert vrijwel altijd een andere waarde op, en
- * valt hier dus om in plaats van als stille verkeerde binding in Figma te
- * belanden.
+ * This is the safety-net check under the cascade approach in `browser-tokens.js`.
+ * A wrongly chosen token almost always yields a different value, and so
+ * fails here instead of ending up in Figma as a silent wrong
+ * binding.
  */
 function matchesMeasurement({ kind, materialise }, variable, measured) {
   if (variable.value === undefined)
@@ -196,11 +196,11 @@ function matchesMeasurement({ kind, materialise }, variable, measured) {
     if (variable.type !== 'COLOR') {
       return `het token is ${variable.type}, geen kleur`;
     }
-    // Een volledig transparante gemeten kleur levert geen paint op. Dat wil
-    // niet zeggen dat er niets te binden valt: het token blijft de bron van de
-    // kleur, en in een andere mode kan dezelfde variable zichtbaar zijn. De
-    // plugin maakt de paint dan aan, zodat de laag in Figma laat zien wélk
-    // token hem stuurt in plaats van een lege Fill te tonen.
+    // A fully transparent measured color yields no paint. That does
+    // not mean there is nothing to bind: the token stays the source of the
+    // color, and in another mode the same variable can be visible. The
+    // plugin then creates the paint, so the layer in Figma shows which
+    // token drives it instead of showing an empty Fill.
     if (!measured) {
       if (!materialise) return 'er is geen paint om aan te binden';
       if ((variable.value?.a ?? 1) !== 0) {
@@ -248,19 +248,19 @@ function matchesMeasurement({ kind, materialise }, variable, measured) {
 }
 
 /**
- * Alle schakels in de var()-keten die een Figma-variable zijn, in volgorde.
+ * All links in the var() chain that are a Figma variable, in order.
  *
- * De keten loopt van de property naar het token: een component-CSS kan
- * `var(--dsn-button-background-color)` schrijven en die lokaal doorzetten naar
+ * The chain runs from the property to the token: a component CSS can
+ * write `var(--dsn-button-background-color)` and pass it on locally to
  * `var(--dsn-button-strong-background-color)`.
  *
- * Er wordt niet op de eerste treffer gestopt, want een variant werkt vaak door
- * een custom property te hérdefiniëren in plaats van de property opnieuw te
- * zetten. `.dsn-page-footer--inverse` zet `--dsn-page-footer-background-color`
- * op een andere waarde; de winnende declaratie blijft dan
- * `background-color: var(--dsn-page-footer-background-color)`, en die eerste
- * schakel bestáát als variable maar draagt de standaardwaarde. De schakel die
- * de gemeten kleur wél oplevert staat verderop in de keten.
+ * It does not stop at the first hit, because a variant often works by
+ * redefining a custom property instead of setting the property again.
+ * `.dsn-page-footer--inverse` sets `--dsn-page-footer-background-color`
+ * to a different value; the winning declaration then stays
+ * `background-color: var(--dsn-page-footer-background-color)`, and that first
+ * link does exist as a variable but carries the default value. The link that
+ * does yield the measured color sits further along the chain.
  */
 function variableForChain(chain, index) {
   const found = [];
@@ -272,13 +272,13 @@ function variableForChain(chain, index) {
 }
 
 /**
- * Verzamelt de bindingen van één node.
+ * Collects the bindings of one node.
  *
- * @param {object} spec de al opgebouwde Figma node spec
- * @param {object} sources herkomst per CSS-longhand (uit de browser)
- * @param {object} index variable-index
- * @param {object} report verzamelaar met .bind() en .miss()
- * @returns {object|undefined} boundVariables voor in de spec
+ * @param {object} spec the Figma node spec built so far
+ * @param {object} sources origin per CSS longhand (from the browser)
+ * @param {object} index variable index
+ * @param {object} report collector with .bind() and .miss()
+ * @returns {object|undefined} boundVariables for the spec
  */
 export function bindingsFor(spec, sources, index, report) {
   if (!index || !sources) return undefined;
@@ -289,7 +289,7 @@ export function bindingsFor(spec, sources, index, report) {
       : spec.type === 'SHAPE'
         ? SHAPE_FIELDS
         : spec.type === 'VECTOR'
-          ? // Een SVG met eigen vormen draagt zijn kleuren per vorm.
+          ? // An SVG with its own shapes carries its colors per shape.
             spec.shapes
             ? sizeFields()
             : VECTOR_FIELDS
@@ -325,9 +325,9 @@ export function bindingsFor(spec, sources, index, report) {
       return;
     }
 
-    // De eerste schakel die de gemeten waarde daadwerkelijk oplevert wint. Niet
-    // de eerste die bestaat: bij een variant die een custom property
-    // herdefinieert draagt die de standaardwaarde en niet die van de variant.
+    // The first link that actually yields the measured value wins. Not
+    // the first that exists: for a variant that redefines a custom property
+    // that one carries the default value and not the variant's.
     const measured = measuredValue(spec, field);
     let mismatch;
     for (const candidate of candidates) {
@@ -348,15 +348,15 @@ export function bindingsFor(spec, sources, index, report) {
 
   for (const entry of fields) consider(entry);
 
-  // itemSpacing volgt de as van de auto layout; een GRID-frame heeft aparte
-  // gaps die de Plugin API niet aan een variable laat binden.
+  // itemSpacing follows the axis of the auto layout; a GRID frame has separate
+  // gaps that the Plugin API does not let you bind to a variable.
   if (spec.layoutMode === 'HORIZONTAL' || spec.layoutMode === 'VERTICAL') {
     consider({
       field: 'itemSpacing',
       property: spec.layoutMode === 'VERTICAL' ? 'row-gap' : 'column-gap',
       kind: 'number',
     });
-    // De gap tussen de rijen (of kolommen) als de auto layout afbreekt.
+    // The gap between the rows (or columns) when the auto layout wraps.
     if (spec.layoutWrap === 'WRAP') {
       consider({
         field: 'counterAxisSpacing',
@@ -370,13 +370,13 @@ export function bindingsFor(spec, sources, index, report) {
 }
 
 /**
- * Haalt `width`- en `height`-bindingen weg op een as die in Figma niet vast is.
+ * Removes `width` and `height` bindings on an axis that is not fixed in Figma.
  *
- * Een binding op de breedte maakt die as in Figma vast. Bij een node die met
- * zijn inhoud meegroeit (HUG) of zijn ouder vult (FILL) zou dat de layout
- * breken, ook al zet de CSS een maat: het icoon van Alert vult zijn kolom. Pas
- * als de hele boom af is staat de sizing vast, want een ouder zet die van zijn
- * kinderen vaak achteraf. Een as zonder sizing is in Figma FIXED.
+ * A binding on the width makes that axis fixed in Figma. For a node that grows
+ * with its content (HUG) or fills its parent (FILL) that would break the layout,
+ * even though the CSS sets a size: the icon of Alert fills its column. Only
+ * once the whole tree is complete is the sizing fixed, because a parent often sets that of its
+ * children afterwards. An axis without sizing is FIXED in Figma.
  */
 export function dropUnfixedSizeBindings(node) {
   const axes = {
@@ -394,7 +394,7 @@ export function dropUnfixedSizeBindings(node) {
   for (const child of node.children ?? []) dropUnfixedSizeBindings(child);
 }
 
-/** Verzamelt hoeveel er gebonden is en wat er is blijven liggen. */
+/** Collects how much was bound and what was left over. */
 export function createBindingReport() {
   let bound = 0;
   const collections = new Set();
@@ -418,8 +418,8 @@ export function createBindingReport() {
     summary() {
       return {
         bound,
-        // De plugin gebruikt dit om te controleren of de variables-import al
-        // gedraaid heeft voordat hij componenten gaat bouwen.
+        // The plugin uses this to check whether the variables import has already
+        // run before it starts building components.
         collections: [...collections].sort(),
         unbound: [...misses.values()].sort((a, b) => b.nodes - a.nodes),
       };

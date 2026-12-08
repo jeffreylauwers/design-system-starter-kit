@@ -1,12 +1,12 @@
 /**
- * De stijl van één laag uit de computed styles: randen, hoekradius, tekststijl
- * en rotatie.
+ * The style of one layer from the computed styles: borders, corner radius, text style
+ * and rotation.
  */
 
 import { parseCssColor } from './css-color.js';
 import { paintFrom, px, rgbOf } from './values.js';
 
-/** De vier randen, in de volgorde die CSS aanhoudt. */
+/** The four borders, in the order CSS uses. */
 const SIDES = ['top', 'right', 'bottom', 'left'];
 
 /** `top` -> `strokeTopWeight`. */
@@ -15,24 +15,24 @@ function weightFieldFor(side) {
 }
 
 /**
- * Randen naar een Figma stroke.
+ * Borders to a Figma stroke.
  *
- * Een rand hoeft niet rondom te lopen. Note tekent alleen een accentrand aan de
- * inline-start, en Table en DataList scheiden hun rijen met één lijn. Zo'n
- * rand als uniforme stroke overnemen zou in Figma een kader om het hele
- * component zetten: niet een waarschuwing waard maar een verkeerd component.
+ * A border does not have to go all the way around. Note only draws an accent border on the
+ * inline-start, and Table and DataList separate their rows with a single line. Taking over such a
+ * border as a uniform stroke would put a frame around the whole
+ * component in Figma: not worth a warning but a wrong component.
  *
- * Figma kent daarom per zijde een `stroke*Weight`. Die worden gezet zodra de
- * zijden verschillen; de zijden zonder rand komen op 0 en tekenen dus niets.
- * `strokeWeight` blijft de dikste waarde, want dat is wat Figma teruggeeft
- * zolang er nog niets per zijde gezet is.
+ * Figma therefore has a `stroke*Weight` per side. Those are set as soon as the
+ * sides differ; the sides without a border get 0 and so draw nothing.
+ * `strokeWeight` stays the thickest value, because that is what Figma returns
+ * as long as nothing has been set per side.
  */
 export function strokesFrom(styles, warnings, pathLabel) {
   const widths = SIDES.map((side) =>
     px(styles[`border${side[0].toUpperCase()}${side.slice(1)}Width`])
   );
-  // Bij verschillende randen per zijde geeft de browser de shorthand terug
-  // ("none none none solid"); per zijde uitlezen is de betrouwbare route.
+  // With different borders per side the browser returns the shorthand
+  // ("none none none solid"); reading per side is the reliable route.
   const borderStyles = SIDES.map(
     (side) => styles[`border${side[0].toUpperCase()}${side.slice(1)}Style`]
   );
@@ -42,8 +42,8 @@ export function strokesFrom(styles, warnings, pathLabel) {
   );
   if (!drawn.some(Boolean)) return null;
 
-  // De zijde die de rand daadwerkelijk tekent levert kleur, dikte en stijl.
-  // Bij Note is dat `left`, en `border-top-color` bestaat daar niet eens.
+  // The side that actually draws the border supplies color, width and style.
+  // For Note that is `left`, and `border-top-color` does not even exist there.
   const reference = drawn.indexOf(true);
   const side = SIDES[reference];
   const style = borderStyles[reference];
@@ -66,7 +66,7 @@ export function strokesFrom(styles, warnings, pathLabel) {
     strokeWeight: Math.max(...effective),
     strokes: [{ type: 'SOLID', color: rgbOf(color), opacity: color.a }],
     dashPattern: style === 'dashed' ? [4, 4] : [],
-    // Waar de rand vandaan komt; bindings.js bindt aan de tokens van díe zijde.
+    // Where the border comes from; bindings.js binds to the tokens of that side.
     strokeSide: side,
   };
 
@@ -80,30 +80,30 @@ export function strokesFrom(styles, warnings, pathLabel) {
 }
 
 /**
- * Hoekafronding, met percentages omgerekend naar pixels.
+ * Corner radius, with percentages converted to pixels.
  *
- * `border-radius: 50%` komt als "50%" uit getComputedStyle. Zou je dat als 50
- * doorgeven, dan klopt de waarde alleen zolang Figma hem toevallig klemt op de
- * helft van de kortste zijde; bij een breder element wordt het een afgeronde
- * rechthoek in plaats van een pil.
+ * `border-radius: 50%` comes out of getComputedStyle as "50%". If you passed that on as 50,
+ * the value would only be right as long as Figma happens to clamp it to
+ * half the shortest side; with a wider element it becomes a rounded
+ * rectangle instead of a pill.
  */
 const FULLY_ROUND = 999;
 
 export function cornerRadiusFrom(styles, rect) {
-  // Figma kent één radius per hoek, CSS twee (horizontaal en verticaal).
-  // Voor een percentage nemen we de kortste zijde, wat voor de ronde controls
-  // in dit systeem (vierkant) exact klopt.
+  // Figma has one radius per corner, CSS two (horizontal and vertical).
+  // For a percentage we take the shortest side, which is exactly right for the round controls
+  // in this system (square).
   const shortestSide = Math.min(rect.width, rect.height);
   const toPixels = (value) => {
     const percentage = String(value)
       .trim()
       .match(/^([\d.]+)%$/);
     if (!percentage) return px(value);
-    // 50% of meer is in CSS volledig rond, op elke maat. Omgerekend naar de
-    // gemeten pixels zou de Radio op `vp-large` (30px, radius 12) een
-    // afgeronde rechthoek worden. Figma begrenst een radius zelf tot de helft
-    // van de kortste zijde, dus 999 (de waarde van `border-radius.round`) blijft
-    // rond, hoe de maat ook meeschaalt.
+    // 50% or more is fully round in CSS, at any size. Converted to the
+    // measured pixels the Radio on `vp-large` (30px, radius 12) would become a
+    // rounded rectangle. Figma itself limits a radius to half
+    // of the shortest side, so 999 (the value of `border-radius.round`) stays
+    // round, however the size scales.
     if (Number(percentage[1]) >= 50) return FULLY_ROUND;
     return (Number(percentage[1]) / 100) * shortestSide;
   };
@@ -125,26 +125,26 @@ export function cornerRadiusFrom(styles, rect) {
       };
 }
 
-/** Zoveel pixels mag font-size maal verhouding afwijken van de gemeten regelhoogte. */
+/** How many pixels font-size times ratio may deviate from the measured line height. */
 const LINE_HEIGHT_TOLERANCE = 0.5;
 
 /**
- * De regelhoogte, als verhouding waar de CSS dat ook is.
+ * The line height, as a ratio where the CSS has one too.
  *
- * In code is line-height unitless (`1.5`): een verhouding die met de font-size
- * meeschaalt. Figma kent dat als procent (`150%`). De computed style is altijd
- * een pixelwaarde, dus of het een verhouding was staat in de cascade: een
- * unitless declaratie, of een token in de `var()`-keten waarvan de waarde een
- * verhouding is.
+ * In code line-height is unitless (`1.5`): a ratio that scales with the font-size.
+ * Figma knows that as a percentage (`150%`). The computed style is always
+ * a pixel value, so whether it was a ratio is in the cascade: a
+ * unitless declaration, or a token in the `var()` chain whose value is a
+ * ratio.
  *
- * Bewust geen variable. Figma leest een getal-variable op `lineHeight` als
- * pixels, en een procent-variable bestaat niet. Een vaste procentwaarde volgt
- * daardoor wel de viewport-modes (de font-size verandert, de verhouding blijft)
- * maar niet de theme-schakelaar (1.5 in `start`, 1.4 in `wireframe`).
+ * Deliberately no variable. Figma reads a number variable on `lineHeight` as
+ * pixels, and a percentage variable does not exist. A fixed percentage value therefore
+ * follows the viewport modes (the font-size changes, the ratio stays)
+ * but not the theme switch (1.5 in `start`, 1.4 in `wireframe`).
  *
- * Net als bij de bindingen wordt de verhouding geverifieerd: font-size maal
- * verhouding moet de gemeten regelhoogte opleveren. Zo niet, dan blijft het de
- * gemeten pixelwaarde.
+ * Just as with the bindings the ratio is verified: font-size times
+ * ratio must yield the measured line height. If not, it stays the
+ * measured pixel value.
  */
 function lineHeightFrom(styles, sources, index) {
   if (styles.lineHeight === 'normal') return { unit: 'AUTO' };
@@ -170,11 +170,11 @@ function lineHeightFrom(styles, sources, index) {
   );
   if (ratio === undefined) return { unit: 'PIXELS', value: measured };
 
-  // Twee decimalen: 1.1 is 110%, geen 110.00000000000001%.
+  // Two decimals: 1.1 is 110%, not 110.00000000000001%.
   return { unit: 'PERCENT', value: Math.round(ratio * 10000) / 100 };
 }
 
-/** Tekststijl uit de computed styles van het *ouder*-element. */
+/** Text style from the computed styles of the *parent* element. */
 export function textStyleFrom(styles, sources, index) {
   return {
     fontFamily: styles.fontFamily.split(',')[0].replace(/['"]/g, '').trim(),
@@ -196,19 +196,19 @@ export function textStyleFrom(styles, sources, index) {
 }
 
 /**
- * De rotatie uit een CSS-transform, in graden voor Figma.
+ * The rotation from a CSS transform, in degrees for Figma.
  *
- * Alleen een rotatie wordt overgenomen. Dat is wat er in het design system
- * gebruikt wordt: de chevron van Details klapt om met
- * `transform: rotate(180deg)` zodra het paneel open staat, en zonder deze stap
- * wijzen beide varianten in Figma dezelfde kant op.
+ * Only a rotation is taken over. That is what is used in the design system:
+ * the chevron of Details flips with
+ * `transform: rotate(180deg)` as soon as the panel is open, and without this step
+ * both variants point the same way in Figma.
  *
- * De browser geeft een matrix terug, niet de geschreven functie. Uit
- * `matrix(a, b, c, d, e, f)` is de hoek `atan2(b, a)`, en die draait met de
- * klok mee omdat de y-as van het scherm omlaag loopt; Figma rekent de andere
- * kant op, dus het teken klapt. Zit er schaal of skew in de matrix, dan is er
- * meer aan de hand dan een rotatie en komt er een waarschuwing: stil de helft
- * overnemen is erger dan het melden.
+ * The browser returns a matrix, not the written function. From
+ * `matrix(a, b, c, d, e, f)` the angle is `atan2(b, a)`, and that turns
+ * clockwise because the y axis of the screen points down; Figma counts the other
+ * way, so the sign flips. If there is scale or skew in the matrix, there is
+ * more going on than a rotation and a warning is issued: silently taking over half
+ * is worse than reporting it.
  */
 export function rotationFrom(transform, warnings, label) {
   if (!transform || transform === 'none') return 0;
@@ -240,8 +240,8 @@ export function rotationFrom(transform, warnings, label) {
 
   const degrees = (-Math.atan2(b, a) * 180) / Math.PI;
   if (Math.abs(degrees) < 0.01) return 0;
-  // Een halve draai komt uit atan2 als -180. Dat is in Figma hetzelfde als
-  // 180, en 180 is wat een designer in het panel verwacht te lezen.
+  // A half turn comes out of atan2 as -180. In Figma that is the same as
+  // 180, and 180 is what a designer expects to read in the panel.
   if (Math.abs(degrees + 180) < 0.01) return 180;
   return Math.round(degrees * 100) / 100;
 }

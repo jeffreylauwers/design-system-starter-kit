@@ -1,23 +1,23 @@
 /**
- * Variant-matrix voor Note.
+ * Variant matrix for Note.
  *
- * Dezelfde gridopbouw als Alert (`<icoon> 1fr` met expliciete `grid-column` en
- * `grid-row`), maar met een rand aan de inline-start in plaats van een volledig
- * gevuld vlak, en met `neutral` als standaardvariant.
+ * The same grid structure as Alert (`<icon> 1fr` with explicit `grid-column` and
+ * `grid-row`), but with a border on the inline-start instead of a fully
+ * filled area, and with `neutral` as the default variant.
  *
- * De `no-heading`-as staat er omdat die niet alleen een laag weglaat: zonder
- * kop schuift de inhoud naar rij 1 en verandert de rijverdeling van het grid.
- * Dat is een gemeten verschil en hoort dus op een as, niet op een boolean.
+ * The `no-heading` axis exists because it does not only leave out a layer: without
+ * a heading the content shifts to row 1 and the row distribution of the grid changes.
+ * That is a measured difference and so belongs on an axis, not on a boolean.
  *
- * De kop en de tekst zijn instances van `dsn-heading` en `dsn-paragraph`, net
- * als bij Alert.
+ * The heading and the text are instances of `dsn-heading` and `dsn-paragraph`, just
+ * like with Alert.
  */
 
 import { icon } from '../icons.js';
 import { HEADING, TEKST } from '../text.js';
 import { axisValues } from '../manifest.js';
 
-/** Het icoon per variant; gelijk aan PREFERRED_ICONS in Note.tsx. */
+/** The icon per variant; equal to PREFERRED_ICONS in Note.tsx. */
 const ICON_NAMES = {
   neutral: 'info-circle',
   info: 'info-circle',
@@ -26,7 +26,7 @@ const ICON_NAMES = {
   warning: 'alert-triangle',
 };
 
-/** Het voorleeslabel dat Note voor de kop zet; visueel verborgen. */
+/** The screen reader label Note puts before the heading; visually hidden. */
 const LABELS = {
   neutral: '',
   info: 'Informatie: ',
@@ -52,7 +52,7 @@ export default {
     '@dsn-starter-kit/components-html/src/note/note.css',
   ],
 
-  // Mobile-first: 360px viewport met 16px padding aan weerszijden.
+  // Mobile-first: 360px viewport with 16px padding on either side.
   wrapperStyle: 'width: 328px;',
 
   axes: {
@@ -60,12 +60,12 @@ export default {
     heading: ['with-heading', 'no-heading'],
   },
 
-  // Het icoon staat standaard aan, met het icoon van de variant. In code kan
-  // het weg (`iconStart={null}`): de gridkolom blijft dan ook in de browser
-  // staan (anders dan bij Alert, dat `--no-icon` heeft), dus een verborgen
-  // laag is hetzelfde. Geen INSTANCE_SWAP-property: die heeft één
-  // standaardwaarde voor de hele set, en zette in Figma elke variant op
-  // hetzelfde icoon. Een eigen icoon wisselt een designer op de laag zelf.
+  // The icon is on by default, with the icon of the variant. In code it can
+  // be removed (`iconStart={null}`): the grid column then also stays in the browser
+  // (unlike Alert, which has `--no-icon`), so a hidden
+  // layer is the same. No INSTANCE_SWAP property: that has one
+  // default value for the whole set, and put every variant on
+  // the same icon in Figma. A designer swaps a custom icon on the layer itself.
   componentProperties: [
     {
       name: 'showIconStart',

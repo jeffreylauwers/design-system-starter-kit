@@ -1,14 +1,14 @@
 /**
- * Variant-matrix voor DotBadge.
+ * Variant matrix for DotBadge.
  *
- * Een stip zonder inhoud: geen tekst, geen icoon, alleen maat, kleur en een
- * ring. Dat maakt hem de kleinste toets die er is op de vraag of een element
- * zonder kinderen correct doorkomt.
+ * A dot without content: no text, no icon, only size, color and a
+ * ring. That makes it the smallest test there is of whether an element
+ * without children comes through correctly.
  *
- * `dsn-dot-badge--pulse` zit bewust niet in de matrix. Dat is een animatie, en
- * de meetpagina zet animaties uit om te voorkomen dat er halverwege een
- * beweging gemeten wordt; als variant zou hij dus niet van de gewone stip te
- * onderscheiden zijn.
+ * `dsn-dot-badge--pulse` is deliberately not in the matrix. That is an animation, and
+ * the measurement page disables animations to avoid measuring halfway through a
+ * movement; as a variant it could therefore not be told apart from the regular
+ * dot.
  */
 
 import { axisValues } from '../manifest.js';
