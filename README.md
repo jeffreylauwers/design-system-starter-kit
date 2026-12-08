@@ -1,32 +1,32 @@
 # Design System Starter Kit
 
-A production-ready, white-label design system starter kit built with design tokens, web components, React components, and comprehensive documentation.
+Een white-label design system starter kit, klaar voor productie, gebouwd met design tokens, Web Components, React-componenten en uitgebreide documentatie.
 
-**New here?** Start with the [Getting Started guide](./docs/00-getting-started.md) — it walks you from install to first component in under five minutes. The rest of this file is a reference for contributors and maintainers.
+**Nieuw hier?** Begin met [Aan de slag](./docs/00-getting-started.md): daarmee ga je in minder dan vijf minuten van installatie naar je eerste component. De rest van dit bestand is naslag voor wie bijdraagt aan of het project onderhoudt.
 
 ## Packages
 
-This monorepo contains the following packages:
+Deze monorepo bevat de volgende packages:
 
-- **[@dsn-starter-kit/design-tokens](./packages/design-tokens)** - Design tokens (colors, typography, spacing, etc.)
-- **[@dsn-starter-kit/core](./packages/core)** - Core utilities and global styles (CSS reset, utility classes)
-- **[@dsn-starter-kit/components-html](./packages/components-html)** - Pure HTML/CSS components
-- **[@dsn-starter-kit/components-react](./packages/components-react)** - React components with TypeScript
-- **[@dsn-starter-kit/components-web](./packages/components-web)** - Web Components (vanilla TypeScript)
-- **[@dsn-starter-kit/storybook](./packages/storybook)** - Documentation and component showcase
+- **[@dsn-starter-kit/design-tokens](./packages/design-tokens)**: design tokens (kleuren, typografie, ruimte, enz.)
+- **[@dsn-starter-kit/core](./packages/core)**: basisutilities en globale stijlen (CSS-reset, utility-classes)
+- **[@dsn-starter-kit/components-html](./packages/components-html)**: pure HTML/CSS-componenten
+- **[@dsn-starter-kit/components-react](./packages/components-react)**: React-componenten met TypeScript
+- **[@dsn-starter-kit/components-web](./packages/components-web)**: Web Components (vanilla TypeScript)
+- **[@dsn-starter-kit/storybook](./packages/storybook)**: documentatie en showcase van de componenten
 
-Internal packages (not published to npm):
+Interne packages (niet gepubliceerd op npm):
 
-- **[@dsn-starter-kit/figma-sync](./packages/figma-sync)** - Generates Figma node specs from the HTML/CSS layer
-- **[@dsn-starter-kit/figma-plugin](./packages/figma-plugin)** - Figma plugin that writes the generated variables and component specs into Figma
-- **[@dsn-starter-kit/theme-engine](./packages/theme-engine)** - The calculations behind the themes: OKLCH color groups with WCAG contrast rules, and generating a theme's color tokens from its `theme.config.json`
-- **[@dsn-starter-kit/theme-configurator](./packages/theme-configurator)** - Interactive theme configurator for white-label themes, live at [/theme-configurator/](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/)
+- **[@dsn-starter-kit/figma-sync](./packages/figma-sync)**: genereert Figma node specs uit de HTML/CSS-laag
+- **[@dsn-starter-kit/figma-plugin](./packages/figma-plugin)**: Figma-plugin die de gegenereerde variables en componentspecs in Figma zet
+- **[@dsn-starter-kit/theme-engine](./packages/theme-engine)**: de berekeningen achter de thema's: kleurgroepen in OKLCH met de contrastregels van WCAG, en het genereren van de kleur-tokens van een thema uit zijn `theme.config.json`
+- **[@dsn-starter-kit/theme-configurator](./packages/theme-configurator)**: interactieve themaconfigurator voor white-label thema's, live op [/theme-configurator/](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/)
 
-## Quick Start
+## Snel aan de slag
 
-### Option A: Install from npm (recommended for consumers)
+### Optie A: installeren vanuit npm (aanbevolen voor gebruikers)
 
-All packages are published to npm under the `@dsn-starter-kit` scope:
+Alle packages staan op npm onder de scope `@dsn-starter-kit`:
 
 ```bash
 pnpm add @dsn-starter-kit/components-react @dsn-starter-kit/core
@@ -38,20 +38,20 @@ import '@dsn-starter-kit/components-react/css'; // all component styles
 import { Button, Stack, Heading } from '@dsn-starter-kit/components-react';
 ```
 
-### Option B: Clone the repository (for contributors and forks)
+### Optie B: de repository clonen (voor bijdragers en forks)
 
-### Prerequisites
+### Vereisten
 
-- Node.js 20+ (LTS recommended)
+- Node.js 20+ (LTS aanbevolen)
 - PNPM 8+
 
-Install PNPM if you haven't already:
+Installeer PNPM als je dat nog niet hebt:
 
 ```bash
 npm install -g pnpm
 ```
 
-### Installation
+### Installatie
 
 ```bash
 # Clone the repository
@@ -68,11 +68,11 @@ pnpm build:tokens
 pnpm dev
 ```
 
-Storybook will open at [http://localhost:6006](http://localhost:6006)
+Storybook opent op [http://localhost:6006](http://localhost:6006)
 
-## Development
+## Ontwikkeling
 
-### Available Scripts
+### Beschikbare scripts
 
 ```bash
 # Build all packages (in correct dependency order)
@@ -118,20 +118,20 @@ pnpm format:check
 pnpm clean
 ```
 
-### Build Pipeline
+### Build-pipeline
 
-The build system ensures packages are built in the correct dependency order:
+Het buildsysteem bouwt de packages in de juiste volgorde van afhankelijkheden:
 
-1. **Design Tokens** (`@dsn-starter-kit/design-tokens`) - Generates CSS, SCSS, JS, and JSON files
-2. **Core** (`@dsn-starter-kit/core`) - Builds utilities and base styles
-3. **Components** (`@dsn-starter-kit/components-html`, `@dsn-starter-kit/components-react`, `@dsn-starter-kit/components-web`) - Builds all component packages
-4. **Storybook** (`@dsn-starter-kit/storybook`) - Generates static documentation site
+1. **Design tokens** (`@dsn-starter-kit/design-tokens`): genereert CSS-, SCSS-, JS- en JSON-bestanden
+2. **Core** (`@dsn-starter-kit/core`): bouwt de utilities en basisstijlen
+3. **Componenten** (`@dsn-starter-kit/components-html`, `@dsn-starter-kit/components-react`, `@dsn-starter-kit/components-web`): bouwt alle componentpackages
+4. **Storybook** (`@dsn-starter-kit/storybook`): genereert de statische documentatiesite
 
-Icon generation is automatically included in the React components build step.
+Het genereren van de iconen zit automatisch in de build-stap van de React-componenten.
 
-The publishable JavaScript packages (`core`, `components-react`, `components-web`, `design-tokens`) are bundled with [tsdown](https://tsdown.dev/). Each ships both ESM (`dist/index.mjs`) and CommonJS (`dist/index.cjs`), with type declarations per format, so `import` and `require` both work. The JavaScript contains no CSS imports, which is what keeps the packages loadable by Node itself for server-side rendering.
+De publiceerbare JavaScript-packages (`core`, `components-react`, `components-web`, `design-tokens`) worden gebundeld met [tsdown](https://tsdown.dev/). Elk levert zowel ESM (`dist/index.mjs`) als CommonJS (`dist/index.cjs`), met typedeclaraties per formaat, zodat `import` en `require` allebei werken. Het JavaScript bevat geen CSS-imports; daardoor kan Node de packages zelf laden voor server-side rendering.
 
-### Working with Packages
+### Werken met packages
 
 ```bash
 # Build a specific package
@@ -147,38 +147,38 @@ pnpm add -Dw eslint
 pnpm -r build
 ```
 
-## Design Tokens
+## Design tokens
 
-Design tokens are the foundation of the system. They are organized in a three-tier architecture:
+Design tokens zijn de basis van het systeem. Ze zijn geordend in drie niveaus:
 
-1. **Core tokens** - Universal values (borders, spacing, typography, sizing)
-2. **Theme tokens** - Color values per theme (light, dark)
-3. **Semantic tokens** - Component-level references (e.g. form-control)
+1. **Core-tokens**: universele waarden (randen, ruimte, typografie, maten)
+2. **Thema-tokens**: kleurwaarden per thema (licht, donker)
+3. **Semantische tokens**: verwijzingen op componentniveau (bijv. form-control)
 
-Token categories:
+Soorten tokens:
 
-- **Typography** - Font families, sizes, weights, line heights (fluid scale: min at 360px, max at 1440px)
-- **Spacing** - 5 concepts (block, inline, text, column, row), fluid in the `default` density
-- **Colors** - 10 semantic color sets with light/dark themes
-- **Sizing** - Icon sizes coupled to typography (fluid, scales with viewport)
-- **Borders** - Radius and width values
-- **Shadows** - 3 elevation levels
-- **Focus States** - Accessible focus indicators
-- **Form Controls** - Border, spacing, typography, and color tokens for form elements (7 states)
-- **Form Components** - 28 form components, covered by 24 token files (EmailInput, NumberInput, TelephoneInput, FormFieldset and FormFieldLegend define none of their own and reuse the shared `form-control` tokens)
+- **Typografie**: fonts, groottes, gewichten, regelhoogtes (fluid-schaal: min bij 360px, max bij 1440px)
+- **Ruimte**: vijf soorten (block, inline, text, column, row), fluid bij density `default`
+- **Kleuren**: 10 semantische kleurgroepen in lichte en donkere modus
+- **Maten**: icoongroottes gekoppeld aan de typografie (fluid, schalen mee met de viewport)
+- **Randen**: afronding en dikte
+- **Schaduwen**: 3 niveaus
+- **Focus**: toegankelijke focusindicatoren
+- **Formuliercontrols**: tokens voor rand, ruimte, typografie en kleur van formulierelementen (7 toestanden)
+- **Formuliercomponenten**: 28 formuliercomponenten, gedekt door 24 token-bestanden (EmailInput, NumberInput, TelephoneInput, FormFieldset en FormFieldLegend hebben er geen eigen en gebruiken de gedeelde tokens van `form-control`)
 
-All tokens (~1540 per configuration) are built with [Style Dictionary](https://amzn.github.io/style-dictionary/) and exported as:
+Alle tokens (~1540 per configuratie) worden gebouwd met [Style Dictionary](https://amzn.github.io/style-dictionary/) en geëxporteerd als:
 
-- CSS Custom Properties
-- SCSS Variables
-- JavaScript/TypeScript modules (with typed exports)
+- CSS custom properties
+- SCSS-variabelen
+- JavaScript/TypeScript-modules (met getypeerde exports)
 - JSON
 
-## Components
+## Componenten
 
-### Importing Components
+### Componenten importeren
 
-The React component package provides a convenient barrel export for easy importing:
+Het package met React-componenten heeft een barrel export, zodat je makkelijk importeert:
 
 ```tsx
 // Import multiple components at once
@@ -193,184 +193,184 @@ import {
 import { Button } from '@dsn-starter-kit/components-react/Button';
 ```
 
-All components are fully typed with TypeScript and include comprehensive JSDoc documentation.
+Alle componenten zijn volledig getypeerd met TypeScript en hebben uitgebreide JSDoc-documentatie.
 
-### Current Components
+### Huidige componenten
 
-**Layout Components (10)**
+**Layoutcomponenten (10)**
 
 | Component           | HTML/CSS | React | Web Component |
 | ------------------- | -------- | ----- | ------------- |
-| **ActionGroup**     | Yes      | Yes   | No            |
-| **Body**            | Yes      | Yes   | No            |
-| **BreakoutSection** | Yes      | Yes   | No            |
-| **Container**       | Yes      | Yes   | No            |
-| **Grid**            | Yes      | Yes   | No            |
-| **GridItem**        | Yes      | Yes   | No            |
-| **Hero**            | Yes      | Yes   | No            |
-| **PageBody**        | Yes      | Yes   | No            |
-| **PageLayout**      | Yes      | Yes   | No            |
-| **Stack**           | Yes      | Yes   | No            |
+| **ActionGroup**     | Ja       | Ja    | Nee           |
+| **Body**            | Ja       | Ja    | Nee           |
+| **BreakoutSection** | Ja       | Ja    | Nee           |
+| **Container**       | Ja       | Ja    | Nee           |
+| **Grid**            | Ja       | Ja    | Nee           |
+| **GridItem**        | Ja       | Ja    | Nee           |
+| **Hero**            | Ja       | Ja    | Nee           |
+| **PageBody**        | Ja       | Ja    | Nee           |
+| **PageLayout**      | Ja       | Ja    | Nee           |
+| **Stack**           | Ja       | Ja    | Nee           |
 
-**Content Components (13)**
+**Contentcomponenten (13)**
 
 | Component         | HTML/CSS | React | Web Component |
 | ----------------- | -------- | ----- | ------------- |
-| **Button**        | Yes      | Yes   | Yes           |
-| **ButtonLink**    | Yes      | Yes   | No            |
-| **Heading**       | Yes      | Yes   | Yes           |
-| **HeadingGroup**  | Yes      | Yes   | No            |
-| **Icon**          | Yes      | Yes   | Yes           |
-| **IconList**      | Yes      | Yes   | No            |
-| **Image**         | Yes      | Yes   | No            |
-| **Link**          | Yes      | Yes   | Yes           |
-| **LinkButton**    | Yes      | Yes   | No            |
-| **OrderedList**   | Yes      | Yes   | Yes           |
-| **Paragraph**     | Yes      | Yes   | Yes           |
-| **PreHeading**    | Yes      | Yes   | No            |
-| **UnorderedList** | Yes      | Yes   | Yes           |
+| **Button**        | Ja       | Ja    | Ja            |
+| **ButtonLink**    | Ja       | Ja    | Nee           |
+| **Heading**       | Ja       | Ja    | Ja            |
+| **HeadingGroup**  | Ja       | Ja    | Nee           |
+| **Icon**          | Ja       | Ja    | Ja            |
+| **IconList**      | Ja       | Ja    | Nee           |
+| **Image**         | Ja       | Ja    | Nee           |
+| **Link**          | Ja       | Ja    | Ja            |
+| **LinkButton**    | Ja       | Ja    | Nee           |
+| **OrderedList**   | Ja       | Ja    | Ja            |
+| **Paragraph**     | Ja       | Ja    | Ja            |
+| **PreHeading**    | Ja       | Ja    | Nee           |
+| **UnorderedList** | Ja       | Ja    | Ja            |
 
-**Display & Feedback Components (17)**
+**Weergave- en feedbackcomponenten (17)**
 
 | Component       | HTML/CSS | React | Web Component |
 | --------------- | -------- | ----- | ------------- |
-| **Alert**       | Yes      | Yes   | No            |
-| **Backdrop**    | Yes      | Yes   | No            |
-| **Card**        | Yes      | Yes   | No            |
-| **DataList**    | Yes      | Yes   | No            |
-| **Details**     | Yes      | Yes   | No            |
-| **DotBadge**    | Yes      | Yes   | No            |
-| **Drawer**      | Yes      | Yes   | No            |
-| **File**        | Yes      | Yes   | No            |
-| **FileList**    | Yes      | Yes   | No            |
-| **ModalDialog** | Yes      | Yes   | No            |
-| **Note**        | Yes      | Yes   | No            |
-| **NumberBadge** | Yes      | Yes   | No            |
-| **Popover**     | Yes      | Yes   | No            |
-| **ProgressBar** | Yes      | Yes   | No            |
-| **Spinner**     | Yes      | Yes   | No            |
-| **StatusBadge** | Yes      | Yes   | No            |
-| **Table**       | Yes      | Yes   | No            |
+| **Alert**       | Ja       | Ja    | Nee           |
+| **Backdrop**    | Ja       | Ja    | Nee           |
+| **Card**        | Ja       | Ja    | Nee           |
+| **DataList**    | Ja       | Ja    | Nee           |
+| **Details**     | Ja       | Ja    | Nee           |
+| **DotBadge**    | Ja       | Ja    | Nee           |
+| **Drawer**      | Ja       | Ja    | Nee           |
+| **File**        | Ja       | Ja    | Nee           |
+| **FileList**    | Ja       | Ja    | Nee           |
+| **ModalDialog** | Ja       | Ja    | Nee           |
+| **Note**        | Ja       | Ja    | Nee           |
+| **NumberBadge** | Ja       | Ja    | Nee           |
+| **Popover**     | Ja       | Ja    | Nee           |
+| **ProgressBar** | Ja       | Ja    | Nee           |
+| **Spinner**     | Ja       | Ja    | Nee           |
+| **StatusBadge** | Ja       | Ja    | Nee           |
+| **Table**       | Ja       | Ja    | Nee           |
 
-**Navigation Components (7)**
+**Navigatiecomponenten (7)**
 
 | Component                | HTML/CSS | React | Web Component |
 | ------------------------ | -------- | ----- | ------------- |
-| **BreadcrumbNavigation** | Yes      | Yes   | No            |
-| **Menu**                 | Yes      | Yes   | No            |
-| **MenuButton**           | Yes      | Yes   | No            |
-| **MenuLink**             | Yes      | Yes   | No            |
-| **PageFooter**           | Yes      | Yes   | No            |
-| **PageHeader**           | Yes      | Yes   | No            |
-| **TableOfContents**      | Yes      | Yes   | No            |
+| **BreadcrumbNavigation** | Ja       | Ja    | Nee           |
+| **Menu**                 | Ja       | Ja    | Nee           |
+| **MenuButton**           | Ja       | Ja    | Nee           |
+| **MenuLink**             | Ja       | Ja    | Nee           |
+| **PageFooter**           | Ja       | Ja    | Nee           |
+| **PageHeader**           | Ja       | Ja    | Nee           |
+| **TableOfContents**      | Ja       | Ja    | Nee           |
 
-**Branding Components (1)**
+**Brandingcomponenten (1)**
 
 | Component | HTML/CSS | React | Web Component |
 | --------- | -------- | ----- | ------------- |
-| **Logo**  | Yes      | Yes   | No            |
+| **Logo**  | Ja       | Ja    | Nee           |
 
-**Accessibility Components (1)**
+**Toegankelijkheidscomponenten (1)**
 
 | Component    | HTML/CSS | React | Web Component |
 | ------------ | -------- | ----- | ------------- |
-| **SkipLink** | Yes      | Yes   | No            |
+| **SkipLink** | Ja       | Ja    | Nee           |
 
-**Form Components (28)**
+**Formuliercomponenten (28)**
 
 | Component                 | HTML/CSS | React | Web Component |
 | ------------------------- | -------- | ----- | ------------- |
-| **Checkbox**              | Yes      | Yes   | No            |
-| **CheckboxGroup**         | Yes      | Yes   | No            |
-| **CheckboxOption**        | Yes      | Yes   | No            |
-| **ColorInput**            | Yes      | Yes   | No            |
-| **DateInput**             | Yes      | Yes   | No            |
-| **DateInputGroup**        | Yes      | Yes   | No            |
-| **EmailInput**            | Yes      | Yes   | No            |
-| **FileInput**             | Yes      | Yes   | No            |
-| **FormField**             | Yes      | Yes   | No            |
-| **FormFieldDescription**  | Yes      | Yes   | No            |
-| **FormFieldErrorMessage** | Yes      | Yes   | No            |
-| **FormFieldLabel**        | Yes      | Yes   | No            |
-| **FormFieldLegend**       | Yes      | Yes   | No            |
-| **FormFieldset**          | Yes      | Yes   | No            |
-| **FormFieldStatus**       | Yes      | Yes   | No            |
-| **NumberInput**           | Yes      | Yes   | No            |
-| **OptionLabel**           | Yes      | Yes   | No            |
-| **PasswordInput**         | Yes      | Yes   | No            |
-| **Radio**                 | Yes      | Yes   | No            |
-| **RadioGroup**            | Yes      | Yes   | No            |
-| **RadioOption**           | Yes      | Yes   | No            |
-| **RangeInput**            | Yes      | Yes   | No            |
-| **SearchInput**           | Yes      | Yes   | No            |
-| **Select**                | Yes      | Yes   | No            |
-| **TelephoneInput**        | Yes      | Yes   | No            |
-| **TextArea**              | Yes      | Yes   | No            |
-| **TextInput**             | Yes      | Yes   | No            |
-| **TimeInput**             | Yes      | Yes   | No            |
+| **Checkbox**              | Ja       | Ja    | Nee           |
+| **CheckboxGroup**         | Ja       | Ja    | Nee           |
+| **CheckboxOption**        | Ja       | Ja    | Nee           |
+| **ColorInput**            | Ja       | Ja    | Nee           |
+| **DateInput**             | Ja       | Ja    | Nee           |
+| **DateInputGroup**        | Ja       | Ja    | Nee           |
+| **EmailInput**            | Ja       | Ja    | Nee           |
+| **FileInput**             | Ja       | Ja    | Nee           |
+| **FormField**             | Ja       | Ja    | Nee           |
+| **FormFieldDescription**  | Ja       | Ja    | Nee           |
+| **FormFieldErrorMessage** | Ja       | Ja    | Nee           |
+| **FormFieldLabel**        | Ja       | Ja    | Nee           |
+| **FormFieldLegend**       | Ja       | Ja    | Nee           |
+| **FormFieldset**          | Ja       | Ja    | Nee           |
+| **FormFieldStatus**       | Ja       | Ja    | Nee           |
+| **NumberInput**           | Ja       | Ja    | Nee           |
+| **OptionLabel**           | Ja       | Ja    | Nee           |
+| **PasswordInput**         | Ja       | Ja    | Nee           |
+| **Radio**                 | Ja       | Ja    | Nee           |
+| **RadioGroup**            | Ja       | Ja    | Nee           |
+| **RadioOption**           | Ja       | Ja    | Nee           |
+| **RangeInput**            | Ja       | Ja    | Nee           |
+| **SearchInput**           | Ja       | Ja    | Nee           |
+| **Select**                | Ja       | Ja    | Nee           |
+| **TelephoneInput**        | Ja       | Ja    | Nee           |
+| **TextArea**              | Ja       | Ja    | Nee           |
+| **TextInput**             | Ja       | Ja    | Nee           |
+| **TimeInput**             | Ja       | Ja    | Nee           |
 
-See the [Documentation](./docs/) for full component details and specifications.
+Zie de [documentatie](./docs/) voor alle details en specificaties van de componenten.
 
-### Component Composition
+### Componenten combineren
 
-Components are designed to compose together:
+Componenten zijn ontworpen om samen te werken:
 
-**Layout Components**
+**Layoutcomponenten**
 
 ```jsx
-// React: Container als visueel kader voor gerelateerde content
+// React: Container as a visual frame for related content
 <Container>
   <Heading level={2}>Sectie</Heading>
   <Paragraph>Inhoud van de container.</Paragraph>
 </Container>
 
-// React: Elevated container met schaduw (bijv. kaart)
+// React: Elevated container with a shadow (e.g. a card)
 <Container elevated as="article">
   <Paragraph>Dit is een elevated container.</Paragraph>
 </Container>
 
-// React: Grid met Containers als items
+// React: Grid with Containers as items
 <Grid contained>
   <GridItem colSpan={8}><Container>Hoofdinhoud</Container></GridItem>
   <GridItem colSpan={4}><Container>Sidebar</Container></GridItem>
 </Grid>
 ```
 
-**Content Components**
+**Contentcomponenten**
 
 ```jsx
 // React: Button with icon
 <Button variant="strong" size="default">
   <Icon name="check" size="sm" />
-  Save Changes
+  Wijzigingen opslaan
 </Button>
 
 // React: Button loading state (animated loader replaces iconStart)
-<Button loading>Saving...</Button>
+<Button loading>Opslaan...</Button>
 
 // React: External link (visible hint, no icon)
-<Link href="https://example.com" external>Visit example.com</Link>
+<Link href="https://example.com" external>Naar example.com</Link>
 ```
 
 ```html
 <!-- Web Component: Button with icon -->
 <dsn-button variant="strong" size="default">
   <dsn-icon name="check" size="sm"></dsn-icon>
-  Save Changes
+  Wijzigingen opslaan
 </dsn-button>
 
 <!-- Web Component: External link -->
-<dsn-link href="https://example.com" external>Visit example.com</dsn-link>
+<dsn-link href="https://example.com" external>Naar example.com</dsn-link>
 ```
 
-**Form Components**
+**Formuliercomponenten**
 
 ```jsx
 // React: Complete form field with text input
 <FormField
-  label="Email address"
+  label="E-mailadres"
   htmlFor="email"
-  description="We'll never share your email"
+  description="We delen je e-mailadres nooit"
   error={errors.email}
 >
   <EmailInput
@@ -383,42 +383,42 @@ Components are designed to compose together:
 
 // React: Checkbox group with fieldset/legend
 <FormFieldset
-  legend="Notification preferences"
-  description="Choose how you want to be notified"
+  legend="Meldingen"
+  description="Kies hoe je meldingen wilt ontvangen"
 >
   <CheckboxGroup>
-    <CheckboxOption label="Email notifications" value="email" />
-    <CheckboxOption label="SMS notifications" value="sms" />
-    <CheckboxOption label="Push notifications" value="push" />
+    <CheckboxOption label="Per e-mail" value="email" />
+    <CheckboxOption label="Per sms" value="sms" />
+    <CheckboxOption label="Pushmeldingen" value="push" />
   </CheckboxGroup>
 </FormFieldset>
 
 // React: Radio group
-<FormFieldset legend="Delivery method">
+<FormFieldset legend="Bezorging">
   <RadioGroup>
-    <RadioOption label="Standard shipping" name="delivery" value="standard" />
-    <RadioOption label="Express shipping" name="delivery" value="express" />
+    <RadioOption label="Standaard" name="delivery" value="standard" />
+    <RadioOption label="Express" name="delivery" value="express" />
   </RadioGroup>
 </FormFieldset>
 ```
 
-## Accessibility
+## Toegankelijkheid
 
-Accessibility is built-in from the start:
+Toegankelijkheid zit er vanaf het begin in:
 
-- WCAG 2.2 Level AA compliant
-- Proper semantic HTML
-- Keyboard navigation support
-- Focus management
-- ARIA attributes where needed
-- Color contrast compliance
-- Touch target sizes (48px minimum)
-- `.sr-only` utility class for visually hidden, screen reader accessible content
-- External links include visible "(opens in new tab)" hint text
+- Voldoet aan WCAG 2.2 niveau AA
+- Juiste semantische HTML
+- Ondersteuning voor toetsenbordnavigatie
+- Focusbeheer
+- ARIA-attributen waar nodig
+- Voldoende kleurcontrast
+- Aanraakdoelen van minstens 48px
+- Utility-class `.sr-only` voor inhoud die visueel verborgen is maar wel bereikbaar voor schermlezers
+- Externe links hebben een zichtbare hint "(opent in nieuw tabblad)"
 
-## Theming
+## Thema's
 
-Full dark mode support out of the box:
+Donkere modus werkt zonder extra werk:
 
 ```css
 /* Light theme (default) */
@@ -434,52 +434,52 @@ import { DsnColorNeutralBgDocument } from '@dsn-starter-kit/design-tokens';
 import { DsnColorNeutralBgDocument as Dark } from '@dsn-starter-kit/design-tokens/dark';
 ```
 
-Toggle themes by switching CSS files or using CSS custom properties.
+Wissel van thema door CSS-bestanden te verwisselen of met CSS custom properties.
 
-## Documentation
+## Documentatie
 
-Comprehensive documentation is available in the `/docs` folder:
+Uitgebreide documentatie staat in de map `/docs`:
 
-- **[Documentation Index](./docs/)** - Complete documentation overview
-- **[Architecture](./docs/01-architecture.md)** - Token system and three-axis configuration
-- **[Design Tokens Reference](./docs/02-design-tokens-reference.md)** - All token values and scales
-- **[Components](./docs/03-components.md)** - Component specifications and API
-- **[Development Workflow](./docs/04-development-workflow.md)** - Development guidelines
-- **[Storybook Configuration](./docs/05-storybook-configuration.md)** - Documentation setup
-- **[Changelog](./docs/changelog.md)** - Version history
+- **[Documentatie-index](./docs/)**: overzicht van alle documentatie
+- **[Architectuur](./docs/01-architecture.md)**: het tokensysteem en de configuratie met drie assen
+- **[Design tokens-referentie](./docs/02-design-tokens-reference.md)**: alle tokenwaarden en schalen
+- **[Componenten](./docs/03-components.md)**: specificaties en API van de componenten
+- **[Ontwikkelworkflow](./docs/04-development-workflow.md)**: richtlijnen voor ontwikkeling
+- **[Storybook-configuratie](./docs/05-storybook-configuration.md)**: opzet van de documentatie
+- **[Changelog](./docs/changelog.md)**: versiegeschiedenis
 
-## Code Quality
+## Codekwaliteit
 
 - **Pre-commit hooks** via Husky + lint-staged (ESLint + Prettier)
-- **Type checking** across all packages (`pnpm type-check`)
-- **2233 tests** covering React components, Web Components, and utilities
+- **Type-check** in alle packages (`pnpm type-check`)
+- **2233 tests** voor React-componenten, Web Components en utilities
 - **CI/CD** via GitHub Actions (lint, type-check, test, build)
 
-## Tech Stack
+## Techniek
 
-- **Library Bundler:** tsdown (rolldown + oxc) — ESM + CommonJS output for the published packages
-- **App Build Tool:** Vite (Storybook, theme configurator)
-- **Token Processor:** Style Dictionary 4.4.0 (DTCG format)
-- **Web Components:** Vanilla TypeScript (Shadow DOM)
+- **Bundler voor de libraries:** tsdown (rolldown + oxc), uitvoer in ESM + CommonJS voor de gepubliceerde packages
+- **Buildtool voor de apps:** Vite (Storybook, themaconfigurator)
+- **Tokenverwerking:** Style Dictionary 4.4.0 (DTCG-formaat)
+- **Web Components:** vanilla TypeScript (Shadow DOM)
 - **React:** 18+
 - **TypeScript:** 5.3+
-- **Testing:** Vitest + React Testing Library
-- **Documentation:** Storybook 10.3.6
+- **Testen:** Vitest + React Testing Library
+- **Documentatie:** Storybook 10.3.6
 - **CI/CD:** GitHub Actions
-- **Package Manager:** PNPM 8+
-- **Code Quality:** Husky, lint-staged, ESLint, Prettier
-- **CSS:** Custom Properties (no preprocessor required)
+- **Package manager:** PNPM 8+
+- **Codekwaliteit:** Husky, lint-staged, ESLint, Prettier
+- **CSS:** custom properties (geen preprocessor nodig)
 
-## License
+## Licentie
 
 MIT - Jeffrey Lauwers
 
 ## Links
 
 - [Repository](https://github.com/jeffreylauwers/design-system-starter-kit)
-- [Live Storybook](https://jeffreylauwers.github.io/design-system-starter-kit/)
-- [Documentation](./docs/)
+- [Storybook](https://jeffreylauwers.github.io/design-system-starter-kit/)
+- [Documentatie](./docs/)
 
 ---
 
-**Built by Jeffrey Lauwers**
+**Gemaakt door Jeffrey Lauwers**

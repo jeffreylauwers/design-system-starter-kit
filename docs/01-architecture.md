@@ -1,44 +1,44 @@
-# Architecture
+# Architectuur
 
-**Last Updated:** March 5, 2026
+**Laatst bijgewerkt:** 5 maart 2026
 
-This document describes the architecture of the Design System Starter Kit, including the token system, configuration model, and repository structure.
-
----
-
-## Table of Contents
-
-1. [Project Overview](#project-overview)
-2. [Repository Structure](#repository-structure)
-3. [Token Architecture](#token-architecture)
-4. [Three-Axis Configuration Model](#three-axis-configuration-model)
-5. [Themes](#themes)
-6. [Token Naming Convention](#token-naming-convention)
+Dit document beschrijft de architectuur van de Design System Starter Kit: het tokensysteem, het configuratiemodel en de indeling van de repository.
 
 ---
 
-## Project Overview
+## Inhoud
 
-### Repository Details
-
-- **Name:** `design-system-starter-kit`
-- **Package Scope:** `@dsn-starter-kit/*` (customizable per organization when forking)
-- **Package Manager:** PNPM (with workspaces)
-- **License:** MIT
-- **Purpose:** Production-ready design system starter kit for organizations
-
-### Key Principles
-
-- **Scalable:** Built for growth from day one
-- **Themeable:** Full multi-theme and light/dark mode support
-- **Accessible:** WCAG compliant from the start
-- **Framework Agnostic:** Tokens work everywhere
-- **Developer Friendly:** Clear naming, good DX
-- **Mobile-First:** Responsive design from smallest screens up
+1. [Projectoverzicht](#projectoverzicht)
+2. [Indeling van de repository](#indeling-van-de-repository)
+3. [Token-architectuur](#token-architectuur)
+4. [Configuratiemodel met drie assen](#configuratiemodel-met-drie-assen)
+5. [Thema's](#themas)
+6. [Naamgeving van tokens](#naamgeving-van-tokens)
 
 ---
 
-## Repository Structure
+## Projectoverzicht
+
+### Gegevens van de repository
+
+- **Naam:** `design-system-starter-kit`
+- **Package-scope:** `@dsn-starter-kit/*` (per organisatie aan te passen bij een fork)
+- **Package manager:** PNPM (met workspaces)
+- **Licentie:** MIT
+- **Doel:** een design system starter kit voor organisaties, klaar voor productie
+
+### Uitgangspunten
+
+- **Schaalbaar:** vanaf de eerste dag gebouwd om te groeien
+- **Themeerbaar:** meerdere thema's en lichte en donkere modus
+- **Toegankelijk:** vanaf het begin volgens WCAG
+- **Los van een framework:** tokens werken overal
+- **Prettig voor ontwikkelaars:** duidelijke namen, goede developer experience
+- **Mobile-first:** responsive, vanaf het kleinste scherm opgebouwd
+
+---
+
+## Indeling van de repository
 
 ```
 design-system-starter-kit/
@@ -47,32 +47,32 @@ design-system-starter-kit/
 │       ├── ci.yml                # Lint, type-check, test, build
 │       └── release.yml
 ├── .husky/
-│   └── pre-commit               # Runs lint-staged
+│   └── pre-commit               # Draait lint-staged
 ├── packages/
 │   ├── design-tokens/           # @dsn-starter-kit/design-tokens
 │   │   └── src/
 │   │       ├── config/
-│   │       │   ├── build.js     # Multi-config build script
+│   │       │   ├── build.js     # Build-script voor alle configuraties
 │   │       │   ├── build-figma.js # Schrijft dist/figma/variables.json
 │   │       │   ├── figma.js     # Token -> Figma variable conversie
 │   │       │   ├── generate-colors.js # Kleurgroepen uit theme.config.json
-│   │       │   └── config.js    # Configuration matrix
+│   │       │   └── config.js    # Configuratiematrix
 │   │       └── tokens/
 │   │           ├── themes/
 │   │           │   ├── start/
-│   │           │   │   ├── base.json          # Typography, spacing, sizing, borders, focus
+│   │           │   │   ├── base.json          # Typografie, ruimte, maten, randen, focus
 │   │           │   │   ├── theme.config.json  # Basiskleur per kleurgroep (bron)
-│   │           │   │   ├── colors-light.json  # Light mode colors (kleurgroepen gegenereerd)
-│   │           │   │   └── colors-dark.json   # Dark mode colors (kleurgroepen gegenereerd)
+│   │           │   │   ├── colors-light.json  # Kleuren lichte modus (kleurgroepen gegenereerd)
+│   │           │   │   └── colors-dark.json   # Kleuren donkere modus (kleurgroepen gegenereerd)
 │   │           │   └── wireframe/
-│   │           │       ├── base.json          # System fonts, minimal borders
-│   │           │       ├── colors-light.json  # Grayscale colors
-│   │           │       └── colors-dark.json   # Inverted grayscale
+│   │           │       ├── base.json          # Systeemfonts, minimale randen
+│   │           │       ├── colors-light.json  # Grijstinten
+│   │           │       └── colors-dark.json   # Omgekeerde grijstinten
 │   │           ├── project-types/
 │   │           │   ├── default/
-│   │           │   │   └── typography.json    # Fluid clamp() font-sizes
+│   │           │   │   └── typography.json    # Fluid clamp()-lettergroottes
 │   │           │   └── information-dense/
-│   │           │       └── typography.json    # Fixed font-sizes
+│   │           │       └── typography.json    # Vaste lettergroottes
 │   │           └── components/
 │   │               ├── alert.json
 │   │               ├── button.json
@@ -106,13 +106,13 @@ design-system-starter-kit/
 │   │               └── unordered-list.json
 │   ├── core/                    # @dsn-starter-kit/core
 │   ├── components-html/         # @dsn-starter-kit/components-html
-│   │   ├── manifest.json        # Framework-agnostic component manifest (AI + tooling), gegenereerd
-│   │   ├── manifest.d.ts        # TypeScript types for manifest.json
-│   │   ├── manifest-schema.json # JSON Schema for manifest.json (editors + build validation)
+│   │   ├── manifest.json        # Componentmanifest los van een framework (AI + tooling), gegenereerd
+│   │   ├── manifest.d.ts        # TypeScript-types voor manifest.json
+│   │   ├── manifest-schema.json # JSON Schema voor manifest.json (editors + controle in de build)
 │   │   └── src/{component}/{component}.manifest.json # Bron: één manifest-entry per component
 │   ├── components-react/        # @dsn-starter-kit/components-react
 │   │   └── scripts/
-│   │       └── generate-icons.js # Icon registry generator
+│   │       └── generate-icons.js # Genereert de icon-registry
 │   ├── components-web/          # @dsn-starter-kit/components-web
 │   ├── figma-sync/              # Genereert Figma node specs uit de HTML/CSS-laag
 │   │   └── src/                 # Volledige indeling: "Opbouw van de code" in de README
@@ -131,29 +131,29 @@ design-system-starter-kit/
 │   │       ├── contract.js      # Wat de JSON betekent, gedeeld met de generators
 │   │       └── components.js    # Import van een component set (volgorde van de stappen)
 │   ├── theme-engine/            # Kleurgroepen in OKLCH, contrastregels, fluid-schaal (privé, geen build)
-│   ├── theme-configurator/      # Theme configurator (Vite + React), op GitHub Pages
-│   └── storybook/               # Documentation site
+│   ├── theme-configurator/      # Themaconfigurator (Vite + React), op GitHub Pages
+│   └── storybook/               # Documentatiesite
 │       ├── .storybook/
-│       │   ├── main.ts          # Storybook config + multilevel-sort
-│       │   ├── preview.ts       # Decorator, toolbar controls, storySort
-│       │   ├── preview-head.html # Dynamic token loading script
-│       │   └── preview-body.css # Preview iframe styles
+│       │   ├── main.ts          # Storybook-config + multilevel-sort
+│       │   ├── preview.ts       # Decorator, toolbar-knoppen, storySort
+│       │   ├── preview-head.html # Script dat tokens dynamisch laadt
+│       │   └── preview-body.css # Stijlen van het preview-iframe
 │       └── src/
 │           ├── {Component}.stories.tsx  # Stories per component
-│           ├── {Component}.docs.mdx     # MDX docs page (attached to stories)
-│           └── {Component}.docs.md      # Dutch documentation content
+│           ├── {Component}.docs.mdx     # MDX-docspagina (gekoppeld aan de stories)
+│           └── {Component}.docs.md      # Nederlandse documentatie
 ├── docs/
-│   ├── README.md                # This documentation index
-│   ├── 01-architecture.md       # This file
+│   ├── README.md                # Deze documentatie-index
+│   ├── 01-architecture.md       # Dit bestand
 │   ├── 02-design-tokens-reference.md
 │   ├── 03-components.md
 │   ├── 04-development-workflow.md
 │   ├── 05-storybook-configuration.md
-│   ├── decisions/               # Decision records (DR-YYYY-NN)
+│   ├── decisions/               # Beslisdocumenten (DR-YYYY-NN)
 │   └── changelog.md
-├── eslint.config.mjs            # ESLint flat config (ignores *.generated.*)
-├── tsconfig.json                # Root TypeScript config
-├── vitest.config.ts             # Test configuration
+├── eslint.config.mjs            # ESLint flat config (negeert *.generated.*)
+├── tsconfig.json                # TypeScript-config in de root
+├── vitest.config.ts             # Testconfiguratie
 ├── package.json
 ├── pnpm-workspace.yaml
 └── LICENSE (MIT)
@@ -161,61 +161,61 @@ design-system-starter-kit/
 
 ---
 
-## Token Architecture
+## Token-architectuur
 
-### Three-Tier Structure
+### Drie niveaus
 
-#### 1. Primitive Level (REMOVED)
+#### 1. Primitief niveau (VERVALLEN)
 
-**Decision:** No primitive color layer. Hardcoded hex values directly in semantic tokens.
+**Besluit:** geen laag met primitieve kleuren. De hex-waarden staan direct in de semantische tokens.
 
-**Rationale:** Simplicity for v1. Future feature will generate color palettes programmatically.
+**Reden:** eenvoud voor v1. Een latere functie genereert kleurpaletten automatisch.
 
-#### 2. Semantic Level (`dsn.*`)
+#### 2. Semantisch niveau (`dsn.*`)
 
-**Purpose:** Brand-agnostic, meaningful tokens
+**Doel:** betekenisvolle tokens, los van een merk
 
 **Prefix:** `dsn` (Design System Name)
 
-**Examples:** `dsn.color.neutral.*`, `dsn.space.block.*`, `dsn.text.font-size.*`
+**Voorbeelden:** `dsn.color.neutral.*`, `dsn.space.block.*`, `dsn.text.font-size.*`
 
-#### 3. Component Level (`dsn.button.*`, etc.)
+#### 3. Componentniveau (`dsn.button.*`, enz.)
 
-**Purpose:** Component-specific tokens
+**Doel:** tokens per component
 
-**Reference:** Semantic tokens only
+**Verwijst naar:** alleen semantische tokens
 
-**Examples:** `dsn.button.strong.background-color`, `dsn.button.size.small.font-size`
+**Voorbeelden:** `dsn.button.strong.background-color`, `dsn.button.size.small.font-size`
 
-### Token Hierarchy
+### Token-hiërarchie
 
 ```
 Component CSS → Component Tokens → Semantic Tokens → Values
 ```
 
-**Why Component Tokens:**
+**Waarom component-tokens:**
 
-- Central definition of component styling
-- Easy theming (change tokens, not CSS)
-- Multi-brand support
-- Consistent with design token standards
-- Scalable architecture
+- De stijl van een component staat op één plek
+- Eenvoudig te themen (pas tokens aan, niet de CSS)
+- Ondersteuning voor meerdere merken
+- In lijn met de standaarden voor design tokens
+- Een schaalbare architectuur
 
 ---
 
-## Three-Axis Configuration Model
+## Configuratiemodel met drie assen
 
-### Overview
+### Overzicht
 
-Tokens are organized in a **three-axis configuration model** that enables flexible theming:
+Tokens zijn geordend in een **configuratiemodel met drie assen**, dat flexibele thema's mogelijk maakt:
 
-| Axis             | Values                         | Affects                                                  |
-| ---------------- | ------------------------------ | -------------------------------------------------------- |
-| **Theme**        | `start`, `wireframe`, ...      | All tokens (typography, spacing, borders, focus, colors) |
-| **Mode**         | `light`, `dark`                | Only color tokens                                        |
-| **Project Type** | `default`, `information-dense` | Which scales are fluid: font sizes and spacing           |
+| As              | Waarden                        | Raakt                                                  |
+| --------------- | ------------------------------ | ------------------------------------------------------ |
+| **Thema**       | `start`, `wireframe`, ...      | Alle tokens (typografie, ruimte, randen, focus, kleur) |
+| **Modus**       | `light`, `dark`                | Alleen kleur-tokens                                    |
+| **Projecttype** | `default`, `information-dense` | Welke schalen fluid zijn: lettergroottes en ruimte     |
 
-This creates a matrix of configurations: **Theme × Mode × Project Type = 12 combinations**
+Dat geeft een matrix van configuraties: **thema × modus × projecttype**. Met twee thema's zijn dat er acht:
 
 ```
 start-light-default
@@ -228,30 +228,30 @@ wireframe-dark-default
 wireframe-dark-information-dense
 ```
 
-### Why Three Axes?
+### Waarom drie assen?
 
-- **Theme**: Defines the visual identity/branding. Different clients or products can have their own theme while sharing the same component library.
-- **Mode**: Light/dark color schemes. Users can switch modes without changing the theme.
-- **Project Type**: Density. `default` lets font sizes and spacing grow with the viewport (360px → 1440px), and `information-dense` (dashboards, data tables) keeps both fixed. The min and max values per size live in the theme; the project type only decides which sizes use them fluidly. See the fluid scale section in `02-design-tokens-reference.md`.
+- **Thema**: bepaalt de visuele identiteit. Verschillende klanten of producten kunnen een eigen thema hebben en toch dezelfde componentbibliotheek delen.
+- **Modus**: lichte en donkere kleurschema's. Gebruikers wisselen van modus zonder van thema te wisselen.
+- **Projecttype**: density. `default` laat lettergroottes en ruimte meegroeien met de viewport (360px → 1440px), `information-dense` (dashboards, datatabellen) houdt beide vast. De minimum- en maximumwaarden per maat staan in het thema; het projecttype bepaalt alleen welke maten ze fluid gebruiken. Zie de sectie over de fluid-schaal in `02-design-tokens-reference.md`.
 
-### Token File Distribution
+### Verdeling over de token-bestanden
 
-| Token Category                                | Location                               | Axis                   |
-| --------------------------------------------- | -------------------------------------- | ---------------------- |
-| Typography (font-family, weight, line-height) | `themes/{name}/base.json`              | Theme                  |
-| Spacing (min/max per size)                    | `themes/{name}/base.json`              | Theme                  |
-| Fluid spacing                                 | `project-types/default/space.json`     | Project Type           |
-| Sizing                                        | `themes/{name}/base.json`              | Theme                  |
-| Borders                                       | `themes/{name}/base.json`              | Theme                  |
-| Focus                                         | `themes/{name}/base.json`              | Theme                  |
-| Colors                                        | `themes/{name}/colors-{mode}.json`     | Theme + Mode           |
-| Font sizes (min/max per size)                 | `themes/{name}/base.json`              | Theme                  |
-| Font sizes (fluid or fixed)                   | `project-types/{name}/typography.json` | Project Type           |
-| Component tokens                              | `components/*.json`                    | N/A (references above) |
+| Categorie                                     | Locatie                                | As                           |
+| --------------------------------------------- | -------------------------------------- | ---------------------------- |
+| Typografie (font-family, weight, line-height) | `themes/{name}/base.json`              | Thema                        |
+| Ruimte (min/max per maat)                     | `themes/{name}/base.json`              | Thema                        |
+| Fluid ruimte                                  | `project-types/default/space.json`     | Projecttype                  |
+| Maten                                         | `themes/{name}/base.json`              | Thema                        |
+| Randen                                        | `themes/{name}/base.json`              | Thema                        |
+| Focus                                         | `themes/{name}/base.json`              | Thema                        |
+| Kleuren                                       | `themes/{name}/colors-{mode}.json`     | Thema + modus                |
+| Lettergroottes (min/max per maat)             | `themes/{name}/base.json`              | Thema                        |
+| Lettergroottes (fluid of vast)                | `project-types/{name}/typography.json` | Projecttype                  |
+| Component-tokens                              | `components/*.json`                    | n.v.t. (verwijst naar boven) |
 
-### Build System
+### Buildsysteem
 
-The build system generates all configurations automatically:
+Het buildsysteem genereert alle configuraties automatisch:
 
 ```javascript
 // config.js
@@ -260,7 +260,7 @@ const themes = discoverThemes('src/tokens/themes'); // ['start', 'wireframe']
 const modes = ['light', 'dark'];
 const projectTypes = ['default', 'information-dense'];
 
-// Generates 12 full configurations
+// Generates one full configuration per combination
 for (const theme of themes) {
   for (const mode of modes) {
     for (const projectType of projectTypes) {
@@ -277,20 +277,20 @@ for (const theme of themes) {
 }
 ```
 
-**Output:**
+**Uitvoer:**
 
-- `dist/css/{theme}-{mode}-{projectType}.css` (8 files)
-- `dist/scss/_{theme}-{mode}-{projectType}.scss` (8 files)
-- `dist/js/{theme}-{mode}-{projectType}.js` (8 files)
-- `dist/js/{theme}-{mode}-{projectType}.d.ts` (8 files)
-- `dist/json/{theme}-{mode}-{projectType}.json` (8 files)
-- Plus backward compatibility aliases
+- `dist/css/{theme}-{mode}-{projectType}.css` (8 bestanden)
+- `dist/scss/_{theme}-{mode}-{projectType}.scss` (8 bestanden)
+- `dist/js/{theme}-{mode}-{projectType}.js` (8 bestanden)
+- `dist/js/{theme}-{mode}-{projectType}.d.ts` (8 bestanden)
+- `dist/json/{theme}-{mode}-{projectType}.json` (8 bestanden)
+- Plus aliassen voor achterwaartse compatibiliteit
 
-### Backward Compatibility
+### Achterwaartse compatibiliteit
 
-For existing consumers, these aliases are maintained:
+Voor bestaande gebruikers blijven deze aliassen bestaan:
 
-| Alias                            | Points To                   |
+| Alias                            | Verwijst naar               |
 | -------------------------------- | --------------------------- |
 | `dist/css/variables.css`         | `start-light-default.css`   |
 | `dist/css/variables-dark.css`    | `start-dark-default.css`    |
@@ -301,34 +301,34 @@ For existing consumers, these aliases are maintained:
 
 ---
 
-## Themes
+## Thema's
 
-### Available Themes
+### Beschikbare thema's
 
-#### Start Theme (Default)
+#### Start (standaard)
 
-The full-featured default theme with brand colors and polished styling.
+Het volledige standaardthema, met merkkleuren en een verzorgde stijl.
 
 - **Font**: Fira Sans / Fira Mono
-- **Border radius**: 4px (sm), 8px (md), 16px (lg)
-- **Colors**: Full brand palette with blues, greens, reds, oranges
-- **Focus**: Yellow background with dashed outline (GOV.UK style)
+- **Afronding**: 4px (sm), 8px (md), 16px (lg)
+- **Kleuren**: volledig merkpalet met blauw, groen, rood en oranje
+- **Focus**: gele achtergrond met gestippelde outline (in de stijl van GOV.UK)
 
-#### Wireframe Theme
+#### Wireframe
 
-A minimal theme for prototyping and development.
+Een minimaal thema voor prototypes en ontwikkeling.
 
-- **Font**: Comic Sans MS (for clear wireframe distinction)
-- **Border radius**: 2px (sm), 4px (md), 8px (lg): more minimal
-- **Border width**: 2px (thin), 4px (medium), 8px (thick): thicker than start
-- **Colors**: Pure black & white: all color scales (accent, action, info, positive, negative, warning) alias to neutral
-- **Light mode**: backgrounds #FFFFFF, text/borders #000000
-- **Dark mode**: backgrounds #000000, text/borders #FFFFFF
-- **Focus**: Yellow (#ffdd00) background with solid black/white outline
+- **Font**: Comic Sans MS (zodat duidelijk is dat het een wireframe is)
+- **Afronding**: 2px (sm), 4px (md), 8px (lg): minimaler
+- **Randdikte**: 2px (thin), 4px (medium), 8px (thick): dikker dan Start
+- **Kleuren**: puur zwart en wit: alle kleurschalen (accent, action, info, positive, negative, warning) verwijzen naar neutral
+- **Lichte modus**: achtergronden #FFFFFF, tekst en randen #000000
+- **Donkere modus**: achtergronden #000000, tekst en randen #FFFFFF
+- **Focus**: gele (#ffdd00) achtergrond met een doorgetrokken zwarte of witte outline
 
-### Adding a New Theme
+### Een nieuw thema toevoegen
 
-1. Create a new folder under `src/tokens/themes/`:
+1. Maak een nieuwe map onder `src/tokens/themes/`:
 
    ```
    src/tokens/themes/my-theme/
@@ -337,33 +337,33 @@ A minimal theme for prototyping and development.
    └── colors-dark.json
    ```
 
-2. Copy an existing theme as a starting point:
+2. Kopieer een bestaand thema als startpunt:
 
    ```bash
    cp -r src/tokens/themes/start src/tokens/themes/my-theme
    ```
 
-3. Set its display name as `name` in `theme.config.json`. Without one, the build uses the folder name.
+3. Zet de weergavenaam als `name` in `theme.config.json`. Zonder naam gebruikt de build de mapnaam.
 
-4. Customize the token values in your new theme files.
+4. Pas de tokenwaarden in de bestanden van het nieuwe thema aan.
 
-5. Build:
+5. Bouw:
    ```bash
    pnpm --filter @dsn-starter-kit/design-tokens build
    ```
 
-There is nothing to register: the build finds the folder, and the full configurations, scoped files, exports (a wildcard for `./css/scoped/*`) and the Storybook toolbar follow. See "Adding a New Theme" in [`packages/design-tokens/README.md`](../packages/design-tokens/README.md), also for replacing Start and the limit Figma puts on the number of themes.
+Registreren is niet nodig: de build vindt de map, en de volledige configuraties, scoped bestanden, exports (een wildcard voor `./css/scoped/*`) en de themaknop in Storybook volgen vanzelf. Zie "Een nieuw thema toevoegen" in [`packages/design-tokens/README.md`](../packages/design-tokens/README.md), ook voor het vervangen van Start en de grens die Figma aan het aantal thema's stelt.
 
-### Adding a New Project Type
+### Een nieuw projecttype toevoegen
 
-1. Create a new folder under `src/tokens/project-types/`:
+1. Maak een nieuwe map onder `src/tokens/project-types/`:
 
    ```
    src/tokens/project-types/my-density/
    └── typography.json
    ```
 
-2. Define all font sizes (sm, md, lg, xl, 2xl, 3xl, 4xl). Refer to the min and max tokens of the theme: `fluid({min}, {max})` grows with the viewport, a single reference stays fixed.
+2. Definieer alle lettergroottes (sm, md, lg, xl, 2xl, 3xl, 4xl). Verwijs naar de min- en max-tokens van het thema: `fluid({min}, {max})` groeit mee met de viewport, één enkele verwijzing blijft vast.
 
    ```json
    {
@@ -380,19 +380,19 @@ There is nothing to register: the build finds the folder, and the full configura
    }
    ```
 
-   Spacing works the same way (see `project-types/default/space.json`). Without a spacing file, the spacing falls back to the fixed min values of the theme.
+   Ruimte werkt op dezelfde manier (zie `project-types/default/space.json`). Zonder bestand voor ruimte valt die terug op de vaste minimumwaarden van het thema.
 
-3. Update `src/config/config.js`: add the name to `projectTypes`, its source files to `projectTypeSources` and a class to `densitySelectors`:
+3. Werk `src/config/config.js` bij: zet de naam in `projectTypes`, de bronbestanden in `projectTypeSources` en een class in `densitySelectors`:
 
    ```js
    const projectTypes = ['default', 'information-dense', 'my-density'];
    ```
 
-4. Build.
+4. Bouw.
 
-### Runtime Theme Switching
+### Van thema wisselen tijdens het gebruik
 
-For applications that need to switch themes at runtime, use fetch + style injection for reliable CSS cascade:
+Moet een applicatie tijdens het gebruik van thema wisselen, gebruik dan fetch plus het injecteren van een style-element, voor een betrouwbare CSS-cascade:
 
 ```ts
 let currentStyleElement: HTMLStyleElement | null = null;
@@ -437,37 +437,37 @@ loadTheme('wireframe', 'light', 'default'); // Wireframe theme
 loadTheme('start', 'light', 'information-dense'); // Dense typography
 ```
 
-#### Why fetch + style injection?
+#### Waarom fetch plus een style-element?
 
-Using `<link>` tags for runtime theme switching can cause CSS cascade issues when the application also bundles token CSS via build tools (Vite, webpack). The bundled CSS may load after the dynamic `<link>`, causing the wrong values to win.
+Met `<link>`-tags tijdens het gebruik van thema wisselen kan problemen in de cascade geven als de applicatie ook token-CSS meebundelt via build tools (Vite, webpack). De gebundelde CSS kan na de dynamische `<link>` laden, waardoor de verkeerde waarden winnen.
 
-**Solution:**
+**Oplossing:**
 
-1. **fetch()** the CSS file as text
-2. **Inject as `<style>`** element at the end of `<head>`
-3. **Use `:root:root`** selector for higher specificity
-4. **MutationObserver** (optional) to ensure style stays last if other scripts add styles
+1. Haal het CSS-bestand met **fetch()** op als tekst
+2. **Voeg het in als `<style>`**-element aan het eind van `<head>`
+3. **Gebruik de selector `:root:root`** voor een hogere specificiteit
+4. **MutationObserver** (optioneel) om te zorgen dat de style als laatste blijft staan als andere scripts stijlen toevoegen
 
-This pattern is used in the Storybook configuration (`preview-head.html`) and ensures reliable theme switching.
+Dit patroon gebruikt de Storybook-configuratie (`preview-head.html`), en het maakt het wisselen van thema betrouwbaar.
 
 ---
 
-## Token Naming Convention
+## Naamgeving van tokens
 
-### Pattern
+### Patroon
 
 ```
 {prefix}.{category}.{concept}.{property}.{state}.{variant}
 ```
 
-### Ordering Rules
+### Volgorde
 
-1. Nesting depth (general → specific)
-2. States (active, checked, disabled, focus, focus-visible, hover, visited)
-3. Variants (inverse, sizes)
-4. Alphabetical within same level
+1. Nestingdiepte (algemeen → specifiek)
+2. Toestanden (active, checked, disabled, focus, focus-visible, hover, visited)
+3. Varianten (inverse, maten)
+4. Alfabetisch binnen hetzelfde niveau
 
-### Examples
+### Voorbeelden
 
 ```
 dsn.color.neutral.bg-default
@@ -480,8 +480,8 @@ dsn.button.size.small.font-size
 
 ---
 
-## Related Documentation
+## Gerelateerde documentatie
 
-- **[Design Tokens Reference](./02-design-tokens-reference.md)** - All token values and scales
-- **[Components](./03-components.md)** - Component specifications
-- **[Development Workflow](./04-development-workflow.md)** - Token update workflow
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: alle tokenwaarden en schalen
+- **[Componenten](./03-components.md)**: specificaties van de componenten
+- **[Ontwikkelworkflow](./04-development-workflow.md)**: workflow voor token-wijzigingen

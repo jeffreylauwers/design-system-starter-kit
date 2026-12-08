@@ -1,136 +1,136 @@
-# Design System Documentation
+# Documentatie van het design system
 
-**Version:** 5.30.0
-**Last Updated:** April 26, 2026
+**Versie:** 5.30.0
+**Laatst bijgewerkt:** 26 april 2026
 
-Complete documentation voor het Design System Starter Kit.
+Volledige documentatie van de Design System Starter Kit.
 
 ---
 
-## 📚 Table of Contents
+## 📚 Inhoud
 
-### Core Documentation
+### Kerndocumentatie
 
-0. **[Getting Started](./00-getting-started.md)**
-   - Install from npm
-   - CSS setup per framework (Vite, Next.js)
-   - First component example
-   - Theming and dark mode
+0. **[Aan de slag](./00-getting-started.md)**
+   - Installeren vanuit npm
+   - De CSS inladen per framework (Vite, Next.js)
+   - Een eerste component
+   - Thema's en donkere modus
 
-1. **[Architecture](./01-architecture.md)**
-   - Token architecture (3-tier structure)
-   - Three-axis configuration model (Theme × Mode × Project Type)
-   - Build system
-   - Naming conventions
+1. **[Architectuur](./01-architecture.md)**
+   - Token-architectuur (drie niveaus)
+   - Configuratiemodel met drie assen (thema × modus × projecttype)
+   - Buildsysteem
+   - Naamgeving
 
-2. **[Design Tokens Reference](./02-design-tokens-reference.md)**
-   - Typography (font families, sizes, weights, line heights)
-   - Spacing (5 concepts: block, inline, text, column, row)
-   - Sizing (icon sizes, pointer targets)
-   - Colors (14 color sets with light/dark themes)
-   - Borders (radius, width)
-   - Focus states
+2. **[Design tokens-referentie](./02-design-tokens-reference.md)**
+   - Typografie (fonts, groottes, gewichten, regelhoogtes)
+   - Ruimte (vijf soorten: block, inline, text, column, row)
+   - Maten (icoongroottes, pointer targets)
+   - Kleuren (14 kleurgroepen in lichte en donkere modus)
+   - Randen (afronding, dikte)
+   - Focus
 
-3. **[Components](./03-components.md)**
-   - Component guidelines
-   - All component specifications (Button, Form components, Content components)
-   - Component token architecture
-   - Web Components registration
+3. **[Componenten](./03-components.md)**
+   - Richtlijnen voor componenten
+   - De specificaties van alle componenten (Button, formuliercomponenten, contentcomponenten)
+   - Token-architectuur van componenten
+   - Web Components registreren
 
-4. **[Development Workflow](./04-development-workflow.md)**
-   - Token updates
-   - Package scripts
-   - CSS methodology
-   - Testing strategy
+4. **[Ontwikkelworkflow](./04-development-workflow.md)**
+   - Tokens wijzigen
+   - Scripts
+   - CSS-werkwijze
+   - Teststrategie
 
-5. **[CSS & Token Naming Conventions](./06-css-naming-conventions.md)**
-   - Namespace prefix `dsn-`
+5. **[Naamgeving van CSS en tokens](./06-css-naming-conventions.md)**
+   - Namespace-prefix `dsn-`
    - BEM: Block, Element, Modifier
    - CSS custom property structuur (globaal, component, lokale alias)
    - Design token namen in JSON
    - Snelle referentie en veelgemaakte fouten
 
-6. **[Storybook Configuration](./05-storybook-configuration.md)**
-   - Architecture overview
-   - Runtime theme switching
-   - TokenTable component
-   - Documentation structure
+6. **[Storybook-configuratie](./05-storybook-configuration.md)**
+   - Overzicht van de architectuur
+   - Van thema wisselen tijdens het gebruik
+   - Het component TokenTable
+   - Opbouw van de documentatie
 
-7. **[Form Flow Patterns](./07-form-flow-patterns.md)**
+7. **[Patronen voor formulierflows](./07-form-flow-patterns.md)**
    - Enkelvoudig vs meerstappenformulier, en de flow-structuur
    - De juiste formuliercontrole kiezen, en bestanden uploaden
    - Validatie en foutmeldingsteksten
    - Review- en bevestigingspagina
 
 8. **[Changelog](./changelog.md)**
-   - Version history
-   - Feature additions
+   - Versiegeschiedenis
+   - Nieuwe functies
    - Breaking changes
 
 ---
 
-## 🚀 Quick Links
+## 🚀 Snelle links
 
-- **[Main README](../README.md)** - Installation & quick start
-- **[Package: design-tokens](../packages/design-tokens/README.md)** - Design tokens package
-- **[Package: components-react](../packages/components-react/README.md)** - React components
-- **[Package: components-web](../packages/components-web/README.md)** - Web Components
-- **[Repository Structure](./01-architecture.md#repository-structure)** - Project organization
-
----
-
-## 💡 Getting Started
-
-### New to this Design System?
-
-1. Start with **[Getting Started](./00-getting-started.md)** — install to first component in 5 minutes
-2. Read **[Architecture](./01-architecture.md)** to understand the token system
-3. Browse **[Components](./03-components.md)** to see what's available
-4. Check **[Development Workflow](./04-development-workflow.md)** for contribution guidelines
-
-### Looking for Something Specific?
-
-- **Adding a new theme?** → [Architecture: Adding a New Theme](./01-architecture.md#adding-a-new-theme)
-- **Component specs?** → [Components](./03-components.md)
-- **Token values?** → [Design Tokens Reference](./02-design-tokens-reference.md)
-- **CSS- en tokennamen?** → [CSS & Token Naming Conventions](./06-css-naming-conventions.md)
-- **Een formulierflow bouwen?** → [Form Flow Patterns](./07-form-flow-patterns.md)
-- **Storybook setup?** → [Storybook Configuration](./05-storybook-configuration.md)
-- **Recent changes?** → [Changelog](./changelog.md)
+- **[Hoofd-README](../README.md)**: installatie en snel aan de slag
+- **[Package: design-tokens](../packages/design-tokens/README.md)**: het package met design tokens
+- **[Package: components-react](../packages/components-react/README.md)**: React-componenten
+- **[Package: components-web](../packages/components-web/README.md)**: Web Components
+- **[Indeling van de repository](./01-architecture.md#indeling-van-de-repository)**: hoe het project is opgebouwd
 
 ---
 
-## 📊 System Statistics
+## 💡 Aan de slag
 
-- **Tokens per configuration:** ~1540
-- **Configurations:** 12 (2 themes × 2 modes × 3 project types)
-- **Components:** 73 React components; all of them styled by `components-html` (68 CSS files)
-- **Tests:** 2233 across 88 test suites
-- **Storybook stories:** 650 across 89 pages
+### Nieuw in dit design system?
 
----
+1. Begin met **[Aan de slag](./00-getting-started.md)**: van installatie tot eerste component in vijf minuten
+2. Lees **[Architectuur](./01-architecture.md)** om het tokensysteem te begrijpen
+3. Bekijk **[Componenten](./03-components.md)** om te zien wat er is
+4. Lees **[Ontwikkelworkflow](./04-development-workflow.md)** voor de richtlijnen om bij te dragen
 
-## 🎯 Key Principles
+### Op zoek naar iets specifieks?
 
-- **Scalable** - Built for growth from day one
-- **Themeable** - Full multi-theme and light/dark mode support
-- **Accessible** - WCAG 2.2 Level AA compliant
-- **Framework Agnostic** - Tokens work everywhere
-- **Developer Friendly** - Clear naming, good DX
-- **Mobile-First** - Responsive design from smallest screens up
-
----
-
-## 📝 Documentation Standards
-
-All documentation follows these principles:
-
-- **Clear structure** - Logical sections with table of contents
-- **Examples included** - Code samples for all features
-- **Up-to-date** - Version numbers and dates on all docs
-- **Cross-referenced** - Links between related topics
-- **Searchable** - Descriptive headings and keywords
+- **Een nieuw thema toevoegen?** → [Architectuur: een nieuw thema toevoegen](./01-architecture.md#een-nieuw-thema-toevoegen)
+- **Specificaties van componenten?** → [Componenten](./03-components.md)
+- **Tokenwaarden?** → [Design tokens-referentie](./02-design-tokens-reference.md)
+- **CSS- en tokennamen?** → [Naamgeving van CSS en tokens](./06-css-naming-conventions.md)
+- **Een formulierflow bouwen?** → [Patronen voor formulierflows](./07-form-flow-patterns.md)
+- **Opzet van Storybook?** → [Storybook-configuratie](./05-storybook-configuration.md)
+- **Recente wijzigingen?** → [Changelog](./changelog.md)
 
 ---
 
-**Built by Jeffrey Lauwers** • [GitHub Repository](https://github.com/jeffreylauwers/design-system-starter-kit)
+## 📊 Aantallen
+
+- **Tokens per configuratie:** ~1540
+- **Configuraties:** 8 (2 thema's × 2 modi × 2 projecttypes)
+- **Componenten:** 73 React-componenten, allemaal gestyled door `components-html` (68 CSS-bestanden)
+- **Tests:** 2233 in 88 test suites
+- **Storybook-stories:** 650 op 89 pagina's
+
+---
+
+## 🎯 Uitgangspunten
+
+- **Schaalbaar**: vanaf de eerste dag gebouwd om te groeien
+- **Themeerbaar**: meerdere thema's en lichte en donkere modus
+- **Toegankelijk**: voldoet aan WCAG 2.2 niveau AA
+- **Los van een framework**: tokens werken overal
+- **Prettig voor ontwikkelaars**: duidelijke namen, goede developer experience
+- **Mobile-first**: responsive, vanaf het kleinste scherm opgebouwd
+
+---
+
+## 📝 Uitgangspunten voor de documentatie
+
+Alle documentatie volgt deze principes:
+
+- **Duidelijke opbouw**: logische secties met een inhoudsopgave
+- **Met voorbeelden**: codevoorbeelden voor alle functies
+- **Actueel**: versienummers en datums in alle docs
+- **Met verwijzingen**: links tussen verwante onderwerpen
+- **Doorzoekbaar**: beschrijvende koppen en trefwoorden
+
+---
+
+**Gemaakt door Jeffrey Lauwers** • [GitHub-repository](https://github.com/jeffreylauwers/design-system-starter-kit)

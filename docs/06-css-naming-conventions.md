@@ -1,12 +1,12 @@
-# CSS & Token Naming Conventions
+# Naamgeving van CSS en tokens
 
-**Last Updated:** March 14, 2026
+**Laatst bijgewerkt:** 14 maart 2026
 
 Consistente naamgeving maakt CSS en tokens voorspelbaar: je kunt de naam van een klasse afleiden uit de structuur van een component, en de structuur van een component afleiden uit de naam van een klasse. Dit document legt de regels vast die gelden voor alle CSS-klassen, CSS custom properties en design tokens in dit design system.
 
 ---
 
-## Table of Contents
+## Inhoud
 
 1. [Namespace prefix `dsn-`](#namespace-prefix-dsn-)
 2. [CSS-klassen: BEM](#css-klassen--bem)
@@ -535,6 +535,6 @@ modulegraaf en splitst niet per chunk. Verifieer tegen een productiebuild.
 
 ## Gerelateerde documentatie
 
-- **[Architecture](./01-architecture.md)**: Token-architectuur, drie-tier structuur
-- **[Design Tokens Reference](./02-design-tokens-reference.md)**: Alle tokenwaarden en schalen
-- **[Development Workflow](./04-development-workflow.md)**: Token-updateproces, CSS best practices
+- **[Architectuur](./01-architecture.md)**: token-architectuur, drie niveaus
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: alle tokenwaarden en schalen
+- **[Ontwikkelworkflow](./04-development-workflow.md)**: tokens wijzigen, goede gewoonten in CSS

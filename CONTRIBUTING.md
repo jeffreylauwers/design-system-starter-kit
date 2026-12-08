@@ -1,53 +1,53 @@
-# Contributing to the Design System Starter Kit
+# Bijdragen aan de Design System Starter Kit
 
-Thanks for contributing. This guide covers everything you need to open a quality PR: contribution criteria, branching conventions, a pre-PR checklist, and how the system's conventions are enforced.
-
----
-
-## Table of Contents
-
-1. [Before you start](#before-you-start)
-2. [Contribution criteria](#contribution-criteria)
-3. [Branching conventions](#branching-conventions)
-4. [New component checklist](#new-component-checklist)
-5. [Pre-PR checklist](#pre-pr-checklist)
-6. [Commit message format](#commit-message-format)
-7. [Opening a pull request](#opening-a-pull-request)
-8. [AI-assisted work](#ai-assisted-work)
+Bedankt dat je bijdraagt. Deze handleiding behandelt alles wat je nodig hebt voor een goede PR: de criteria voor een bijdrage, de afspraken over branches, een checklist voor je PR, en hoe de afspraken van het systeem worden bewaakt.
 
 ---
 
-## Before you start
+## Inhoud
 
-Read the relevant docs for your change before writing any code. The full documentation lives in `docs/`:
-
-| Change type                       | Read first                                                   |
-| --------------------------------- | ------------------------------------------------------------ |
-| New component                     | `docs/06-css-naming-conventions.md`, `docs/03-components.md` |
-| Token change                      | `docs/02-design-tokens-reference.md`                         |
-| Architecture or structural change | `docs/01-architecture.md`                                    |
-| Workflow or tooling question      | `docs/04-development-workflow.md`                            |
-| Storybook stories or docs pages   | `docs/05-storybook-configuration.md`                         |
-
----
-
-## Contribution criteria
-
-A PR is ready to merge when it meets all of these:
-
-- Implements **both layers**: an HTML/CSS implementation in `packages/components-html` and a React wrapper in `packages/components-react`. This is non-negotiable — the CSS classes are the source of truth; React is convenience on top.
-- Uses **design tokens exclusively** — no hardcoded colours, spacing values, or transition timings in CSS.
-- Follows **BEM naming** with the `dsn-` prefix throughout (`dsn-block`, `dsn-block__element`, `dsn-block--modifier`).
-- Accessible by default: semantic HTML, ARIA attributes where needed, keyboard-navigable. For buttons, always use a `dsn-button__label` span — never `aria-label`. See [CLAUDE.md](CLAUDE.md) for the exact pattern.
-- Uses **logical CSS properties** (`padding-inline-start`, `margin-block-end`) instead of physical ones (`padding-left`, `margin-bottom`).
-- Writes **mobile-first CSS** — base styles for small screens, `min-width` media queries to enhance upward.
-- Includes **tests** for all props, variants, and states.
-- Includes **Storybook stories** and a docs page in the required format.
-- All CI checks pass: lint, type-check, tests, build.
+1. [Voordat je begint](#voordat-je-begint)
+2. [Criteria voor een bijdrage](#criteria-voor-een-bijdrage)
+3. [Afspraken over branches](#afspraken-over-branches)
+4. [Checklist voor een nieuw component](#checklist-voor-een-nieuw-component)
+5. [Checklist voor je PR](#checklist-voor-je-pr)
+6. [Opbouw van een commit-bericht](#opbouw-van-een-commit-bericht)
+7. [Een pull request openen](#een-pull-request-openen)
+8. [Werken met AI](#werken-met-ai)
 
 ---
 
-## Branching conventions
+## Voordat je begint
+
+Lees de docs die bij je wijziging horen voordat je code schrijft. De volledige documentatie staat in `docs/`:
+
+| Soort wijziging                        | Lees eerst                                                   |
+| -------------------------------------- | ------------------------------------------------------------ |
+| Nieuw component                        | `docs/06-css-naming-conventions.md`, `docs/03-components.md` |
+| Token-wijziging                        | `docs/02-design-tokens-reference.md`                         |
+| Wijziging in architectuur of structuur | `docs/01-architecture.md`                                    |
+| Vraag over workflow of tooling         | `docs/04-development-workflow.md`                            |
+| Storybook-stories of docs-pagina's     | `docs/05-storybook-configuration.md`                         |
+
+---
+
+## Criteria voor een bijdrage
+
+Een PR is klaar om te mergen als hij aan al deze punten voldoet:
+
+- Werkt **beide lagen** uit: een HTML/CSS-implementatie in `packages/components-html` en een React-wrapper in `packages/components-react`. Daar valt niet over te onderhandelen: de CSS-classes zijn de bron van waarheid, React is gemak daarbovenop.
+- Gebruikt **uitsluitend design tokens**: geen hardcoded kleuren, ruimtewaarden of transitieduren in de CSS.
+- Volgt overal de **BEM-naamgeving** met het prefix `dsn-` (`dsn-block`, `dsn-block__element`, `dsn-block--modifier`).
+- Is standaard toegankelijk: semantische HTML, ARIA-attributen waar nodig, te bedienen met het toetsenbord. Gebruik bij buttons altijd een span `dsn-button__label`, nooit `aria-label`. Zie [CLAUDE.md](CLAUDE.md) voor het precieze patroon.
+- Gebruikt **logical properties** in CSS (`padding-inline-start`, `margin-block-end`) in plaats van fysieke (`padding-left`, `margin-bottom`).
+- Schrijft **mobile-first CSS**: basisstijlen voor kleine schermen, media queries met `min-width` om naar boven uit te breiden.
+- Bevat **tests** voor alle props, varianten en toestanden.
+- Bevat **Storybook-stories** en een docs-pagina in het vereiste formaat.
+- Alle CI-controles slagen: lint, type-check, tests, build.
+
+---
+
+## Afspraken over branches
 
 ```
 feature/component-name     # new component or feature
@@ -57,7 +57,7 @@ chore/what-changed         # tooling, config, dependency updates
 refactor/what-changed      # internal refactor with no behaviour change
 ```
 
-Always branch from `main`. Never commit directly to `main`.
+Maak een branch altijd vanaf `main`. Commit nooit direct op `main`.
 
 ```bash
 git checkout main
@@ -67,18 +67,18 @@ git checkout -b feature/my-component
 
 ---
 
-## New component checklist
+## Checklist voor een nieuw component
 
-Every new component requires exactly these files — no more, no less:
+Elk nieuw component heeft precies deze bestanden nodig, niet meer en niet minder:
 
-**HTML/CSS layer**
+**HTML/CSS-laag**
 
 ```
 packages/components-html/src/{component-name}/
   └── {component-name}.css
 ```
 
-**React layer**
+**React-laag**
 
 ```
 packages/components-react/src/{ComponentName}/
@@ -96,12 +96,12 @@ packages/storybook/src/
   └── {ComponentName}.docs.md
 ```
 
-**Registrations**
+**Registraties**
 
-- Add export to `packages/components-react/src/index.ts`
-- Add component to the list in `packages/storybook/src/Introduction.mdx`
+- Voeg een export toe aan `packages/components-react/src/index.ts`
+- Zet het component in de lijst in `packages/storybook/src/Introduction.mdx`
 
-**Design tokens** (only if new tokens are needed)
+**Design tokens** (alleen als er nieuwe tokens nodig zijn)
 
 ```
 packages/design-tokens/src/tokens/components/{component-name}.json
@@ -110,13 +110,13 @@ packages/design-tokens/src/tokens/themes/start/colors-light.json  # colour token
 packages/design-tokens/src/tokens/themes/start/colors-dark.json   # always update both modes
 ```
 
-**Token hierarchy rule:** when changing a token value, find where it is ultimately defined (usually `base.json`) and change it there. Never bypass the delegation chain by redefining a value in a component token file that already delegates to a shared token.
+**Regel voor de token-hiërarchie:** zoek bij een gewijzigde tokenwaarde uit waar die uiteindelijk wordt gedefinieerd (meestal `base.json`) en pas hem daar aan. Omzeil de delegatieketen nooit door een waarde opnieuw te definiëren in een component-tokenbestand dat al naar een gedeeld token verwijst.
 
 ---
 
-## Pre-PR checklist
+## Checklist voor je PR
 
-Run these commands and fix any failures before opening a PR:
+Draai deze commando's en los fouten op voordat je een PR opent:
 
 ```bash
 pnpm lint            # 0 lint errors
@@ -126,29 +126,29 @@ pnpm type-check      # 0 TypeScript errors, all packages including Storybook
 pnpm test            # all tests green
 ```
 
-This is the same order as CI (`.github/workflows/ci.yml`), so a green local run
-means a green CI run. `pnpm build` is not optional: `components-web` imports
-generated files that the build produces and that are gitignored, so on a fresh
-clone `pnpm type-check` fails without it.
+Dit is dezelfde volgorde als in CI (`.github/workflows/ci.yml`), dus een groene
+lokale run betekent een groene CI-run. `pnpm build` is niet optioneel:
+`components-web` importeert gegenereerde bestanden die de build maakt en die in
+`.gitignore` staan, dus op een verse clone faalt `pnpm type-check` zonder build.
 
-Then check:
+Controleer daarna:
 
-- [ ] Both the HTML/CSS and React implementations are present
-- [ ] No hardcoded values in CSS — only `var(--dsn-*)` tokens
-- [ ] BEM class names follow the `dsn-` prefix convention
-- [ ] Icon-only buttons use `dsn-button__label`, not `aria-label`
-- [ ] New dark-mode colour tokens are added alongside light-mode tokens
-- [ ] Storybook story names are in English (e.g. `'All States'`, not `'Alle states'`)
-- [ ] Long text in stories uses the shared constants from `story-helpers.tsx`
-- [ ] Storybook docs page follows the required section order (title, purpose, use when, don't use when, best practices, tokens, accessibility)
-- [ ] `packages/storybook/src/Introduction.mdx` is updated with the new component
-- [ ] `docs/changelog.md` has an entry for the change
+- [ ] Zowel de HTML/CSS- als de React-implementatie is er
+- [ ] Geen hardcoded waarden in de CSS, alleen tokens `var(--dsn-*)`
+- [ ] BEM-classnamen volgen de afspraak met het prefix `dsn-`
+- [ ] Buttons met alleen een icoon gebruiken `dsn-button__label`, geen `aria-label`
+- [ ] Nieuwe kleur-tokens voor de donkere modus staan naast die voor de lichte modus
+- [ ] De namen van Storybook-stories zijn Engels (bijv. `AllStates`, niet `AlleStates`)
+- [ ] Lange tekst in stories gebruikt de gedeelde constanten uit `story-helpers.tsx`
+- [ ] De docs-pagina in Storybook volgt de vereiste volgorde van secties (titel, doel, wel gebruiken als, niet gebruiken als, goed gebruik, tokens, toegankelijkheid)
+- [ ] `packages/storybook/src/Introduction.mdx` is bijgewerkt met het nieuwe component
+- [ ] `docs/changelog.md` heeft een entry voor de wijziging
 
 ---
 
-## Commit message format
+## Opbouw van een commit-bericht
 
-Use [Conventional Commits](https://www.conventionalcommits.org/):
+Gebruik [Conventional Commits](https://www.conventionalcommits.org/), in het Engels:
 
 ```
 feat(ComponentName): add initial implementation
@@ -159,7 +159,7 @@ refactor(Stack): extract gap logic into shared mixin
 test(Select): add test for keyboard navigation
 ```
 
-Stage specific files only — never `git add -A` or `git add .`:
+Stage alleen specifieke bestanden, nooit `git add -A` of `git add .`:
 
 ```bash
 git add packages/components-html/src/my-component/my-component.css
@@ -170,33 +170,33 @@ git commit -m "feat(MyComponent): add initial implementation"
 
 ---
 
-## Opening a pull request
+## Een pull request openen
 
 ```bash
 gh pr create
 ```
 
-In the PR description, include:
+Zet in de beschrijving van de PR:
 
-- What the change does and why
-- Which component(s) are affected
-- A link to the relevant issue (if any)
-- Screenshots or Storybook links for visual changes
+- Wat de wijziging doet en waarom
+- Welke component(en) het raakt
+- Een link naar het bijbehorende issue (als dat er is)
+- Screenshots of links naar Storybook bij visuele wijzigingen
 
-CI must be fully green before merging. Use `gh pr merge --merge` after approval.
+CI moet helemaal groen zijn voordat je merget. Gebruik na goedkeuring `gh pr merge --merge`.
 
-For version bumps, see the versioning section in [`docs/04-development-workflow.md`](docs/04-development-workflow.md).
+Voor het ophogen van versies, zie de sectie over versiebeheer in [`docs/04-development-workflow.md`](docs/04-development-workflow.md).
 
 ---
 
-## AI-assisted work
+## Werken met AI
 
-This project is set up for Claude Code. The full set of conventions — BEM rules, token hierarchy, two-layer implementation pattern, accessible button naming, story naming, Storybook docs structure — is encoded in [`CLAUDE.md`](CLAUDE.md).
+Dit project is ingericht voor Claude Code. Alle afspraken, zoals de BEM-regels, de token-hiërarchie, het patroon met twee lagen, de toegankelijke naamgeving van buttons, de namen van stories, de opbouw van de Storybook-docs en de taalregel, staan in [`CLAUDE.md`](CLAUDE.md).
 
-If you are working with Claude Code on a contribution:
+Werk je met Claude Code aan een bijdrage:
 
-1. Claude reads `CLAUDE.md` automatically at the start of every session.
-2. The conventions in `CLAUDE.md` are the same ones in this guide — they are not separately maintained.
-3. The pre-PR checklist above applies equally to AI-generated and human-written code. CI is the final gate regardless of how the code was written.
+1. Claude leest `CLAUDE.md` automatisch aan het begin van elke sessie.
+2. De afspraken in `CLAUDE.md` zijn dezelfde als in deze handleiding; ze worden niet apart bijgehouden.
+3. De checklist voor je PR hierboven geldt net zo goed voor code die door AI is gegenereerd als voor code die een mens schreef. CI is de laatste poort, hoe de code ook geschreven is.
 
-If you are reviewing AI-assisted PRs, apply the same criteria as any other PR. The checklist exists precisely because the conventions are detailed enough to miss without a systematic check.
+Beoordeel je PR's die met AI zijn gemaakt, gebruik dan dezelfde criteria als bij elke andere PR. De checklist bestaat juist omdat de afspraken zo gedetailleerd zijn dat je ze zonder systematische controle makkelijk mist.

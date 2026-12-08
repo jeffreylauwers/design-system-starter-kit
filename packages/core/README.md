@@ -1,21 +1,21 @@
 # @dsn-starter-kit/core
 
-Core utilities and global styles for the design system: CSS reset, utility classes, and shared JavaScript helpers.
+Basisutilities en globale stijlen voor het design system: een CSS-reset, utility-classes en gedeelde JavaScript-helpers.
 
-## Features
+## Kenmerken
 
-- CSS reset (normalize + opinionated defaults)
-- Utility CSS classes
-- `classNames()`: conditional class name builder
-- `bem()` / `bemModifiers()`: BEM class name helpers
+- CSS-reset (normalize + eigen standaardinstellingen)
+- Utility-classes in CSS
+- `classNames()`: stelt classnamen op basis van voorwaarden samen
+- `bem()` / `bemModifiers()`: helpers voor BEM-classnamen
 
-## Installation
+## Installatie
 
 ```bash
 pnpm add @dsn-starter-kit/core
 ```
 
-## Usage
+## Gebruik
 
 ### CSS
 
@@ -44,18 +44,18 @@ bemModifiers('card', { active: true, size: 'lg' });
 
 ## Exports
 
-| Export                          | Description                                  |
-| ------------------------------- | -------------------------------------------- |
-| `classNames(...args)`           | Joins truthy class name arguments            |
-| `bem(block, element?)`          | Returns BEM block or block\_\_element string |
-| `bemModifiers(base, modifiers)` | Returns base class with modifier classes     |
+| Export                          | Beschrijving                                      |
+| ------------------------------- | ------------------------------------------------- |
+| `classNames(...args)`           | Voegt de argumenten die truthy zijn samen         |
+| `bem(block, element?)`          | Geeft de string block of block\_\_element terug   |
+| `bemModifiers(base, modifiers)` | Geeft de basisclass terug met de modifier-classes |
 
-## Building
+## Bouwen
 
 ```bash
 pnpm --filter @dsn-starter-kit/core build
 ```
 
-## License
+## Licentie
 
 MIT

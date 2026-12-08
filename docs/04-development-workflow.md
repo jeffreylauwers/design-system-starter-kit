@@ -1,25 +1,25 @@
-# Development Workflow
+# Ontwikkelworkflow
 
-**Last Updated:** March 5, 2026
+**Laatst bijgewerkt:** 5 maart 2026
 
-Guidelines and workflows for developing and contributing to the Design System Starter Kit.
-
----
-
-## Table of Contents
-
-1. [Package Scripts](#package-scripts)
-2. [Versioning](#versioning)
-3. [Token Updates](#token-updates)
-4. [CSS Methodology](#css-methodology)
-5. [Testing Strategy](#testing-strategy)
-6. [Code Quality](#code-quality)
+Richtlijnen en werkwijzen voor het ontwikkelen van en bijdragen aan de Design System Starter Kit.
 
 ---
 
-## Package Scripts
+## Inhoud
 
-### Root Level Scripts
+1. [Scripts](#scripts)
+2. [Versiebeheer](#versiebeheer)
+3. [Tokens wijzigen](#tokens-wijzigen)
+4. [CSS-werkwijze](#css-werkwijze)
+5. [Teststrategie](#teststrategie)
+6. [Codekwaliteit](#codekwaliteit)
+
+---
+
+## Scripts
+
+### Scripts in de root
 
 ```bash
 # Build all packages (in correct dependency order)
@@ -31,14 +31,14 @@ pnpm build:core        # Core utilities
 pnpm build:components  # All component packages
 pnpm build:storybook   # Storybook static site
 
-pnpm build:figma       # Hele Figma-keten: tokens, variables, componenten, plugin
+pnpm build:figma       # Whole Figma chain: tokens, variables, components, plugin
 pnpm build:figma-variables   # dist/figma/variables.json
-pnpm build:figma-icons       # dist/icons.json (de iconset)
+pnpm build:figma-icons       # dist/icons.json (the icon set)
 pnpm build:figma-components  # Node specs per component
-pnpm build:figma-plugin      # Plugin-bundle
-pnpm test:figma-plugin       # Smoke test met een mock van de Figma Plugin API
-pnpm figma:snapshot          # Bouwt de Figma-keten en legt een baseline vast
-pnpm figma:snapshot:compare  # Bouwt opnieuw en vergelijkt met die baseline
+pnpm build:figma-plugin      # Plugin bundle
+pnpm test:figma-plugin       # Smoke test against a mock of the Figma Plugin API
+pnpm figma:snapshot          # Builds the Figma chain and records a baseline
+pnpm figma:snapshot:compare  # Builds again and compares with that baseline
 
 # Watch design tokens for changes
 pnpm --filter @dsn-starter-kit/design-tokens watch
@@ -47,7 +47,7 @@ pnpm --filter @dsn-starter-kit/design-tokens watch
 pnpm dev
 
 # Run tests (2121 tests across 85 test suites)
-# tests/scoped-tokens.test.ts draait in Chromium: eenmalig `pnpm exec playwright install chromium`
+# tests/scoped-tokens.test.ts runs in Chromium: once, `pnpm exec playwright install chromium`
 pnpm test
 
 # Run tests in watch mode
@@ -72,9 +72,9 @@ pnpm format:check
 pnpm clean
 ```
 
-### Build Pipeline
+### Build-pipeline
 
-The build system ensures packages are built in the correct dependency order:
+Het buildsysteem bouwt de packages in de juiste volgorde van afhankelijkheden:
 
 ```bash
 # The root build command executes these in sequence:
@@ -92,30 +92,30 @@ pnpm build
   4. pnpm build:storybook   # Static documentation site
 ```
 
-**Key Features:**
+**Belangrijkste kenmerken:**
 
-- `components-html` assembles `manifest.json` from the per-component
-  `src/*/*.manifest.json` files and validates everything against
-  `manifest-schema.json` before concatenating any CSS, so a typo in the manifest
-  fails the build. In CI it only checks, and fails when the checked-in
-  `manifest.json` is out of date; locally it rewrites the file
-- Icon registry is automatically generated before React component compilation
-- CSS from `components-html` is referenced by `components-react`
-- Dependencies are built before dependents (tokens → core → components)
-- Workspace packages use `workspace:*` protocol for reliable linking
+- `components-html` stelt `manifest.json` samen uit de bestanden
+  `src/*/*.manifest.json` per component en controleert alles tegen
+  `manifest-schema.json` voordat er CSS wordt samengevoegd. Een typfout in het manifest
+  laat de build dus falen. In CI controleert hij alleen, en faalt hij als de ingecheckte
+  `manifest.json` achterloopt; lokaal schrijft hij het bestand opnieuw
+- De icon-registry wordt automatisch gegenereerd voordat de React-componenten worden gecompileerd
+- `components-react` verwijst naar de CSS uit `components-html`
+- Afhankelijkheden worden eerst gebouwd (tokens → core → components)
+- Workspace-packages gebruiken het protocol `workspace:*` voor betrouwbare koppelingen
 
-**Bundling:** `core`, `components-react`, `components-web` and `design-tokens` are
-built with [tsdown](https://tsdown.dev/) (rolldown + oxc). Each produces ESM
-(`dist/index.mjs`) and CommonJS (`dist/index.cjs`) with type declarations per format,
-so both `import` and `require` resolve correctly. For `components-react`,
-`@tsdown/css` resolves the `@import` chains into `components-html` and collects every
-component style into a single `dist/index.css`, leaving the JavaScript free of CSS
-imports. `components-html` is CSS and assets only and needs no bundler.
+**Bundelen:** `core`, `components-react`, `components-web` en `design-tokens` worden
+gebouwd met [tsdown](https://tsdown.dev/) (rolldown + oxc). Elk levert ESM
+(`dist/index.mjs`) en CommonJS (`dist/index.cjs`) met typedeclaraties per formaat,
+zodat zowel `import` als `require` goed werkt. Bij `components-react` lost
+`@tsdown/css` de `@import`-ketens naar `components-html` op en verzamelt het alle
+componentstijlen in één `dist/index.css`, zodat het JavaScript geen CSS-imports
+bevat. `components-html` bevat alleen CSS en assets en heeft geen bundler nodig.
 
-`design-tokens` is generated by Style Dictionary first; tsdown then runs over the
-generated ESM modules to add the CommonJS variant.
+`design-tokens` wordt eerst gegenereerd door Style Dictionary; daarna draait tsdown over de
+gegenereerde ESM-modules om de CommonJS-variant toe te voegen.
 
-### Working with Packages
+### Werken met packages
 
 ```bash
 # Build a specific package
@@ -133,19 +133,19 @@ pnpm -r build
 
 ---
 
-## Versioning
+## Versiebeheer
 
-All publishable packages (`@dsn-starter-kit/design-tokens`, `@dsn-starter-kit/core`, `@dsn-starter-kit/components-html`, `@dsn-starter-kit/components-react`, `@dsn-starter-kit/components-web`) are versioned together. They share a single version number so consumers can always install a coherent set.
+Alle publiceerbare packages (`@dsn-starter-kit/design-tokens`, `@dsn-starter-kit/core`, `@dsn-starter-kit/components-html`, `@dsn-starter-kit/components-react`, `@dsn-starter-kit/components-web`) krijgen samen een nieuwe versie. Ze delen één versienummer, zodat gebruikers altijd een set installeren die bij elkaar past.
 
-### When to bump
+### Wanneer welk versienummer
 
-| Change type                                         | Bump    | Examples                                                     |
-| --------------------------------------------------- | ------- | ------------------------------------------------------------ |
-| Bug fix, docs-only, internal refactor               | `patch` | Fix a broken token reference, correct a CSS regression       |
-| New component, new prop, new token, additive change | `minor` | Add a new component, add a new prop to an existing component |
-| Breaking API change                                 | `major` | Rename a component, remove a prop, change a token name       |
+| Soort wijziging                                            | Ophogen | Voorbeelden                                                         |
+| ---------------------------------------------------------- | ------- | ------------------------------------------------------------------- |
+| Bugfix, alleen docs, interne refactor                      | `patch` | Een kapotte token-verwijzing herstellen, een CSS-regressie oplossen |
+| Nieuw component, nieuwe prop, nieuw token, iets toegevoegd | `minor` | Een nieuw component, een nieuwe prop bij een bestaand component     |
+| Breaking change in de API                                  | `major` | Een component hernoemen, een prop weghalen, een tokennaam wijzigen  |
 
-### How to bump
+### Hoe je de versie ophoogt
 
 ```bash
 # Bump all publishable packages together, then commit
@@ -159,69 +159,69 @@ git commit -m "chore: bump to $(node -p "require('./package.json').version")"
 git tag "v$(node -p "require('./package.json').version")"
 ```
 
-The scripts use `--no-git-tag-version` so you control exactly what gets committed and tagged. `@dsn-starter-kit/storybook` is private and excluded from the bump; its version is cosmetic.
+De scripts gebruiken `--no-git-tag-version`, zodat je zelf bepaalt wat er wordt gecommit en getagd. `@dsn-starter-kit/storybook` is privé en doet niet mee; zijn versienummer heeft geen betekenis.
 
-### After bumping
+### Na het ophogen
 
-1. Add an entry to `docs/changelog.md` under the new version number. Its intro becomes the text of the GitHub Release, see [GitHub Release](#github-release)
-2. Push commit and tag — this automatically triggers the npm publish workflow:
+1. Voeg in `docs/changelog.md` een entry toe onder het nieuwe versienummer. De inleiding wordt de tekst van de GitHub Release, zie [GitHub Release](#github-release)
+2. Push de commit en de tag. Dat start automatisch de workflow die naar npm publiceert:
 
 ```bash
 git push && git push --tags
 ```
 
-### Publishing to npm
+### Publiceren naar npm
 
-Packages are published automatically via GitHub Actions when a version tag is pushed. The workflow (`.github/workflows/publish.yml`) builds all packages and runs `pnpm publish -r --provenance`. Versions that are already on npm are skipped, so a failed run can simply be re-run.
+Packages worden automatisch gepubliceerd via GitHub Actions zodra er een versietag wordt gepusht. De workflow (`.github/workflows/publish.yml`) bouwt alle packages en draait `pnpm publish -r --provenance`. Versies die al op npm staan worden overgeslagen, dus een mislukte run kun je gewoon opnieuw draaien.
 
-You can also trigger a publish manually without a tag via GitHub → Actions → "Publish to npm" → Run workflow, with mode `publish`. It publishes the versions that are in the `package.json` files and bumps nothing.
+Je kunt ook zonder tag met de hand publiceren via GitHub → Actions → "Publish to npm" → Run workflow, met modus `publish`. Die publiceert de versies uit de `package.json`-bestanden en hoogt niets op.
 
 #### GitHub Release
 
-A pushed tag only appears under Tags on GitHub, not under Releases. After a successful publish for a tag, the job `github-release` in the same workflow creates the Release. Its text is the intro of the changelog section `## Version x.y.z`, everything between that heading and its first subheading, followed by a link to the full section at that tag. So write that intro as a summary for consumers: what breaks, what changes visibly, what is new.
+Een gepushte tag staat op GitHub alleen onder Tags, niet onder Releases. Na een geslaagde publicatie voor een tag maakt de job `github-release` in dezelfde workflow de Release aan. De tekst is de inleiding van de changelog-sectie `## Version x.y.z`: alles tussen die kop en de eerste subkop, gevolgd door een link naar de volledige sectie bij die tag. Schrijf die inleiding dus als samenvatting voor gebruikers: wat breekt, wat zichtbaar verandert, wat nieuw is.
 
-The text comes from `scripts/release-notes.mjs`. To see it before tagging, run:
+De tekst komt uit `scripts/release-notes.mjs`. Wil je hem vóór het taggen zien, draai dan:
 
 ```bash
 node scripts/release-notes.mjs 7.0.0
 ```
 
-A changelog without a section for the version makes the job fail; the packages are on npm by then. Promote `## Unreleased` to the new version, merge, and re-run the job. A Release that already exists is left alone, so a rerun is safe and a Release written by hand is never overwritten. The manual run without a tag creates no Release.
+Heeft de changelog geen sectie voor de versie, dan faalt de job; de packages staan dan al op npm. Promoveer `## Unreleased` naar de nieuwe versie, merge, en draai de job opnieuw. Een Release die al bestaat blijft ongemoeid, dus opnieuw draaien is veilig en een met de hand geschreven Release wordt nooit overschreven. De handmatige run zonder tag maakt geen Release.
 
-#### Authentication: Trusted Publishing
+#### Authenticatie: Trusted Publishing
 
-There is no npm token. The workflow authenticates with [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC): GitHub issues a short-lived ID token for the run, and npm exchanges it for a publish token if the package trusts this repository and workflow. That trust is configured per package on npmjs.com:
+Er is geen npm-token. De workflow authenticeert met [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC): GitHub geeft voor de run een kortlevend ID-token uit, en npm ruilt dat in voor een publish-token als het package deze repository en workflow vertrouwt. Dat vertrouwen stel je per package in op npmjs.com:
 
-1. Open the package on npmjs.com → Settings → Trusted publishing
-2. Add a GitHub Actions publisher: repository `jeffreylauwers/design-system-starter-kit`, workflow `publish.yml`, no environment
-3. Choose direct publishing. Staged publishing holds every release until someone approves it with 2FA, per package
+1. Open het package op npmjs.com → Settings → Trusted publishing
+2. Voeg een GitHub Actions-publisher toe: repository `jeffreylauwers/design-system-starter-kit`, workflow `publish.yml`, geen environment
+3. Kies direct publiceren. Staged publishing houdt elke release per package vast tot iemand hem met 2FA goedkeurt
 
-Do this for all five public packages: `design-tokens`, `core`, `components-html`, `components-web` and `components-react`.
+Doe dit voor alle vijf publieke packages: `design-tokens`, `core`, `components-html`, `components-web` en `components-react`.
 
-`pnpm publish` packs each package itself, which rewrites `workspace:*` dependencies to real version numbers, and hands the tarball to `npm publish`. npm does the OIDC exchange, which needs npm 11.5.1 or later; Node 24 ships a newer one. Two things follow from this:
+`pnpm publish` pakt elk package zelf in, waarbij `workspace:*`-afhankelijkheden echte versienummers worden, en geeft de tarball aan `npm publish`. npm doet de OIDC-uitwisseling, en daarvoor is npm 11.5.1 of nieuwer nodig; Node 24 levert een nieuwere mee. Daar volgen twee dingen uit:
 
-- **The workflow file name is part of the trust.** Renaming `publish.yml` stops publishing until every trusted publisher is updated.
-- **`setup-node` has no `registry-url`.** It would write an `.npmrc` with `_authToken=${NODE_AUTH_TOKEN}` and a placeholder token, which can get in the way of the OIDC token. The default registry is npmjs.org anyway.
+- **De naam van het workflowbestand hoort bij het vertrouwen.** Hernoem je `publish.yml`, dan stopt het publiceren tot elke trusted publisher is bijgewerkt.
+- **`setup-node` heeft geen `registry-url`.** Daarmee zou het een `.npmrc` schrijven met `_authToken=${NODE_AUTH_TOKEN}` en een placeholder-token, dat het OIDC-token in de weg kan zitten. De standaard registry is toch al npmjs.org.
 
-#### Checking the setup without publishing
+#### De instellingen controleren zonder te publiceren
 
-`scripts/check-npm-trusted-publishing.mjs` checks the npm version, checks that every public package has a `repository.url` that points at this repository, and, for every public package, does the same OIDC exchange npm does when it publishes. It runs before every publish, so a missing trusted publisher stops the release before anything is published. To run it on its own, start the workflow manually with mode `verify-oidc`; it publishes nothing.
+`scripts/check-npm-trusted-publishing.mjs` controleert de npm-versie, controleert dat elk publiek package een `repository.url` heeft die naar deze repository wijst, en doet voor elk publiek package dezelfde OIDC-uitwisseling die npm bij het publiceren doet. Hij draait vóór elke publicatie, dus een ontbrekende trusted publisher houdt de release tegen voordat er iets is gepubliceerd. Om hem los te draaien start je de workflow met de hand met modus `verify-oidc`; die publiceert niets.
 
-The check only works inside the workflow. npm looks at the workflow file that requested the ID token, so a copy of the check in another workflow would fail even when the setup is correct.
+De controle werkt alleen binnen de workflow. npm kijkt naar het workflowbestand dat het ID-token aanvroeg, dus een kopie van de controle in een andere workflow faalt ook als alles goed is ingesteld.
 
-A failing package shows up as an error annotation on the run, with the HTTP status npm returned. `401: OIDC token exchange error - unauthorized` means npm found no trusted publisher that matches this repository and workflow.
+Een package dat faalt verschijnt als error-annotatie op de run, met de HTTP-status die npm teruggaf. `401: OIDC token exchange error - unauthorized` betekent dat npm geen trusted publisher vond die bij deze repository en workflow past.
 
-#### Adding a public package
+#### Een publiek package toevoegen
 
-Give the package a `repository` field like the other public packages (`url` pointing at this repository, `directory` at the package folder). With trusted publishing npm adds provenance to every publish, and the registry rejects a package whose `repository.url` is missing or names another repository than the provenance does (`422 Unprocessable Entity`). The check above catches this before publishing, also when you run it locally.
+Geef het package een `repository`-veld zoals de andere publieke packages (`url` naar deze repository, `directory` naar de map van het package). Met trusted publishing voegt npm bij elke publicatie provenance toe, en de registry weigert een package waarvan `repository.url` ontbreekt of een andere repository noemt dan de provenance (`422 Unprocessable Entity`). De controle hierboven vangt dit vóór het publiceren, ook als je hem lokaal draait.
 
-As far as we know, a trusted publisher can only be added to a package that already exists on npm. The first version of a new public package therefore has to be published once by hand, with your own account and 2FA: `pnpm pack` in the package directory (plain `npm pack` would keep the `workspace:*` dependencies), then `npm publish <tarball> --access public`. After that, add its trusted publisher; the check above fails until you do.
+Voor zover we weten kun je een trusted publisher alleen toevoegen aan een package dat al op npm bestaat. De eerste versie van een nieuw publiek package moet dus één keer met de hand worden gepubliceerd, met je eigen account en 2FA: `pnpm pack` in de map van het package (een gewone `npm pack` zou de `workspace:*`-afhankelijkheden laten staan), daarna `npm publish <tarball> --access public`. Voeg daarna de trusted publisher toe; de controle hierboven faalt tot je dat hebt gedaan.
 
-### Verify against the registry, not against a local build
+### Controleer tegen de registry, niet tegen een lokale build
 
-`npm view <package> version` only proves that something was uploaded. It says nothing
-about whether the artifact works. Install the published version in an empty directory
-and actually load it:
+`npm view <package> version` bewijst alleen dat er iets is geüpload. Het zegt niets
+over of het artefact werkt. Installeer de gepubliceerde versie in een lege map
+en laad hem echt:
 
 ```bash
 mkdir /tmp/verify && cd /tmp/verify && npm init -y
@@ -230,38 +230,38 @@ node -e "import('@dsn-starter-kit/components-react').then(m => console.log(Objec
 node -e "console.log(Object.keys(require('@dsn-starter-kit/components-react')).length)"
 ```
 
-This matters because the monorepo hides packaging problems: Storybook and vitest both
-resolve the source files through Vite aliases and never touch `dist/`. Version 2.0.0
-was published with an icon registry that imported `.svg` files from outside the
-package, and with JavaScript that Node could not load at all. Neither showed up in
-CI — only a consumer install surfaced them.
+Dit doet ertoe omdat de monorepo problemen met het inpakken verbergt: Storybook en vitest
+lossen allebei de bronbestanden op via Vite-aliassen en raken `dist/` nooit aan. Versie 2.0.0
+werd gepubliceerd met een icon-registry die `.svg`-bestanden van buiten het package
+importeerde, en met JavaScript dat Node helemaal niet kon laden. Geen van beide kwam
+in CI naar boven; pas een installatie bij een gebruiker liet ze zien.
 
-### What the published packages must satisfy
+### Waar de gepubliceerde packages aan moeten voldoen
 
-Two rules keep the artifacts usable outside this repository. Both are easy to undo by
-accident:
+Twee regels houden de artefacten bruikbaar buiten deze repository. Beide zijn per
+ongeluk makkelijk ongedaan te maken:
 
-1. **The JavaScript in `dist/` never imports CSS.** `packages/components-react/tsdown.config.ts`
-   sets `css.inject: false`. Turning it on would make the styles arrive automatically,
-   and would also make the package unloadable by Node — breaking server-side rendering,
-   Jest and every `require()`.
-2. **Nothing in `dist/` points at a file outside the package.** This is why the icon
-   SVGs are generated inline rather than imported. A test in `Icon.test.tsx` asserts
-   that the generated registry imports nothing but `react`.
+1. **Het JavaScript in `dist/` importeert nooit CSS.** `packages/components-react/tsdown.config.ts`
+   zet `css.inject: false`. Zet je dat aan, dan komen de stijlen vanzelf mee, maar
+   kan Node het package niet meer laden. Dat breekt server-side rendering,
+   Jest en elke `require()`.
+2. **Niets in `dist/` wijst naar een bestand buiten het package.** Daarom worden de
+   SVG's van de iconen inline gegenereerd in plaats van geïmporteerd. Een test in `Icon.test.tsx` controleert
+   dat de gegenereerde registry niets anders importeert dan `react`.
 
 ---
 
-## Token Updates
+## Tokens wijzigen
 
-### Token JSON Conventions
+### Conventies voor token-JSON
 
-All token JSON files follow a consistent structure. These rules apply to primitive, semantic, and component-level tokens alike.
+Alle token-JSON-bestanden volgen dezelfde opbouw. Deze regels gelden voor primitieve, semantische en component-tokens.
 
-#### Key ordering (in order of priority)
+#### Volgorde van de keys (in volgorde van prioriteit)
 
-1. **Nesting depth first**: shallower tokens come before deeper ones
-2. **At the same level: states first, then variants, then sub-components**
-   - States appear in this fixed order:
+1. **Eerst nestingdiepte**: minder diep geneste tokens komen vóór dieper geneste
+2. **Op hetzelfde niveau: eerst toestanden, dan varianten, dan subcomponenten**
+   - Toestanden staan in deze vaste volgorde:
      1. `active`
      2. `checked`
      3. `disabled`
@@ -272,20 +272,20 @@ All token JSON files follow a consistent structure. These rules apply to primiti
      8. `placeholder`
      9. `read-only`
      10. `visited`
-   - Then: variants (e.g. `primary`, `secondary`, `subtle`)
-   - Then: sub-components (e.g. `icon`, `heading`, `panel`)
-3. **Alphabetically within each group**
+   - Dan: varianten (bijv. `primary`, `secondary`, `subtle`)
+   - Dan: subcomponenten (bijv. `icon`, `heading`, `panel`)
+3. **Alfabetisch binnen elke groep**
 
-#### Naming convention
+#### Naamgeving
 
-Always use **kebab-case**: never camelCase:
+Gebruik altijd **kebab-case**, nooit camelCase:
 
 ```
 ✅ border-color, padding-inline-start, background-color
 ❌ borderColor, paddingInlineStart, backgroundColor
 ```
 
-#### Example: Button component tokens
+#### Voorbeeld: tokens van Button
 
 ```json
 {
@@ -321,35 +321,35 @@ Always use **kebab-case**: never camelCase:
 }
 ```
 
-**Why this order?**
+**Waarom deze volgorde?**
 
-- Base properties describe the default state: they come first
-- States are variations on the base: they come right after
-- Variants are alternative versions (e.g. primary vs secondary): after states
-- Sub-components are internal parts (e.g. icon inside a button): last
+- Basiseigenschappen beschrijven de standaardtoestand: die komen eerst
+- Toestanden zijn variaties op de basis: die komen direct daarna
+- Varianten zijn alternatieve versies (bijv. primary tegenover secondary): na de toestanden
+- Subcomponenten zijn interne onderdelen (bijv. het icoon in een button): als laatste
 
-This makes each token file readable top-to-bottom: first what a thing looks like normally, then how it changes, then which variants exist.
+Zo is elk token-bestand van boven naar beneden te lezen: eerst hoe iets er normaal uitziet, dan hoe het verandert, dan welke varianten er zijn.
 
 ---
 
-### Changing Theme Colors
+### Themakleuren wijzigen
 
-The color groups of Start (`dsn.color.{group}` and `dsn.color.{group}-inverse` in `themes/start/colors-*.json`) are generated from `themes/start/theme.config.json` by `@dsn-starter-kit/theme-engine`. Do not edit their `$value` in the JSON: the next build overwrites it, and CI fails on a JSON that does not match the config.
+De kleurgroepen van Start (`dsn.color.{group}` en `dsn.color.{group}-inverse` in `themes/start/colors-*.json`) worden door `@dsn-starter-kit/theme-engine` gegenereerd uit `themes/start/theme.config.json`. Bewerk hun `$value` niet in de JSON: de volgende build overschrijft hem, en CI faalt op een JSON die niet bij de config past.
 
-1. Change the base color or the reference of the group in `theme.config.json`
-2. Generate the JSON and commit both files:
+1. Pas de basiskleur of de verwijzing van de groep aan in `theme.config.json`
+2. Genereer de JSON en commit beide bestanden:
 
    ```bash
    pnpm --filter @dsn-starter-kit/design-tokens generate:colors
    ```
 
-3. Check the Chromatic diffs on the PR
+3. Bekijk de Chromatic-diffs op de PR
 
-Descriptions and tokens outside the color groups (shadow, transparent, focus, form-control, heading, backdrop) you still edit in the JSON itself. How the engine derives a group is described under "Generated Color Groups" in the [design-tokens README](../packages/design-tokens/README.md).
+Descriptions en tokens buiten de kleurgroepen (shadow, transparent, focus, form-control, heading, backdrop) bewerk je wel gewoon in de JSON. Hoe de engine een groep afleidt staat onder "Gegenereerde kleurgroepen" in de [README van design-tokens](../packages/design-tokens/README.md).
 
-### Adding New Semantic Tokens
+### Nieuwe semantische tokens toevoegen
 
-1. **Update appropriate JSON file** in `tokens/themes/{theme}/`
+1. **Werk het juiste JSON-bestand bij** in `tokens/themes/{theme}/`
 
    ```json
    // Example: Adding a new spacing token
@@ -364,25 +364,25 @@ Descriptions and tokens outside the color groups (shadow, transparent, focus, fo
    }
    ```
 
-2. **Run the build**
+2. **Draai de build**
 
    ```bash
    pnpm --filter @dsn-starter-kit/design-tokens build
    ```
 
-3. **Verify output** in `dist/css/`
+3. **Controleer de uitvoer** in `dist/css/`
 
    ```bash
    cat packages/design-tokens/dist/css/start-light-default.css | grep "7xl"
    ```
 
-4. **Test in components** - Use the new token in a component
+4. **Test in componenten**: gebruik het nieuwe token in een component
 
-5. **Update documentation** - Add to [Design Tokens Reference](./02-design-tokens-reference.md)
+5. **Werk de documentatie bij**: voeg het toe aan de [design tokens-referentie](./02-design-tokens-reference.md)
 
-### Adding Component Tokens
+### Component-tokens toevoegen
 
-1. **Define semantic token mappings**
+1. **Koppel aan semantische tokens**
 
    ```json
    // tokens/components/my-component.json
@@ -398,13 +398,13 @@ Descriptions and tokens outside the color groups (shadow, transparent, focus, fo
    }
    ```
 
-2. **Run build**
+2. **Draai de build**
 
    ```bash
    pnpm build:tokens
    ```
 
-3. **Update component CSS** to use new tokens
+3. **Werk de CSS van het component bij** zodat die de nieuwe tokens gebruikt
 
    ```css
    .dsn-my-component {
@@ -416,25 +416,25 @@ Descriptions and tokens outside the color groups (shadow, transparent, focus, fo
    }
    ```
 
-4. **Test visual rendering** in Storybook
+4. **Controleer de weergave** in Storybook
 
-5. **Update documentation** - Add component spec to [Components](./03-components.md)
+5. **Werk de documentatie bij**: voeg de specificatie toe aan [Componenten](./03-components.md)
 
-### Adding a New Theme
+### Een nieuw thema toevoegen
 
-See [Architecture: Adding a New Theme](./01-architecture.md#adding-a-new-theme)
+Zie [Architectuur: een nieuw thema toevoegen](./01-architecture.md#een-nieuw-thema-toevoegen)
 
-### Adding a New Project Type
+### Een nieuw projecttype toevoegen
 
-See [Architecture: Adding a New Project Type](./01-architecture.md#adding-a-new-project-type)
+Zie [Architectuur: een nieuw projecttype toevoegen](./01-architecture.md#een-nieuw-projecttype-toevoegen)
 
 ---
 
-## Importing Components
+## Componenten importeren
 
-### React Components (Barrel Exports)
+### React-componenten (barrel export)
 
-The `@dsn-starter-kit/components-react` package provides a barrel export for convenient importing:
+Het package `@dsn-starter-kit/components-react` heeft een barrel export, zodat je makkelijk importeert:
 
 ```tsx
 // ✅ Recommended: Import multiple components from barrel export
@@ -449,16 +449,16 @@ import {
 import { Button } from '@dsn-starter-kit/components-react/Button';
 ```
 
-**Benefits:**
+**Voordelen:**
 
-- Single import statement for multiple components
-- Cleaner import sections
-- Tree-shaking still works (unused exports are eliminated)
-- Better IDE autocomplete
+- Eén import-statement voor meerdere componenten
+- Overzichtelijkere imports
+- Tree-shaking werkt nog steeds (ongebruikte exports vallen weg)
+- Betere autocomplete in de IDE
 
-### HTML/CSS Components
+### HTML/CSS-componenten
 
-CSS components can be imported individually:
+CSS-componenten kun je los importeren:
 
 ```tsx
 // In React components that use HTML/CSS styles
@@ -468,9 +468,9 @@ import './Button.css'; // Re-exports from @dsn-starter-kit/components-html
 // @import '../../../components-html/src/button/button.css';
 ```
 
-**Package Exports:**
+**Package-exports:**
 
-The `@dsn-starter-kit/components-html` package exports individual CSS files:
+Het package `@dsn-starter-kit/components-html` exporteert losse CSS-bestanden:
 
 ```json
 {
@@ -482,7 +482,7 @@ The `@dsn-starter-kit/components-html` package exports individual CSS files:
 }
 ```
 
-### Design Tokens
+### Design tokens
 
 ```tsx
 // CSS
@@ -493,7 +493,7 @@ The `@dsn-starter-kit/components-html` package exports individual CSS files:
 import { DsnColorNeutralBgDocument } from '@dsn-starter-kit/design-tokens';
 ```
 
-### Core Utilities
+### Core-utilities
 
 ```tsx
 // JavaScript utilities
@@ -505,13 +505,13 @@ import '@dsn-starter-kit/core/css'; // Includes reset + utilities
 
 ---
 
-## CSS Methodology
+## CSS-werkwijze
 
-### Mobile-First Approach
+### Mobile-first
 
-**Principle:** Write CSS for mobile devices first, then progressively enhance for larger screens.
+**Principe:** schrijf de CSS eerst voor mobiele apparaten en breid die daarna uit voor grotere schermen.
 
-**✅ CORRECT - Mobile-First:**
+**✅ GOED: mobile-first**
 
 ```css
 /* Base styles for mobile (no media query needed) */
@@ -529,7 +529,7 @@ import '@dsn-starter-kit/core/css'; // Includes reset + utilities
 }
 ```
 
-**❌ INCORRECT - Desktop-First:**
+**❌ FOUT: desktop-first**
 
 ```css
 /* Don't do this */
@@ -546,7 +546,7 @@ import '@dsn-starter-kit/core/css'; // Includes reset + utilities
 }
 ```
 
-### BEM Naming Convention
+### BEM-naamgeving
 
 **Block Element Modifier**
 
@@ -558,7 +558,7 @@ import '@dsn-starter-kit/core/css'; // Includes reset + utilities
 .dsn-button--strong {
 } /* Modifier: variant */
 .dsn-button--size-small {
-} /* Modifier: grootte */
+} /* Modifier: size */
 ```
 
 - Enkelvoudige koppeltekens scheiden woorden binnen een naam
@@ -566,11 +566,11 @@ import '@dsn-starter-kit/core/css'; // Includes reset + utilities
 - Dubbele koppeltekens `--` voor modifiers
 - Prefix alle klassen met `dsn-`
 
-Zie **[CSS & Token Naming Conventions](./06-css-naming-conventions.md)** voor de volledige specificatie, het lokale alias-scoping-patroon en een overzicht van veelgemaakte fouten.
+Zie **[Naamgeving van CSS en tokens](./06-css-naming-conventions.md)** voor de volledige specificatie, het lokale alias-scoping-patroon en een overzicht van veelgemaakte fouten.
 
-### CSS Best Practices
+### Goede gewoonten in CSS
 
-**Use design tokens:**
+**Gebruik design tokens:**
 
 ```css
 /* ✅ Good */
@@ -586,7 +586,7 @@ Zie **[CSS & Token Naming Conventions](./06-css-naming-conventions.md)** voor de
 }
 ```
 
-**Avoid `transition: all`:**
+**Vermijd `transition: all`:**
 
 ```css
 /* ✅ Good - specific properties */
@@ -602,7 +602,7 @@ Zie **[CSS & Token Naming Conventions](./06-css-naming-conventions.md)** voor de
 }
 ```
 
-**Use logical properties:**
+**Gebruik logical properties:**
 
 ```css
 /* ✅ Good - logical properties */
@@ -650,13 +650,13 @@ In Windows High Contrast mode / forced-colors mode worden `background-color`, `c
 
 ---
 
-## Testing Strategy
+## Teststrategie
 
-### Test Coverage
+### Dekking
 
-- **Total tests:** 2121 across 85 test suites
+- **Aantal tests:** 2121 in 85 test suites
 - **Frameworks:** Vitest + React Testing Library
-- **Coverage areas:** React components, Web Components, utilities, en drie contracttests
+- **Gebieden:** React-componenten, Web Components, utilities, en drie contracttests
 
 ### Contracttests
 
@@ -674,7 +674,7 @@ productiebuild.
 `css-dependencies.test.ts` faalt zodra een React-component een `dsn-*` klasse
 rendert waarvan de CSS niet bereikbaar is via zijn imports, en zodra een
 `@dsn-depends-on` uit de HTML/CSS-laag niet wordt opgehaald door de bijbehorende
-React-CSS. Zie [CSS Naming Conventions](./06-css-naming-conventions.md) voor het
+React-CSS. Zie [Naamgeving van CSS en tokens](./06-css-naming-conventions.md) voor het
 patroon dat hij afdwingt.
 
 `cascade-independence.test.ts` pakt de andere helft van datzelfde probleem. Dat de
@@ -692,7 +692,7 @@ omdat hun begeleidende regels mee moeten: `.dsn-details__icon` en
 active)` en `@media (prefers-reduced-motion)`, en een media query verhoogt de
 specificiteit niet.
 
-### Running Tests
+### Tests draaien
 
 ```bash
 # Run all tests
@@ -708,9 +708,9 @@ pnpm test Button
 pnpm test --coverage
 ```
 
-### Writing Component Tests
+### Component-tests schrijven
 
-**React Component Test Example:**
+**Voorbeeld van een test voor een React-component:**
 
 ```tsx
 import { render, screen } from '@testing-library/react';
@@ -735,7 +735,7 @@ describe('Button', () => {
 });
 ```
 
-**Web Component Test Example:**
+**Voorbeeld van een test voor een Web Component:**
 
 ```tsx
 import { describe, it, expect, beforeAll } from 'vitest';
@@ -758,28 +758,28 @@ describe('DsnButton', () => {
 });
 ```
 
-### Test Checklist
+### Checklist voor tests
 
-After adding/updating a component:
+Na het toevoegen of wijzigen van een component:
 
-- [ ] Component renders correctly
-- [ ] All props work as expected
-- [ ] All variants/sizes render correctly
-- [ ] Accessibility attributes are present
-- [ ] Event handlers work correctly
-- [ ] Edge cases are covered
-- [ ] TypeScript types are correct
+- [ ] Het component rendert goed
+- [ ] Alle props werken zoals verwacht
+- [ ] Alle varianten en maten renderen goed
+- [ ] De attributen voor toegankelijkheid zijn aanwezig
+- [ ] Event handlers werken goed
+- [ ] Randgevallen zijn gedekt
+- [ ] De TypeScript-types kloppen
 - [ ] Rendert het component klassen van een ánder component? Dan is die
       afhankelijkheid gedeclareerd met `@dsn-depends-on` en opgehaald in de
       React-CSS
 
 ---
 
-## Code Quality
+## Codekwaliteit
 
-### Pre-commit Hooks
+### Pre-commit hooks
 
-The project uses Husky + lint-staged to run checks before commits:
+Het project gebruikt Husky en lint-staged om controles te draaien vóór een commit:
 
 ```json
 {
@@ -788,11 +788,11 @@ The project uses Husky + lint-staged to run checks before commits:
 }
 ```
 
-### ESLint Configuration
+### ESLint-configuratie
 
-- **Config file:** `eslint.config.mjs` (flat config, ESLint 10)
-- **Ignored patterns:** `dist`, `build`, `*.generated.*` files
-- **Rules:** `@eslint/js` recommended, `typescript-eslint` recommended, `@eslint-react/eslint-plugin` (recommended-typescript), `eslint-plugin-react-hooks` (inclusief de React Compiler-regels) en `eslint-plugin-storybook`
+- **Configbestand:** `eslint.config.mjs` (flat config, ESLint 10)
+- **Genegeerd:** `dist`, `build`, `*.generated.*`-bestanden
+- **Regels:** `@eslint/js` recommended, `typescript-eslint` recommended, `@eslint-react/eslint-plugin` (recommended-typescript), `eslint-plugin-react-hooks` (inclusief de React Compiler-regels) en `eslint-plugin-storybook`
 
 ### TypeScript
 
@@ -814,25 +814,25 @@ pnpm format
 pnpm format:check
 ```
 
-### CI/CD Pipeline
+### CI/CD-pipeline
 
-GitHub Actions workflow (`.github/workflows/ci.yml`):
+GitHub Actions-workflow (`.github/workflows/ci.yml`):
 
-1. **Lint** - ESLint check
-2. **Type-check** - TypeScript compilation
-3. **Test** - Run all tests. De job installeert eerst Playwright Chromium, omdat `tests/scoped-tokens.test.ts` de scoped tokens in een echte browser meet.
-4. **Build** - Build all packages
-5. **Figma** - Bouwt de Figma-keten (`pnpm build:figma`, met Playwright Chromium) en draait `pnpm test:figma-plugin`. Een aparte job na de rest, omdat hij een browser nodig heeft.
+1. **Lint**: ESLint-controle
+2. **Type-check**: TypeScript-compilatie
+3. **Test**: alle tests. De job installeert eerst Playwright Chromium, omdat `tests/scoped-tokens.test.ts` de scoped tokens in een echte browser meet.
+4. **Build**: alle packages bouwen
+5. **Figma**: bouwt de Figma-keten (`pnpm build:figma`, met Playwright Chromium) en draait `pnpm test:figma-plugin`. Een aparte job na de rest, omdat hij een browser nodig heeft.
 
-All checks must pass before merging to main.
+Alle controles moeten slagen voordat er naar main wordt gemerged.
 
 ### Figma-plugin wijzigen: het snapshot-vangnet
 
 De smoke test controleert gedrag dat iemand heeft bedacht. Wat hij niet ziet, is dat een refactor de uitkomst ergens anders een fractie verschuift. Daarvoor is er een golden master, alleen lokaal:
 
 ```bash
-pnpm figma:snapshot          # vóór je wijziging: baseline in .figma-snapshot/
-pnpm figma:snapshot:compare  # na je wijziging: noemt elk bestand dat afwijkt
+pnpm figma:snapshot          # before your change: baseline in .figma-snapshot/
+pnpm figma:snapshot:compare  # after your change: names every file that differs
 ```
 
 Vastgelegd worden de JSON van de generators (zonder `generatedAt`) en de eindstand van de mock na de smoke test, met elke laag, variable en property. Een refactor die het gedrag niet verandert, laat alles byte voor byte gelijk.
@@ -846,41 +846,41 @@ Het vangnet draait niet in CI. De baseline is een momentopname van jouw werkkopi
 
 ---
 
-## Best Practices
+## Goede gewoonten
 
-### Component Development
+### Componenten ontwikkelen
 
-1. **Start with tokens** - Define component tokens before writing CSS
-2. **Mobile-first** - Design for small screens first
-3. **Accessibility** - Use semantic HTML and ARIA attributes
-4. **Test thoroughly** - Write tests for all props and states
-5. **Document** - Update Storybook and markdown docs
+1. **Begin met tokens**: definieer de component-tokens voordat je CSS schrijft
+2. **Mobile-first**: ontwerp eerst voor kleine schermen
+3. **Toegankelijkheid**: gebruik semantische HTML en ARIA-attributen
+4. **Test grondig**: schrijf tests voor alle props en toestanden
+5. **Documenteer**: werk Storybook en de markdown-docs bij
 
-### Token Development
+### Tokens ontwikkelen
 
-1. **Use references** - Component tokens reference semantic tokens
-2. **Consistent naming** - Follow the naming convention
-3. **Document values** - Add comments for complex calculations
-4. **Test themes** - Verify tokens in all theme/mode combinations
+1. **Gebruik verwijzingen**: component-tokens verwijzen naar semantische tokens
+2. **Consistente namen**: volg de naamgevingsconventie
+3. **Documenteer waarden**: licht ingewikkelde berekeningen toe
+4. **Test de thema's**: controleer tokens in alle combinaties van thema en modus
 
-### Code Review
+### Code review
 
-Before submitting a PR:
+Voordat je een PR indient:
 
-- [ ] All tests pass
-- [ ] TypeScript compiles without errors
-- [ ] ESLint passes
-- [ ] Prettier formatting applied
-- [ ] Documentation updated
-- [ ] Storybook stories added/updated
-- [ ] No console errors or warnings
+- [ ] Alle tests slagen
+- [ ] TypeScript compileert zonder fouten
+- [ ] ESLint slaagt
+- [ ] Prettier is toegepast
+- [ ] Documentatie is bijgewerkt
+- [ ] Storybook-stories zijn toegevoegd of bijgewerkt
+- [ ] Geen fouten of waarschuwingen in de console
 - [ ] Forced-colors mode gecontroleerd (Chrome DevTools → Rendering → `forced-colors: active`): iconen zichtbaar, kleur-afhankelijke elementen onderscheidbaar
 
 ---
 
-## Related Documentation
+## Gerelateerde documentatie
 
-- **[Architecture](./01-architecture.md)** - Token architecture
-- **[Design Tokens Reference](./02-design-tokens-reference.md)** - Token values
-- **[Components](./03-components.md)** - Component specifications
-- **[Storybook Configuration](./05-storybook-configuration.md)** - Documentation setup
+- **[Architectuur](./01-architecture.md)**: token-architectuur
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: tokenwaarden
+- **[Componenten](./03-components.md)**: specificaties van de componenten
+- **[Storybook-configuratie](./05-storybook-configuration.md)**: opzet van de documentatie

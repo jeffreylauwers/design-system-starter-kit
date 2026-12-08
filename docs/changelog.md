@@ -1,8 +1,8 @@
 # Changelog
 
-**Design System Starter Kit Version History**
+**Versiegeschiedenis van de Design System Starter Kit**
 
-All notable changes to this project are documented in this file.
+Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 ---
 
@@ -13,6 +13,10 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 ### Taalregel: documentatie in het Nederlands, code in het Engels
 
 CLAUDE.md heeft een nieuwe kritieke regel (11). Documentatie, READMEs, Storybook-docs, token-descriptions en teksten voor eindgebruikers zijn Nederlands. Comments, namen in code, story-exports, manifest-velden, testnamen, scriptmeldingen en commit-berichten zijn Engels. Bestaande bestanden worden in aparte PR's per package omgezet.
+
+### Documentatie vertaald naar het Nederlands
+
+`docs/`, de root-README, `CONTRIBUTING.md` en de READMEs van `core`, `design-tokens`, `theme-engine`, `components-html`, `components-react` en `components-web` zijn nu Nederlands. Comments in codevoorbeelden blijven Engels. De koppen `## Version x.y.z` in deze changelog blijven ongewijzigd, omdat `scripts/release-notes.mjs` ze leest. Het verouderde aantal van 12 tokenconfiguraties is gecorrigeerd naar 8 (2 thema's × 2 modi × 2 projecttypes).
 
 ### TextInput, TextArea, Select: uitgeschakeld veld toont weer de disabled-stijl
 
@@ -60,7 +64,7 @@ Een gepushte tag stond op GitHub alleen onder Tags. De enige Release was 4.3.0, 
 - **Nieuwe job in `publish.yml`:** `github-release` draait na een geslaagde publish, alleen voor een tag, en maakt de Release aan. Hij heeft `contents: write`; de publish-job houdt `contents: read`. Bestaat de Release al, dan laat de job hem staan.
 - **Tekst uit de changelog:** `scripts/release-notes.mjs` neemt de inleiding van `## Version x.y.z`, tot de eerste subkop, met een link naar de hele sectie op de tag. Bij een versie die twee keer in de changelog staat (de nummering van vóór 1.0.0) neemt hij de bovenste. Zonder sectie faalt de job.
 - **Achteraf aangemaakt:** de Releases voor 5.0.0, 6.0.0 en 7.0.0, met hetzelfde script.
-- **Docs:** "GitHub Release" onder "Publishing to npm" in `docs/04-development-workflow.md`.
+- **Docs:** "GitHub Release" onder "Publiceren naar npm" in `docs/04-development-workflow.md`.
 
 ### theme-configurator: afronding, kandidaat-componenten naar de backlog
 
@@ -1390,7 +1394,7 @@ De `dsn-form-field`-CSS zit in `components-react` en komt mee via `@dsn-starter-
 
 ### components-html
 
-#### Fixed
+#### Opgelost
 
 - **De `./form-field` export wees naar een bestand dat nooit heeft bestaan** (zie issue [#320](https://github.com/jeffreylauwers/design-system-starter-kit/issues/320)): de `exports`-map bevatte `"./form-field": "./src/form-field/form-field.css"`, maar die map staat er sinds de initiële commit niet. `@dsn-starter-kit/components-html/form-field` faalde daardoor met `MODULE_NOT_FOUND` op een pad binnen het package, wat leest als een kapotte installatie in plaats van een component die deze laag niet heeft. De entry is verwijderd, samen met de twee regels in de README die hem noemden.
   - De `dsn-form-field`-CSS zit in `components-react`, en `manifest.json` legt dat ook zo vast: `FormField` heeft `"platforms": ["react"]`. De `exports`-map sprak het manifest dus tegen
@@ -1399,7 +1403,7 @@ De `dsn-form-field`-CSS zit in `components-react` en komt mee via `@dsn-starter-
 
 ### Packaging
 
-#### Fixed
+#### Opgelost
 
 - **Tree-shaking werkte niet: één component importeren kostte evenveel als alle 73**: `components-react` declareerde geen `sideEffects`, en tsdown leverde de ESM-output als één gebundelde module. Bundlers konden daardoor niets weglaten. De ESM-build draait nu in `unbundle`-modus (één module per component) en alle vier de gebundelde packages declareren `"sideEffects": false`. Gemeten met Vite 6, geminificeerd:
 
@@ -1416,20 +1420,20 @@ De `dsn-form-field`-CSS zit in `components-react` en komt mee via `@dsn-starter-
 
 ### Documentatie
 
-#### Fixed
+#### Opgelost
 
 - **De belofte van tree-shaking klopte niet in 3.0.0**: zowel `Icon.docs.md` als de README van `components-react` stelden dat alleen wat je importeert in je bundle komt, terwijl één component importeren vrijwel evenveel kostte als alle 73. Beide teksten zijn herschreven; de oorzaak zelf is opgelost in de Packaging-sectie hierboven
 - **`components-react/README.md` documenteerde een importpad dat niet bestaat**: `import { Button } from '@dsn-starter-kit/components-react/Button'` stond er als "also supported", maar er is geen per-component subpath in de `exports`-map. Het pad faalt met `ERR_PACKAGE_PATH_NOT_EXPORTED`
 - **De componenttellingen liepen uiteen**: README, `docs/README.md` en `docs/03-components.md` noemden 75 componenten en 1661 tests. Geteld: 73 React-componenten en 1665 tests. `docs/03-components.md` stelde daarbij dat de HTML/CSS-laag óók 75 componenten heeft, terwijl `components-html` er 54 bevat. Dat verschil is nu uitgelegd in plaats van weggepoetst: 5 componenten delegeren bewust naar een ander component, 14 definiëren hun CSS in `components-react` in plaats van in de HTML/CSS-laag
 - **Verouderde Storybook-statistieken**: 637 stories over 88 pagina's was 601 stories over 72 pagina's
 
-#### Added
+#### Toegevoegd
 
 - **[DR-2026-07](decisions/DR-2026-07-css-los-van-de-javascript-bundel.md)**: waarom de gepubliceerde JavaScript geen CSS importeert. `css.inject: true` in de tsdown-config zou consumenten de losse CSS-import besparen, en precies daarmee server-side rendering opnieuw breken. Dat is een wijziging die iemand zonder context redelijk zou kunnen doorvoeren, en die de monorepo niet zou opmerken
 - **`docs/04-development-workflow.md`**: hoe je een publish verifieert tegen de registry in plaats van tegen een lokale build, plus de twee regels waaraan de gepubliceerde packages moeten voldoen
 - **`docs/00-getting-started.md`**: de reden achter de verplichte CSS-import, en een verwijzing naar de upgrade-gids voor 2.x
 
-#### Changed
+#### Gewijzigd
 
 - **Build-documentatie noemt tsdown**: de README en `docs/04-development-workflow.md` beschreven nog een `tsc`-pipeline. Beide beschrijven nu de ESM- plus CommonJS-output, en dat `@tsdown/css` de `@import`-ketens naar `components-html` oplost
 
@@ -1477,7 +1481,7 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
 ### BreadcrumbNavigation
 
-#### Changed
+#### Gewijzigd
 
 - **Huidige pagina is geen link meer** (issue [#298](https://github.com/jeffreylauwers/design-system-starter-kit/issues/298)): het laatste item van de breadcrumb werd als `<a>` gerenderd en vervolgens met CSS ontdaan van underline en pointer-cursor. Dat is een link die eruitziet als tekst en bij activeren niets doet. Het item rendert nu als platte tekst binnen de `<li>`, en `aria-current="page"` staat op de `<li>` in plaats van op de link. Gerelateerd succescriterium: [WCAG 3.2.4 Consistent Identification](https://www.w3.org/WAI/WCAG22/quickref/#consistent-identification).
   - Breaking voor de HTML/CSS-laag: wie de markup met de hand schrijft, verplaatst `aria-current="page"` naar de `<li>` en haalt de `<a>` rond de huidige paginatitel weg
@@ -1487,7 +1491,7 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
 ### DotBadge
 
-#### Changed
+#### Gewijzigd
 
 - **Pulse-animatie stopt na 4,5 seconden** (issues [#301](https://github.com/jeffreylauwers/design-system-starter-kit/issues/301) en [#302](https://github.com/jeffreylauwers/design-system-starter-kit/issues/302)): de `pulse`-modifier draaide `infinite` en bleef dus onbeperkt bewegen naast de rest van de pagina. De animatie loopt nu 3 keer (3 × 1500ms = 4500ms) en stopt daarna vanzelf. Gerelateerd succescriterium: [WCAG 2.2.2 Pauzeren, stoppen, verbergen](https://www.w3.org/WAI/WCAG22/quickref/#pause-stop-hide).
   - 2.2.2 vraagt bij automatisch startende beweging die langer dan 5 seconden duurt om een pauzeer-, stop- of verbergmechanisme. Een stopknop naast een decoratieve stip zou meer in de weg zitten dan helpen, dus is gekozen voor de andere route die het criterium biedt: de animatie eindigt binnen 5 seconden vanzelf
@@ -1498,7 +1502,7 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
 ### File
 
-#### Changed
+#### Gewijzigd
 
 - **De aria-live regio kondigt nu ook een mislukte upload aan** (issue [#316](https://github.com/jeffreylauwers/design-system-starter-kit/issues/316)): de visueel verborgen `aria-live="polite"` regio werd alleen gevuld bij `status="uploaded"`. Ging een upload mis, dan verscheen de foutmelding uitsluitend visueel, in een gewone `<p>` die niet wordt aangekondigd. Screenreadergebruikers hoorden succes wel en falen niet. Gerelateerd succescriterium: [WCAG 4.1.3 Statusberichten](https://www.w3.org/WAI/WCAG22/quickref/#status-messages).
   - Bij `status="error"` komt nu `{fileName}: {errorMessage}` in de regio, of `{fileName} uploaden mislukt` wanneer er geen `errorMessage` is meegegeven
@@ -1507,13 +1511,13 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
   - De tekst blijft staan zolang de error-state actief is, anders dan bij `uploaded` (2 seconden). Een fout gaat niet vanzelf over en vraagt actie van de gebruiker. Bij terugkeer naar `default` of `loading` maakt het component de regio leeg
   - `loading` kondigt bewust niets aan: de Spinner heeft al een visueel verborgen label en het startmoment is een gebruikersactie
 
-#### Documentation
+#### Documentatie
 
 - **De Accessibility-sectie beschrijft nu de volledige inhoud van de aria-live regio** (issue [#316](https://github.com/jeffreylauwers/design-system-starter-kit/issues/316)): nieuw kopje "De aria-live regio" met per state de exacte tekst, de onderbouwing van de woordkeuze, de levensduur van de melding en hoe je de teksten overschrijft. De htmlTemplate in de stories rendert de regio niet langer altijd leeg, maar toont per state dezelfde tekst als de React-laag, zodat de HTML/CSS-consument ziet wat hij zelf moet schrijven.
 
 ### FormField, FormFieldset, FormFieldStatus & ProgressBar
 
-#### Fixed
+#### Opgelost
 
 - **Description, error en status zijn nu gekoppeld via `aria-describedby`** (issue [#317](https://github.com/jeffreylauwers/design-system-starter-kit/issues/317)): `FormField` genereerde de ID's `{htmlFor}-description`, `{htmlFor}-error` en `{htmlFor}-status`, zette ze op de teksten, en gebruikte ze vervolgens nergens. De control kreeg geen `aria-describedby`, dus een screenreadergebruiker kreeg de hulptekst en de foutmelding niet te horen bij het veld. `FormFieldset` was er slechter aan toe: daar werden de ID's niet eens gegenereerd. Gerelateerde succescriteria: [WCAG 1.3.1 Info en relaties](https://www.w3.org/WAI/WCAG22/quickref/#info-and-relationships) en [WCAG 3.3.2 Labels of instructies](https://www.w3.org/WAI/WCAG22/quickref/#labels-or-instructions).
   - `FormField` kloont het child-element en zet `aria-describedby` in de volgorde description, error, status. Dat is dezelfde volgorde als de teksten visueel staan, zodat oog en screenreader dezelfde route lopen
@@ -1524,14 +1528,14 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
   - `ProgressBar` had dezelfde fout: de `description` stond als losse `<p>` zonder ID onder de balk. Die krijgt nu een ID en is via `aria-describedby` aan het `<progress>`-element gekoppeld
   - Geen breaking change: bestaande React-code blijft werken en krijgt de koppeling er vanzelf bij. Voor de HTML/CSS-laag wél iets te doen: wie de markup met de hand schrijft, zet nu zelf de ID's op description, error en status en het `aria-describedby` op de control
 
-#### Added
+#### Toegevoegd
 
 - **`live`-prop op `FormFieldStatus`, `statusLive` op `FormField` en `FormFieldset`** (issue [#317](https://github.com/jeffreylauwers/design-system-starter-kit/issues/317)): een status die tijdens interactie verandert, zoals een character counter, werd nergens aangekondigd. `aria-describedby` alleen is daarvoor niet genoeg: dat wordt voorgelezen bij het betreden van het veld, niet bij elke wijziging. Gerelateerd succescriterium: [WCAG 4.1.3 Statusberichten](https://www.w3.org/WAI/WCAG22/quickref/#status-messages).
   - Met `live` rendert `FormFieldStatus` `aria-live="polite"` en `aria-atomic="true"`, zodat de nieuwe tekst als geheel wordt aangekondigd in plaats van alleen het gewijzigde stuk
   - Bewust opt-in en standaard uit: een status die niet verandert zou als live region zowel via `aria-describedby` als via de live region worden voorgelezen
   - Nieuwe story "Live status" bij FormField met een werkende character counter, en "Live region" bij FormFieldStatus
 
-#### Documentation
+#### Documentatie
 
 - **De onterechte belofte over automatische koppeling is gecorrigeerd** (issue [#317](https://github.com/jeffreylauwers/design-system-starter-kit/issues/317)): op vijf plekken stond dat FormField de koppeling al automatisch regelde, terwijl dat niet gebeurde. Dat is de reden dat de fout lang onopgemerkt bleef: wie de docs las, had geen aanleiding om het na te meten.
   - Gecorrigeerd in `FormField.docs.md` (drie plekken), `DateInputGroup.docs.md` en `docs/03-components.md`
@@ -1547,13 +1551,13 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
   - Nieuwe tests bij `FormFieldStatus` (live region) en `ProgressBar` (koppeling van de description)
   - De assertions gebruiken `toHaveAccessibleDescription`, dat de `aria-describedby`-keten daadwerkelijk oplost. Een test die alleen het attribuut vergelijkt, zou een verwijzing naar een niet-bestaand ID goedkeuren
 
-#### Documentation
+#### Documentatie
 
 - **Notitie boven het codevoorbeeld noemde het verkeerde component**: er stond dat de HTML/CSS tab een `EmailInput` toont, terwijl zowel de story als de gegenereerde HTML een `TextInput` gebruiken. De notitie noemt nu `TextInput` en spreekt over "de tabs", want beide tabs tonen hetzelfde child. De ongebruikte statische `html`-fallback in `FormField.docs.mdx` (die nog een `input type="email"` bevatte) is meegetrokken
 
 ### FormFieldDescription
 
-#### Changed
+#### Gewijzigd
 
 - **Geen lijsten en geen links meer in een description** (issue [#318](https://github.com/jeffreylauwers/design-system-starter-kit/issues/318)): de inhoud van een `aria-describedby`-koppeling wordt platgeslagen tot één tekst. Getest met VoiceOver in Safari blijkt een lijst binnen een description helemaal niet te worden voorgelezen: de items ontbreken volledig in wat de gebruiker hoort. De docs presenteerden een lijst juist als vanzelfsprekende optie, met een eigen story en voorbeelden in stories en templates. Gerelateerd succescriterium: [WCAG 1.3.1 Info en relaties](https://www.w3.org/WAI/WCAG22/quickref/#info-and-relationships).
   - Een description bevat vanaf nu alleen tekstknopen, eventueel opgedeeld met een `<br>`. Meerdere eisen krijgen zo elk een eigen regel en blijven scanbaar, terwijl de description één `<p>` met alleen tekst blijft en er dus niets uit de aankondiging valt. Voorwaarde: een spatie vóór én ná de `<br>`, anders plakken het einde van de ene regel en het begin van de volgende aan elkaar in de platgeslagen string. Elke regel is een volledige zin, zodat de tekst ook klopt als de regelovergangen wegvallen
@@ -1574,7 +1578,7 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
 ### IconList
 
-#### Added
+#### Toegevoegd
 
 - **IconList: lijst met iconen als marker** (issue [#106](https://github.com/jeffreylauwers/design-system-starter-kit/issues/106)): nieuw lijstcomponent waarbij een icoon de bullet of het cijfer vervangt. `IconList` rendert als `<ul>` of, met `as="ol"`, als geordende lijst; `IconListItem` neemt een verplichte `icon`-prop uit de iconenset.
   - De icoonkleur staat standaard op de accentkleur (gelijk aan de marker-kleur van UnorderedList) en is per lijst te overschrijven via de `iconColor`-prop of, in HTML/CSS, via `--dsn-icon-list-icon-color` als inline custom property
@@ -1586,7 +1590,7 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
 ### Icon
 
-#### Fixed
+#### Opgelost
 
 - **Het npm-package verwees naar SVG-bestanden die niet meegepubliceerd worden**: `icon-registry.generated.ts` importeerde elk icoon als `../../../components-html/assets/icons/{naam}.svg?react`. Dat pad wijst buiten het gepubliceerde package, en de `?react`-suffix vereist `vite-plugin-svgr`. Consumers die `@dsn-starter-kit/components-react` installeerden liepen daardoor bij het bouwen vast op `Module not found: Can't resolve '../../../components-html/assets/icons/x.svg'`. De generator zet de SVG-inhoud nu inline in de registry, als `React.createElement`-aanroepen.
   - `dist/` bevat geen enkele verwijzing meer naar een extern bestand: de enige import in de registry is `react`
@@ -1596,7 +1600,7 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
   - De generator faalt nu hard op SVG-markup die hij niet kan verwerken (geneste elementen, `<title>`, tekst), zodat een afwijkend icoon opvalt tijdens de build in plaats van stil verkeerd te renderen
   - Nieuwe tests bewaken dit: alle 51 iconen worden gerenderd, `ref` wordt gecontroleerd, en de registry mag geen andere import bevatten dan `react`
 
-#### Documentation
+#### Documentatie
 
 - **`Icon/README.md` beloofde tree-shaking die er niet is**: `Icon` zoekt de naam op runtime op in `iconMap`, dus de volledige set van 51 iconen komt hoe dan ook in de bundle van de consumer (circa 19 KB aan padgegevens, ruwweg 5-6 KB gzipped). De README noemt nu het werkelijke gedrag, plus het alternatief voor wie maar een handvol iconen nodig heeft: de losse SVG's uit `@dsn-starter-kit/components-html/assets/icons/`
 
@@ -1624,7 +1628,7 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
 - **Bestandsnamen in `dist` zijn gewijzigd**: `dist/index.js` is `dist/index.mjs` (ESM) en `dist/index.cjs` (CommonJS) geworden. Wie via de package-naam importeert merkt hier niets van; wie een pad in `dist/` hardcodeerde, past dat aan. Dat geldt ook voor het `<script>`-voorbeeld van de Web Components, dat nu naar `dist/index.mjs` wijst.
 
-#### Fixed
+#### Opgelost
 
 - **De packages waren niet laadbaar door Node**: `tsc` produceerde ESM-syntaxis, maar zonder `"type": "module"` en met directory-imports (`export * from './ActionGroup'`). Node weigerde het package daardoor in beide richtingen: `import` faalde op `Directory import ... is not supported resolving ES modules`, en `require` op dezelfde fout. Alleen bundlers konden ermee overweg. Server-side rendering, Jest en elk `require()` liepen vast.
 
@@ -1634,27 +1638,27 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
   De JS-output levert nu beide vormen echt: de geneste default export blijft ongewijzigd, en de benoemde constanten zijn toegevoegd. De `.d.ts` beschrijft voortaan allebei, inclusief een `DesignTokenGroup`-type voor de geneste structuur. Dit is additief: bestaand werkend gebruik verandert niet
 
-#### Changed
+#### Gewijzigd
 
 - **`vite-plugin-svgr` is niet langer nodig**, en `scripts/build-css.js` in `components-react` is verdwenen: tsdown lost de `@import`-ketens naar `components-html` zelf op via Lightning CSS. De gebundelde CSS is gecontroleerd tegen de bron: alle 476 class-selectors en alle vendor-prefixes zijn aanwezig. Het enige dat verdween is een lege regel (`.dsn-menu-link__label` had een body met alleen een comment)
 - **`"./package.json"` toegevoegd aan de exports** van alle publieke packages, zodat tooling het manifest kan uitlezen
 
 ### components-html
 
-#### Fixed
+#### Opgelost
 
 - **De meegeleverde assets waren niet bereikbaar via de `exports`-map**: `assets/` staat in `files` en wordt dus meegepubliceerd, maar er was geen `exports`-entry voor. Node en moderne bundlers weigerden `@dsn-starter-kit/components-html/assets/icons/edit.svg` daarom met `ERR_PACKAGE_PATH_NOT_EXPORTED`. Toegevoegd: `"./assets/*": "./assets/*"`
 
 ### Formulierpatronen: bestanden uploaden
 
-#### Added
+#### Toegevoegd
 
 - **Nieuw patroon "Bestanden uploaden"** (issue [#335](https://github.com/jeffreylauwers/design-system-starter-kit/issues/335)): `FileInput` en `File` kwamen nergens samen. `FileInput` was gedocumenteerd als kiesmoment, `File` als weergave, maar de flow die ze verbindt stond niet beschreven en was nergens te zien. Het template **Form step: Upload** bevatte alleen een `FileInput`: een bestand kiezen leverde geen zichtbaar resultaat op.
   - Nieuwe sectie in `docs/07-form-flow-patterns.md` (en de kopie in `packages/storybook/src/FormFlowPatterns.docs.md`) met de rolverdeling tussen `FileInput`, `File` en `FileList`, de vier statussen met wat er per status wordt aangekondigd, en het verwijderen van bestanden
   - Vastgelegd dat grootte en bestandstype bij het kiezen worden gecontroleerd en niet pas bij submit. Dat is de uitzondering op de regel "valideer bij submit", die geldt voor invoer die de gebruiker nog aan het typen is
   - Een geweigerd bestand verdwijnt niet uit de lijst maar blijft staan in de error-status, met de reden eronder en een verwijderknop
 
-#### Changed
+#### Gewijzigd
 
 - **Template Form step: Upload doorloopt nu een echte uploadcyclus** (issue [#335](https://github.com/jeffreylauwers/design-system-starter-kit/issues/335)): gekozen bestanden verschijnen in een `FileList` en gaan per bestand door `loading` naar `uploaded`. De controle op grootte (10 MB) en extensie gebruikt de vaste foutmeldingsteksten uit de formulierpatronen. De pagina start in rust: er loopt niets tot de gebruiker een bestand kiest.
   - Daarmee is ook de tweede helft van issue [#316](https://github.com/jeffreylauwers/design-system-starter-kit/issues/316) afgerond: de `aria-live` aankondigingen van `File` zijn nu met een screenreader te beluisteren. Een live region kondigt alleen aan bij een wijziging van de inhoud, dus de losse component-stories konden dat per definitie niet
@@ -1662,7 +1666,7 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
 ### Figma-integratie
 
-#### Added
+#### Toegevoegd
 
 - **Design tokens en componenten naar Figma** (PR [#319](https://github.com/jeffreylauwers/design-system-starter-kit/pull/319), [DR-2026-05](./decisions/DR-2026-05-figma-genereren-uit-code-via-plugin.md)): de tokens en de HTML/CSS-laag worden nu gegenereerd naar JSON die een eigen Figma-plugin inleest. Code blijft de bron van waarheid; alles wat naar Figma gaat staat als JSON in de repo en is dus reviewbaar in een PR.
   - Twee nieuwe private packages: `figma-sync` (rendert elke variant headless en leest de computed styles, zodat flexbox 1-op-1 op Figma auto layout mapt) en `figma-plugin` (schrijft naar Figma via de Plugin API, geen token nodig)
@@ -1703,11 +1707,11 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
   - De iconpagina wordt tijdens het bouwen geopend en daarna weer teruggezet. `createNodeFromSvg` zet zijn frame op de **huidige** pagina en `outlineStroke()` blijkt zijn resultaat daar ook neer te kunnen zetten; bouwen terwijl een andere pagina open staat gaf `flatten` en `group` nodes en ouder op verschillende pagina's, en Figma weigert dat met "Grouped nodes must be in the same page as the parent"
   - De mock modelleert die twee plaatsingen nu expliciet, zodat een cross-page fout in de smoke test valt in plaats van pas in Figma. Nieuwe controle: geen losse lagen op de iconpagina
 
-#### Fixed
+#### Opgelost
 
 - **Alert wees in Figma naar een niet-bestaand icoon** (issue [#323](https://github.com/jeffreylauwers/design-system-starter-kit/issues/323)): de matrix noemde het icoon van de `negative`-variant `alert-circle`, terwijl `Alert.tsx` `exclamation-circle` gebruikt en `alert-circle` helemaal niet in de assets-map bestaat. Code en Figma gebruikten dus verschillende termen voor dezelfde laag. Kwam aan het licht doordat de icoonlagen nu instances van echte icooncomponenten worden en de naam dus moet kloppen om er een te vinden.
 
-#### Changed
+#### Gewijzigd
 
 - **Componentlagen volgen de theme-schakelaar** (issue [#321](https://github.com/jeffreylauwers/design-system-starter-kit/issues/321), [DR-2026-06](./decisions/DR-2026-06-figma-bindingen-meten-plus-cssom.md)): de variables en de component sets stonden los van elkaar. Een gegenereerde Button had een fill van `#1b59a4` in plaats van een verwijzing naar `dsn/Components → button/strong/background-color`, dus schakelen naar `start-dark` veranderde er niets aan. De lagen worden nu aan variables gebonden: 1661 bindingen over de vijf componenten.
   - Gebonden velden: `fills`, `strokes`, `strokeWeight`, de vier hoekradii, de vier paddings, `itemSpacing`, `minWidth`, `minHeight` en `fontSize`
@@ -1731,14 +1735,14 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
 ### Storybook
 
-#### Fixed
+#### Opgelost
 
 - **Token-CSS wordt geladen vanaf het juiste basispad** (PR [#343](https://github.com/jeffreylauwers/design-system-starter-kit/pull/343)): het script in `preview-head.html` gebruikte het absolute pad `/design-tokens/dist/css`. Dat negeert de Vite `base`, die op GitHub Pages op `/design-system-starter-kit/` staat. Op de gedeployde Storybook gaf elke fetch daardoor een 404 met "Token config load error", en volgden docs-only pagina's zoals Introduction de theme-, mode- en density-keuze niet meer: de body kreeg wel `dsn-mode-dark`, maar de tokens bleven op `start-light-default` staan. Lokaal viel het niet op, omdat `base` daar `/` is en het absolute pad toevallig klopte.
   - Het pad wordt nu afgeleid met `new URL(..., document.baseURI)`, zodat het zowel op `/` als op een subpad klopt. `preview-head.html` is platte HTML/JS en kent geen Vite-variabelen, dus dit is de aangewezen route
   - Hetzelfde pad stond op drie plekken met elk een eigen laadimplementatie (`preview-head.html`, `preview.ts` en `TokenControls.tsx`). Alleen de eerste was fout, maar ze konden verder uit elkaar lopen. De loader in `preview-head.html` is nu de enige bron van waarheid en biedt een API op `window.__DSN_TOKENS__`, getypeerd in `packages/storybook/src/token-loader.ts`
   - Bijvangst: `TokenControls` las de huidige configuratie met `split('-')` en maakte van `information-dense` de waarde `information`, waardoor de density-select leeg bleef. `fromConfigName()` lost dat op
 
-#### Changed
+#### Gewijzigd
 
 - **96 redundante story `name`-annotaties verwijderd** (PR [#344](https://github.com/jeffreylauwers/design-system-starter-kit/pull/344)): de eslint-regel `storybook/no-redundant-story-name` gaf 96 warnings, verdeeld over 60 story-bestanden. Storybook leidt de naam in de sidebar zelf af uit de export-naam, dus `export const RTL` met `name: 'RTL'` leverde twee keer dezelfde naam op. `pnpm lint` gaat hiermee van 96 warnings naar 0.
   - De 347 namen die wel afwijken van de afgeleide naam zijn ongemoeid gelaten
@@ -1747,7 +1751,7 @@ Daarnaast een wijziging die geen code breekt maar wel je inhoud kan raken: een `
 
 ### CI
 
-#### Changed
+#### Gewijzigd
 
 - **GitHub Actions bijgewerkt naar Node 24-compatibele versies** (issue [#314](https://github.com/jeffreylauwers/design-system-starter-kit/issues/314), PR [#340](https://github.com/jeffreylauwers/design-system-starter-kit/pull/340)): de acties in `ci.yml`, `deploy-storybook.yml` en `publish.yml` draaiden op runtimes die GitHub uitfaseert.
 - **`chromaui/action` van v11 naar v18** (PR [#342](https://github.com/jeffreylauwers/design-system-starter-kit/pull/342)).
@@ -1764,7 +1768,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Alert & Note: variant hoorbaar voor screenreaders
 
-#### Changed
+#### Gewijzigd
 
 - **Visueel verborgen variant-label** (PR [#312](https://github.com/jeffreylauwers/design-system-starter-kit/pull/312), issue [#297](https://github.com/jeffreylauwers/design-system-starter-kit/issues/297)): Alert en Note benoemen de variant nu ook voor screenreadergebruikers via een `<span class="dsn-visually-hidden">` vóór de heading (of als losse span vóór de content bij een Note zonder heading). Defaults per variant: `Informatie: ` / `Succes: ` / `Foutmelding: ` / `Let op: `; Note-variant `neutral` heeft bewust geen label.
   - Nieuwe prop `variantLabel` op beide componenten: eigen tekst (bijv. andere taal) of `''` om het label te onderdrukken wanneer de heading de variant al benoemt
@@ -1774,7 +1778,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### TableOfContents: nieuw component
 
-#### Added
+#### Toegevoegd
 
 - **TableOfContents** (PR [#305](https://github.com/jeffreylauwers/design-system-starter-kit/pull/305)): inhoudsopgave met ankerlinks naar de H2-secties van een pagina (HTML/CSS + React).
   - `appearance="framed"` (default): accent-1 achtergrond + linkerborder, heading als `heading-3`, voor gebruik inline in de content-flow
@@ -1783,13 +1787,13 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
   - Nieuw token-bestand `tokens/components/table-of-contents.json` (accent-1 gebaseerd)
 - Twee nieuwe Detailpage-templates in `WithSidebarPage.stories.tsx`: **With Sidebar + Table of Contents** en **Full Width + Sidebar + Table of Contents**. De inhoudsopgave wordt twee keer gerenderd (framed inline, plain in de rechterkolom) en per breakpoint (80em) via CSS `display: none` getoond, zonder dubbele content voor schermlezers.
 
-#### Fixed
+#### Opgelost
 
 - **TableOfContents verfijning** (PR [#306](https://github.com/jeffreylauwers/design-system-starter-kit/pull/306)): `heading-gap` token toegevoegd voor de ruimte tussen heading en lijst; Plain-appearance ankerlinks tonen geen onderstreping in rust en wel op hover (omgekeerd t.o.v. de standaard Link), met eigen `plain-*` tokens
 
 ### Storybook: codeblokken in lijn met echte component-markup
 
-#### Fixed
+#### Opgelost
 
 - **HTML/CSS-codeblokken kloppen nu met de daadwerkelijke render** (PR [#310](https://github.com/jeffreylauwers/design-system-starter-kit/pull/310)): audit over alle 70 componenten waarbij de `htmlTemplate`-output automatisch is vergeleken met de echte React-render. 28 templates gecorrigeerd, onder andere:
   - Alert/Note: `<strong>` vervangen door `<h2>`/`<h3>` (volgt de `headingLevel`-prop), heading-klasse `dsn-heading--heading-3`, icoon kreeg `dsn-icon--xl`
@@ -1800,21 +1804,21 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Documentatie
 
-#### Added
+#### Toegevoegd
 
 - Accessibility-richtlijn over focusvolgorde bij verschillende schermweergaves in de ActionGroup-docs (issue [#296](https://github.com/jeffreylauwers/design-system-starter-kit/issues/296), PR [#309](https://github.com/jeffreylauwers/design-system-starter-kit/pull/309))
 - Accessibility-richtlijn over focusvolgorde en CSS `order` in de Grid-docs (PR [#307](https://github.com/jeffreylauwers/design-system-starter-kit/pull/307))
 - Formulierpatronen-richtlijnen: `docs/07-form-flow-patterns.md` (PR [#292](https://github.com/jeffreylauwers/design-system-starter-kit/pull/292))
 - Consumer-gerichte getting started gids (PR [#291](https://github.com/jeffreylauwers/design-system-starter-kit/pull/291))
 
-#### Changed
+#### Gewijzigd
 
 - Alle WCAG-verwijzingen bijgewerkt van 2.1 naar 2.2 (PR [#304](https://github.com/jeffreylauwers/design-system-starter-kit/pull/304))
 - Token descriptions thema-onafhankelijk gemaakt en volledig Nederlands (PR [#290](https://github.com/jeffreylauwers/design-system-starter-kit/pull/290))
 
 ### ActionGroup — accessibiliteit
 
-#### Fixed
+#### Opgelost
 
 - **`role="group"` vervangen door `<ul>`/`<li>` + `aria-label`** (issue [#295](https://github.com/jeffreylauwers/design-system-starter-kit/issues/295)): screenreadertests met VoiceOver en NVDA lieten zien dat `role="group"` op een `<div>` inconsistent gedrag gaf — het aantal acties en de naam van de groep werden niet betrouwbaar aangekondigd, en de toegankelijke naam van de eerste knop werd soms overgeslagen. ActionGroup rendert nu als `<ul aria-label="...">` met elke actie in een `<li class="dsn-action-group__item">`.
   - Nieuwe `aria-label`-prop (React) / attribuut (HTML) met default `"Acties"`, zodat de groep altijd een zinnige toegankelijke naam heeft, ook zonder expliciete keuze. Geef een specifieker label mee waar dat de context verduidelijkt (bijv. `"Formulierknoppen"`, `"Dialoogacties"`).
@@ -1823,7 +1827,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Hero — dark mode contrast
 
-#### Fixed
+#### Opgelost
 
 - **Hero `image` en `image-blend` varianten in dark mode**: tekst, knoppen en blend-kleur gebruikten de donkere `accent-1-inverse` kleurschaal, waardoor zwarte tekst op de foto-achtergrond verscheen. Een foto-achtergrond vereist altijd lichte kleuren ongeacht de kleurmodus.
 
@@ -1840,13 +1844,13 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Grid token
 
-#### Changed
+#### Gewijzigd
 
 - **Grid `margin` token hernoemd naar `padding-inline`** (PR #286): `dsn.grid.margin` → `dsn.grid.padding-inline`; CSS custom property `--dsn-grid-margin` → `--dsn-grid-padding-inline`. Alle template stories bijgewerkt. De `dsn-full-bleed` klasse gebruikt nu `calc(-1 * var(--dsn-grid-padding-inline))`.
 
 ### Accessibility — Forced Colors Mode
 
-#### Fixed
+#### Opgelost
 
 - **BreakoutSection**: transparante `border-block-start` en `border-block-end` toegevoegd (`--dsn-breakout-section-border-block-width`, 1px) — sectieafbakening zichtbaar in forced-colors / High Contrast mode. Nieuw token-bestand `tokens/components/breakout-section.json`
 - **Hero**: transparante `border-block-start` en `border-block-end` toegevoegd (`--dsn-hero-border-block-width`, 1px) — sectieafbakening zichtbaar in forced-colors / High Contrast mode
@@ -1860,13 +1864,13 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 - **Radio**: checked state toont inner circle correct in forced-colors mode via `forced-color-adjust: none` op `.dsn-radio__control`; gebruikt `Highlight`/`HighlightText`/`GrayText` system colors
 - **ProgressBar**: `appearance: auto` + `revert` op custom styles in forced-colors mode zodat de browser native progress-stijl met system colors toepast
 
-#### Changed
+#### Gewijzigd
 
 - **ProgressBar**: `--dsn-progress-bar-color-fill` gewijzigd van `{dsn.color.accent-1.color-default}` naar `{dsn.color.accent-1-inverse.bg-default}` voor hogere contrastverhouding
 
-### Bug fixes
+### Bugfixes
 
-#### Fixed
+#### Opgelost
 
 - **ActionGroup**: Links en LinkButtons centreren nu verticaal met naaststaande Buttons in horizontale richting — `align-self: flex-start` van `.dsn-link` en `.dsn-link-button` wordt gereset via scoped selector op `.dsn-action-group:not(.dsn-action-group--vertical)`
 
@@ -1874,21 +1878,21 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ## Version 1.0.2 (May 30, 2026)
 
-### Components & Stories
+### Componenten en stories
 
-#### Added
+#### Toegevoegd
 
 - **PreHeading component** (PR #280): `<span class="dsn-pre-heading">` met `display: block` voor stap-indicatoren en categorielabels boven een heading. Semantisch onderdeel van de bovenliggende heading (geen eigen ARIA-rol). Tokens: `tokens/components/pre-heading.json`
 - **HeadingGroup component** (PR #280): combineert Heading en PreHeading in één component via de `preHeading` prop. Voegt `dsn-heading-group` toe voor flex-kolom stapeling
 - **OKLCH kleurenpalet generator** (PR #271–#277): interactieve tool in Storybook waarmee een volledig kleurenpalet op basis van OKLCH gegenereerd kan worden, inclusief contrast-berekening, hover-preview, documentatiesectie en CSS/JSON-export
 - **Framework-agnostisch component manifest** (PR #269): `packages/components-html` bevat nu een `component-manifest.json` met metadata over alle HTML/CSS-componenten (BEM-klassen, exportpaden, token-verwijzingen)
 
-#### Changed
+#### Gewijzigd
 
 - **ProgressBar**: `hideValue` prop toegevoegd om het zichtbare percentage-getal te verbergen (decoratief gebruik) (PR #282)
 - **FormStep stories**: progress stories toegevoegd aan FormStep (PR #282); modal stories verplaatst van Simple Details naar Example story categorie
 
-#### Fixed
+#### Opgelost
 
 - **PreHeading / HeadingGroup stories**: tekst gewijzigd van 'Stap X' naar 'Stap X van 4' voor een realistischer voorbeeld (PR #281)
 - **Alert, Note, Popover**: onjuiste HTML/CSS-voorbeelden gecorrigeerd in de Storybook-docs (PR #270)
@@ -1899,7 +1903,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### npm publishing
 
-#### Added
+#### Toegevoegd
 
 - **npm publish workflow** (`.github/workflows/publish.yml`): publiceert alle 5 packages automatisch naar npm bij een versie-tag (`v*`) of via een handmatige workflow dispatch
 - **CSS build stap** in `@dsn-starter-kit/components-react`: `scripts/build-css.js` resolvet alle `@import`-ketens en schrijft zelfstandige CSS-bestanden naar `dist/` zodat componentstijlen correct worden meegeleverd bij npm-installatie
@@ -1907,20 +1911,20 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 - **`publishConfig: { access: "public" }`** aan alle 5 publishable packages toegevoegd (vereist voor scoped packages op npm)
 - **`CONTRIBUTING.md`** toegevoegd met bijdragecriteria en PR-checklist (PR #262)
 
-#### Changed
+#### Gewijzigd
 
 - **Scope hernoemd** van `@dsn/` naar `@dsn-starter-kit/` — de `@dsn` scope was al in gebruik op npm; alle package-namen, imports en workflow-filters zijn bijgewerkt
 
 ## Version 1.0.0 (May 15, 2026)
 
-### Package version alignment
+### Versies van de packages gelijkgetrokken
 
-#### Changed
+#### Gewijzigd
 
-- All `@dsn/*` packages bumped from `0.1.0` to `1.0.0` to reflect stable, production-ready state
-- The changelog version history (2.3.0–5.37.0) tracked overall project progress; package.json files were never updated in step. This commit aligns them.
-- Root `package.json` already at `1.0.0`; all workspace packages now match
-- Added `version:patch`, `version:minor`, and `version:major` scripts to the root `package.json` for future coordinated bumps across all publishable packages
+- Alle `@dsn/*`-packages van `0.1.0` naar `1.0.0`, omdat ze stabiel en klaar voor productie zijn
+- De versiegeschiedenis in de changelog (2.3.0–5.37.0) volgde de voortgang van het hele project; de package.json-bestanden zijn nooit mee opgehoogd. Deze commit trekt ze gelijk.
+- De `package.json` in de root stond al op `1.0.0`; alle workspace-packages komen nu overeen
+- De scripts `version:patch`, `version:minor` en `version:major` toegevoegd aan de `package.json` in de root, om voortaan alle publiceerbare packages samen op te hogen
 
 ---
 
@@ -1928,7 +1932,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Storybook upgrade
 
-#### Changed
+#### Gewijzigd
 
 - **Storybook** geüpgraded van v7.6.21 naar **v10.3.6** (PR #249)
   - Vite v4 → v6 en `vite-plugin-svgr` v4 → v5
@@ -1941,7 +1945,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### ActionGroup
 
-#### Changed
+#### Gewijzigd
 
 - **`ActionGroup`**: voegt `role="group"` toe als standaard ARIA-rol zodat screenreaders de groep als semantische eenheid aankondigen; de rol is overschrijfbaar via de `role` prop
 
@@ -1951,7 +1955,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### File + FileList
 
-#### Added
+#### Toegevoegd
 
 - **`File` component**: toont bestandsmeta (naam, type, grootte) met contextafhankelijke acties
   - Vier upload-states: `default`, `loading`, `uploaded`, `error`
@@ -1974,7 +1978,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Semantische design tokens: none-waarden en z-index
 
-#### Added
+#### Toegevoegd
 
 - **`dsn.border.radius.square`** (`0px`): expliciete nul-waarde voor vierkante hoeken; gebruikt door Alert, Checkbox en form-control border-radius
 - **`dsn.border.width.none`** (`0px`): expliciete nul-waarde voor border-width; gebruikt door CheckboxGroup en RadioGroup fieldset-reset
@@ -1986,7 +1990,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 - **`dsn.z-index.500`** (`500`): ModalDialog, Drawer
 - **`dsn.z-index.600`** (`600`): SkipLink — altijd bovenaan (toegankelijkheid)
 
-#### Changed
+#### Gewijzigd
 
 - 10 component tokens bijgewerkt van hardcoded `"0px"` naar semantische token-referenties (`{dsn.border.radius.square}`, `{dsn.border.width.none}`, `{dsn.space.none}`)
 - 6 component tokens bijgewerkt van hardcoded z-index waarden naar `{dsn.z-index.*}` referenties: PageHeader, Popover, Backdrop, ModalDialog, Drawer, SkipLink
@@ -2001,7 +2005,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Spinner + ProgressBar
 
-#### Added
+#### Toegevoegd
 
 - **Spinner** (issue #220, PR #222): cirkelvormige laadindicator voor onbepaalde wachttijden
   - SVG arc-animatie met track en boog; `role="status"` op de container
@@ -2024,7 +2028,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Design Tokens: overzichtspagina uitgebreid met ontbrekende semantische tokens
 
-#### Added
+#### Toegevoegd
 
 - **Content Sizing** tokens gedocumenteerd in Storybook Design Tokens overzicht:
   - `--dsn-page-max-inline-size` (75rem): maximale inhoudsbreedte voor page-level componenten
@@ -2039,7 +2043,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Form flow templates + focus ring fixes + aria-label hernamingen
 
-#### Added
+#### Toegevoegd
 
 - **FormIntroductionPage template** (issue #198, PR #218): introductietemplate voor meerstappenformulieren
   - Toont formuliertitel (H1), uitgebreide introductietekst (meerdere paragrafen), en een enkel CTA-formulier met RadioGroup en knop
@@ -2047,11 +2051,11 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
   - Story staat in de `Templates/Form flow` groep
 - **`dsn.text.max-inline-size` token** (65ch): gedeeld semantic token voor maximale regellengte; toegepast op `dsn-unordered-list` en `dsn-ordered-list` (gelijkgesteld aan `dsn-paragraph`), nieuw token in `base.json` van beide thema's (PR #218)
 
-#### Changed
+#### Gewijzigd
 
 - **FormStepPage story hernoemd** naar "Form step: Example" en verplaatst naar `Templates/Form flow` groep (PR #217)
 
-#### Fixed
+#### Opgelost
 
 - **PageHeader aria-labels** hernoemd voor consistente navigatie-landmark namen (PR #215):
   - `'Hoofdmenu'` → `'Hoofd-navigatie'`
@@ -2067,7 +2071,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### FormStepPage template + GridItem colStart/colEnd + PageHeader hideMenuButton/hideSearchButton
 
-#### Added
+#### Toegevoegd
 
 - **FormStepPage template** (issue #191, PR #193): paginatemplate voor meerstappenformulieren
   - `PageHeader` toont alleen het logo via `hideMenuButton` en `hideSearchButton` props
@@ -2080,11 +2084,11 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
   - Nieuwe TypeScript type `GridColPosition` (1–13) naast bestaand `GridColSpan` (1–12)
 - **PageHeader `hideMenuButton` en `hideSearchButton` props**: verbergen de hamburger-/zoekknop op zowel small als large viewport; standaard `false` voor volledige backwards-compatibility
 
-#### Changed
+#### Gewijzigd
 
 - **PageHeader compact layout**: `gap` tussen logo en primaire navigatielinks vergroot voor betere uitlijning
 
-#### Fixed
+#### Opgelost
 
 - **Detailpage template**: Level 2a, 3a en 4a stories toegevoegd met breadcrumb-navigatie
 
@@ -2094,7 +2098,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Hero component + HomePage & WithSidebar templates + Menu gap
 
-#### Added
+#### Toegevoegd
 
 - **Hero** component: prominente introductiesectie die de volledige paginabreedte beslaat via het BreakoutSection-patroon (`margin-inline: calc(50% - 50vw)`)
   - 4 varianten: `default`, `inverse`, `image`, `image-blend`
@@ -2111,7 +2115,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
   - `margin-block: var(--dsn-space-block-3xl)` op de sidebar
   - 3 stories: _Default_ (met sidebar), _Full Width_, _geen sub-items_ (sidebar weggelaten)
 
-#### Changed
+#### Gewijzigd
 
 - **Menu `gap.vertical` token**: `{dsn.space.block.xs}` (2px) → `{dsn.space.block.md}` (8px) voor meer ademruimte tussen menu-items in verticale oriëntatie
 
@@ -2121,7 +2125,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### BreakoutSection component (issue #173, PR #181)
 
-#### Added
+#### Toegevoegd
 
 - **BreakoutSection** component: laat een sectie "uitslaan" buiten een beperkte paginabreedte om de volledige viewportbreedte te beslaan (PR #181)
 - CSS-formule `margin-inline: calc(50% - 50vw)` werkt ongeacht viewportbreedte
@@ -2137,13 +2141,13 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### PageBody inner container + dsn.page.max-inline-size token (issues #170, #172)
 
-#### Added
+#### Toegevoegd
 
 - **`dsn-page-body__inner`** wrapper in PageBody: centraliseert `max-inline-size` en `padding-inline` op één plek (PR #170)
 - **`dsn.page.max-inline-size`** token: overschrijfbaar CSS custom property `--dsn-page-max-inline-size` op `PageLayout`-niveau voor eenvoudige full-width layout via `--dsn-page-max-inline-size: none`
 - `--dsn-page-max-inline-size` doorpropageerd naar `PageHeader` en `PageFooter` inner containers (ee5d903)
 
-#### Added
+#### Toegevoegd
 
 - **BasePage template** (issue #168, PR #168): eerste volledig uitgewerkte paginatemplate met `PageLayout`, `PageHeader`, `PageBody`, `PageFooter`, navigatie, zoekbalk en sticky footer
 - **GridPage template** (issue #169, PR #169): paginatemplate met `Grid` + `GridItem` compositie en meerdere kolom-layouts
@@ -2155,7 +2159,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### PageFooter component (issue #161, PR #162)
 
-#### Added
+#### Toegevoegd
 
 - **PageFooter** component: paginavoettekst met `accent-1` achtergrond, dikke `border-block-start` (4px) en een responsive 4-koloms grid (PR #162)
 - `<footer>` element met impliciet `role="contentinfo"` landmark
@@ -2172,7 +2176,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Popover component (issue #155, PR #156)
 
-#### Added
+#### Toegevoegd
 
 - **Popover** component: lichtgewicht, contextgebonden overlay verankerd aan een triggerelement (PR #156)
 - Gebaseerd op de HTML Popover API (`popover="auto"`) voor ingebakken light-dismiss en top-layer gedrag
@@ -2194,7 +2198,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### PageHeader: inverse kleurvariant (issue #151)
 
-#### Added
+#### Toegevoegd
 
 - **`colorScheme` prop** op `PageHeader`: `'default'` (standaard) | `'inverse'`: activeert de `dsn-page-header--inverse` modifier
 - **Inverse kleurvariant** (`colorScheme="inverse"`): accent-1-inverse achtergronden op navbar en compact balk voor prominente branding
@@ -2214,7 +2218,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### PageHeader: compact layout (issue #147, PR #147)
 
-#### Added
+#### Toegevoegd
 
 - **`layout` prop** op `PageHeader`: `'default'` (standaard) | `'compact'`: activeert de `dsn-page-header--compact` modifier
 - **Compact layout** (large viewport ≥ 64em): één enkele rij via CSS-grid `1fr auto 1fr`:
@@ -2233,7 +2237,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### SkipLink component (issue #148, PR #149)
 
-#### Added
+#### Toegevoegd
 
 - **SkipLink** component: toegankelijkheidskoppeling als eerste focusbaar element op de pagina (PR #149)
 - Standaard verborgen via `clip-path: inset(50%)`; zichtbaar bij `:focus-visible` in de hoek van het viewport
@@ -2250,13 +2254,13 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Fix: PageHeader large viewport verfijningen (PR #146)
 
-#### Fixed
+#### Opgelost
 
 - **Zoekknop padding** in de masthead (large viewport): `SearchInput` wrapper krijgt `flex: 1` + `max-inline-size: none` zodat de Zoeken-knop zijn natuurlijke breedte en padding behoudt: zelfde patroon als het mobile zoekpaneel
 - **Token gecorrigeerd**: `--dsn-page-header-padding-inline` van `{dsn.space.row.md}` naar `{dsn.space.inline.xl}`: nu consistent met masthead en navbar padding
 - **Docs gecorrigeerd**: `--dsn-page-header-search-panel-background-color` was gedocumenteerd als `{dsn.color.neutral.bg-subtle}`, is `{dsn.color.accent-1.bg-default}`
 
-#### Changed
+#### Gewijzigd
 
 - **Navbar MenuLink-hoogte en padding**: `min-block-size: 4rem` en `padding-inline: var(--dsn-space-inline-xl)` via token-overschrijving op `.dsn-page-header__navbar`; de `calc()`-compensatie voor de current-indicator werkt automatisch mee
 - **Storybook controls opgeschoond**: circulaire `DocsPage`-import verwijderd (loste crash op), `argTypes` geherstructureerd in drie categorieën: **Gedrag** / **Slots** / **Events**
@@ -2267,7 +2271,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### PageHeader large viewport layout (PR #142)
 
-#### Added
+#### Toegevoegd
 
 - **Large viewport layout** (≥ 64em) voor `PageHeader`: tweebandig ontwerp boven `64em` via `display: none` switch:
   - **Masthead** (`dsn-page-header__masthead`): neutrale achtergrond met logo (inline-start), servicemenu en inline zoekveld (inline-end)
@@ -2285,7 +2289,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Logo component (issue #126)
 
-#### Added
+#### Toegevoegd
 
 - **Logo** component: theme-aware inline SVG logo met twee kleurlagen gekoppeld aan design tokens (PR #139)
 - `--dsn-logo-color-primary` token → `{dsn.color.accent-1-inverse.bg-default}` (merkkleur per actief thema)
@@ -2302,13 +2306,13 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Fix: gelijke hoogte voor input fields en buttons (issue #141, PR #143)
 
-#### Fixed
+#### Opgelost
 
 - `dsn.form-control.padding-block-start/end` verlaagd van `{dsn.space.block.lg}` (12px) naar `{dsn.space.block.md}` (8px): `min-block-size` (48px) bepaalt nu de hoogte van alle form controls, gelijk aan de button
 - Cascadeert automatisch naar **TextInput**, **TextArea**, **Select**, **SearchInput**, **DateInput** en **TimeInput**
 - Tijdelijke token-override in `page-header.css` (`.dsn-page-header__search-inner .dsn-text-input`) verwijderd
 
-#### Changed
+#### Gewijzigd
 
 - `dsn.date-input.button-inset-inline-end` en `dsn.time-input.button-inset-inline-end`: van `{dsn.space.inline.md}` (8px) naar `{dsn.space.inline.sm}` (4px): icoonknop staat compacter tegen de border
 
@@ -2318,7 +2322,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Menu component (issue #129, PR #136)
 
-#### Added
+#### Toegevoegd
 
 - **Menu** component: containercomponent voor `MenuLink`- en `MenuButton`-items
 - Rendert een `<ul>` met `list-style: none`; verantwoordelijkheid voor de `<nav>`-wrapper ligt bij de ouder
@@ -2327,7 +2331,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 - 2 design tokens: `dsn.menu.gap.vertical` (`{dsn.space.block.xs}`, 2px) en `dsn.menu.gap.horizontal` (`{dsn.space.inline.sm}`, 4px)
 - 9 React tests
 
-#### Changed
+#### Gewijzigd
 
 - `dsn.menu-item.min-block-size` → `{dsn.pointer-target.min-block-size}` (48px): MenuLink en MenuButton voldoen nu altijd aan WCAG touch target
 
@@ -2337,13 +2341,13 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### MenuButton component + gedeelde menu-item tokens
 
-#### Added
+#### Toegevoegd
 
 - **MenuButton** component: navigatieknop voor JavaScript-acties (uitloggen, modal openen, etc.); semantisch een `<button>`, visueel identiek aan MenuLink
 - `iconStart`, `iconEnd`, `dotBadge` props; `dotBadge` zweeft rechtsboven de tekst via `position: relative` op de label-span
 - 13 React tests
 
-#### Changed
+#### Gewijzigd
 
 - **Tokens gerefactored:** gedeelde visuele stijl van MenuLink en MenuButton samengebracht in nieuw bestand `tokens/components/menu-item.json` (`dsn.menu-item.*` namespace)
 - `tokens/components/menu-link.json` bevat nu alleen nog MenuLink-specifieke tokens (`current.*` en `level-indent`)
@@ -2354,7 +2358,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### MenuLink component
 
-#### Added
+#### Toegevoegd
 
 - **MenuLink** component: navigatielink met niveau-hiërarchie, actieve pagina-staat en uitklapbare subnavigatie
 - `level` prop (1–4): toenemende `padding-inline-start` inspringing via `margin-inline-start` op de link
@@ -2370,7 +2374,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### NumberBadge component (issue #130)
 
-#### Added
+#### Toegevoegd
 
 - **NumberBadge** component: compact inline pill-badge voor het tonen van getallen (bijv. ongelezen berichten, openstaande taken) binnen een Button of Menu-item (PR #131)
 - 5 varianten: `negative` (default), `positive`, `warning`, `info`, `neutral`
@@ -2387,7 +2391,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Drawer component (issue #115)
 
-#### Added
+#### Toegevoegd
 
 - **Drawer** component: zijpaneel gebaseerd op het native `<dialog>` element (PR #124)
 - Compound component patroon: `Drawer`, `DrawerHeader`, `DrawerHeading`, `DrawerBody`, `DrawerFooter`
@@ -2411,7 +2415,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### ModalDialog component (issue #114)
 
-#### Added
+#### Toegevoegd
 
 - **ModalDialog** component: modaal dialoogvenster gebaseerd op het native `<dialog>` element (PR #120)
 - Compound component patroon: `ModalDialog`, `ModalDialogHeader`, `ModalDialogHeading`, `ModalDialogBody`, `ModalDialogFooter`
@@ -2431,7 +2435,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Storybook: PreviewFrame font-size override opgelost (sb-unstyled)
 
-#### Fixed
+#### Opgelost
 
 - **PreviewFrame**: `sb-unstyled` class toegevoegd aan de wrapper div. Storybook's docs-pagina CSS bevat een regel `.css-qa4clq :where(div:not(.sb-anchor, .sb-unstyled, .sb-unstyled div))` die `font-size: 16px` instelde op alle `div`-elementen in de docs-pagina. Doordat deze selector dezelfde specificiteit had als `.dsn-body` en later geladen werd, overschreef die de token-waarde `var(--dsn-text-font-size-md)`. Componenten als Card en Details lieten daardoor een verkeerde font-size zien in het visuele voorbeeld op Docs-pagina's: ondanks dat losse stories wél correct werkten. De `sb-unstyled` class sluit de wrapper én al zijn kind-divs expliciet uit van die Storybook-reset.
 
@@ -2441,7 +2445,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Storybook: dsn-body op PreviewFrame visuele voorbeelden (PR #119)
 
-#### Fixed
+#### Opgelost
 
 - **PreviewFrame**: `dsn-body` class toegevoegd aan de wrapper div zodat typography tokens (`font-size`, `font-family`, `line-height`, `font-weight`) correct worden geërvd in het visuele voorbeeldblok op Docs-pagina's. Voorheen weken de stijlen af van de afzonderlijke story-canvassen, omdat Storybook's eigen docs-CSS de typografie kon overschrijven.
 - Redundante inline `background`-style verwijderd: `dsn-body` dekt de achtergrondkleur nu zelf af via `--dsn-color-neutral-bg-document`.
@@ -2452,7 +2456,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Backdrop component (issue #113)
 
-#### Added
+#### Toegevoegd
 
 - **Backdrop** component: vaste, volledig-scherm overlay die de achtergrondinhoud verhult achter een Modal Dialog of Drawer (PR #114)
 - `<div class="dsn-backdrop" aria-hidden="true">`: altijd decoratief, geen ARIA-rol
@@ -2469,7 +2473,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Storybook story-structuur: consistentie (PR #111)
 
-#### Changed
+#### Gewijzigd
 
 - Vaste sectie-comments toegevoegd aan alle 45 story-bestanden: `// DEFAULT`, `// VARIANTEN`, `// OVERZICHTSSTORIES`, `// TEKST VARIANTEN`, `// RTL`
 - `AllStates` → `AllVariants` bij Alert, Note en StatusBadge: deze componenten tonen visuele kleurvarianten, geen interactieve states
@@ -2487,7 +2491,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Wireframe font-stack correctie (PR #110)
 
-#### Fixed
+#### Opgelost
 
 - **Wireframe font-stack**: Comic Sans MS is nu het primaire font (standaard beschikbaar op de meeste desktops); Comic Neue (via Google Fonts) dient als fallback voor omgevingen zonder Comic Sans (bijv. Android). Voorheen stond de volgorde omgekeerd.
 
@@ -2497,7 +2501,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Card component (issue #107)
 
-#### Added
+#### Toegevoegd
 
 - **Card** component: configureerbare container voor gestructureerde content met stretched-link techniek (PR #108)
 - Sub-componenten: `Card`, `CardHeader`, `CardBody`, `CardHeading`, `CardFooter`, `CardGroup`
@@ -2511,7 +2515,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 - Componenttokens: `--dsn-card-background`, `--dsn-card-background-hover`, `--dsn-card-border-*`, `--dsn-card-box-shadow`, `--dsn-card-box-shadow-hover`, `--dsn-card-body-padding-*`, `--dsn-card-footer-padding-*`, `--dsn-card-image-placeholder-*`, `--dsn-card-heading-*`, `--dsn-card-group-*`
 - 43 nieuwe React tests
 
-#### Fixed
+#### Opgelost
 
 - **Afbeelding border-radius onderkant**: border-radius-selector gecorrigeerd naar `.dsn-card__header > .dsn-image .dsn-image__img` zodat alleen de bovenhoeken afgerond zijn en de onderkant recht blijft
 - **Focus state**: was hardcoded kleur; nu via `--dsn-focus-outline-*` tokens, consistent met Button en Link
@@ -2523,7 +2527,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Image component (issue #96)
 
-#### Added
+#### Toegevoegd
 
 - **Image** component: performante, toegankelijke wrapper rond het native `<img>` element (PR #105)
 - `<figure class="dsn-image">` + `<img class="dsn-image__img">` + optionele `<figcaption class="dsn-image__caption">`
@@ -2544,11 +2548,11 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### Heading, Radio en FormField: verbeteringen en fixes
 
-#### Changed
+#### Gewijzigd
 
 - **Heading text-wrap: balance**: `text-wrap: balance` toegevoegd aan de Heading-basisklasse, waardoor regeleinden bij meerdere korte regels evenwichtiger worden verdeeld (PR #103)
 
-#### Fixed
+#### Opgelost
 
 - **Radio inner circle bij checked + focus**: visueel ontbrekende inner circle toegevoegd aan de Radio-component bij de gecombineerde `checked` + `focus-visible` toestand (PR #101)
 
@@ -2562,7 +2566,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### DotBadge component (issue #39)
 
-#### Added
+#### Toegevoegd
 
 - **DotBadge** component: kleine gekleurde stip die bij een Button of Link de aandacht trekt bij een statuswijziging, zonder label of getal (PR #94)
 - Vijf varianten: `negative` (default), `positive`, `warning`, `info`, `neutral`
@@ -2581,13 +2585,13 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ## Version 5.10.1 (March 20, 2026)
 
-### ActionGroup fixes & story
+### ActionGroup: fixes en story
 
-#### Fixed
+#### Opgelost
 
 - **ActionGroup row-gap**: `--dsn-action-group-row-gap` verhoogd van `--dsn-space-row-sm` (4px) naar `--dsn-space-row-lg` (12px) voor meer verticale lucht tussen gewrapte rijen (commit f4a41e5)
 
-#### Added
+#### Toegevoegd
 
 - **WithLinkButton story**: nieuwe Storybook story die een `Button strong` combineert met twee `LinkButton` componenten: "Volgende stap", "Opslaan en later verder" en "Stoppen met formulier" (commit 593e580)
 
@@ -2597,7 +2601,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### ActionGroup component (issue #40)
 
-#### Added
+#### Toegevoegd
 
 - **ActionGroup** component: lay-outprimitief dat gerelateerde Buttons en Links groepeert en de onderlinge spacing en richting verzorgt (PR #93)
 - Horizontale richting (default): `display: flex; flex-direction: row; flex-wrap: wrap; align-items: center`: wraps automatisch bij te weinig ruimte
@@ -2612,7 +2616,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### BreadcrumbNavigation fix (PR #92)
 
-#### Fixed
+#### Opgelost
 
 - **BreadcrumbNavigation items**: `min-block-size` verwijderd van `.dsn-breadcrumb-navigation__item`; items hadden onbedoeld een minimale hoogte waardoor de verticale uitlijning afweek van reguliere links
 
@@ -2622,7 +2626,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ### BreadcrumbNavigation component (issue #81)
 
-#### Added
+#### Toegevoegd
 
 - **BreadcrumbNavigation** component: toont de hiërarchische locatie van de gebruiker en biedt navigatie naar bovenliggende pagina's
 - `BreadcrumbNavigationItem` sub-component met `href`, `current` en `children` props
@@ -2859,7 +2863,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 - `children` altijd gewrapt in `<span class="dsn-button__label">`: zelfde patroon als Button
 - Storybook: Default, alle varianten, Disabled, External, Long text, RTL
 
-### Storybook TypeScript fixes (PR's #51, #52, #53)
+### Storybook: TypeScript-fixes (PR's #51, #52, #53)
 
 - `#51`: Ambient module declaration toegevoegd voor `*.mdx` imports (TypeScript kende het type niet)
 - `#52`: Subpath export geconfigureerd voor `icon-registry.generated` in `components-react`
@@ -2911,7 +2915,7 @@ Grote release die alle wijzigingen sinds v1.0.2 bundelt en publiceert naar npm. 
 
 ## Version 4.6.0 (March 2, 2026)
 
-### StatusBadge & Alert components
+### Componenten StatusBadge en Alert
 
 **StatusBadge component (PR #46)**
 
@@ -2997,153 +3001,153 @@ import { PreviewFrame, CodeTabs } from './components';
 
 ## Version 4.4.0 (February 19, 2025)
 
-### New Components: Select, DateInput, DateInputGroup + FormFieldset fix
+### Nieuwe componenten: Select, DateInput, DateInputGroup + fix voor FormFieldset
 
-**Select Component**
+**Select**
 
-- **Select component**: Dropdown select with a custom `chevron-down` icon at inline-end
-- Wrapper `dsn-select-wrapper` handles width variants (same pattern as SearchInput)
-- Native browser select arrow hidden via `appearance: none`
-- Icon disappears when `disabled`
-- Props: `invalid`, `width`, and all native `<select>` attributes
-- Storybook documentation with Default, Invalid, Disabled, Width Variants, and WithFormField stories
+- **Select-component**: keuzelijst met een eigen icoon `chevron-down` aan het eind van de regel
+- De wrapper `dsn-select-wrapper` regelt de breedtevarianten (hetzelfde patroon als SearchInput)
+- De native pijl van de browser is verborgen via `appearance: none`
+- Het icoon verdwijnt bij `disabled`
+- Props: `invalid`, `width` en alle native attributen van `<select>`
+- Storybook-documentatie met de stories Default, Invalid, Disabled, Width Variants en WithFormField
 
-**DateInput Component**
+**DateInput**
 
-- **DateInput component**: Date input (`type="date"`) with an interactive calendar button at inline-end
-- Same pattern as TimeInput: `<Button variant="subtle" size="small" iconOnly>` with `calendar-event` icon
-- Fixed width (no `width` prop): date inputs have a predictable content width
-- `showPicker()` triggered via internal ref + `handleRef` merge pattern
-- Native browser calendar icon hidden via `::-webkit-calendar-picker-indicator { display: none }`
-- Button disappears when `disabled` or `readOnly`
-- Props: `invalid`, and all native date input attributes
-- Storybook documentation with Default, WithValue, Invalid, Disabled, ReadOnly, and WithFormField stories
+- **DateInput-component**: datumveld (`type="date"`) met een interactieve kalenderknop aan het eind van de regel
+- Hetzelfde patroon als TimeInput: `<Button variant="subtle" size="small" iconOnly>` met het icoon `calendar-event`
+- Vaste breedte (geen prop `width`): een datumveld heeft een voorspelbare breedte
+- `showPicker()` wordt aangeroepen via een interne ref, samengevoegd met `handleRef`
+- Het native kalendericoon van de browser is verborgen via `::-webkit-calendar-picker-indicator { display: none }`
+- De knop verdwijnt bij `disabled` of `readOnly`
+- Props: `invalid` en alle native attributen van een datumveld
+- Storybook-documentatie met de stories Default, WithValue, Invalid, Disabled, ReadOnly en WithFormField
 
-**DateInputGroup Component**
+**DateInputGroup**
 
-- **DateInputGroup component**: Three separate NumberInputs for day, month, and year
-- More accessible than native date picker: works consistently across all browsers and allows partial input
-- Day and month fields: width `xs`; year field: width `sm`
-- Inline labels above each field using `dsn-date-input-group__label`
-- `id` prop auto-generates `{id}-dag`, `{id}-maand`, `{id}-jaar` for accessible label association
-- `onChange` always returns the full `{ day, month, year }` object
-- `invalid` prop propagates to all three NumberInputs
-- Wrap in `FormFieldset` for a complete form field with legend and error message
-- Storybook documentation with Default, Controlled, Invalid, Disabled, and WithFormFieldset stories
+- **DateInputGroup-component**: drie losse NumberInputs voor dag, maand en jaar
+- Toegankelijker dan de native datumkiezer: werkt in alle browsers hetzelfde en staat gedeeltelijke invoer toe
+- Velden voor dag en maand: breedte `xs`; veld voor het jaar: breedte `sm`
+- Labels boven elk veld, met `dsn-date-input-group__label`
+- De prop `id` maakt automatisch `{id}-dag`, `{id}-maand` en `{id}-jaar`, voor een toegankelijke koppeling met de labels
+- `onChange` geeft altijd het hele object `{ day, month, year }` terug
+- De prop `invalid` geldt voor alle drie de NumberInputs
+- Zet het in een `FormFieldset` voor een volledig formulierveld met legend en foutmelding
+- Storybook-documentatie met de stories Default, Controlled, Invalid, Disabled en WithFormFieldset
 
-**FormFieldset Fix**
+**Fix voor FormFieldset**
 
-- **Red left border in invalid state**: `FormFieldset` now shows a red left border when the `error` prop is set, consistent with `FormField`
+- **Rode rand links bij een ongeldige invoer**: `FormFieldset` toont nu een rode rand links als de prop `error` is gezet, net als `FormField`
 
-**Statistics**
+**Aantallen**
 
-- **32 total components** (7 content + 25 form)
-- **733 tests** across 38 test suites: all passing
+- **32 componenten in totaal** (7 content + 25 formulier)
+- **733 tests** in 38 test suites: alle groen
 
 ---
 
 ## Version 4.3.0 (February 17, 2025)
 
-### CI/CD Fixes & Interactive Design Token Explorer
+### Fixes in CI/CD en een interactieve verkenner voor design tokens
 
-**CI/CD Test Fixes**
+**Fixes in de tests voor CI/CD**
 
-- **FormField tests rewritten**: Tests updated to match refactored architecture: `FormField` always renders div/label, removed all `isGroup` test cases
-- **CheckboxGroup tests rewritten**: Tests updated to match refactored component: renders div container (not fieldset), removed `legend`/`hideLegend` prop tests
-- **RadioGroup tests rewritten**: Tests updated to match refactored component: renders div container (not fieldset), removed `legend`/`hideLegend` prop tests
-- **All 613 tests passing** across 35 test suites (down from 628 due to removed tests for deleted API surface)
+- **Tests van FormField herschreven**: bijgewerkt naar de nieuwe architectuur: `FormField` rendert altijd div/label, alle testgevallen voor `isGroup` zijn weg
+- **Tests van CheckboxGroup herschreven**: bijgewerkt naar het herziene component: rendert een div-container (geen fieldset), de tests voor de props `legend`/`hideLegend` zijn weg
+- **Tests van RadioGroup herschreven**: bijgewerkt naar het herziene component: rendert een div-container (geen fieldset), de tests voor de props `legend`/`hideLegend` zijn weg
+- **Alle 613 tests groen** in 35 test suites (minder dan de 628 van eerst, omdat de tests voor de verwijderde API weg zijn)
 
-**Architecture Clarification (documented in tests)**
+**Verduidelijking van de architectuur (vastgelegd in de tests)**
 
-The component architecture was refactored in v4.2.0 but tests weren't updated:
+De componentarchitectuur was in v4.2.0 herzien, maar de tests waren niet bijgewerkt:
 
-| Component       | Old API (removed)            | New API                                         |
-| --------------- | ---------------------------- | ----------------------------------------------- |
-| `FormField`     | `isGroup`, `hideLabel` props | Always div/label; use `FormFieldset` for groups |
-| `CheckboxGroup` | `legend`, `hideLegend` props | Simple div container only                       |
-| `RadioGroup`    | `legend`, `hideLegend` props | Simple div container only                       |
+| Component       | Oude API (verwijderd)        | Nieuwe API                                            |
+| --------------- | ---------------------------- | ----------------------------------------------------- |
+| `FormField`     | props `isGroup`, `hideLabel` | Altijd div/label; gebruik `FormFieldset` voor groepen |
+| `CheckboxGroup` | props `legend`, `hideLegend` | Alleen een eenvoudige div-container                   |
+| `RadioGroup`    | props `legend`, `hideLegend` | Alleen een eenvoudige div-container                   |
 
-**Interactive Design Token Explorer**
+**Interactieve verkenner voor design tokens**
 
-- **TokenControls component** added to Design Tokens documentation page
-- **Three selectors** for live token exploration: Theme, Mode, and Project Type
-- **Theme options**: Start, Wireframe (matches actual available token files)
-- **Mode options**: Light, Dark
-- **Project Type options**: Default, Information Dense (from `project-types/` folder)
-- **Live updates**: Selecting a configuration dynamically loads the corresponding CSS file and refreshes all TokenTable values on the page
-- All 8 configurations available: 2 themes × 2 modes × 2 project types
+- **TokenControls-component** toegevoegd aan de documentatiepagina Design Tokens
+- **Drie keuzelijsten** om tokens live te verkennen: thema, modus en projecttype
+- **Thema's**: Start, Wireframe (gelijk aan de token-bestanden die er echt zijn)
+- **Modi**: licht, donker
+- **Projecttypes**: Default, Information Dense (uit de map `project-types/`)
+- **Live bijwerken**: een configuratie kiezen laadt het bijbehorende CSS-bestand en ververst alle TokenTable-waarden op de pagina
+- Alle 8 configuraties beschikbaar: 2 thema's × 2 modi × 2 projecttypes
 
-**Documentation Updates**
+**Documentatie**
 
-- README component composition examples updated to use new `FormFieldset` API
-- Test counts updated to 613
+- Voorbeelden van het combineren van componenten in de README bijgewerkt naar de nieuwe API van `FormFieldset`
+- Aantal tests bijgewerkt naar 613
 
 ---
 
 ## Version 4.2.0 (February 16, 2025)
 
-### GitHub Pages Deployment & Storybook Improvements
+### Publicatie op GitHub Pages en verbeteringen aan Storybook
 
-**GitHub Pages Setup**
+**GitHub Pages**
 
-- **Automated Storybook deployment**: GitHub Actions workflow deploys Storybook to GitHub Pages on every push to main
-- **Live Storybook URL**: [https://jeffreylauwers.github.io/design-system-starter-kit/](https://jeffreylauwers.github.io/design-system-starter-kit/)
-- **Base path configuration**: Vite base path configured via `STORYBOOK_BASE_PATH` environment variable
-- **Relative asset paths**: Design tokens use relative paths (`./design-tokens/dist/css`) for GitHub Pages compatibility
+- **Storybook automatisch publiceren**: een GitHub Actions-workflow zet Storybook bij elke push naar main op GitHub Pages
+- **URL van Storybook**: [https://jeffreylauwers.github.io/design-system-starter-kit/](https://jeffreylauwers.github.io/design-system-starter-kit/)
+- **Basispad**: het basispad van Vite wordt ingesteld via de omgevingsvariabele `STORYBOOK_BASE_PATH`
+- **Relatieve paden naar assets**: de design tokens gebruiken relatieve paden (`./design-tokens/dist/css`), zodat ze op GitHub Pages werken
 
-**Introduction Page**
+**Introductiepagina**
 
-- **Welcome page added**: Comprehensive introduction page as Storybook landing page
-- **Navigation ordering**: Introduction appears first in sidebar, before Foundations and Components
-- **Design tokens preload**: Default tokens (start-light-default) loaded immediately on Storybook start
-- **Quick start guide**: Installation instructions, usage examples, component overview included
+- **Welkomstpagina toegevoegd**: een uitgebreide introductiepagina als startpagina van Storybook
+- **Volgorde in de navigatie**: Introduction staat als eerste in de zijbalk, vóór Foundations en Components
+- **Design tokens vooraf laden**: de standaard tokens (start-light-default) worden direct bij het starten van Storybook geladen
+- **Snel aan de slag**: installatie-instructies, voorbeelden en een overzicht van de componenten
 
-**Form Field Container Components**
+**Containers voor formuliervelden**
 
-- **FormFieldLegend component**: Legend element component for fieldset/legend structure, reuses FormFieldLabel CSS
-- **FormFieldset component**: Container component for group controls (checkbox groups, radio groups)
-- **FormField invalid state**: Red left border when error prop is present
-- **Design tokens for invalid state**: form-field.json extended with invalid border styling
+- **FormFieldLegend-component**: legend-element voor de fieldset/legend-structuur, hergebruikt de CSS van FormFieldLabel
+- **FormFieldset-component**: container voor groepscontrols (groepen checkboxes en radio's)
+- **Ongeldige toestand van FormField**: rode rand links als de prop error is gezet
+- **Design tokens voor de ongeldige toestand**: form-field.json uitgebreid met de rand voor ongeldige invoer
 
-**FormFieldStatus Enhancements**
+**Uitbreiding van FormFieldStatus**
 
-- **Three-variant system**: default (subtle info), positive (success with check icon), warning (caution with alert-triangle icon)
-- **Icon support**: Conditional icons for positive and warning variants
-- **showIcon prop**: Allows disabling icons on positive/warning variants
+- **Drie varianten**: default (subtiele info), positive (succes, met check-icoon), warning (let op, met alert-triangle-icoon)
+- **Iconen**: iconen bij de varianten positive en warning
+- **Prop showIcon**: om de iconen bij positive en warning uit te zetten
 
-**Bug Fixes & Improvements**
+**Bugfixes en verbeteringen**
 
-- **ESLint errors fixed**: Unescaped quotes in JSX replaced with HTML entities (&ldquo;/&rdquo;/&rsquo;)
-- **Prettier formatting**: All 81 files formatted consistently
-- **TypeScript exports**: FormFieldStatusVariant type properly exported
-- **Component index files**: Added missing index.ts for FormFieldLegend and FormFieldset
+- **ESLint-fouten opgelost**: ongeëscapete aanhalingstekens in JSX vervangen door HTML-entities (&ldquo;/&rdquo;/&rsquo;)
+- **Prettier**: alle 81 bestanden consistent opgemaakt
+- **TypeScript-exports**: het type FormFieldStatusVariant wordt goed geëxporteerd
+- **Index-bestanden van componenten**: ontbrekende index.ts toegevoegd voor FormFieldLegend en FormFieldset
 
-**Component Count**
+**Aantal componenten**
 
-- **21 form components**: FormFieldLegend and FormFieldset added to form component collection
-- **25 total components**: 7 content components + 18 form components (Priority 1-4 complete)
+- **21 formuliercomponenten**: FormFieldLegend en FormFieldset toegevoegd
+- **25 componenten in totaal**: 7 contentcomponenten + 18 formuliercomponenten (prioriteit 1-4 af)
 
 ---
 
 ## Version 4.1.0 (February 14, 2026)
 
-### Build Pipeline & Module System Improvements
+### Verbeteringen aan de build-pipeline en het modulesysteem
 
-**Build Pipeline Enhancement**
+**Build-pipeline**
 
-- **Explicit build ordering**: Root build script now executes in explicit dependency order: `tokens → core → components → storybook`
-- **Granular build commands**: New scripts: `build:tokens`, `build:core`, `build:components`, `build:storybook`
-- **Icon generation automation**: Icon registry generation automatically included in `components-react` build step
-- **Build dependency guarantee**: No more race conditions; dependencies always build before dependents
+- **Vaste volgorde in de build**: het build-script in de root draait nu in een vaste volgorde van afhankelijkheden: `tokens → core → components → storybook`
+- **Losse build-commando's**: nieuwe scripts `build:tokens`, `build:core`, `build:components`, `build:storybook`
+- **Iconen automatisch genereren**: het genereren van de icon-registry zit nu in de build-stap van `components-react`
+- **Afhankelijkheden gegarandeerd**: geen race conditions meer; afhankelijkheden worden altijd eerst gebouwd
 
-**Module System & Imports**
+**Modulesysteem en imports**
 
-- **Barrel exports**: New `/packages/components-react/src/index.ts` exports all components for convenient importing
-- **Clean import syntax**: `import { Button, TextInput } from '@dsn/components-react'` now supported
-- **Package exports**: `components-html` package.json extended with granular exports for individual CSS files
-- **Vitest config enhancement**: Added `@dsn/components-html` alias for proper CSS module resolution
+- **Barrel exports**: het nieuwe `/packages/components-react/src/index.ts` exporteert alle componenten, zodat je makkelijk importeert
+- **Overzichtelijke imports**: `import { Button, TextInput } from '@dsn/components-react'` werkt nu
+- **Package-exports**: de package.json van `components-html` heeft losse exports voor de afzonderlijke CSS-bestanden
+- **Vitest-config**: alias `@dsn/components-html` toegevoegd, zodat CSS-modules goed worden opgelost
 
-**Import Patterns:**
+**Importpatronen:**
 
 ```tsx
 // ✅ New: Barrel export (recommended)
@@ -3153,7 +3157,7 @@ import { Button, TextInput, Heading } from '@dsn/components-react';
 import { Button } from '@dsn/components-react/Button';
 ```
 
-**CSS Module Resolution:**
+**CSS-modules oplossen:**
 
 ```tsx
 // React components now use relative imports for CSS
@@ -3163,360 +3167,360 @@ import './Button.css';
 // This ensures compatibility with PostCSS/Vite CSS bundling
 ```
 
-**Package Structure:**
+**Opbouw van het package:**
 
-- **components-html exports**: 14 individual CSS file exports (`./button`, `./icon`, `./text-input`, etc.)
-- **Barrel export grouping**: Components organized by category (Typography, Form Inputs, Form Options, Form Field)
+- **Exports van components-html**: 14 losse exports van CSS-bestanden (`./button`, `./icon`, `./text-input`, enz.)
+- **Indeling van de barrel export**: componenten gegroepeerd per categorie (Typography, Form Inputs, Form Options, Form Field)
 
-**Documentation Updates**
+**Documentatie**
 
-- README.md updated with build pipeline diagram and import examples
-- Development Workflow docs enhanced with import patterns section
-- Components docs updated with barrel export usage
-- Package READMEs created/updated with export documentation
+- README.md bijgewerkt met een schema van de build-pipeline en voorbeelden van imports
+- De docs over de ontwikkelworkflow uitgebreid met een sectie over importpatronen
+- De docs over componenten bijgewerkt met het gebruik van de barrel export
+- READMEs van de packages gemaakt of bijgewerkt, met documentatie van de exports
 
-**Testing**
+**Tests**
 
-- **All 628 tests passing** across 35 test suites
-- CSS import path changes verified in test environment
-- Build pipeline tested end-to-end
+- **Alle 628 tests groen** in 35 test suites
+- Gewijzigde importpaden van CSS gecontroleerd in de testomgeving
+- Build-pipeline van begin tot eind getest
 
 ---
 
 ## Version 4.0.0 (February 13, 2026)
 
-### Form Components - Complete Release
+### Formuliercomponenten: volledige release
 
-- **TextInput component**: Complete (HTML/CSS, React) with size variants (default, large) and states (disabled, invalid, read-only)
-- **TextArea component**: Complete (HTML/CSS, React) with size variants and states
-- **NumberInput component**: Complete (HTML/CSS, React) with min/max/step props and size variants
-- **PasswordInput component**: Complete (HTML/CSS, React) extends TextInput with type="password"
-- **EmailInput component**: Complete (HTML/CSS, React) extends TextInput with type="email"
-- **TelephoneInput component**: Complete (HTML/CSS, React) extends TextInput with type="tel"
-- **SearchInput component**: Complete (HTML/CSS, React) with search icon on the left
-- **TimeInput component**: Complete (HTML/CSS, React) with type="time" for native time picker
-- **Checkbox component**: Complete (HTML/CSS, React) with checked, indeterminate, disabled states
-- **Radio component**: Complete (HTML/CSS, React) with checked, disabled states
-- **CheckboxOption component**: Complete (HTML/CSS, React) combines Checkbox + Label with accessible touch targets
-- **RadioOption component**: Complete (HTML/CSS, React) combines Radio + Label with accessible touch targets
-- **CheckboxGroup component**: Complete (HTML/CSS, React) div container for CheckboxOption items; pair with FormFieldset for accessible grouping
-- **RadioGroup component**: Complete (HTML/CSS, React) div container for RadioOption items; pair with FormFieldset for accessible grouping
-- **FormField component**: Complete (HTML/CSS, React) div/label container for single-value inputs (TextInput, TextArea, etc.)
-- **FormFieldset component**: Complete (HTML/CSS, React) fieldset/legend container for group controls (CheckboxGroup, RadioGroup)
-- **FormFieldLabel component**: Complete (HTML/CSS, React) with required indicator and suffix support
-- **FormFieldDescription component**: Complete (HTML/CSS, React) for help text
-- **FormFieldErrorMessage component**: Complete (HTML/CSS, React) for validation errors
-- **FormFieldStatus component**: Complete (HTML/CSS, React) for status messages
+- **TextInput-component**: klaar (HTML/CSS, React), met maatvarianten (default, large) en toestanden (disabled, invalid, read-only)
+- **TextArea-component**: klaar (HTML/CSS, React), met maatvarianten en toestanden
+- **NumberInput-component**: klaar (HTML/CSS, React), met de props min/max/step en maatvarianten
+- **PasswordInput-component**: klaar (HTML/CSS, React), bouwt voort op TextInput met type="password"
+- **EmailInput-component**: klaar (HTML/CSS, React), bouwt voort op TextInput met type="email"
+- **TelephoneInput-component**: klaar (HTML/CSS, React), bouwt voort op TextInput met type="tel"
+- **SearchInput-component**: klaar (HTML/CSS, React), met een zoekicoon links
+- **TimeInput-component**: klaar (HTML/CSS, React), met type="time" voor de native tijdkiezer
+- **Checkbox-component**: klaar (HTML/CSS, React), met de toestanden checked, indeterminate en disabled
+- **Radio-component**: klaar (HTML/CSS, React), met de toestanden checked en disabled
+- **CheckboxOption-component**: klaar (HTML/CSS, React), combineert Checkbox en Label, met toegankelijke aanraakdoelen
+- **RadioOption-component**: klaar (HTML/CSS, React), combineert Radio en Label, met toegankelijke aanraakdoelen
+- **CheckboxGroup-component**: klaar (HTML/CSS, React), div-container voor CheckboxOption-items; combineer met FormFieldset voor een toegankelijke groepering
+- **RadioGroup-component**: klaar (HTML/CSS, React), div-container voor RadioOption-items; combineer met FormFieldset voor een toegankelijke groepering
+- **FormField-component**: klaar (HTML/CSS, React), div/label-container voor velden met één waarde (TextInput, TextArea, enz.)
+- **FormFieldset-component**: klaar (HTML/CSS, React), fieldset/legend-container voor groepscontrols (CheckboxGroup, RadioGroup)
+- **FormFieldLabel-component**: klaar (HTML/CSS, React), met aanduiding voor verplicht en ondersteuning voor een suffix
+- **FormFieldDescription-component**: klaar (HTML/CSS, React), voor hulptekst
+- **FormFieldErrorMessage-component**: klaar (HTML/CSS, React), voor foutmeldingen bij validatie
+- **FormFieldStatus-component**: klaar (HTML/CSS, React), voor statusmeldingen
 
-### Form Components - Technical Improvements
+### Formuliercomponenten: technische verbeteringen
 
-- **Fluid checkbox/radio sizing**: Size scales with typography using `calc(var(--dsn-text-font-size-md) * var(--dsn-text-line-height-md))`
-- **Checkbox icons**: Uses `check.svg` for checked state, `minus.svg` for indeterminate state
-- **Radio disabled checked**: Inner circle uses white color for proper contrast against disabled background
-- **Touch target accessibility**: CheckboxOption/RadioOption use `padding-block` instead of `min-block-size` for WCAG 2.5.5 compliance
-- **Legend token optimization**: CheckboxGroup/RadioGroup legend tokens reference FormFieldLabel tokens (DRY principle)
-- **Form field invalid state tokens**: Created `form-field.json` with red left border styling for invalid fields
-- **19 form component token files**: Complete design token coverage for all form components
+- **Fluid maat van checkbox en radio**: de maat schaalt mee met de typografie via `calc(var(--dsn-text-font-size-md) * var(--dsn-text-line-height-md))`
+- **Iconen van de checkbox**: `check.svg` voor checked, `minus.svg` voor indeterminate
+- **Radio bij checked en disabled**: de binnenste cirkel is wit, voor genoeg contrast met de disabled achtergrond
+- **Toegankelijke aanraakdoelen**: CheckboxOption en RadioOption gebruiken `padding-block` in plaats van `min-block-size`, om aan WCAG 2.5.5 te voldoen
+- **Tokens van de legend opgeschoond**: de legend-tokens van CheckboxGroup en RadioGroup verwijzen naar de tokens van FormFieldLabel (DRY)
+- **Tokens voor de ongeldige toestand van formuliervelden**: `form-field.json` gemaakt, met een rode rand links voor ongeldige velden
+- **19 token-bestanden voor formuliercomponenten**: design tokens voor alle formuliercomponenten
 
-### Testing
+### Tests
 
-- React Checkbox tests (7 tests), React Radio tests (7 tests)
-- React CheckboxOption tests (13 tests), React RadioOption tests (13 tests)
-- React CheckboxGroup tests (8 tests), React RadioGroup tests (9 tests)
-- React FormField tests (11 tests), React TextInput tests (9 tests), React TextArea tests (9 tests)
-- **396 tests** across 24 test suites
+- React-tests Checkbox (7 tests), React-tests Radio (7 tests)
+- React-tests CheckboxOption (13 tests), React-tests RadioOption (13 tests)
+- React-tests CheckboxGroup (8 tests), React-tests RadioGroup (9 tests)
+- React-tests FormField (11 tests), React-tests TextInput (9 tests), React-tests TextArea (9 tests)
+- **396 tests** in 24 test suites
 
 ---
 
 ## Version 3.9.0 (February 9, 2026)
 
-### Button & Link Enhancements
+### Uitbreidingen van Button en Link
 
-- **Button loading state**: Animated loader icon replaces `iconStart` when `loading` is true, uses `loader.svg` from icon set
-- **Button loading CSS**: `::after` pseudo-element spinner replaced with real `<Icon name="loader">` element and `dsn-button-spin` keyframe animation
-- **Link external prop**: `external` prop/attribute adds `target="_blank"`, `rel="noopener noreferrer"`, and visible "(opens in new tab)" hint text
-- **Link external: no icon**: Follows GOV.UK pattern: no visual icon for external links, plain text hint instead
+- **Laadtoestand van Button**: een geanimeerd laadicoon vervangt `iconStart` als `loading` true is, met `loader.svg` uit de iconset
+- **CSS voor de laadtoestand van Button**: de spinner via het pseudo-element `::after` is vervangen door een echt `<Icon name="loader">`-element en de keyframe-animatie `dsn-button-spin`
+- **Prop external van Link**: de prop of het attribuut `external` zet `target="_blank"`, `rel="noopener noreferrer"` en een zichtbare hint "(opent in nieuw tabblad)"
+- **Link external: geen icoon**: volgt het patroon van GOV.UK: geen icoon voor externe links, maar een hint in gewone tekst
 
-### Icon System & CSS Quality
+### Iconensysteem en kwaliteit van de CSS
 
-- **Icon expansion**: 45 Tabler icons (was 20), Storybook Icon stories now dynamically generated from `iconMap`
-- **Storybook Icon stories fix**: Hardcoded icon array replaced with dynamic `Object.keys(iconMap)` export
-- **CSS anti-patterns fixed**: `transition: all` replaced with specific properties in Button and Link
-- **Focus-visible deduplication**: 9 identical `:focus-visible` blocks consolidated into single shared rule (420 → 351 lines in button.css)
-- **Loading spinner scaling**: Fixed `rem` → `em` units so spinner scales with button size
+- **Meer iconen**: 45 Tabler-iconen (waren er 20); de Icon-stories in Storybook worden nu dynamisch gegenereerd uit `iconMap`
+- **Fix in de Icon-stories**: een hardcoded lijst met iconen is vervangen door een dynamische export van `Object.keys(iconMap)`
+- **Antipatronen in de CSS opgelost**: `transition: all` vervangen door specifieke eigenschappen in Button en Link
+- **Ontdubbeling van focus-visible**: 9 identieke `:focus-visible`-blokken samengevoegd tot één gedeelde regel (button.css van 420 naar 351 regels)
+- **Schalen van de laadspinner**: `rem` vervangen door `em`, zodat de spinner meeschaalt met de grootte van de button
 
-### Utilities & Accessibility
+### Utilities en toegankelijkheid
 
-- **Utilities hardcoded values fixed**: Gap, font-weight, and container utilities now use design tokens
-- **sr-only utility**: Available in `@dsn/core` utilities for visually hiding content while keeping it accessible to screen readers
+- **Hardcoded waarden in utilities opgelost**: de utilities voor gap, font-weight en container gebruiken nu design tokens
+- **Utility sr-only**: beschikbaar in de utilities van `@dsn/core`, om inhoud visueel te verbergen en toch toegankelijk te houden voor schermlezers
 
-### Testing
+### Tests
 
-- React Button tests (25 tests, +2 new), React Link tests (32 tests, +7 new)
-- **317 tests** across 15 test suites
+- React-tests Button (25 tests, 2 nieuw), React-tests Link (32 tests, 7 nieuw)
+- **317 tests** in 15 test suites
 
 ---
 
 ## Version 3.8.0 (February 7, 2026)
 
-### List Components
+### Lijstcomponenten
 
-- **UnorderedList component**: Complete (HTML/CSS, React, Web Component) with accent-colored bullet markers
-- **OrderedList component**: Complete (HTML/CSS, React, Web Component) with `start` prop support
-- **UnorderedList component tokens**: `unordered-list.json` with font-family, font-weight, color, font-size, line-height, padding, margin, gap, marker-color
-- **OrderedList component tokens**: `ordered-list.json` with font-family, font-weight, color, font-size, line-height, padding, margin, gap, marker-color
-- **ListCombinations stories**: Mixed list compositions with Heading, Paragraph, and Link components
+- **UnorderedList-component**: klaar (HTML/CSS, React, Web Component), met bullets in de accentkleur
+- **OrderedList-component**: klaar (HTML/CSS, React, Web Component), met ondersteuning voor de prop `start`
+- **Tokens van UnorderedList**: `unordered-list.json` met font-family, font-weight, color, font-size, line-height, padding, margin, gap, marker-color
+- **Tokens van OrderedList**: `ordered-list.json` met font-family, font-weight, color, font-size, line-height, padding, margin, gap, marker-color
+- **Stories ListCombinations**: gemengde lijsten met de componenten Heading, Paragraph en Link
 
-### Storybook Documentation Overhaul
+### Storybook-documentatie herzien
 
-- **Storybook documentation overhaul**: All component docs rewritten in Dutch with consistent structure
-- **Docs page structure**: Doel, Voorbeeld (live Story + Controls), Use when, Don't use when, Best practices, Design tokens
-- **MDX files updated**: `ArgsTable` (deprecated) replaced with `Controls` from `@storybook/blocks`
-- **Docs split-import pattern**: Markdown split on `<!-- VOORBEELD -->` marker; intro before live example, rest after
-- **Sidebar ordering fixed**: `storybook-multilevel-sort` plugin installed; Docs entry now appears first per component
-- **Storybook main.ts**: `configureSort()` with `typeOrder: ['docs', 'story']` for docs-first ordering
+- **Storybook-documentatie herzien**: alle docs van componenten in het Nederlands herschreven, met een consistente opbouw
+- **Opbouw van de docs-pagina**: Doel, Voorbeeld (live story + Controls), Use when, Don't use when, Best practices, Design tokens
+- **MDX-bestanden bijgewerkt**: `ArgsTable` (verouderd) vervangen door `Controls` uit `@storybook/blocks`
+- **Patroon met gesplitste import**: de Markdown wordt gesplitst op de marker `<!-- VOORBEELD -->`; de intro staat vóór het live voorbeeld, de rest erna
+- **Volgorde in de zijbalk opgelost**: plugin `storybook-multilevel-sort` geïnstalleerd; de docs staan nu per component bovenaan
+- **main.ts van Storybook**: `configureSort()` met `typeOrder: ['docs', 'story']`, zodat de docs vooraan staan
 
-### Testing
+### Tests
 
-- React UnorderedList tests (7 tests), Web Component UnorderedList tests (7 tests)
-- React OrderedList tests (8 tests), Web Component OrderedList tests (11 tests)
-- **308 tests** across 15 test suites
+- React-tests UnorderedList (7 tests), Web Component-tests UnorderedList (7 tests)
+- React-tests OrderedList (8 tests), Web Component-tests OrderedList (11 tests)
+- **308 tests** in 15 test suites
 
 ---
 
 ## Version 3.7.0 (February 6, 2026)
 
-### Link Component
+### Link-component
 
-- **Link component**: Complete (HTML/CSS, React, Web Component) with icon support and 3 size variants
-- **Link size variants**: `small`, `default`, `large` with size-specific font-size, gap, and icon-size tokens
-- **Link inline behavior**: Without explicit size, link inherits font from parent (`font: inherit`) for seamless inline usage in paragraphs
-- **Link component tokens**: `link.json` with color, text-decoration, gap, icon-size, hover/active/disabled states, and size variants
-- **Link Storybook stories**: Default, WithIconStart, WithIconEnd, WithBothIcons, Disabled, CurrentPage, InlineWithText, Sizes, SizesWithIcons, InlineWithParagraphVariants
+- **Link-component**: klaar (HTML/CSS, React, Web Component), met ondersteuning voor iconen en 3 maatvarianten
+- **Maatvarianten van Link**: `small`, `default`, `large`, met per maat tokens voor font-size, gap en icon-size
+- **Gedrag van Link binnen tekst**: zonder expliciete maat erft de link het font van de ouder (`font: inherit`), zodat hij naadloos in een alinea past
+- **Tokens van Link**: `link.json` met color, text-decoration, gap, icon-size, de toestanden hover/active/disabled en de maatvarianten
+- **Storybook-stories van Link**: Default, WithIconStart, WithIconEnd, WithBothIcons, Disabled, CurrentPage, InlineWithText, Sizes, SizesWithIcons, InlineWithParagraphVariants
 
-### Icon & Focus Improvements
+### Verbeteringen aan iconen en focus
 
-- **Icon size scale updated**: Consistent across Button and Link: small → `icon.size.sm`, default → `icon.size.md`, large → `icon.size.lg`
-- **Focus indicator dual outline**: `box-shadow` added for inverse outline behind the primary outline, ensuring visibility on all backgrounds
-- **Focus inverse outline token**: `dsn.focus.inverse.outline-color` added for the secondary box-shadow outline
+- **Schaal van icoongroottes bijgewerkt**: gelijk voor Button en Link: small → `icon.size.sm`, default → `icon.size.md`, large → `icon.size.lg`
+- **Dubbele outline als focusindicator**: een `box-shadow` toegevoegd als inverse outline achter de hoofdoutline, zodat de focus op elke achtergrond zichtbaar is
+- **Token voor de inverse focus-outline**: `dsn.focus.inverse.outline-color` toegevoegd voor de tweede outline via box-shadow
 
-### Wireframe Theme
+### Wireframe-thema
 
-- **Wireframe theme overhaul**: Comic Sans font, pure black/white neutral colors, all color scales alias to neutral, yellow (#ffdd00) focus background
-- **Button small min-block-size**: Changed from pointer-target token to hardcoded `2.5rem`
-- **Link text-underline-offset**: Set to `4px` for improved readability
+- **Wireframe-thema herzien**: font Comic Sans, puur zwart-witte neutrale kleuren, alle kleurschalen verwijzen naar neutral, gele (#ffdd00) achtergrond bij focus
+- **min-block-size van de kleine Button**: van het pointer-target-token naar een hardcoded `2.5rem`
+- **text-underline-offset van Link**: op `4px` gezet, voor betere leesbaarheid
 
-### Testing
+### Tests
 
-- React Link tests (25 tests), Web Component Link tests (38 tests)
-- **275 tests** across 11 test suites
+- React-tests Link (25 tests), Web Component-tests Link (38 tests)
+- **275 tests** in 11 test suites
 
 ---
 
 ## Version 3.6.0 (February 5, 2026)
 
-### Runtime Theme Switching
+### Van thema wisselen tijdens het gebruik
 
-- **Runtime theme switching in Storybook**: Full support for theme/mode/density switching on both Stories and Docs pages
-- **Dynamic CSS loading**: Tokens loaded at runtime via fetch(), not bundled statically
-- **CSS cascade fix**: Dynamic tokens use `:root:root` selector for higher specificity
-- **MutationObserver**: Ensures dynamic token styles stay at end of `<head>` for cascade priority
-- **Web Components registration**: Removed auto-registration side effects, added `defineAllComponents()` helper
-- **TokenTable improvements**: Live computed CSS values update correctly on theme changes
-- **Storybook preview-head.html**: New file for iframe-level token loading
-- **Fixed invalid icon reference**: Changed `external-link` to `arrow-right` in Button stories
+- **Van thema wisselen in Storybook**: volledige ondersteuning voor het wisselen van thema, modus en density, op zowel de stories als de docs-pagina's
+- **CSS dynamisch laden**: tokens worden tijdens het gebruik geladen via fetch(), niet statisch gebundeld
+- **Fix in de CSS-cascade**: de dynamische tokens gebruiken de selector `:root:root` voor een hogere specificiteit
+- **MutationObserver**: houdt de stijlen van de dynamische tokens aan het eind van `<head>`, zodat ze in de cascade voorgaan
+- **Web Components registreren**: geen bijwerkingen meer door automatisch registreren; de helper `defineAllComponents()` toegevoegd
+- **Verbeteringen aan TokenTable**: de live berekende CSS-waarden worden goed bijgewerkt als het thema verandert
+- **preview-head.html van Storybook**: nieuw bestand dat de tokens op het niveau van het iframe laadt
+- **Ongeldige verwijzing naar een icoon opgelost**: `external-link` vervangen door `arrow-right` in de Button-stories
 
 ---
 
 ## Version 3.5.0 (February 5, 2026)
 
-### Three-Axis Token Architecture
+### Token-architectuur met drie assen
 
-- **Three-axis token architecture**: Theme × Mode × Project Type configuration model
-- **Theme axis**: `start` (default) and `wireframe` themes, each defining ALL tokens
-- **Mode axis**: `light` and `dark` modes, affecting ONLY color tokens
-- **Project Type axis**: `default` (fluid clamp) and `information-dense` (fixed) typography
-- New folder structure: `themes/{name}/base.json`, `colors-light.json`, `colors-dark.json`
-- New folder structure: `project-types/{name}/typography.json`
-- 8 full configurations generated (2 themes × 2 modes × 2 project types)
-- Dynamic build system with configuration matrix
-- Storybook toolbar controls for Theme, Mode, and Density switching
-- TokenTable component shows live computed CSS values
-- Backward compatibility aliases maintained (`variables.css` → `start-light-default.css`)
-- Wireframe theme: system fonts, grayscale colors, minimal border-radius
-- Removed old core/ folder and themes/light.json, themes/dark.json
+- **Token-architectuur met drie assen**: configuratiemodel thema × modus × projecttype
+- **As thema**: de thema's `start` (standaard) en `wireframe`, die elk ALLE tokens definiëren
+- **As modus**: de modi `light` en `dark`, die ALLEEN de kleur-tokens raken
+- **As projecttype**: typografie `default` (fluid clamp) en `information-dense` (vast)
+- Nieuwe mappenstructuur: `themes/{name}/base.json`, `colors-light.json`, `colors-dark.json`
+- Nieuwe mappenstructuur: `project-types/{name}/typography.json`
+- 8 volledige configuraties gegenereerd (2 thema's × 2 modi × 2 projecttypes)
+- Dynamisch buildsysteem met een configuratiematrix
+- Toolbar-knoppen in Storybook om van thema, modus en density te wisselen
+- Het component TokenTable toont de live berekende CSS-waarden
+- Aliassen voor achterwaartse compatibiliteit behouden (`variables.css` → `start-light-default.css`)
+- Wireframe-thema: systeemfonts, grijstinten, minimale afronding
+- De oude map core/ en themes/light.json en themes/dark.json verwijderd
 
 ---
 
 ## Version 3.4.0 (January 30, 2026)
 
-### Button Icon Support
+### Iconen in Button
 
-- Button `iconStart` and `iconEnd` props (React): both can be used simultaneously
-- Button Web Component named slots `icon-start` and `icon-end`
-- Button icon-size tokens per button size (updated in v3.7.0: small → `dsn.icon.size.sm`, default → `dsn.icon.size.md`, large → `dsn.icon.size.lg`)
-- Button icon-only-padding tokens per button size: replaces hardcoded `--dsn-space-inline-*`
-- CSS icon sizing in button context (`.dsn-button--size-* > .dsn-icon`)
-- New Storybook stories: WithIconStart, WithIconEnd, WithIconStartAndEnd, IconSizes
-- React Button tests (23 tests, +4 new)
-- Web Component Button tests (53 tests, +3 new)
+- De props `iconStart` en `iconEnd` van Button (React): beide kunnen tegelijk worden gebruikt
+- Named slots `icon-start` en `icon-end` in de Button-Web Component
+- Icon-size-tokens per maat van de button (bijgewerkt in v3.7.0: small → `dsn.icon.size.sm`, default → `dsn.icon.size.md`, large → `dsn.icon.size.lg`)
+- Icon-only-padding-tokens per maat van de button: vervangen de hardcoded `--dsn-space-inline-*`
+- CSS voor de icoongrootte binnen een button (`.dsn-button--size-* > .dsn-icon`)
+- Nieuwe Storybook-stories: WithIconStart, WithIconEnd, WithIconStartAndEnd, IconSizes
+- React-tests Button (23 tests, 4 nieuw)
+- Web Component-tests Button (53 tests, 3 nieuw)
 
 ---
 
 ## Version 3.3.0 (January 29, 2026)
 
-### Heading Component
+### Heading-component
 
-- Heading component with 6 appearances: heading-1 through heading-6
-- Independent `level` (semantic h1–h6) and `appearance` (visual style) props
-- Heading component tokens with full set per level (font-family, font-weight, color, font-size, line-height, margin-block-end)
-- Token namespace `dsn.heading.level-{1-6}.*`: avoids collision with core `dsn.heading.*` tokens
-- Each level references semantic heading tokens (`dsn.heading.font-family`, `dsn.heading.font-weight`, `dsn.heading.color`) but can be overridden individually
-- Font-size scale shifted one level down: heading-1 = 3xl, heading-2 = 2xl, ... heading-6 = sm
-- Heading HTML/CSS component (`@dsn/components-html`)
-- Heading React component with forwardRef (`@dsn/components-react`)
-- Heading Web Component (`<dsn-heading>`) with Shadow DOM and dynamic element swapping
-- Heading React tests (13 tests)
-- Heading Web Component tests (24 tests)
-- Heading Storybook stories (Default, Heading1, Heading2, Heading3, AppearanceOverride, AllLevels)
+- Heading-component met 6 weergaven: heading-1 tot en met heading-6
+- Losse props `level` (semantisch h1–h6) en `appearance` (visuele stijl)
+- Component-tokens van Heading met een volledige set per niveau (font-family, font-weight, color, font-size, line-height, margin-block-end)
+- Token-namespace `dsn.heading.level-{1-6}.*`: voorkomt een botsing met de core-tokens `dsn.heading.*`
+- Elk niveau verwijst naar de semantische heading-tokens (`dsn.heading.font-family`, `dsn.heading.font-weight`, `dsn.heading.color`), maar is los te overschrijven
+- De font-size-schaal is één niveau omlaag geschoven: heading-1 = 3xl, heading-2 = 2xl, ... heading-6 = sm
+- HTML/CSS-component Heading (`@dsn/components-html`)
+- React-component Heading met forwardRef (`@dsn/components-react`)
+- Web Component Heading (`<dsn-heading>`) met Shadow DOM en dynamisch wisselend element
+- React-tests Heading (13 tests)
+- Web Component-tests Heading (24 tests)
+- Storybook-stories Heading (Default, Heading1, Heading2, Heading3, AppearanceOverride, AllLevels)
 
 ---
 
 ## Version 3.2.0 (January 29, 2026)
 
-### Paragraph Token Refactoring
+### Tokens van Paragraph herzien
 
-- Paragraph token architecture refactored to base/variant pattern
-- Shared properties (font-family, font-weight, color, max-inline-size) on base class `.dsn-paragraph`
-- Variant modifiers only define differences (font-size, line-height, margin-block-end)
-- IBM Plex Sans font loaded via Google Fonts import in reset.css
-- Body font-family now references `var(--dsn-text-font-family-default)` with system fallback
+- De token-architectuur van Paragraph herzien naar een patroon met basis en varianten
+- Gedeelde eigenschappen (font-family, font-weight, color, max-inline-size) op de basisklasse `.dsn-paragraph`
+- De modifiers van de varianten definiëren alleen de verschillen (font-size, line-height, margin-block-end)
+- Het font IBM Plex Sans wordt geladen via een import van Google Fonts in reset.css
+- De font-family van de body verwijst nu naar `var(--dsn-text-font-family-default)`, met een systeemfont als fallback
 
 ---
 
 ## Version 3.1.0 (January 29, 2026)
 
-### Paragraph Component
+### Paragraph-component
 
-- Paragraph component with 3 variants: default, lead, small-print
-- Paragraph component tokens (font-size, line-height, font-weight, color, margin, max-inline-size)
-- Paragraph HTML/CSS component (`@dsn/components-html`)
-- Paragraph React component (`@dsn/components-react`)
-- Paragraph Web Component (`<dsn-paragraph>`) with Shadow DOM
-- Paragraph Web Component tests
-- Paragraph React component tests
-- Paragraph Storybook stories (Default, Lead, SmallPrint, AllVariants)
+- Paragraph-component met 3 varianten: default, lead, small-print
+- Component-tokens van Paragraph (font-size, line-height, font-weight, color, margin, max-inline-size)
+- HTML/CSS-component Paragraph (`@dsn/components-html`)
+- React-component Paragraph (`@dsn/components-react`)
+- Web Component Paragraph (`<dsn-paragraph>`) met Shadow DOM
+- Web Component-tests Paragraph
+- React-tests Paragraph
+- Storybook-stories Paragraph (Default, Lead, SmallPrint, AllVariants)
 
 ---
 
 ## Version 3.0.0 (January 29, 2026)
 
-### Storybook & Documentation
+### Storybook en documentatie
 
-- Storybook dark mode toggle via `@storybook/addon-themes`
-- Custom `css/variables-scoped` Style Dictionary format for class-scoped dark CSS
-- Design token reference page (Foundations/Design Tokens) with visual previews
-- `@storybook/addon-a11y` for accessibility testing in every story
-- Story background color responds to theme switching via `dsn.color.neutral.bg-document`
-- TokenTable helper component for token documentation
+- Knop voor de donkere modus in Storybook via `@storybook/addon-themes`
+- Eigen Style Dictionary-format `css/variables-scoped` voor donkere CSS onder een class
+- Referentiepagina voor design tokens (Foundations/Design Tokens) met visuele previews
+- `@storybook/addon-a11y` om in elke story de toegankelijkheid te testen
+- De achtergrondkleur van stories volgt het thema via `dsn.color.neutral.bg-document`
+- Hulpcomponent TokenTable voor de documentatie van tokens
 
 ---
 
 ## Version 2.9.0 (January 29, 2026)
 
-### Icon System
+### Iconensysteem
 
-- Fluid icon sizes: `calc(font-size × line-height)` with CSS variable references
-- Icon Web Component (`<dsn-icon>`) with Shadow DOM and inline SVG rendering
-- Icon HTML/CSS component added to `@dsn/components-html`
-- Shared icon CSS: `components-html/src/icon/icon.css` as single source of truth
-- Icon path registry auto-generated from SVG files for Web Components
-- `build-css.js` extended to generate icon styles and icon path data
-- Icon Web Component tests (48 tests covering all icons, sizes, accessibility)
-- Storybook: Button + Icon composition stories (With icon, Icon only)
-- `@dsn/components-html` build updated to include icon CSS
-- SVG assets included in published `@dsn/components-html` package
+- Fluid icoongroottes: `calc(font-size × line-height)` met verwijzingen naar CSS-variabelen
+- Web Component Icon (`<dsn-icon>`) met Shadow DOM en inline SVG
+- HTML/CSS-component Icon toegevoegd aan `@dsn/components-html`
+- Gedeelde CSS voor iconen: `components-html/src/icon/icon.css` als enige bron van waarheid
+- Registry met icoonpaden voor de Web Components, automatisch gegenereerd uit de SVG-bestanden
+- `build-css.js` uitgebreid om de stijlen en padgegevens van de iconen te genereren
+- Web Component-tests Icon (48 tests voor alle iconen, maten en toegankelijkheid)
+- Storybook: stories met Button + Icon (With icon, Icon only)
+- De build van `@dsn/components-html` neemt nu de CSS van de iconen mee
+- SVG-assets meegeleverd in het gepubliceerde package `@dsn/components-html`
 
 ---
 
 ## Version 2.8.0 (January 29, 2026)
 
-### Development Infrastructure
+### Ontwikkelinfrastructuur
 
-- TypeScript type checking across all packages (`pnpm type-check`)
-- CI workflow updated with type-check step
-- Modern `exports` fields added to all package.json files
-- Husky + lint-staged pre-commit hooks (ESLint + Prettier)
-- Web Component tests for DsnButton (50 tests)
-- ESLint ignorePatterns for auto-generated files (`*.generated.*`)
-- Design tokens watch mode fixed (`node --watch-path`)
-- Icon generation script error handling improved
-- Design tokens TypeScript declarations now export typed constants (520+)
-- Package READMEs added for all packages
-- Storybook tsconfig.json created
-- components-web tsconfig.json refactored to extend root
-- `.gitignore` updated for generated files
+- TypeScript-controle in alle packages (`pnpm type-check`)
+- CI-workflow uitgebreid met een stap voor de type-check
+- Moderne `exports`-velden in alle package.json-bestanden
+- Pre-commit hooks met Husky + lint-staged (ESLint + Prettier)
+- Web Component-tests voor DsnButton (50 tests)
+- ESLint negeert automatisch gegenereerde bestanden (`*.generated.*`)
+- Watch-modus van de design tokens opgelost (`node --watch-path`)
+- Betere foutafhandeling in het script dat iconen genereert
+- De TypeScript-declaraties van de design tokens exporteren nu getypeerde constanten (520+)
+- READMEs toegevoegd voor alle packages
+- tsconfig.json voor Storybook gemaakt
+- tsconfig.json van components-web herzien, zodat hij de root uitbreidt
+- `.gitignore` bijgewerkt voor gegenereerde bestanden
 
 ---
 
 ## Version 2.7.0 (January 28, 2026)
 
-### Form Control Tokens
+### Tokens voor formuliercontrols
 
-- Form control tokens added for input, select, textarea, checkbox, radio components
-- Tokens split across core files (non-color) and theme files (color)
-- Core tokens: borders.json, spacing.json, typography.json, sizing.json
-- Theme tokens: light.json, dark.json (color tokens only)
-- Heading color token added to themes
-- All form control states covered: default, hover, focus, active, disabled, invalid, read-only
+- Tokens voor formuliercontrols toegevoegd voor de componenten input, select, textarea, checkbox en radio
+- Tokens verdeeld over core-bestanden (geen kleur) en themabestanden (kleur)
+- Core-tokens: borders.json, spacing.json, typography.json, sizing.json
+- Thema-tokens: light.json, dark.json (alleen kleur-tokens)
+- Token voor de kleur van koppen toegevoegd aan de thema's
+- Alle toestanden van formuliercontrols gedekt: default, hover, focus, active, disabled, invalid, read-only
 
 ---
 
 ## Version 2.6.0 (January 28, 2026)
 
-### Web Components Foundation
+### Basis voor Web Components
 
-- React Button component verified - already using correct class names
-- Web Button component created (`<dsn-button>` custom element)
-- Web Component package (@dsn/components-web) set up with TypeScript
-- Web Button demo page created
-- Consistent API across HTML, React, and Web Component implementations
+- React-component Button gecontroleerd: gebruikt al de juiste classnamen
+- Web-component Button gemaakt (custom element `<dsn-button>`)
+- Package voor Web Components (@dsn/components-web) opgezet met TypeScript
+- Demopagina voor de Web-component Button gemaakt
+- Consistente API voor de implementaties in HTML, React en Web Components
 
 ---
 
 ## Version 2.5.0 (January 28, 2026)
 
-### Component Token Architecture
+### Token-architectuur van componenten
 
-- Component token architecture fully implemented and documented
-- Button component tokens created (90+ tokens)
-- Button CSS refactored to use component tokens
-- Light and dark theme build pipeline working
-- Colors.json added for universal color tokens (transparent)
-- Mobile-first CSS methodology documented
-- Token file organization improved (core/ and components/ folders)
+- Token-architectuur van componenten volledig uitgewerkt en gedocumenteerd
+- Component-tokens van Button gemaakt (90+ tokens)
+- CSS van Button herzien zodat die component-tokens gebruikt
+- Build-pipeline voor lichte en donkere thema's werkt
+- Colors.json toegevoegd voor universele kleur-tokens (transparent)
+- Mobile-first CSS-werkwijze gedocumenteerd
+- Betere indeling van de token-bestanden (mappen core/ en components/)
 
 ---
 
 ## Version 2.4.0 (January 27, 2026)
 
-### Component Standards
+### Standaarden voor componenten
 
-- Component token workflow documented and established
-- Component naming conventions finalized (strong, default, subtle + sentiments)
-- Size naming conventions finalized (small, default, large)
-- Explicit CSS class approach documented
+- Workflow voor component-tokens gedocumenteerd en vastgelegd
+- Naamgeving van componentvarianten vastgesteld (strong, default, subtle + sentimenten)
+- Naamgeving van maten vastgesteld (small, default, large)
+- Aanpak met expliciete CSS-classes gedocumenteerd
 
 ---
 
 ## Version 2.3.0 (January 22, 2026)
 
-### Foundation Complete
+### Basis klaar
 
-- Phase 1-5 COMPLETE: Repository, tokens, core, Icon, and Button components
-- 376 semantic tokens generating successfully
-- Build pipeline verified and working
+- Fase 1-5 KLAAR: repository, tokens, core, en de componenten Icon en Button
+- 376 semantische tokens worden goed gegenereerd
+- Build-pipeline gecontroleerd en werkend
 
 ---
 
-**Built by Jeffrey Lauwers**
+**Gemaakt door Jeffrey Lauwers**
