@@ -1,48 +1,48 @@
 /**
  * Figma Variables platform
  *
- * Zet de Style Dictionary tokens om naar een JSON die een Figma-plugin
- * rechtstreeks kan inlezen om variable collections aan te maken/bij te werken.
+ * Converts the Style Dictionary tokens to a JSON that a Figma plugin can read
+ * directly to create/update variable collections.
  *
- * Waarom een eigen platform en geen Style Dictionary format?
- * Figma-variables zijn niet plat: ze zitten in collections met modes, en een
- * component-token wordt een *alias* naar een primitive-variable. Dat vraagt om
- * meerdere builds (een per theme x mode x density) die daarna worden
- * samengevoegd, en dat past niet in een enkel format-callback.
+ * Why a separate platform and not a Style Dictionary format?
+ * Figma variables are not flat: they live in collections with modes, and a
+ * component token becomes an *alias* to a primitive variable. That requires
+ * multiple builds (one per theme x mode x density) that are merged
+ * afterwards, and that does not fit in a single format callback.
  *
- * Figma kent maar vier variable-types: COLOR, FLOAT, STRING en BOOLEAN.
- * Alles wat daar niet in past (transitions, easings, breakpoints) wordt
- * overgeslagen en verantwoord in het report-bestand. Schaduwen passen er ook
- * niet in, maar die worden een effect style; zie `buildEffectStyles`.
+ * Figma knows only four variable types: COLOR, FLOAT, STRING and BOOLEAN.
+ * Everything that does not fit (transitions, easings, breakpoints) is skipped
+ * and accounted for in the report file. Shadows do not fit either, but they
+ * become an effect style; see `buildEffectStyles`.
  */
 
 import { parseColor } from './color.js';
 import { parseBoxShadow } from './shadow.js';
-// Het formaat dat de Figma-plugin inleest. Alleen tijdens de build: dit
-// bestand gaat niet mee in het npm-pakket.
+// The format the Figma plugin reads. Build-time only: this file is not
+// included in the npm package.
 import { SCHEMAS } from '../../../figma-plugin/src/contract.js';
 
 // =============================================================================
-// CONSTANTEN
+// CONSTANTS
 // =============================================================================
 
-/** Basis voor rem -> px conversie. */
+/** Base for rem -> px conversion. */
 const ROOT_FONT_SIZE = 16;
 
 /**
- * Viewports waarop fluid waarden (clamp met vw) worden uitgerekend.
+ * Viewports at which fluid values (clamp with vw) are computed.
  *
- * Een Figma-variable is statisch, dus een clamp() moet op een breedte worden
- * vastgeprikt. In plaats van één willekeurige breedte te kiezen krijgt de
- * typografieschaal een mode per viewport: de designer schakelt het artboard en
- * de hele schaal volgt. De twee breedtes zijn gelijk aan dsn.viewport.min- en
- * max-inline-size, dus de modes bevatten exact de ontworpen min- en max-waarden.
+ * A Figma variable is static, so a clamp() must be pinned to a width.
+ * Instead of picking one arbitrary width, the typography scale gets a mode
+ * per viewport: the designer switches the artboard and the whole scale
+ * follows. The two widths equal dsn.viewport.min- and max-inline-size, so the
+ * modes contain exactly the designed min and max values.
  */
 export const VIEWPORTS = { 'vp-small': 360, 'vp-large': 1440 };
 
 /**
- * Hoe de viewports in de mode-namen heetten vóór #328. Alleen nodig om modes in
- * een bestaand Figma-bestand te hernoemen (zie `renamedModes`).
+ * What the viewports were called in the mode names before #328. Only needed
+ * to rename modes in an existing Figma file (see `renamedModes`).
  */
 const LEGACY_VIEWPORT_NAMES = {
   'vp-small': 'mobile',
@@ -50,22 +50,23 @@ const LEGACY_VIEWPORT_NAMES = {
 };
 
 /**
- * Viewport voor waarden buiten de Density-collection. Die zitten in collections
- * zonder viewport-as. Elke fluid waarde hoort in Density te belanden; wat toch
- * hierop wordt vastgeprikt komt als `viewportPinned` in het report te staan.
+ * Viewport for values outside the Density collection. Those live in
+ * collections without a viewport axis. Every fluid value should end up in
+ * Density; whatever is still pinned here is listed as `viewportPinned` in
+ * the report.
  */
 const DEFAULT_VIEWPORT = VIEWPORTS['vp-large'];
 
 /**
- * Maximum aantal modes per collection op Figma Professional. Daarboven weigert
- * Figma `addMode`, en een half geïmporteerde collection is erger dan een build
- * die stopt.
+ * Maximum number of modes per collection on Figma Professional. Above that
+ * Figma refuses `addMode`, and a half-imported collection is worse than a
+ * build that stops.
  */
 export const FIGMA_MODE_LIMIT = 10;
 
 /**
- * Maximale lengte van een mode-naam in Figma. Een langere naam weigert Figma
- * bij `addMode` en `renameMode`; de plugin meldt dat pas tijdens de import.
+ * Maximum length of a mode name in Figma. Figma refuses a longer name on
+ * `addMode` and `renameMode`; the plugin only reports that during the import.
  */
 export const FIGMA_MODE_NAME_LIMIT = 40;
 
@@ -76,13 +77,13 @@ export const COLLECTIONS = {
 };
 
 // =============================================================================
-// WAARDE-CONVERSIE
+// VALUE CONVERSION
 // =============================================================================
 
 /**
- * Vervangt CSS-eenheden door pixelwaarden zodat de rest een kale som wordt.
- * vw wordt uitgerekend op de meegegeven viewport, ch heeft geen betrouwbare
- * conversie (hangt van het lettertype af) en levert daarom null op.
+ * Replaces CSS units with pixel values so the rest becomes a bare sum.
+ * vw is computed at the given viewport; ch has no reliable conversion
+ * (it depends on the font) and therefore yields null.
  */
 function unitsToPixels(expression, viewport) {
   if (/[\d.]ch\b/.test(expression)) return null;
@@ -95,9 +96,9 @@ function unitsToPixels(expression, viewport) {
 }
 
 /**
- * Rekent een kale rekenkundige expressie uit.
- * Er wordt eerst gecontroleerd of er uitsluitend cijfers en operatoren in
- * staan, zodat er niets anders dan rekenwerk uitgevoerd kan worden.
+ * Evaluates a bare arithmetic expression.
+ * It first checks that it contains only digits and operators, so nothing
+ * other than arithmetic can be executed.
  */
 function evaluateArithmetic(expression) {
   if (!/^[\d\s.+\-*/()]+$/.test(expression)) return null;
@@ -109,7 +110,7 @@ function evaluateArithmetic(expression) {
   }
 }
 
-/** Splitst de argumenten van een functie op komma's op het buitenste niveau. */
+/** Splits the arguments of a function on commas at the outermost level. */
 function splitArguments(input) {
   const parts = [];
   let depth = 0;
@@ -130,16 +131,16 @@ function splitArguments(input) {
 }
 
 /**
- * Lost clamp() en calc() van binnen naar buiten op tot er een getal overblijft.
- * De vw-eenheden zijn op dat moment al door unitsToPixels vervangen.
+ * Resolves clamp() and calc() from the inside out until a number remains.
+ * The vw units have already been replaced by unitsToPixels at that point.
  */
 function resolveFunctions(expression) {
-  // calc() is puur rekenwerk, dus het keyword kan weg: de haakjes die
-  // overblijven zijn precies de groepering die de som nodig heeft. Dat maakt
-  // geneste calc's met eigen haakjesgroepen vanzelf oplosbaar.
+  // calc() is pure arithmetic, so the keyword can go: the parentheses that
+  // remain are exactly the grouping the sum needs. That makes nested calcs
+  // with their own parenthesis groups solvable automatically.
   let current = expression.replace(/\bcalc\b/g, '');
 
-  // Werk de binnenste functie-aanroep steeds als eerste weg.
+  // Always resolve the innermost function call first.
   for (let guard = 0; guard < 20; guard += 1) {
     const match = current.match(/(clamp|min|max)\(([^()]*)\)/);
     if (!match) break;
@@ -167,8 +168,8 @@ function resolveFunctions(expression) {
 }
 
 /**
- * Zet een lengte-achtige tokenwaarde om naar een getal in pixels.
- * Retourneert null als de waarde niet betrouwbaar te herleiden is.
+ * Converts a length-like token value to a number in pixels.
+ * Returns null if the value cannot be reliably derived.
  */
 function toPixels(input, viewport = DEFAULT_VIEWPORT) {
   const value = String(input).trim();
@@ -185,28 +186,28 @@ function toPixels(input, viewport = DEFAULT_VIEWPORT) {
 // TOKEN -> FIGMA VARIABLE
 // =============================================================================
 
-/** Tokengroepen die geen zinnige tegenhanger in Figma hebben. */
+/** Token groups that have no meaningful counterpart in Figma. */
 const UNSUPPORTED_GROUPS = new Set([
-  'transition', // Figma kent geen duration/easing variables
-  'box-shadow', // wordt een Figma effect style, geen variable
-  'breakpoint', // een designtijd-concept, niet iets om aan een laag te binden
-  'z-index', // Figma bepaalt stapelvolgorde via de laagvolgorde
+  'transition', // Figma has no duration/easing variables
+  'box-shadow', // becomes a Figma effect style, not a variable
+  'breakpoint', // a design-time concept, not something to bind to a layer
+  'z-index', // Figma determines stacking order through layer order
 ]);
 
-/** Tokennamen die per se een STRING moeten blijven. */
+/** Token names that must stay a STRING. */
 const STRING_TYPES = new Set(['fontFamily', 'string', 'other']);
 
 /**
- * Padsegmenten die een STRING aanduiden wanneer het token geen $type heeft.
- * base.json laat $type vaak weg, waardoor font-family anders als getal
- * geïnterpreteerd zou worden en zou afvallen.
+ * Path segments that indicate a STRING when the token has no $type.
+ * base.json often omits $type, so font-family would otherwise be
+ * interpreted as a number and be dropped.
  */
 const STRING_PATH_SEGMENTS = new Set(['font-family']);
 
 /**
- * CSS-sleutelwoorden in een font-stack die geen lettertype zijn maar een
- * categorie. Figma zoekt een variable-waarde letterlijk op als familienaam, dus
- * `sans-serif` of `ui-monospace` levert daar een ontbrekend font op.
+ * CSS keywords in a font stack that are not a font but a category. Figma
+ * looks up a variable value literally as a family name, so `sans-serif` or
+ * `ui-monospace` produces a missing font there.
  */
 const GENERIC_FONT_FAMILIES = new Set([
   'serif',
@@ -227,12 +228,12 @@ const GENERIC_FONT_FAMILIES = new Set([
 ]);
 
 /**
- * De ene familienaam die Figma kan gebruiken, uit een CSS font-stack.
+ * The one family name Figma can use, from a CSS font stack.
  *
- * Een Figma-variable voor `fontFamily` is één familienaam, geen stack:
- * `Fira Sans, sans-serif` bestaat in Figma niet als lettertype. Dat is de
- * eerste echte familie uit de stack, zonder quotes. De fallbacks erachter zijn
- * voor de browser; in Figma is er geen terugval.
+ * A Figma variable for `fontFamily` is a single family name, not a stack:
+ * `Fira Sans, sans-serif` does not exist as a font in Figma. That is the
+ * first real family from the stack, without quotes. The fallbacks after it
+ * are for the browser; in Figma there is no fallback.
  */
 export function figmaFontFamily(stack) {
   const families = String(stack)
@@ -248,26 +249,26 @@ export function figmaFontFamily(stack) {
   );
 }
 
-/** Duur-eenheden bestaan niet als Figma variable. */
+/** Duration units do not exist as a Figma variable. */
 const DURATION_PATTERN = /^-?[\d.]+m?s$/;
 
 /**
- * Bepaalt type en waarde voor Figma.
- * Retourneert `{ skip: reden }` als het token niet te mappen is.
+ * Determines type and value for Figma.
+ * Returns `{ skip: reason }` if the token cannot be mapped.
  *
  * @param {object} token Style Dictionary token
  */
 export function mapTokenValue(token, viewport) {
   const type = token.$type ?? token.type;
   const raw = token.$value ?? token.value;
-  // Op elk padsegment matchen, niet alleen op de groep: `dsn.backdrop.z-index`
-  // is net zo goed een z-index als `dsn.z-index.400`.
+  // Match on every path segment, not only on the group: `dsn.backdrop.z-index`
+  // is just as much a z-index as `dsn.z-index.400`.
   const unsupported = token.path.find((segment) =>
     UNSUPPORTED_GROUPS.has(segment)
   );
-  // Een schaduw wordt een effect style (zie `buildEffectStyles`). Op het type
-  // en niet alleen op de groep: `card.box-shadow-hover` heet anders, en
-  // `text-input.focus.box-shadow-spread` is wél een gewoon getal.
+  // A shadow becomes an effect style (see `buildEffectStyles`). On the type
+  // and not only on the group: `card.box-shadow-hover` has a different name,
+  // and `text-input.focus.box-shadow-spread` is a plain number.
   if (unsupported === 'box-shadow' || type === 'shadow') {
     return {
       skip: 'een schaduw wordt een Figma effect style, geen variable',
@@ -277,7 +278,7 @@ export function mapTokenValue(token, viewport) {
     return { skip: `"${unsupported}" heeft geen Figma-variable equivalent` };
   }
 
-  // Niet elk kleurtoken draagt `$type: color`; de waarde zelf verraadt het dan.
+  // Not every colour token carries `$type: color`; the value itself gives it away then.
   if (
     type === 'color' ||
     (typeof raw === 'string' && /^(#|oklch\()/i.test(raw))
@@ -307,9 +308,9 @@ export function mapTokenValue(token, viewport) {
     return { skip: `duur "${raw}" heeft geen Figma-variable equivalent` };
   }
 
-  // Percentages zijn alleen zinnig als ze een verhouding uitdrukken.
-  // Een layout-percentage (flex-basis, breedte) heeft in Figma geen
-  // variable-equivalent en hoort een constraint te zijn.
+  // Percentages only make sense when they express a ratio.
+  // A layout percentage (flex-basis, width) has no variable equivalent in
+  // Figma and should be a constraint.
   const percentage = String(raw)
     .trim()
     .match(/^([\d.]+)%$/);
@@ -322,20 +323,20 @@ export function mapTokenValue(token, viewport) {
     };
   }
 
-  // Alles wat overblijft proberen we als getal te lezen.
+  // Everything that is left we try to read as a number.
   const pixels = toPixels(raw, viewport);
   if (pixels === null) {
     return { skip: `waarde "${raw}" is niet naar een getal te herleiden` };
   }
 
-  // Unitloze verhoudingen (line-height, opacity) niet afronden,
-  // pixelmaten wel op 3 decimalen om drijvende-kommaruis te vermijden.
+  // Do not round unitless ratios (line-height, opacity), but do round
+  // pixel sizes to 3 decimals to avoid floating-point noise.
   const isRatio = type === 'lineHeight' || type === 'opacity';
   return {
     figmaType: 'FLOAT',
     value: isRatio ? pixels : Math.round(pixels * 1000) / 1000,
-    // Bewaar de bron-expressie zodat een designer in Figma kan zien
-    // dat de waarde is vastgeprikt op een referentie-viewport.
+    // Keep the source expression so a designer can see in Figma that the
+    // value is pinned to a reference viewport.
     fluidSource: /clamp|vw/.test(String(raw)) ? String(raw) : undefined,
   };
 }
@@ -346,8 +347,8 @@ export function toVariableName(token) {
 }
 
 /**
- * Zet een tokenreferentie `{dsn.border.radius.md}` om naar een variable-naam.
- * Retourneert null als de waarde geen enkele referentie is.
+ * Converts a token reference `{dsn.border.radius.md}` to a variable name.
+ * Returns null if the value is not a single reference.
  */
 export function referenceToVariableName(originalValue) {
   if (typeof originalValue !== 'string') return null;
@@ -361,17 +362,17 @@ export function referenceToVariableName(originalValue) {
 // =============================================================================
 
 /**
- * Een schaduwprimitief (`dsn.box-shadow.md`). De component-tokens
- * (`dsn.card.box-shadow-hover`) verwijzen daar alleen naar; een effect style
- * kan in Figma niet naar een andere style verwijzen, dus een eigen style per
- * component-token zou een kopie zijn die niet meeverandert. De generator volgt
- * de var()-keten van een component tot aan deze primitieven.
+ * A shadow primitive (`dsn.box-shadow.md`). The component tokens
+ * (`dsn.card.box-shadow-hover`) only refer to it; an effect style cannot refer
+ * to another style in Figma, so a separate style per component token would be
+ * a copy that does not change along. The generator follows the var() chain of
+ * a component down to these primitives.
  */
 function isShadowPrimitive(token) {
   return token.path[1] === 'box-shadow' && token.path.length === 3;
 }
 
-/** Een effect style geeft de kleur per laag op; 0..1, op 4 decimalen. */
+/** An effect style specifies the colour per layer; 0..1, to 4 decimals. */
 function sameColor(a, b) {
   return ['r', 'g', 'b', 'a'].every(
     (channel) => Math.abs((a[channel] ?? 1) - (b[channel] ?? 1)) < 0.0005
@@ -379,21 +380,20 @@ function sameColor(a, b) {
 }
 
 /**
- * Zet de schaduwprimitieven om naar Figma effect styles.
+ * Converts the shadow primitives to Figma effect styles.
  *
- * Een effect style heeft geen modes, een variable wel. De kleur van elke laag
- * wordt daarom aan de Primitives-variable gebonden waar het token naar
- * verwijst (`color/shadow/direct`), en die volgt de theme- en
- * light/dark-schakelaar. Wat niet kan variëren is de geometrie: offset, blur
- * en spread staan als getal in de style. Die moet dus in elke mode gelijk
- * zijn, anders zou de style in een van de modes een andere schaduw tekenen
- * dan de CSS.
+ * An effect style has no modes, a variable does. The colour of every layer is
+ * therefore bound to the Primitives variable the token refers to
+ * (`color/shadow/direct`), and that follows the theme and light/dark switch.
+ * What cannot vary is the geometry: offset, blur and spread are numbers in
+ * the style. They must therefore be the same in every mode, otherwise the
+ * style would draw a different shadow than the CSS in one of the modes.
  *
- * Een mode waarin de schaduw `none` is (het wireframe-theme) kan alleen als
- * elke gebonden kleur daar volledig transparant is: dan tekenen dezelfde
- * lagen niets. Ook dat wordt gecontroleerd en niet aangenomen; zelfde
- * asymmetrie als bij de variable-bindingen in figma-sync: een style die niet
- * in elke mode de CSS reproduceert wordt niet gemaakt.
+ * A mode in which the shadow is `none` (the wireframe theme) is only possible
+ * if every bound colour is fully transparent there: then the same layers draw
+ * nothing. That too is checked, not assumed; the same asymmetry as with the
+ * variable bindings in figma-sync: a style that does not reproduce the CSS in
+ * every mode is not created.
  */
 export function buildEffectStyles({ shadows, modes, primitives }) {
   const effectStyles = [];
@@ -426,12 +426,12 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
 
     const visible = modes.filter((mode) => parsed[mode].resolved.length);
     if (!visible.length) {
-      // `box-shadow/none`: niets om een style van te maken.
+      // `box-shadow/none`: nothing to make a style of.
       skip(name, 'tekent in geen enkele mode een schaduw');
       continue;
     }
 
-    // De geometrie in pixels, per laag.
+    // The geometry in pixels, per layer.
     const geometryOf = (layers) =>
       layers.map((layer) => {
         const [x, y, blur = '0', spread = '0'] = layer.lengths.map((part) =>
@@ -458,7 +458,7 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
       continue;
     }
 
-    // Per laag: de variable waar de kleur aan hangt, of een vaste kleur.
+    // Per layer: the variable the colour hangs on, or a fixed colour.
     const effects = [];
     let failure = null;
     for (const [index, layer] of reference.entries()) {
@@ -477,8 +477,8 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
         if (parsed[mode].resolved.length) {
           return parseColor(parsed[mode].resolved[index].color);
         }
-        // Een mode zonder schaduw: alleen de gebonden variable kan daar iets
-        // tekenen, dus die moet er transparant zijn.
+        // A mode without shadow: only the bound variable can draw anything
+        // there, so it must be transparent there.
         return variable ? variable.valuesByMode[mode] : null;
       };
 
@@ -493,7 +493,7 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
           break;
         }
         if (variable && parsed[mode].resolved.length) {
-          // De variable moet in elke mode de kleur van de CSS opleveren.
+          // The variable must produce the colour of the CSS in every mode.
           const value = variable.valuesByMode[mode];
           if (!value || !sameColor(value, color)) {
             failure = `laag ${index + 1}: ${variableName} wijkt in ${mode} af van de schaduwkleur`;
@@ -504,7 +504,7 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
       if (failure) break;
 
       if (!variable) {
-        // Zonder variable is de kleur vast, en dan moet hij overal gelijk zijn.
+        // Without a variable the colour is fixed, and then it must be the same everywhere.
         const colors = modes.map(colorIn);
         if (!colors.every((color) => sameColor(color, colors[0]))) {
           failure = `laag ${index + 1}: de kleur verschilt per mode maar is geen Primitives-variable${variableName ? ` (${variableName} bestaat niet in Figma)` : ''}`;
@@ -517,7 +517,7 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
         offset: { x: layer.x, y: layer.y },
         radius: layer.blur,
         spread: layer.spread,
-        // De waarde in de eerste mode; de binding bepaalt de rest.
+        // The value in the first mode; the binding determines the rest.
         color: colorIn(modes[0]),
         ...(variable && {
           boundVariables: {
@@ -538,13 +538,13 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
 }
 
 // =============================================================================
-// COLLECTION-ASSEMBLAGE
+// COLLECTION ASSEMBLY
 // =============================================================================
 
 /**
- * Bepaalt in welke collection een token thuishoort op basis van het
- * bronbestand. Het bronbestand is betrouwbaarder dan de tokennaam: `dsn.grid.*`
- * staat zowel in components/grid.json als in een project-type override.
+ * Determines which collection a token belongs to based on the source file.
+ * The source file is more reliable than the token name: `dsn.grid.*` is in
+ * both components/grid.json and a project-type override.
  */
 function collectionForToken(token) {
   const file = token.filePath.replace(/\\/g, '/');
@@ -553,7 +553,7 @@ function collectionForToken(token) {
   return COLLECTIONS.primitives;
 }
 
-/** Waar de modes van een collection per thema vandaan komen. */
+/** Where the modes of a collection come from per theme. */
 const MODES_PER_THEME = {
   [COLLECTIONS.primitives]: 'een per light/dark',
   [COLLECTIONS.density]:
@@ -561,16 +561,17 @@ const MODES_PER_THEME = {
 };
 
 /**
- * Stopt de build als een collection meer modes krijgt dan Figma Professional
- * toestaat, of een mode-naam die Figma te lang vindt. Figma weigert beide pas
- * tijdens de import, en een half geïmporteerde collection is erger dan een
- * build die stopt.
+ * Stops the build if a collection gets more modes than Figma Professional
+ * allows, or a mode name Figma finds too long. Figma only refuses either
+ * during the import, and a half-imported collection is worse than a build
+ * that stops.
  *
- * De token-build vindt thema's vanzelf, de Figma-indeling niet: elk thema
- * krijgt een vast aantal modes per collection, en bij te veel thema's moet de
- * indeling zelf anders. De melding zegt dat, in plaats van alleen het getal.
+ * The token build finds themes by itself, the Figma layout does not: every
+ * theme gets a fixed number of modes per collection, and with too many
+ * themes the layout itself has to change. The message says so, instead of
+ * only giving the number.
  *
- * @param {[string, string[]][]} collections naam en mode-namen
+ * @param {[string, string[]][]} collections name and mode names
  * @param {number} themeCount
  */
 export function checkModes(collections, themeCount) {
@@ -621,17 +622,17 @@ export async function buildFigmaVariables({
     skipped.push({ token: token.path.join('.'), reason });
   };
 
-  // Fluid waarden die toch buiten Density belanden, bijvoorbeeld omdat ze niet
-  // in elke combinatie als getal te meten zijn. Ze worden op DEFAULT_VIEWPORT
-  // vastgeprikt en hier verantwoord.
+  // Fluid values that still end up outside Density, for example because they
+  // cannot be measured as a number in every combination. They are pinned to
+  // DEFAULT_VIEWPORT and accounted for here.
   const viewportPinned = [];
 
   // ---------------------------------------------------------------------------
-  // 1. Primitives: een mode per theme x light/dark combinatie.
+  // 1. Primitives: one mode per theme x light/dark combination.
   // ---------------------------------------------------------------------------
   const primitiveModes = [];
   const primitives = new Map();
-  // De schaduwprimitieven per mode, voor de effect styles.
+  // The shadow primitives per mode, for the effect styles.
   const shadows = new Map();
 
   for (const theme of themes) {
@@ -682,25 +683,25 @@ export async function buildFigmaVariables({
   }
 
   // ---------------------------------------------------------------------------
-  // 2. Density: een mode per theme x project-type x viewport.
+  // 2. Density: one mode per theme x project type x viewport.
   //
-  // Fluid maten hangen van drie assen af. Een icoongrootte is de fluid
-  // font-size (viewport, density) maal de line-height van het theme, en
-  // form-control/padding-block-* verwijst per theme naar een andere
-  // spacing-maat. Een Figma-variable varieert alleen over de modes van zijn
-  // eigen collection, dus deze collection draagt het hele kruisproduct. De
-  // theme-as staat daardoor op twee plekken (hier en in Primitives); dat is de
-  // prijs voor waarden die op elk artboard kloppen (#328).
+  // Fluid sizes depend on three axes. An icon size is the fluid font size
+  // (viewport, density) times the theme's line height, and
+  // form-control/padding-block-* refers to a different spacing size per
+  // theme. A Figma variable only varies over the modes of its own
+  // collection, so this collection carries the whole cross product. The
+  // theme axis is therefore in two places (here and in Primitives); that is
+  // the price for values that are correct on every artboard (#328).
   // ---------------------------------------------------------------------------
   const density = new Map();
   const densityModes = [];
   const viewportNames = Object.keys(VIEWPORTS);
 
-  // Per theme x project-type x viewport de hele tokenset uitrekenen. We houden
-  // alle waarden bij, niet alleen die van de Density-collection: een token als
-  // dsn.grid.gutter komt in het ene project-type uit een override en in het
-  // andere uit het component-bestand. Zonder de volledige set zou het in de
-  // default-modes geen waarde krijgen.
+  // Compute the whole token set per theme x project type x viewport. We keep
+  // all values, not only those of the Density collection: a token such as
+  // dsn.grid.gutter comes from an override in one project type and from the
+  // component file in the other. Without the full set it would get no value
+  // in the default modes.
   const measured = new Map();
   const densityNames = new Set();
   const keyOf = (theme, densityName, viewportName) =>
@@ -740,19 +741,19 @@ export async function buildFigmaVariables({
     }
   }
 
-  // Fluid waarden buiten de project-types, zoals form-control/padding-* (via
-  // space), de icon-sizes (via de typografieschaal) en component-tokens die
-  // daarmee rekenen. Ze krijgen in Density een waarde per mode in plaats van
-  // een vastgeprikte waarde in Primitives of Components. Een component-token
-  // dat al als alias naar een fluid variable wijst blijft waar het is: de alias
-  // volgt de mode al.
+  // Fluid values outside the project types, such as form-control/padding-*
+  // (via space), the icon sizes (via the typography scale) and component
+  // tokens that calculate with them. They get a value per mode in Density
+  // instead of a pinned value in Primitives or Components. A component token
+  // that already points as an alias to a fluid variable stays where it is:
+  // the alias already follows the mode.
   const baseValues = measured.get(
     keyOf(themes[0], densities[0], viewportNames[0])
   );
-  // Fluid is een waarde die tussen de viewports verschilt, in welk theme of
-  // project-type dan ook. Aan de tekst valt het niet altijd te zien:
-  // `checkbox/size` schrijft `calc({dsn.text.font-size.md} * ...)`, zonder
-  // clamp of vw in de eigen bron, en bleef daardoor ongemerkt op 1440px staan.
+  // Fluid is a value that differs between the viewports, in whatever theme or
+  // project type. The text does not always show it: `checkbox/size` writes
+  // `calc({dsn.text.font-size.md} * ...)`, without clamp or vw in its own
+  // source, and therefore silently stayed at 1440px.
   const variesWithViewport = (name) =>
     themes.some((theme) =>
       densities.some((densityName) => {
@@ -795,10 +796,10 @@ export async function buildFigmaVariables({
     });
   }
 
-  // Levert elke viewport in elk theme identieke waarden op? Dan is het
-  // project-type niet fluid en zou een mode per viewport alleen ruis toevoegen.
-  // Per project-type over alle themes beslist, zodat elk theme dezelfde rij
-  // modes krijgt.
+  // Does every viewport give identical values in every theme? Then the
+  // project type is not fluid and a mode per viewport would only add noise.
+  // Decided per project type across all themes, so every theme gets the same
+  // row of modes.
   const [firstViewport, ...otherViewports] = viewportNames;
   const isFluid = (densityName) =>
     themes.some((theme) =>
@@ -813,11 +814,11 @@ export async function buildFigmaVariables({
       )
     );
 
-  // De modes heetten vóór #328 zonder theme en met `mobile`/`desktop`
-  // (`default-mobile`). Die waarden waren die van het eerste theme, dus een
-  // bestaande mode wordt hernoemd naar zijn tegenhanger in dat theme
-  // (`start-default-vp-small`). De plugin hernoemt in plaats van toevoegen:
-  // de modeId blijft, en daarmee de mode die een designer op een frame koos.
+  // Before #328 the modes had no theme and used `mobile`/`desktop`
+  // (`default-mobile`). Those values were the ones of the first theme, so an
+  // existing mode is renamed to its counterpart in that theme
+  // (`start-default-vp-small`). The plugin renames instead of adding: the
+  // modeId stays, and with it the mode a designer chose on a frame.
   const renamedModes = {};
 
   for (const theme of themes) {
@@ -862,12 +863,12 @@ export async function buildFigmaVariables({
     }
   }
 
-  // Een verplaatst token dat in de bron naar een ander Density-token verwijst
-  // (form-control/padding-inline-start -> space/inline/lg) wordt een alias,
-  // zodat de delegatieketen in Figma intact blijft. Alleen als elk theme naar
-  // hetzelfde token verwijst: een alias geldt voor alle modes tegelijk, en
-  // form-control/padding-block-* wijst in Start en Wireframe naar een andere
-  // maat. Die houden hun eigen waarden.
+  // A moved token that refers to another Density token in the source
+  // (form-control/padding-inline-start -> space/inline/lg) becomes an alias,
+  // so the delegation chain stays intact in Figma. Only if every theme refers
+  // to the same token: an alias applies to all modes at once, and
+  // form-control/padding-block-* points to a different size in Start and
+  // Wireframe. Those keep their own values.
   for (const name of movedToDensity) {
     const variable = density.get(name);
     if (!variable) continue;
@@ -889,21 +890,21 @@ export async function buildFigmaVariables({
   }
 
   // ---------------------------------------------------------------------------
-  // 3. Components: één mode. Verwijst waar mogelijk als alias naar 1 of 2,
-  //    zodat de theme- en density-schakelaars automatisch doorwerken.
+  // 3. Components: one mode. Refers as an alias to 1 or 2 where possible,
+  //    so the theme and density switches carry through automatically.
   // ---------------------------------------------------------------------------
   const components = new Map();
   const baseTokens = await loadTokens(themes[0], modes[0], densities[0]);
 
-  // Eerste pass: alle component-variables met hun letterlijke waarde, plus de
-  // referentie uit de bron. Een component-token mag naar een ander
-  // component-token verwijzen, dus de alias kan pas worden gelegd als de hele
-  // collection bestaat.
+  // First pass: all component variables with their literal value, plus the
+  // reference from the source. A component token may refer to another
+  // component token, so the alias can only be set once the whole collection
+  // exists.
   for (const token of baseTokens) {
     if (collectionForToken(token) !== COLLECTIONS.components) continue;
 
     const name = toVariableName(token);
-    // Een token dat al als density-variant bestaat hoort daar thuis, niet hier.
+    // A token that already exists as a density variant belongs there, not here.
     if (density.has(name)) continue;
 
     const mapped = mapTokenValue(token);
@@ -922,8 +923,8 @@ export async function buildFigmaVariables({
     });
   }
 
-  // Tweede pass: referenties omzetten naar aliassen. Een alias houdt de
-  // delegatieketen in Figma intact, precies zoals in de token-JSON.
+  // Second pass: convert references to aliases. An alias keeps the
+  // delegation chain intact in Figma, exactly as in the token JSON.
   const locate = (variableName) => {
     if (primitives.has(variableName)) return COLLECTIONS.primitives;
     if (density.has(variableName)) return COLLECTIONS.density;
@@ -937,7 +938,7 @@ export async function buildFigmaVariables({
     delete variable.reference;
     delete variable.fluidSource;
 
-    // Een alias erft de mode van zijn doel en is dus niet vastgeprikt.
+    // An alias inherits the mode of its target and is therefore not pinned.
     const collection = reference ? locate(reference) : null;
     if (fluidSource && !collection) {
       viewportPinned.push({
@@ -950,8 +951,8 @@ export async function buildFigmaVariables({
     if (!reference) continue;
 
     if (!collection) {
-      // Het doel is zelf niet naar Figma te mappen (bijvoorbeeld een shadow).
-      // De letterlijke waarde blijft dan staan.
+      // The target itself cannot be mapped to Figma (for example a shadow).
+      // The literal value then stays.
       danglingReferences.push({ variable: variable.name, reference });
       continue;
     }
@@ -960,11 +961,11 @@ export async function buildFigmaVariables({
     variable.alias = { collection, name: reference };
   }
 
-  // Een variable die niet in elke mode een waarde heeft is in Figma kapot:
-  // de ontbrekende modes vallen terug op een standaardwaarde. Dat gebeurt bij
-  // een token dat maar in één theme bestaat, of dat in de ene mode wel en in
-  // de andere niet te mappen is (bijvoorbeeld transparent tegenover
-  // color-mix). Zulke variables gaan er alsnog uit, met verantwoording.
+  // A variable that does not have a value in every mode is broken in Figma:
+  // the missing modes fall back to a default value. That happens with a
+  // token that only exists in one theme, or that can be mapped in one mode
+  // but not in the other (for example transparent versus color-mix). Such
+  // variables are removed after all, with an account of why.
   const incomplete = [];
   const dropIncomplete = (map, modeNames, collectionName) => {
     for (const [name, variable] of [...map]) {
@@ -981,7 +982,7 @@ export async function buildFigmaVariables({
   dropIncomplete(primitives, primitiveModes, COLLECTIONS.primitives);
   dropIncomplete(density, densityModes, COLLECTIONS.density);
 
-  // Aliassen die naar een zojuist verwijderde variable wezen kunnen niet meer.
+  // Aliases that pointed to a variable that was just removed are no longer possible.
   for (const [name, variable] of [...density]) {
     if (!variable.alias || density.has(variable.alias.name)) continue;
     density.delete(name);
@@ -1016,8 +1017,8 @@ export async function buildFigmaVariables({
     themes.length
   );
 
-  // Pas na het opschonen: een effect style bindt zijn kleuren aan
-  // Primitives-variables, en alleen wat daar overbleef bestaat in Figma.
+  // Only after the cleanup: an effect style binds its colours to Primitives
+  // variables, and only what remained there exists in Figma.
   const { effectStyles, skipped: effectStylesSkipped } = buildEffectStyles({
     shadows,
     modes: primitiveModes,

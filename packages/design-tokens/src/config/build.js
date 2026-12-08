@@ -102,9 +102,9 @@ async function appendReducedMotion() {
   console.log('\n✅ prefers-reduced-motion media query appended\n');
 }
 
-// De scoped bestanden komen uit de volledige configs hierboven: zelfde
-// declaraties, alleen de tokens die per thema, mode of density verschillen plus
-// alles wat ernaar verwijst. Zie scoped.js en DR-2026-18.
+// The scoped files come from the full configs above: the same declarations,
+// only the tokens that differ per theme, mode or density plus everything that
+// refers to them. See scoped.js and DR-2026-18.
 function buildScoped() {
   console.log(
     '🔨 Building scoped files (for runtime theme/mode/density switching)...\n'
@@ -230,9 +230,9 @@ async function buildHeroImageForceLightConfigs() {
     }
   }
 
-  // Alle thema's in één bestand, voor hero.css. Zo hoeft de component-CSS
-  // geen thema's te kennen: een nieuw thema komt hier vanzelf bij. De
-  // selectors (.dsn-theme-{thema} .dsn-hero--image) overlappen niet.
+  // All themes in one file, for hero.css. That way the component CSS does
+  // not need to know about themes: a new theme is added here automatically.
+  // The selectors (.dsn-theme-{theme} .dsn-hero--image) do not overlap.
   const scopedDir = path.join(__dirname, '..', '..', 'dist/css/scoped');
   fs.writeFileSync(
     path.join(scopedDir, 'hero-image.css'),
@@ -245,8 +245,8 @@ async function buildHeroImageForceLightConfigs() {
   console.log("   ✅ dist/css/scoped/hero-image.css (alle thema's)\n");
 }
 
-// De thema's met hun weergavenaam, voor Storybook en andere tools die een
-// keuzelijst tonen. Export: @dsn-starter-kit/design-tokens/themes.json.
+// The themes with their display name, for Storybook and other tools that
+// show a picker. Export: @dsn-starter-kit/design-tokens/themes.json.
 function writeThemeList() {
   const file = path.join(__dirname, '..', '..', 'dist/json/themes.json');
   fs.writeFileSync(file, `${JSON.stringify({ themes: themeList }, null, 2)}\n`);

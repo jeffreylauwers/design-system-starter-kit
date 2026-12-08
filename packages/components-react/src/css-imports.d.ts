@@ -1,4 +1,4 @@
-// Elk component importeert zijn eigen CSS als side-effect (`import './Button.css'`).
-// Sinds TypeScript 6 staat `noUncheckedSideEffectImports` standaard aan, en
-// dan moet zo'n import een declaratie hebben.
+// Every component imports its own CSS as a side effect (`import './Button.css'`).
+// Since TypeScript 6 `noUncheckedSideEffectImports` is on by default, and
+// then such an import needs a declaration.
 declare module '*.css';

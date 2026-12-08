@@ -1,19 +1,18 @@
 /**
- * Een CSS `box-shadow` opsplitsen in lagen.
+ * Splitting a CSS `box-shadow` into layers.
  *
- * Gedeeld door de variables-build (die de schaduwtokens leest, `0 1px 2px 0
- * {dsn.color.shadow.direct}`) en `figma-sync` (die de gemeten waarde leest,
- * `rgba(0, 0, 0, 0.12) 0px 1px 2px 0px`). De twee vormen verschillen in de
- * volgorde: een browser zet de kleur vooraan, de tokens zetten hem achteraan.
- * De grammatica staat beide toe, dus hier wordt op vorm geclassificeerd en
- * niet op positie.
+ * Shared by the variables build (which reads the shadow tokens, `0 1px 2px 0
+ * {dsn.color.shadow.direct}`) and `figma-sync` (which reads the measured
+ * value, `rgba(0, 0, 0, 0.12) 0px 1px 2px 0px`). The two forms differ in
+ * order: a browser puts the colour first, the tokens put it last. The grammar
+ * allows both, so here we classify by form and not by position.
  *
- * Er wordt niets omgerekend: de lengtes en de kleur komen als tekst terug, en
- * elke kant rekent ze om met zijn eigen middelen (een tokenreferentie is voor
- * de browser niets, een `var()` voor de build ook niet).
+ * Nothing is converted: the lengths and the colour come back as text, and
+ * each side converts them with its own means (a token reference means
+ * nothing to the browser, and a `var()` means nothing to the build).
  */
 
-/** Splitst op een scheidingsteken buiten haakjes en accolades. */
+/** Splits on a separator outside parentheses and braces. */
 function splitTop(input, isSeparator) {
   const parts = [];
   let depth = 0;
@@ -33,8 +32,8 @@ function splitTop(input, isSeparator) {
 }
 
 /**
- * Is dit deel een lengte? Een getal met of zonder eenheid, of een rekensom.
- * Een `var()` is het allebei niet zeker; die beslist de aanroeper.
+ * Is this part a length? A number with or without a unit, or a calculation.
+ * A `var()` is not certain to be either; the caller decides that.
  */
 export function isLengthPart(part) {
   return (
@@ -43,13 +42,13 @@ export function isLengthPart(part) {
 }
 
 /**
- * @param {string} value een `box-shadow`-waarde
- * @param {(part: string) => boolean} [isColorVar] beslist bij een `var()` of
- *   het de kleur is. Zonder: een `var()` op de laatste of eerste plek, naast
- *   vier lengtes, is de kleur.
+ * @param {string} value a `box-shadow` value
+ * @param {(part: string) => boolean} [isColorVar] decides for a `var()`
+ *   whether it is the colour. Without it: a `var()` in the last or first
+ *   position, next to four lengths, is the colour.
  * @returns {Array<{inset: boolean, lengths: string[], color: string|null,
- *   parts: Array<{text: string, role: string}>}>|null} `[]` voor `none`,
- *   `null` als de waarde niet als schaduw te lezen is.
+ *   parts: Array<{text: string, role: string}>}>|null} `[]` for `none`,
+ *   `null` if the value cannot be read as a shadow.
  */
 export function parseBoxShadow(value, isColorVar) {
   const text = String(value ?? '').trim();
@@ -79,8 +78,8 @@ export function parseBoxShadow(value, isColorVar) {
         if (decided !== undefined) {
           role = decided ? 'color' : 'length';
         } else {
-          // Vier lengtes is het maximum, dus bij vijf delen is er één de
-          // kleur: het laatste, of het eerste als het laatste een lengte is.
+          // Four lengths is the maximum, so with five parts one of them is
+          // the colour: the last, or the first if the last is a length.
           const last = index === candidates.length - 1;
           const colorFirst =
             index === 0 && isLengthPart(candidates[candidates.length - 1]);
