@@ -1,30 +1,29 @@
 /* ===== Drawer ===== */
 
 /*
- * dsn-drawer — Zijpaneel dat vanuit links of rechts de viewport inschuift
+ * dsn-drawer — Side panel that slides into the viewport from the left or right
  *
- * Gebaseerd op het native <dialog> element.
- * Modaal (modal prop): openen via .showModal(), met focus-trap en ::backdrop.
- * Non-modaal:          <dialog popover="manual">, openen via .showPopover().
- *                      De achtergrond blijft interactief, en het paneel staat
- *                      toch in de top layer: geen z-index nodig, en een
- *                      voorouder met transform of filter breekt de positie niet.
- *                      .show() zou het paneel in de gewone stapelvolgorde laten,
- *                      waar een sticky PageHeader eroverheen kan vallen.
+ * Based on the native <dialog> element.
+ * Modal (modal prop): open with .showModal(), with focus trap and ::backdrop.
+ * Non-modal:          <dialog popover="manual">, open with .showPopover().
+ *                      The background stays interactive, and the panel is
+ *                      still in the top layer: no z-index needed, and an
+ *                      ancestor with transform or filter does not break the
+ *                      position. .show() would leave the panel in the normal
+ *                      stacking order, where a sticky PageHeader can cover it.
  *
- * Toetsenbord en screenreaders (JS-gedrag, zie components-react/src/Drawer):
- *   - De trigger krijgt aria-expanded="false"/"true", synchroon met de open-staat.
+ * Keyboard and screen readers (JS behaviour, see components-react/src/Drawer):
+ *   - The trigger gets aria-expanded="false"/"true", in sync with the open state.
  *
- * Zonder JavaScript (HTML/CSS-laag): open met commandfor + command="show-modal",
- * sluit met command="close", en zet autofocus op de heading. Escape en het
- * terugzetten van de focus bij sluiten doet de browser zelf.
- *   - De heading heeft tabindex="-1" en krijgt bij openen de focus, zodat de
- *     titel als eerste wordt voorgelezen.
- *   - Bij de modale variant houdt een expliciete focus-trap de focus binnen het
- *     paneel. De native trap van .showModal() volstaat niet in een <iframe>.
+ * Without JavaScript (HTML/CSS layer): open with commandfor + command="show-modal",
+ * close with command="close", and put autofocus on the heading. The browser
+ * handles Escape and returning focus on close itself.
+ *   - The heading has tabindex="-1" and gets focus on opening, so the title
+ *     is read out first.
+ *   - In the modal variant an explicit focus trap keeps focus inside the
+ *     panel. The native trap of .showModal() is not enough in an <iframe>.
  *
- * HTML-structuur:
- *
+ * HTML structure:
  * <button type="button" class="dsn-button dsn-button--default dsn-button--size-default" aria-expanded="false" commandfor="drawer" command="show-modal">
  *   <span class="dsn-button__label">Zijpaneel</span>
  * </button>
@@ -37,29 +36,29 @@
  *     </button>
  *   </div>
  *   <div class="dsn-drawer__body">
- *     <!-- inhoud -->
+ *     <!-- content -->
  *   </div>
  *   <div class="dsn-drawer__footer">
  *     <div class="dsn-action-group">
- *       <!-- knoppen -->
+ *       <!-- buttons -->
  *     </div>
  *   </div>
  * </dialog>
  *
- * Non-modaal: dezelfde markup, met popover="manual" op de <dialog>:
+ * Non-modal: the same markup, with popover="manual" on the <dialog>:
  *
  * <dialog class="dsn-drawer dsn-drawer--side-right" popover="manual" tabindex="-1" aria-labelledby="drawer-title">
  *   ...
  * </dialog>
  *
- * "manual" en niet "auto": een zijpaneel hoort niet te sluiten bij een klik
- * op de pagina ernaast, die blijft juist bruikbaar. Escape sluit wel, via JS.
+ * "manual" and not "auto": a side panel should not close on a click on the
+ * page next to it, which stays usable. Escape does close, through JS.
  *
- * Zonder JavaScript openen en sluiten kan met popovertarget op de trigger en
- * popovertarget + popovertargetaction="hide" op de sluitknop. Een manual
- * popover sluit alleen niet op Escape, en zet de focus bij sluiten niet terug
- * naar de trigger; die twee vragen een kort script (zie het HTML-voorbeeld van
- * de story "Non-modal" in Storybook).
+ * Without JavaScript, opening and closing works with popovertarget on the
+ * trigger and popovertarget + popovertargetaction="hide" on the close button.
+ * A manual popover just does not close on Escape, and does not return focus
+ * to the trigger on close; those two need a short script (see the HTML
+ * example of the "Non-modal" story in Storybook).
  */
 
 .dsn-drawer {
@@ -70,10 +69,11 @@
   padding: 0;
 
   /*
-   * De UA-stylesheet zet `color: CanvasText` op het element zelf, en dat wint
-   * van overerving. Zonder deze regel krijgt alles wat zijn kleur erft (kale
-   * tekstnodes, inline elementen, componenten zonder eigen kleurtoken) de
-   * systeemkleur in plaats van de documentkleur. Popover doet hetzelfde.
+   * The UA stylesheet sets `color: CanvasText` on the element itself, and that
+   * wins over inheritance. Without this rule everything that inherits its
+   * colour (bare text nodes, inline elements, components without their own
+   * colour token) gets the system colour instead of the document colour.
+   * Popover does the same.
    */
   color: inherit;
 
@@ -85,22 +85,22 @@
   block-size: 100svh;
   max-block-size: 100svh;
 
-  /* Positionering — override UA's auto-centrering voor zowel modal als non-modal */
+  /* Positioning — override the UA's auto-centring for both modal and non-modal */
   position: fixed;
   inset-block: 0;
   margin-block: 0;
 
-  /* Altijd flex-direction column, ook tijdens sluitanimatie */
+  /* Always flex-direction column, also during the close animation */
   flex-direction: column;
 
   /*
-   * Animatietransitie (openen én sluiten).
+   * Animation transition (opening and closing).
    *
-   * De basis-selector houdt de *gesloten* waarden. Bij het sluiten valt
-   * `[open]` weg en schuift de drawer dus terug naar buiten beeld, terwijl
-   * `display`/`overlay` via allow-discrete tot het einde van de transitie
-   * blijven staan. De uit-transform staat per zijde bij de side-modifier,
-   * omdat die per richting verschilt.
+   * The base selector holds the *closed* values. On closing, `[open]` drops
+   * away and the drawer slides back out of view, while `display`/`overlay`
+   * stay until the end of the transition through allow-discrete. The out
+   * transform is set per side in the side modifier, because it differs per
+   * direction.
    */
   opacity: 0;
   transition:
@@ -115,58 +115,58 @@
 }
 
 /*
- * Flexbox layout alleen bij open staat.
- * Gebruik [open] zodat de UA-stylesheet's display:none van kracht blijft
- * wanneer de drawer gesloten is — anders overschrijft display:flex de UA.
+ * Flexbox layout only in the open state.
+ * Use [open] so the UA stylesheet's display:none stays in effect when the
+ * drawer is closed — otherwise display:flex overrides the UA.
  *
- * :popover-open is de open staat van de non-modale variant: .showPopover()
- * zet geen [open]-attribuut.
+ * :popover-open is the open state of the non-modal variant: .showPopover()
+ * sets no [open] attribute.
  */
 .dsn-drawer[open],
 .dsn-drawer:popover-open {
   display: flex;
 
-  /* Zichtbare eindwaarden van de openingsanimatie (beide zijden) */
+  /* Visible end values of the opening animation (both sides) */
   opacity: 1;
   transform: translateX(0);
 }
 
-/* Backdrop is zichtbaar zolang de drawer open is; fade't uit bij sluiten */
+/* The backdrop is visible while the drawer is open; it fades out on closing */
 .dsn-drawer[open]::backdrop {
   opacity: 1;
 }
 
 /*
- * De non-modale variant heeft geen backdrop. Een popover in de top layer
- * krijgt er wel een (transparant, zonder pointer-events); de side-modifiers
- * hieronder zouden die een achtergrondkleur geven.
+ * The non-modal variant has no backdrop. A popover in the top layer does get
+ * one (transparent, without pointer-events); the side modifiers below would
+ * give it a background colour.
  */
 .dsn-drawer[popover]::backdrop {
   display: none;
 }
 
-/* Animatie uitschakelen bij prefers-reduced-motion */
+/* Disable the animation with prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .dsn-drawer {
     transition: none;
   }
 }
 
-/* ===== Side: Right (standaard) ===== */
+/* ===== Side: Right (default) ===== */
 
 .dsn-drawer--side-right {
   right: 0;
   left: auto;
 
-  /* Alleen de rand aan de kant van de pagina (links) */
+  /* Only the border on the page side (left) */
   border-inline-start: var(--dsn-drawer-border-width) solid
     var(--dsn-drawer-border-color);
 
-  /* Gesloten positie: buiten beeld rechts (start én eind van de animatie) */
+  /* Closed position: out of view on the right (start and end of the animation) */
   transform: translateX(100%);
 }
 
-/* Openingsanimatie rechts: start buiten beeld rechts */
+/* Opening animation right: starts out of view on the right */
 @starting-style {
   .dsn-drawer--side-right[open],
   .dsn-drawer--side-right:popover-open {
@@ -176,8 +176,8 @@
 }
 
 /*
- * Native backdrop (alleen bij .showModal()), met de tokens en opbouw van de
- * Backdrop-component (backdrop.css)
+ * Native backdrop (only with .showModal()), with the tokens and structure of
+ * the Backdrop component (backdrop.css)
  */
 .dsn-drawer--side-right::backdrop {
   background-color: color-mix(
@@ -187,7 +187,7 @@
   );
   backdrop-filter: blur(var(--dsn-backdrop-blur));
 
-  /* Gesloten waarde: de backdrop fade't ook weer uit bij sluiten */
+  /* Closed value: the backdrop fades out again on closing */
   opacity: 0;
   transition:
     opacity var(--dsn-transition-duration-normal)
@@ -216,15 +216,15 @@
   left: 0;
   right: auto;
 
-  /* Alleen de rand aan de kant van de pagina (rechts) */
+  /* Only the border on the page side (right) */
   border-inline-end: var(--dsn-drawer-border-width) solid
     var(--dsn-drawer-border-color);
 
-  /* Gesloten positie: buiten beeld links (start én eind van de animatie) */
+  /* Closed position: out of view on the left (start and end of the animation) */
   transform: translateX(-100%);
 }
 
-/* Openingsanimatie links: start buiten beeld links */
+/* Opening animation left: starts out of view on the left */
 @starting-style {
   .dsn-drawer--side-left[open],
   .dsn-drawer--side-left:popover-open {
@@ -234,8 +234,8 @@
 }
 
 /*
- * Native backdrop (alleen bij .showModal()), met de tokens en opbouw van de
- * Backdrop-component (backdrop.css)
+ * Native backdrop (only with .showModal()), with the tokens and structure of
+ * the Backdrop component (backdrop.css)
  */
 .dsn-drawer--side-left::backdrop {
   background-color: color-mix(
@@ -245,7 +245,7 @@
   );
   backdrop-filter: blur(var(--dsn-backdrop-blur));
 
-  /* Gesloten waarde: de backdrop fade't ook weer uit bij sluiten */
+  /* Closed value: the backdrop fades out again on closing */
   opacity: 0;
   transition:
     opacity var(--dsn-transition-duration-normal)
@@ -280,7 +280,7 @@
   padding-block-end: var(--dsn-drawer-header-padding-block-end);
   padding-inline: var(--dsn-drawer-header-padding-inline);
 
-  /* Scheidingslijn onder de header */
+  /* Divider below the header */
   border-block-end: var(--dsn-drawer-border-width) solid
     var(--dsn-drawer-border-color);
 }
@@ -299,9 +299,9 @@
 }
 
 /*
- * De heading krijgt tabindex="-1" zodat hij bij openen de focus kan krijgen.
- * Bij muisgebruik hoort daar geen focusomtrek bij, bij toetsenbordgebruik wel:
- * :focus-visible laat de browser dat onderscheid maken.
+ * The heading gets tabindex="-1" so it can receive focus on opening. With
+ * mouse use no focus outline belongs there, with keyboard use it does:
+ * :focus-visible lets the browser make that distinction.
  */
 .dsn-drawer-heading:focus {
   outline: none;
@@ -313,15 +313,15 @@
   outline-offset: var(--dsn-focus-outline-offset);
 }
 
-/* ===== Body met scroll-affordance ===== */
+/* ===== Body with scroll affordance ===== */
 /*
- * Scroll-affordance schaduw (Lea Verou techniek — verticale variant):
- * - Dekkende overlagen (background-attachment: local) scrollen mee met de content
- *   en verbergen de schaduwen wanneer je aan het begin of einde bent.
- * - Schaduw-overlagen (background-attachment: scroll) blijven gefixeerd.
- * - Resultaat: schaduw is zichtbaar zodra er content is om naartoe te scrollen.
+ * Scroll affordance shadow (Lea Verou technique — vertical variant):
+ * - Opaque covers (background-attachment: local) scroll along with the content
+ *   and hide the shadows when you are at the start or end.
+ * - Shadow layers (background-attachment: scroll) stay fixed.
+ * - Result: the shadow is visible as soon as there is content to scroll to.
  *
- * ⚠️ Vereist dat de achtergrondkleur overeenkomt met de drawer-achtergrond.
+ * ⚠️ Requires the background colour to match the drawer background.
  */
 
 .dsn-drawer__body {
@@ -336,13 +336,13 @@
 
   background-color: var(--_bg);
   background-image:
-    /* Top-cover (local): verbergt de bovenschaduw als je helemaal boven bent */
+    /* Top cover (local): hides the top shadow when you are all the way up */
     linear-gradient(to bottom, var(--_bg) 0%, transparent 100%),
-    /* Onder-cover (local): verbergt de onderschaduw als je helemaal onder bent */
+    /* Bottom cover (local): hides the bottom shadow when you are all the way down */
     linear-gradient(to top, var(--_bg) 0%, transparent 100%),
-    /* Bovenschaduw (scroll): altijd aanwezig */
+    /* Top shadow (scroll): always present */
     linear-gradient(to bottom, var(--_shadow) 0%, transparent 100%),
-    /* Onderschaduw (scroll): altijd aanwezig */
+    /* Bottom shadow (scroll): always present */
     linear-gradient(to top, var(--_shadow) 0%, transparent 100%);
   background-repeat: no-repeat;
   background-size:
@@ -363,7 +363,7 @@
   padding-block-end: var(--dsn-drawer-footer-padding-block-end);
   padding-inline: var(--dsn-drawer-footer-padding-inline);
 
-  /* Scheidingslijn boven de footer */
+  /* Divider above the footer */
   border-block-start: var(--dsn-drawer-border-width) solid
     var(--dsn-drawer-border-color);
 }

@@ -23,15 +23,15 @@ export interface DotBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 /**
  * DotBadge component
- * Kleine gekleurde stip die bij een Button of Link wordt geplaatst om
- * zonder label of getal de aandacht te trekken bij een statuswijziging.
+ * Small colored dot placed next to a Button or Link to draw attention
+ * to a status change without a label or number.
  *
- * Altijd aria-hidden="true" — context via dsn-visually-hidden in de parent.
- * Parent-wrapper heeft position: relative nodig.
+ * Always aria-hidden="true": context comes via dsn-visually-hidden in the parent.
+ * The parent wrapper needs position: relative.
  *
  * @example
  * ```tsx
- * // Basis gebruik — negatieve dot bij een icon-only Button
+ * // Basic usage: negative dot on an icon-only Button
  * <div style={{ position: 'relative', display: 'inline-flex' }}>
  *   <Button variant="subtle" iconOnly iconStart={<Icon name="inbox" aria-hidden />}>
  *     Inbox
@@ -40,7 +40,7 @@ export interface DotBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  *   <DotBadge variant="negative" />
  * </div>
  *
- * // Met pulse-effect voor urgente statuswijzigingen
+ * // With pulse effect for urgent status changes
  * <DotBadge variant="negative" pulse />
  * ```
  */

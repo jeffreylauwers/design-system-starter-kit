@@ -47,7 +47,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Negative: Story = {
@@ -118,7 +118,7 @@ export const HighCount: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const InButton: Story = {
@@ -131,7 +131,7 @@ export const InButton: Story = {
         alignItems: 'center',
       }}
     >
-      {/* Subtle button met klein getal */}
+      {/* Subtle button with a small number */}
       <Button
         variant="subtle"
         iconStart={<Icon name="mail" aria-hidden />}
@@ -140,7 +140,7 @@ export const InButton: Story = {
         Inbox
       </Button>
 
-      {/* Subtle button met afgekapt getal */}
+      {/* Subtle button with a truncated number */}
       <Button
         variant="subtle"
         iconStart={<Icon name="mail" aria-hidden />}
@@ -165,7 +165,7 @@ export const InButton: Story = {
         Meldingen
       </Button>
 
-      {/* Zonder icoon */}
+      {/* Without icon */}
       <Button
         variant="subtle"
         iconEnd={<NumberBadge variant="warning">12</NumberBadge>}
@@ -215,7 +215,7 @@ export const AllVariants: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

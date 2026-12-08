@@ -9,13 +9,13 @@
 
 .dsn-button-link {
   /* Anchor reset — dsn-button handles most resets already */
-  text-decoration: none; /* Safety net: mocht dsn-button dit ooit weglaten */
+  text-decoration: none; /* Safety net: in case dsn-button ever drops this */
 }
 
-/* Disabled staat via aria-disabled — <a> heeft geen native :disabled.
-   dsn-button:disabled matcht niet op <a>, dus we repliceren de stijlen handmatig.
-   pointer-events: none blokkeert ook hover/active (Button's :not(:disabled) matcht
-   altijd op <a>, dus we kunnen niet op die guards vertrouwen). */
+/* Disabled state via aria-disabled — <a> has no native :disabled.
+   dsn-button:disabled does not match <a>, so we replicate the styles manually.
+   pointer-events: none also blocks hover/active (Button's :not(:disabled) always
+   matches <a>, so we cannot rely on those guards). */
 .dsn-button-link[aria-disabled='true'] {
   background-color: var(--dsn-button-disabled-background-color);
   color: var(--dsn-button-disabled-color);

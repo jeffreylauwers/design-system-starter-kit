@@ -1,11 +1,11 @@
 /**
- * Geneste componenten: een laag die een instance is van een andere set.
+ * Nested components: a layer that is an instance of another set.
  *
- * De generator wijst ze aan (`type: 'INSTANCE'` in de spec, met de set, de
- * variant en wat er in deze host anders is). Hier worden ze opgezocht en
- * geplaatst. Hetzelfde patroon als bij de iconen, maar dan voor elke set uit
- * de bibliotheek: een Heading in een HeadingGroup volgt daarna de Heading-set,
- * in plaats van een nagebouwde kopie te zijn die er stil van kan afwijken.
+ * The generator points them out (`type: 'INSTANCE'` in the spec, with the set, the
+ * variant and what is different in this host). Here they are looked up and
+ * placed. The same pattern as for the icons, but for every set in
+ * the library: a Heading in a HeadingGroup then follows the Heading set,
+ * instead of being a rebuilt copy that can silently deviate from it.
  */
 
 import { applyBindings, applyEffects, paintsForVector } from './bindings.js';
@@ -15,21 +15,21 @@ import { nodeAt } from './nodes.js';
 import { loadAllPages } from './pages.js';
 import { recolorVectors } from './svg.js';
 
-/** Alle INSTANCE-specs in een boom. */
+/** All INSTANCE specs in a tree. */
 function collectInstanceSpecs(node, into = []) {
   if (node.type === 'INSTANCE') into.push(node);
   for (const child of node.children ?? []) collectInstanceSpecs(child, into);
   return into;
 }
 
-/** De sets en losse componenten die deze import nodig heeft, op naam. */
+/** The sets and standalone components this import needs, by name. */
 function findTarget(name, pageName) {
   const pages = figma.root.children.filter((page) => page.type === 'PAGE');
-  // Eerst de pagina die de generator noemt; staat de set daar niet, dan elke
-  // andere pagina. Een designer mag een set verplaatst hebben.
+  // First the page the generator names; if the set is not there, every
+  // other page. A designer may have moved a set.
   //
-  // Behalve een onderdeel als `__item`: die naam staat op de pagina van elke
-  // lijst, dus op een andere pagina is het een ander item.
+  // Except for a part like `__item`: that name exists on the page of every
+  // list, so on another page it is a different item.
   const ordered = [
     ...pages.filter((page) => page.name === pageName),
     ...(name.startsWith('_')
@@ -47,8 +47,8 @@ function findTarget(name, pageName) {
             .map((child) => [child.name, child])
         );
       }
-      // Een matrix zonder assen staat als los component in een canvasframe
-      // met dezelfde naam; zie "Een matrix zonder assen" in de README.
+      // A matrix without axes sits as a standalone component in a canvas frame
+      // with the same name; see "Een matrix zonder assen" in the README.
       if (node.type === 'FRAME') {
         const single = node.children.find(
           (child) => child.type === 'COMPONENT' && child.name === name
@@ -61,7 +61,7 @@ function findTarget(name, pageName) {
   return null;
 }
 
-/** De fonts van de tekstlagen in een component, om vooraf te laden. */
+/** The fonts of the text layers in a component, to load up front. */
 function textFontsOf(node, into) {
   if (
     node.type === 'TEXT' &&
@@ -75,18 +75,18 @@ function textFontsOf(node, into) {
 }
 
 /**
- * Zoekt elk doelcomponent van deze import op, en weigert als er één ontbreekt.
+ * Looks up every target component of this import, and refuses if one is missing.
  *
- * Weigeren en niet terugvallen op een gemeten laag: een set die er goed
- * uitziet maar zijn Heading heeft nagebouwd is precies het probleem dat dit
- * oplost, en dat zie je aan een laag niet. Hetzelfde als bij ontbrekende
+ * Refusing and not falling back to a measured layer: a set that looks fine
+ * but has rebuilt its Heading is exactly the problem this
+ * solves, and you cannot see that from a layer. The same as for missing
  * variables.
  *
- * De fonts van de tekstlagen in die componenten worden hier ook geladen. Een
- * override op `characters` kan alleen als het font van de laag geladen is,
- * en dat font komt uit het doelcomponent, niet uit deze spec.
+ * The fonts of the text layers in those components are loaded here too. An
+ * override on `characters` only works if the font of the layer is loaded,
+ * and that font comes from the target component, not from this spec.
  *
- * @returns {Promise<Map<string, ComponentNode>>} op `set|variant`
+ * @returns {Promise<Map<string, ComponentNode>>} by `set|variant`
  */
 export async function resolveInstanceTargets(spec, log) {
   const required = spec.dependsOn ?? [];
@@ -153,7 +153,7 @@ export async function resolveInstanceTargets(spec, log) {
   return resolved;
 }
 
-/** `bindings` zonder `field`, of `undefined` als er niets overblijft. */
+/** `bindings` without `field`, or `undefined` if nothing is left. */
 function withoutField(bindings, field) {
   if (!bindings) return bindings;
   const rest = { ...bindings };
@@ -161,7 +161,7 @@ function withoutField(bindings, field) {
   return Object.keys(rest).length ? rest : undefined;
 }
 
-/** Velden die als gewone toewijzing op de laag gaan. */
+/** Fields that go on the layer as a plain assignment. */
 const PLAIN_FIELDS = [
   'cornerRadius',
   'topLeftRadius',
@@ -182,10 +182,10 @@ const PLAIN_FIELDS = [
 ];
 
 /**
- * Legt de overrides uit de spec op de lagen van een instance.
+ * Applies the overrides from the spec to the layers of an instance.
  *
- * Het font van een tekstlaag komt uit de fonts die de import vooraf laadde
- * (`context.fonts`); staat het er niet tussen, dan houdt de laag zijn eigen.
+ * The font of a text layer comes from the fonts the import loaded up front
+ * (`context.fonts`); if it is not among them, the layer keeps its own.
  */
 export function applyOverrides(instance, spec, context) {
   for (const override of spec.overrides ?? []) {
@@ -199,8 +199,8 @@ export function applyOverrides(instance, spec, context) {
     }
 
     try {
-      // Eerst het font, dan de tekst: `characters` vereist een geladen font,
-      // en een ander gewicht is een ander font.
+      // First the font, then the text: `characters` requires a loaded font,
+      // and a different weight is a different font.
       if (node.type === 'TEXT' && override.fontFamily !== undefined) {
         node.fontName =
           context.fonts.get(
@@ -213,10 +213,10 @@ export function applyOverrides(instance, spec, context) {
       for (const field of PLAIN_FIELDS) {
         if (override[field] !== undefined) node[field] = override[field];
       }
-      // Een andere maat, zoals het logo in PageHeader (32px hoog in plaats
-      // van 48px). Eerst de vaste waarde, dan de binding hieronder; anders
-      // staat de laag op de maat van het component zolang de binding niet
-      // aankomt.
+      // A different size, such as the logo in PageHeader (32px high instead
+      // of 48px). First the fixed value, then the binding below; otherwise
+      // the layer has the component's size as long as the binding does not
+      // arrive.
       if (override.width !== undefined || override.height !== undefined) {
         node.resize(
           override.width ?? node.width,
@@ -226,9 +226,9 @@ export function applyOverrides(instance, spec, context) {
       if (override.letterSpacing !== undefined) {
         node.letterSpacing = { unit: 'PIXELS', value: override.letterSpacing };
       }
-      // Een icoon: de kleur gaat op de vectoren erin, zoals bij een icoon
-      // dat de host zelf plaatst. Op de instance zelf zou hij een gevuld
-      // vlak achter het glyph opleveren.
+      // An icon: the color goes on the vectors inside, like for an icon
+      // the host places itself. On the instance itself it would yield a filled
+      // area behind the glyph.
       if (override.icon && override.fills !== undefined) {
         const paints = paintsForVector({ ...override, name: label }, context);
         recolorVectors(node.children ?? [], paints);
@@ -251,8 +251,8 @@ export function applyOverrides(instance, spec, context) {
       );
       applyEffects(node, { ...override, name: label }, context);
 
-      // Als laatste: FILL vraagt een auto-layout ouder, en dat is de
-      // instance (of een frame daarin), die er nu staat.
+      // Last: FILL needs an auto-layout parent, and that is the
+      // instance (or a frame inside it), which exists now.
       if (override.layoutSizingHorizontal) {
         node.layoutSizingHorizontal = override.layoutSizingHorizontal;
       }

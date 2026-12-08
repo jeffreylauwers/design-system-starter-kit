@@ -1,25 +1,25 @@
 /**
- * Variant-matrix voor ColorInput.
+ * Variant matrix for ColorInput.
  *
- * Het kleurvlak van de kiezer is `::-webkit-color-swatch`, een pseudo-element
- * en dus geen DOM-node, net als de knop van FileInput. In Figma komt de kiezer
- * terug als een vak met de juiste maat, rand en hoekafronding; het vlak
- * zelf is handwerk. Daarom ook geen property voor de kleur.
+ * The color area of the picker is `::-webkit-color-swatch`, a pseudo-element
+ * and so not a DOM node, just like the button of FileInput. In Figma the picker
+ * comes back as a box with the right size, border and corner radius; the area
+ * itself is manual work. That is also why there is no property for the color.
  *
- * Hover en focus gaan over het tekstveld, het veld waarin je typt. Hover
- * richt de muis met `pseudoTarget` op dat veld. Focus ontstaat met één Tab,
- * en die zou op de kiezer landen, die vooraan staat. Daarom krijgt de kiezer
- * alleen in de focusvariant `tabindex="-1"`. De focusring van de kiezer is de
- * standaardring en heeft geen eigen variant.
+ * Hover and focus are about the text field, the field you type in. Hover
+ * aims the mouse at that field with `pseudoTarget`. Focus arises with one Tab,
+ * and that would land on the picker, which comes first. That is why the picker
+ * only gets `tabindex="-1"` in the focus variant. The focus ring of the picker is the
+ * default ring and has no variant of its own.
  *
- * Het tekstveld is een instance van de TextInput-set, zoals in FormField.
- * State, disabled en invalid van die instance komen uit de meting; de breedte
- * wijst de matrix aan met `inlineSize=auto`, omdat breedte geen variant
- * kiest. Het monospace-lettertype komt mee als override. Daarom hoort `value`
- * bij die instance en niet bij een eigen tekstlaag.
+ * The text field is an instance of the TextInput set, as in FormField.
+ * State, disabled and invalid of that instance come from the measurement; the width
+ * the matrix points out with `inlineSize=auto`, because width does not choose a
+ * variant. The monospace font comes along as an override. That is why `value`
+ * belongs to that instance and not to a text layer of its own.
  *
- * Invalid staat alleen op het tekstveld: de kiezer heeft altijd een geldige
- * kleur.
+ * Invalid only applies to the text field: the picker always has a valid
+ * color.
  */
 
 import { FLAG, skipFlagCombinations } from '../flags.js';
@@ -38,7 +38,7 @@ export default {
     '@dsn-starter-kit/components-html/src/color-input/color-input.css',
   ],
 
-  // Mobile-first: 360px viewport met 16px padding aan weerszijden.
+  // Mobile-first: 360px viewport with 16px padding on either side.
   wrapperStyle: 'width: 328px;',
 
   warnings: [

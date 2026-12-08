@@ -3,32 +3,31 @@
 /* ===== PopoverMenu ===== */
 
 /*
- * dsn-popover-menu: lijst met acties of links in een zwevend paneel,
- * geopend vanuit een triggerknop.
+ * dsn-popover-menu: list of actions or links in a floating panel, opened
+ * from a trigger button.
  *
- * Anders dan dsn-popover is dit géén dialoogvenster. Het paneel heeft geen
- * role, geen aria-modal en geen eigen naam; de inhoud is een gewone lijst.
- * Het uiterlijk is gelijk aan de Popover: alle visuele tokens delegeren naar
- * --dsn-popover-*.
+ * Unlike dsn-popover this is not a dialog. The panel has no role, no
+ * aria-modal and no name of its own; the content is a plain list. The look is
+ * the same as the Popover: all visual tokens delegate to --dsn-popover-*.
  *
- * Gebruik de HTML Popover API (popover="auto") voor light-dismiss en top-layer gedrag.
- * Plaatsing bij de trigger met CSS Anchor Positioning, zonder JavaScript:
- * een paneel dat opent via popovertarget heeft zijn trigger als anker.
+ * Use the HTML Popover API (popover="auto") for light-dismiss and top-layer behaviour.
+ * Placement at the trigger with CSS Anchor Positioning, without JavaScript:
+ * a panel that opens through popovertarget has its trigger as anchor.
  *
- * Toegankelijkheid:
- * - Geen role="menu"/menuitem: die rollen beloven pijltjesnavigatie en zetten
- *   screenreaders in een applicatiemodus. Een gewone lijst met knoppen of links
- *   is hier de juiste semantiek.
- * - role="list" op de <ul>: .dsn-menu zet list-style: none, en dan laat
- *   Safari/VoiceOver de lijstaankondiging anders weg.
- * - Uitgevouwen-status op het triggerelement: met popovertarget leidt de
- *   browser die zelf af, zet dan geen vaste aria-expanded. De context
- *   ("Toon acties voor Laptop Pro") zit in het label van de trigger.
- * - Zonder JavaScript sluit het menu niet na een keuze: roep in de
- *   actie-handler hidePopover() aan. De focus gaat dan vanzelf terug naar
- *   de trigger (popover="auto").
+ * Accessibility:
+ * - No role="menu"/menuitem: those roles promise arrow-key navigation and put
+ *   screen readers into an application mode. A plain list of buttons or links
+ *   is the right semantics here.
+ * - role="list" on the <ul>: .dsn-menu sets list-style: none, and then
+ *   Safari/VoiceOver otherwise drops the list announcement.
+ * - Expanded state on the trigger element: with popovertarget the browser
+ *   derives it itself, so do not set a fixed aria-expanded. The context
+ *   ("Toon acties voor Laptop Pro") is in the label of the trigger.
+ * - Without JavaScript the menu does not close after a choice: call
+ *   hidePopover() in the action handler. Focus then returns to the trigger by
+ *   itself (popover="auto").
  *
- * HTML-structuur:
+ * HTML structure:
  *
  * <button
  *   type="button"
@@ -54,8 +53,8 @@
 /* ===== Wrapper (verouderd) ===== */
 
 /*
- * Verouderd, verdwijnt in de volgende major. Alleen voor een paneel zónder
- * popover-attribuut; zie popover.css.
+ * Deprecated, will be removed in the next major. Only for a panel without the
+ * popover attribute; see popover.css.
  */
 .dsn-popover-menu-wrapper {
   position: relative;
@@ -69,7 +68,7 @@
   margin: 0;
   color: inherit;
 
-  /* Ruimte rond de lijst, gelijk aan de body van de Popover */
+  /* Space around the list, equal to the body of the Popover */
   padding-block: var(--dsn-popover-menu-padding-block);
   padding-inline: var(--dsn-popover-menu-padding-inline);
 
@@ -86,12 +85,12 @@
   inline-size: max-content;
 
   /*
-   * Animatietransitie (openen én sluiten), gelijk aan dsn-popover.
+   * Animation transition (opening and closing), equal to dsn-popover.
    *
-   * De basis-selector houdt de *gesloten* waarden. Bij het sluiten valt
-   * `:popover-open` weg en animeert het paneel terug naar deze waarden,
-   * terwijl `display`/`overlay` via allow-discrete tot het einde van de
-   * transitie blijven staan.
+   * The base selector holds the *closed* values. On closing, `:popover-open`
+   * drops away and the panel animates back to these values, while
+   * `display`/`overlay` stay until the end of the transition through
+   * allow-discrete.
    */
   opacity: 0;
   transform: scale(0.97) translateY(-0.25rem);
@@ -107,8 +106,8 @@
 }
 
 /*
- * CSS-only fallback (zonder het popover-attribuut).
- * Er is dan geen :popover-open staat die de zichtbare waarden zet.
+ * CSS-only fallback (without the popover attribute).
+ * There is then no :popover-open state that sets the visible values.
  */
 .dsn-popover-menu:not([popover]) {
   opacity: 1;
@@ -116,20 +115,20 @@
 }
 
 /*
- * Layout en positionering uitsluitend op :popover-open. Zie popover.css voor
- * waarom display en position niet op de basis-selector staan.
+ * Layout and positioning only on :popover-open. See popover.css for why
+ * display and position are not on the base selector.
  */
 .dsn-popover-menu:popover-open {
   display: block;
   position: fixed;
   z-index: var(--dsn-popover-menu-z-index);
 
-  /* Zichtbare eindwaarden van de openingsanimatie */
+  /* Visible end values of the opening animation */
   opacity: 1;
   transform: scale(1) translateY(0);
 }
 
-/* Openingsanimatie: startwaarden voor de :popover-open staat */
+/* Opening animation: start values for the :popover-open state */
 @starting-style {
   .dsn-popover-menu:popover-open {
     opacity: 0;
@@ -137,19 +136,19 @@
   }
 }
 
-/* Animatie uitschakelen bij prefers-reduced-motion */
+/* Disable the animation with prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .dsn-popover-menu {
     transition: none;
   }
 }
 
-/* ===== Plaatsing bij de trigger: CSS Anchor Positioning ===== */
+/* ===== Placement at the trigger: CSS Anchor Positioning ===== */
 
 /*
- * Gelijk aan dsn-popover; zie popover.css voor de uitleg en het bekende
- * probleem in Firefox. Een paneel dat opent via popovertarget, commandfor of
- * showPopover({ source }) heeft zijn trigger als impliciet anker.
+ * Equal to dsn-popover; see popover.css for the explanation and the known
+ * issue in Firefox. A panel that opens through popovertarget, commandfor or
+ * showPopover({ source }) has its trigger as an implicit anchor.
  */
 @supports (position-area: self-block-end span-self-inline-end) {
   .dsn-popover-menu[popover] {
@@ -179,18 +178,18 @@
   }
 }
 
-/* Zonder Anchor Positioning: midden in beeld, zie popover.css. */
+/* Without Anchor Positioning: in the middle of the screen, see popover.css. */
 @supports not (position-area: self-block-end span-self-inline-end) {
   .dsn-popover-menu:popover-open {
     margin: auto;
   }
 }
 
-/* ===== Placement modifiers zonder popover-attribuut (verouderd) ===== */
+/* ===== Placement modifiers without the popover attribute (deprecated) ===== */
 
 /*
- * Verouderd, net als de wrapper. Voor een paneel zónder het
- * popover-attribuut, binnen .dsn-popover-menu-wrapper.
+ * Deprecated, like the wrapper. For a panel without the popover attribute,
+ * inside .dsn-popover-menu-wrapper.
  */
 .dsn-popover-menu-wrapper .dsn-popover-menu--placement-bottom:not([popover]) {
   position: absolute;

@@ -1,17 +1,17 @@
 /**
- * Het kleuren van uit SVG opgebouwde nodes.
+ * Coloring nodes built from SVG.
  *
- * In de browser erven iconen hun kleur van `currentColor`, maar Figma kent dat
- * begrip niet: createNodeFromSvg maakt er zwart van. De bedoelde kleur wordt
- * daarom over de vectoren heen gezet, en alleen daar waar de SVG daadwerkelijk
- * een vulling of een lijn had. Zo blijft het verschil tussen een gevuld en een
- * lijn-icoon intact.
+ * In the browser icons inherit their color from `currentColor`, but Figma does not know
+ * that concept: createNodeFromSvg turns it black. The intended color is
+ * therefore put over the vectors, and only where the SVG actually
+ * had a fill or a stroke. That way the difference between a filled and a
+ * line icon stays intact.
  */
 
 /**
- * Kleurt `nodes` en al hun kinderen.
+ * Colors `nodes` and all their children.
  *
- * @param {SceneNode[]} nodes de vectoren zelf, niet het frame eromheen
+ * @param {SceneNode[]} nodes the vectors themselves, not the frame around them
  * @param {Paint[]} paints
  */
 export function recolorVectors(nodes, paints) {

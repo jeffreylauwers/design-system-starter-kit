@@ -20,7 +20,7 @@ export interface StackProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Stack layout component
- * Brengt consistente verticale ruimte aan tussen directe child-elementen via flexbox + gap.
+ * Applies consistent vertical space between direct child elements via flexbox + gap.
  *
  * @example
  * ```tsx
@@ -30,7 +30,7 @@ export interface StackProps extends React.HTMLAttributes<HTMLDivElement> {
  *   <Paragraph>Tweede paragraaf</Paragraph>
  * </Stack>
  *
- * // Grote ruimte tussen secties
+ * // Large space between sections
  * <Stack space="3xl">
  *   <section>...</section>
  *   <section>...</section>

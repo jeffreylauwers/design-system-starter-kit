@@ -31,22 +31,22 @@ export interface DetailsProps extends Omit<
 
 /**
  * Details component
- * Uitvouwbare inhoudsaanwijzer voor aanvullende inhoud die niet iedereen nodig heeft.
- * Gebaseerd op het native `<details>`/`<summary>` element — CSS-only, geen JavaScript voor de toggle.
+ * Expandable disclosure for additional content that not everyone needs.
+ * Based on the native `<details>`/`<summary>` element: CSS-only, no JavaScript for the toggle.
  *
  * @example
  * ```tsx
- * // Standaard gesloten
+ * // Closed by default
  * <Details summary="Meer informatie">
  *   <Paragraph>Aanvullende informatie die beschikbaar is voor wie dit nodig heeft.</Paragraph>
  * </Details>
  *
- * // Standaard open
+ * // Open by default
  * <Details summary="Meer informatie" defaultOpen>
  *   <Paragraph>Inhoud is standaard zichtbaar.</Paragraph>
  * </Details>
  *
- * // Met toggle callback
+ * // With toggle callback
  * <Details summary="Meer informatie" onToggle={(open) => console.log('open:', open)}>
  *   <Paragraph>Inhoud.</Paragraph>
  * </Details>

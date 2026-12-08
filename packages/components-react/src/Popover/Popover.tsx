@@ -63,15 +63,15 @@ export interface PopoverProps extends Omit<
 
 /**
  * Popover component
- * Niet-modaal dialoogvenster verankerd aan een triggerelement
+ * Non-modal dialog anchored to a trigger element
  * (`role="dialog"`, `aria-modal="false"`).
  *
- * Gebaseerd op de HTML Popover API (`popover="auto"`) voor ingebakken
- * light-dismiss en top-layer gedrag. De plaatsing bij de trigger doet CSS
- * Anchor Positioning, met JavaScript als terugval in oudere browsers.
+ * Based on the HTML Popover API (`popover="auto"`) for built-in
+ * light-dismiss and top-layer behavior. CSS Anchor Positioning places it
+ * at the trigger, with JavaScript as a fallback in older browsers.
  *
- * Voor een lijst met acties of links: gebruik `PopoverMenu`. Een lijst is
- * geen dialoogvenster.
+ * For a list of actions or links: use `PopoverMenu`. A list is
+ * not a dialog.
  *
  * @example
  * ```tsx
@@ -107,10 +107,10 @@ export const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(
     const headingRef = React.useRef<HTMLHeadingElement | null>(null);
 
     /*
-     * Bij openen krijgt de heading de focus, niet de sluitknop: zo wordt de
-     * titel als eerste voorgelezen, net als bij ModalDialog en Drawer. Zonder
-     * heading krijgt de popover zelf de focus (die heeft `tabindex="-1"`).
-     * Zie docs/decisions/DR-2026-12-dialogs-focus-bij-openen-op-de-heading.md.
+     * On open the heading gets focus, not the close button: that way the
+     * title is read first, just like in ModalDialog and Drawer. Without a
+     * heading the popover itself gets focus (it has `tabindex="-1"`).
+     * See docs/decisions/DR-2026-12-dialogs-focus-bij-openen-op-de-heading.md.
      */
     usePopover({
       popoverRef,
@@ -166,7 +166,7 @@ export interface PopoverHeaderProps extends React.HTMLAttributes<HTMLDivElement>
 
 /**
  * PopoverHeader
- * De headerstrook van de popover met heading en sluitknop.
+ * The header strip of the popover with heading and close button.
  */
 export const PopoverHeader = React.forwardRef<
   HTMLDivElement,
@@ -215,8 +215,8 @@ export interface PopoverHeadingProps extends React.HTMLAttributes<HTMLHeadingEle
 
 /**
  * PopoverHeading
- * De heading van de popover. ID wordt automatisch gegenereerd voor aria-labelledby.
- * Krijgt `tabindex="-1"` zodat de Popover er bij openen de focus op kan zetten.
+ * The heading of the popover. Its ID is generated automatically for aria-labelledby.
+ * Gets `tabindex="-1"` so the Popover can move focus to it on open.
  */
 export const PopoverHeading = React.forwardRef<
   HTMLHeadingElement,
@@ -225,8 +225,8 @@ export const PopoverHeading = React.forwardRef<
   const { headingId, headingRef } = React.useContext(PopoverContext);
   const Tag = `h${level}` as React.ElementType;
 
-  // De Popover heeft de heading nodig om er bij openen de focus op te zetten;
-  // een eventuele meegegeven ref blijft daarnaast gewoon werken.
+  // The Popover needs the heading to move focus to it on open;
+  // a ref passed in keeps working alongside.
   const setRef = React.useCallback(
     (node: HTMLHeadingElement | null) => {
       headingRef.current = node;
@@ -268,7 +268,7 @@ export interface PopoverBodyProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * PopoverBody
- * De inhoudssectie van de popover.
+ * The content section of the popover.
  */
 export const PopoverBody = React.forwardRef<HTMLDivElement, PopoverBodyProps>(
   ({ className, children, ...props }, ref) => {
@@ -299,7 +299,7 @@ export interface PopoverFooterProps extends React.HTMLAttributes<HTMLDivElement>
 
 /**
  * PopoverFooter
- * De voettekst van de popover met actieknoppen.
+ * The footer of the popover with action buttons.
  */
 export const PopoverFooter = React.forwardRef<
   HTMLDivElement,

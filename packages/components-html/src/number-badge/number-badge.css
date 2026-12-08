@@ -1,22 +1,22 @@
 /**
  * NumberBadge Component
- * Compact inline-element dat een getal toont (bijv. ongelezen berichten of openstaande taken).
- * Geplaatst binnen een Button of Menu-item, naast het label, via de iconEnd-positie.
+ * Compact inline element that shows a number (e.g. unread messages or open tasks).
+ * Placed inside a Button or Menu item, next to the label, in the iconEnd position.
  *
- * Altijd aria-hidden="true" — context via dsn-visually-hidden in de parent.
+ * Always aria-hidden="true" — context through dsn-visually-hidden in the parent.
  *
  * Usage:
  * <!-- Standalone -->
  * <span class="dsn-number-badge dsn-number-badge--negative" aria-hidden="true">5</span>
  *
- * <!-- Inline in een Button (buiten het label, als iconEnd) -->
+ * <!-- Inline in a Button (outside the label, as iconEnd) -->
  * <button type="button" class="dsn-button dsn-button--subtle">
  *   <svg class="dsn-icon" aria-hidden="true"><!-- inbox --></svg>
  *   <span class="dsn-button__label">Inbox</span>
  *   <span class="dsn-number-badge dsn-number-badge--negative" aria-hidden="true">5</span>
  * </button>
  *
- * <!-- Afgekapt getal (99+) — screenreader-context in dsn-button__label -->
+ * <!-- Truncated number (99+) — screen reader context in dsn-button__label -->
  * <button type="button" class="dsn-button dsn-button--subtle">
  *   <svg class="dsn-icon" aria-hidden="true"><!-- inbox --></svg>
  *   <span class="dsn-button__label">
@@ -26,7 +26,7 @@
  *   <span class="dsn-number-badge dsn-number-badge--negative" aria-hidden="true">99+</span>
  * </button>
  *
- * <!-- Standalone varianten -->
+ * <!-- Standalone variants -->
  * <span class="dsn-number-badge dsn-number-badge--positive" aria-hidden="true">5</span>
  * <span class="dsn-number-badge dsn-number-badge--warning" aria-hidden="true">5</span>
  * <span class="dsn-number-badge dsn-number-badge--info" aria-hidden="true">5</span>
@@ -38,9 +38,9 @@
   align-items: center;
   justify-content: center;
   /*
-   * min-inline-size = hoogte van de badge: 1lh (regel) + 2× padding-block
-   * De 1lh-unit schaalt mee met de fluid type scale — bij een ééncijferig
-   * getal blijft de badge altijd een perfecte cirkel ongeacht de font-size.
+   * min-inline-size = height of the badge: 1lh (line) + 2× padding-block
+   * The 1lh unit scales along with the fluid type scale — with a single-digit
+   * number the badge always stays a perfect circle regardless of font-size.
    */
   min-inline-size: calc(1lh + 2 * var(--dsn-number-badge-padding-block));
   padding-block: var(--dsn-number-badge-padding-block);
@@ -55,7 +55,7 @@
   white-space: nowrap;
 }
 
-/* Variant kleuren */
+/* Variant colours */
 .dsn-number-badge--negative {
   color: var(--dsn-number-badge-negative-color);
   background-color: var(--dsn-number-badge-negative-background-color);

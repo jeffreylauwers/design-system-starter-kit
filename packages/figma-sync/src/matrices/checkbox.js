@@ -1,21 +1,21 @@
 /**
- * Variant-matrix voor Checkbox.
+ * Variant matrix for Checkbox.
  *
- * Checkbox is de test voor niet-stromende layout: de native input en de
- * custom control liggen allebei absoluut over elkaar heen. De input is
- * bovendien volledig doorzichtig en wordt door de extractor overgeslagen.
+ * Checkbox is the test for non-flowing layout: the native input and the
+ * custom control both lie absolutely on top of each other. The input is
+ * moreover fully transparent and is skipped by the extractor.
  *
- * De css-lijst wees hier lang naar `components-react/src/Checkbox/Checkbox.css`,
- * uit de tijd dat de formuliercontrols daar hun CSS hadden. Sinds die verhuisd
- * zijn is dat bestand nog maar een `@import` van de echte CSS, en een `@import`
- * lost in een inline `<style>` niet op: de Checkbox werd daardoor volledig
- * ongestyled gemeten. De extractor gooit nu op zo'n import.
+ * The css list here pointed to `components-react/src/Checkbox/Checkbox.css` for a long time,
+ * from the time the form controls had their CSS there. Since they moved
+ * that file is only an `@import` of the real CSS, and an `@import`
+ * does not resolve in an inline `<style>`: the Checkbox was therefore measured completely
+ * unstyled. The extractor now throws on such an import.
  *
- * Het vinkje komt uit de assets-map, net als in `Checkbox.tsx` (`<Icon
- * name="check">`). Het stond hier eerst als overgetypt pad op `stroke-width=3`,
- * en dat is precies waarom overtypen niet werkt: het asset tekent op 2 met
- * ronde uiteinden, dus de Figma-checkbox week af van het component zonder dat
- * iets dat meldde.
+ * The check mark comes from the assets folder, just like in `Checkbox.tsx` (`<Icon
+ * name="check">`). It used to be here as a hand-copied path at `stroke-width=3`,
+ * and that is exactly why copying by hand does not work: the asset draws at 2 with
+ * round caps, so the Figma checkbox differed from the component without
+ * anything reporting it.
  */
 
 import { icon } from '../icons.js';
@@ -42,9 +42,9 @@ export default {
     invalid: FLAG,
   },
 
-  // `invalid` staat net als `disabled` alleen op de rustende stand: de CSS
-  // heeft geen eigen stijl voor invalid én hover, dus een extra combinatie zou
-  // dezelfde variant twee keer opleveren.
+  // `invalid`, like `disabled`, only applies to the resting state: the CSS
+  // has no style of its own for invalid and hover, so an extra combination would
+  // yield the same variant twice.
   skipVariant: skipFlagCombinations({
     flags: ['disabled', 'invalid'],
     base: { interaction: 'default' },
@@ -53,8 +53,8 @@ export default {
   pseudoStates: { hover: 'hover', active: 'active' },
 
   /**
-   * `:indeterminate` is geen attribuut maar een DOM-property, dus die is niet
-   * in markup te zetten. Dit draait in de pagina voordat er gemeten wordt.
+   * `:indeterminate` is not an attribute but a DOM property, so it cannot
+   * be set in markup. This runs in the page before measuring.
    */
   domSetup: `
     for (const input of document.querySelectorAll('input[data-indeterminate]')) {

@@ -38,7 +38,7 @@ import {
 } from './templateSharedContent';
 
 // =============================================================================
-// GEDEELDE CONTENT
+// SHARED CONTENT
 // =============================================================================
 
 const mainStyle: React.CSSProperties = {
@@ -46,13 +46,13 @@ const mainStyle: React.CSSProperties = {
 };
 
 // =============================================================================
-// UPLOAD-REGELS
+// UPLOAD RULES
 // =============================================================================
 
-/** Maximale bestandsgrootte, gelijk aan de voorwaarde die op de pagina staat. */
+/** Maximum file size, equal to the requirement shown on the page. */
 const MAX_BYTES = 10 * 1024 * 1024;
 
-/** Toegestane extensies, gelijk aan de voorwaarde die op de pagina staat. */
+/** Allowed extensions, equal to the requirement shown on the page. */
 const TOEGESTANE_EXTENSIES = [
   'doc',
   'docx',
@@ -66,8 +66,8 @@ const TOEGESTANE_EXTENSIES = [
 ];
 
 /**
- * Duur van de gesimuleerde upload. Lang genoeg om de loading-state waar te
- * nemen, kort genoeg om niet te vervelen bij het doorlopen van de flow.
+ * Duration of the simulated upload. Long enough to notice the loading state,
+ * short enough not to bore when walking through the flow.
  */
 const UPLOAD_DUUR_MS = 1500;
 
@@ -107,8 +107,8 @@ function formatteerGrootte(bytes: number): string {
 }
 
 /**
- * Beoordeelt een gekozen bestand tegen de voorwaarden die zichtbaar op de
- * pagina staan. Foutmeldingsteksten volgen docs/07-form-flow-patterns.md.
+ * Checks a chosen file against the requirements shown on the page. Error
+ * message texts follow docs/07-form-flow-patterns.md.
  */
 function beoordeel(
   bestandsnaam: string,
@@ -211,7 +211,7 @@ function UploadPage() {
   const volgendeIdRef = React.useRef(0);
   const timersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // Ruim lopende upload-timers op bij unmount
+  // Clean up running upload timers on unmount
   React.useEffect(() => {
     const lopend = timersRef.current;
     return () => lopend.forEach(clearTimeout);
@@ -236,10 +236,10 @@ function UploadPage() {
 
     setBestanden((huidig) => [...huidig, ...nieuwe]);
 
-    // Leeg de input, zodat hetzelfde bestand opnieuw gekozen kan worden
+    // Clear the input, so the same file can be chosen again
     event.target.value = '';
 
-    // Simuleer de upload voor alles wat door de controle kwam
+    // Simulate the upload for everything that passed the check
     nieuwe
       .filter((bestand) => bestand.status === 'loading')
       .forEach((bestand) => {
@@ -286,12 +286,12 @@ function UploadPage() {
                   <form noValidate>
                     <Stack space="3xl">
                       {/*
-                        Deze stap gaat alleen over het uploaden, dus de
-                        bestandsvereisten staan als echte lijst boven het form
-                        field en niet in een FormFieldDescription: VoiceOver in
-                        Safari leest een lijst binnen een
-                        aria-describedby-koppeling helemaal niet voor. Als
-                        gewone pagina-inhoud houdt de lijst zijn lijstsemantiek.
+                        This step is only about uploading, so the file
+                        requirements are a real list above the form field and
+                        not in a FormFieldDescription: VoiceOver in Safari does
+                        not read a list inside an aria-describedby link at
+                        all. As ordinary page content the list keeps its list
+                        semantics.
                       */}
                       <UnorderedList>
                         <li>U kunt meerdere bestanden tegelijk toevoegen.</li>
@@ -304,10 +304,10 @@ function UploadPage() {
 
                       <div className="dsn-form-field">
                         {/*
-                          Het label is visueel verborgen omdat de <h2> erboven
-                          dezelfde tekst draagt: die kop is op deze stap het
-                          zichtbare label. Screenreaders krijgen het label wel,
-                          via de for/id-koppeling.
+                          The label is visually hidden because the <h2> above
+                          carries the same text: that heading is the visible
+                          label on this step. Screen readers do get the
+                          label, through the for/id link.
                         */}
                         <label
                           className="dsn-visually-hidden"

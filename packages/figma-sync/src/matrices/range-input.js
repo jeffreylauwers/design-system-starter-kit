@@ -1,21 +1,21 @@
 /**
- * Variant-matrix voor RangeInput.
+ * Variant matrix for RangeInput.
  *
- * De regelaar is een native `input type="range"`. Rail en knop tekent de
- * browser in de shadow DOM, net als de vulling van `<progress>` bij
- * ProgressBar: er valt niets van te meten. In Figma komt de input terug als
- * een leeg vlak met de juiste maat (een pointer target hoog); rail en knop
- * zijn handwerk. Daarom ook geen as voor de stand van de knop.
+ * The slider is a native `input type="range"`. The browser draws track and thumb
+ * in the shadow DOM, just like the fill of `<progress>` in
+ * ProgressBar: there is nothing to measure. In Figma the input comes back as
+ * an empty area with the right size (one pointer target high); track and thumb
+ * are manual work. That is also why there is no axis for the position of the thumb.
  *
- * Wat wél meekomt: de opbouw, de zichtbare waarde met tabulaire cijfers en
- * bij `editable` het invulveld. Dat is een instance van de TextInput-set,
- * exposed, met de breedte `sm` als `data-figma-variant`, zoals de velden van
- * DateInputGroup. Daarom hoort `value` bij die instance: een TEXT-property
- * op de set moet in elke variant een laag hebben, en zonder `editable` is er
- * alleen de zichtbare waarde. Die tekst pas je in Figma direct aan.
+ * What does come along: the structure, the visible value with tabular figures and
+ * with `editable` the input field. That is an instance of the TextInput set,
+ * exposed, with the width `sm` as `data-figma-variant`, like the fields of
+ * DateInputGroup. That is why `value` belongs to that instance: a TEXT property
+ * on the set must have a layer in every variant, and without `editable` there is
+ * only the visible value. You adjust that text directly in Figma.
  *
- * De focus-as zet de focus met één Tab op de regelaar: die staat in beide
- * varianten vooraan, dus Tab landt er altijd op.
+ * The focus axis puts the focus on the slider with one Tab: it comes first in both
+ * variants, so Tab always lands on it.
  */
 
 import { FLAG, skipFlagCombinations } from '../flags.js';
@@ -34,7 +34,7 @@ export default {
     '@dsn-starter-kit/components-html/src/range-input/range-input.css',
   ],
 
-  // Mobile-first: 360px viewport met 16px padding aan weerszijden.
+  // Mobile-first: 360px viewport with 16px padding on either side.
   wrapperStyle: 'width: 328px;',
 
   warnings: [
@@ -49,7 +49,7 @@ export default {
     editable: FLAG,
   },
 
-  // Een uitgeschakelde regelaar krijgt geen focus.
+  // A disabled slider gets no focus.
   skipVariant: skipFlagCombinations({
     flags: ['disabled'],
     base: { state: 'default' },

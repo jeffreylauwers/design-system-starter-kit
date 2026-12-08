@@ -140,7 +140,7 @@ describe('applyBaseSettings', () => {
     expect(values.get('dsn.text.line-height.md')).toBe('1.6');
     // 16 / 1.2 = 13.333px = 0.83333rem
     expect(values.get('dsn.text.font-size.min.sm')).toBe('0.83333rem');
-    // Een modulaire schaal schrijft elke maat als waarde.
+    // A modular scale writes every size as a value.
     expect(values.get('dsn.text.font-size.max.md')).toBe('1.125rem');
     expect(values.get('dsn.text.font-size.max.lg')).toBe('1.40625rem');
     expect(values.get('dsn.space.base')).toBe('0.25rem');
@@ -148,7 +148,7 @@ describe('applyBaseSettings', () => {
     expect(values.get('dsn.space.block.max.md')).toBe(
       'calc(0.25rem * 1 * 1.5)'
     );
-    // 4px × 0.25 = 1px: groeit niet mee.
+    // 4px × 0.25 = 1px: does not grow.
     expect(values.get('dsn.space.block.max.xs')).toBe('calc(0.25rem * 0.25)');
   });
 
@@ -160,7 +160,7 @@ describe('applyBaseSettings', () => {
     typography.scale.sizes['2xl'] = { min: 32, max: 32 };
     const values = baseTokenValues({ typography });
     expect(values.get('dsn.text.font-size.max.lg')).toBe('calc(1.25rem * 1.3)');
-    // 31 / 24 = 1,291666…: geen korte factor.
+    // 31 / 24 = 1.291666…: not a short factor.
     expect(values.get('dsn.text.font-size.max.xl')).toBe('1.9375rem');
     expect(values.get('dsn.text.font-size.max.2xl')).toBe('2rem');
   });
@@ -246,7 +246,7 @@ describe('validatie', () => {
       'typography.fonts.heading.weight: Atkinson Hyperlegible heeft gewicht 600 niet, wel 400, 700',
       'typography.fonts.monospace.font: "courier" staat niet in de fontlijst',
     ]);
-    // Fira Sans heeft 300 wel.
+    // Fira Sans does have 300.
   });
 
   it('weigert maten, ratio en regelhoogte buiten het bereik', () => {

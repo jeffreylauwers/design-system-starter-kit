@@ -1,23 +1,23 @@
 /**
- * Variant-matrix voor Alert.
+ * Variant matrix for Alert.
  *
- * Alert is de test voor CSS Grid: de component gebruikt
- * `grid-template-columns: <icon> 1fr` met expliciete `grid-column` en
- * `grid-row` per kind. Dat mapt op Figma's GRID-layoutmodus met anchors.
+ * Alert is the test for CSS Grid: the component uses
+ * `grid-template-columns: <icon> 1fr` with explicit `grid-column` and
+ * `grid-row` per child. That maps onto Figma's GRID layout mode with anchors.
  *
- * De `dsn-visually-hidden` variant-labels in de heading worden door de
- * extractor overgeslagen: die hebben in Figma geen tegenhanger.
+ * The `dsn-visually-hidden` variant labels in the heading are skipped by the
+ * extractor: they have no counterpart in Figma.
  *
- * De kop en de tekst zijn instances van `dsn-heading` en `dsn-paragraph`. De
- * generator herkent ze aan hun klasse en kiest de variant zelf; wat de Alert
- * eraan verandert gaat als override mee.
+ * The heading and the text are instances of `dsn-heading` and `dsn-paragraph`. The
+ * generator recognises them by their class and chooses the variant itself; what the Alert
+ * changes about them goes along as an override.
  */
 
 import { icon as renderIcon } from '../icons.js';
 import { HEADING, TEKST } from '../text.js';
 import { axisValues } from '../manifest.js';
 
-/** Het icoon per variant; de naam wordt ook de naam van de laag in Figma. */
+/** The icon per variant; the name also becomes the name of the layer in Figma. */
 const ICON_NAMES = {
   info: 'info-circle',
   positive: 'circle-check',
@@ -55,8 +55,8 @@ export default {
   },
 
   /**
-   * Mobile-first: een small-viewport ontwerp is 360px breed met 16px padding
-   * links en rechts, dus een blok-component is in de basis 328px.
+   * Mobile-first: a small-viewport design is 360px wide with 16px padding
+   * left and right, so a block component is 328px at its base.
    */
   wrapperStyle: 'width: 328px;',
 

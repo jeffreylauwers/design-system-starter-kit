@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 
 /**
- * Laat live zien waar de huidige viewport op de fluid schaal zit, en wat de
- * fluid tokens daar opleveren. Maak het venster breder of smaller (of gebruik
- * de viewport-knop in de toolbar) en de waarden bewegen mee.
+ * Shows live where the current viewport sits on the fluid scale, and what the
+ * fluid tokens produce there. Make the window wider or narrower (or use the
+ * viewport button in the toolbar) and the values move along.
  *
- * De waarden komen uit getComputedStyle op een meetelement, dus ze volgen de
- * density en het theme die in de toolbar gekozen zijn.
+ * The values come from getComputedStyle on a measuring element, so they
+ * follow the density and theme chosen in the toolbar.
  */
 
 const SAMPLES = [
@@ -76,7 +76,7 @@ export function FluidScaleDemo() {
   useEffect(() => {
     const update = () => setState(measure());
     update();
-    // De token-CSS wordt asynchroon geladen; meet opnieuw als die binnen is.
+    // The token CSS loads asynchronously; measure again once it is in.
     const timer = window.setTimeout(update, 500);
     window.addEventListener('resize', update);
     window.addEventListener('storybook-globals-updated', update);

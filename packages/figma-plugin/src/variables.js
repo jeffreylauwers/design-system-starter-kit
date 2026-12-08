@@ -1,19 +1,19 @@
 /**
- * Schrijft dist/figma/variables.json weg als Figma variable collections.
+ * Writes dist/figma/variables.json out as Figma variable collections.
  *
- * Twee passes, om dezelfde reden als in de generator: een alias kan pas gelegd
- * worden als het doel bestaat, en een component-token mag naar een ander
- * component-token verwijzen.
+ * Two passes, for the same reason as in the generator: an alias can only be applied
+ * once the target exists, and a component token may refer to another
+ * component token.
  *
- * De import is idempotent: bestaande collections, modes en variables worden
- * hergebruikt en bijgewerkt in plaats van gedupliceerd. Dat is een harde eis,
- * want anders raken bindingen die designers al gelegd hebben los.
+ * The import is idempotent: existing collections, modes and variables are
+ * reused and updated instead of duplicated. That is a hard requirement,
+ * because otherwise bindings designers have already made get detached.
  */
 
 import { effectFromSpec } from './bindings.js';
 import { assertSchema } from './contract.js';
 
-/** Zoekt een bestaande collection op naam, of maakt hem aan. */
+/** Looks up an existing collection by name, or creates it. */
 async function ensureCollection(name) {
   const existing = await figma.variables.getLocalVariableCollectionsAsync();
   const found = existing.find((collection) => collection.name === name);
@@ -21,12 +21,12 @@ async function ensureCollection(name) {
 }
 
 /**
- * Hernoemt modes met een oude naam naar hun nieuwe naam (`{ oud: nieuw }`).
+ * Renames modes with an old name to their new name (`{ old: new }`).
  *
- * Hernoemen houdt de modeId, en daarmee de mode die een designer al op een
- * frame of pagina koos. Verwijderen en opnieuw toevoegen zou die keuze laten
- * terugvallen op de eerste mode, zonder dat iemand het merkt. Het telt ook mee
- * voor de mode-limiet: de oude mode verdwijnt in plaats van te blijven staan.
+ * Renaming keeps the modeId, and with it the mode a designer already chose on a
+ * frame or page. Removing and re-adding would make that choice
+ * fall back to the first mode, without anyone noticing. It also counts
+ * toward the mode limit: the old mode disappears instead of staying.
  */
 function renameLegacyModes(collection, renamedModes = {}, log) {
   for (const [from, to] of Object.entries(renamedModes)) {
@@ -39,9 +39,9 @@ function renameLegacyModes(collection, renamedModes = {}, log) {
 }
 
 /**
- * Zorgt dat de collection precies de gevraagde modes heeft.
- * De eerste mode bestaat altijd al (Figma maakt hem aan met de collection),
- * dus die wordt hernoemd in plaats van toegevoegd.
+ * Makes sure the collection has exactly the requested modes.
+ * The first mode always exists already (Figma creates it with the collection),
+ * so it is renamed instead of added.
  */
 function ensureModes(collection, modeNames, log) {
   const modeIds = {};
@@ -62,7 +62,7 @@ function ensureModes(collection, modeNames, log) {
     try {
       modeIds[modeName] = collection.addMode(modeName);
     } catch (error) {
-      // Het mode-maximum hangt af van het Figma-plan.
+      // The mode maximum depends on the Figma plan.
       log.error(
         `Mode "${modeName}" kon niet worden toegevoegd aan ${collection.name}: ${error.message}`
       );
@@ -72,12 +72,12 @@ function ensureModes(collection, modeNames, log) {
   return modeIds;
 }
 
-/** Zoekt een bestaande variable in de collection, of maakt hem aan. */
+/** Looks up an existing variable in the collection, or creates it. */
 function ensureVariable(name, collection, resolvedType, index, log) {
   const existing = index.get(name);
   if (existing) {
     if (existing.resolvedType === resolvedType) return existing;
-    // Van type wisselen kan niet; de oude variable moet dan weg.
+    // Changing type is not possible; the old variable then has to go.
     log.warn(
       `${name}: type wijzigt van ${existing.resolvedType} naar ${resolvedType}, variable opnieuw aangemaakt`
     );
@@ -94,20 +94,20 @@ function ensureVariable(name, collection, resolvedType, index, log) {
   return created;
 }
 
-/** Een font-family-variable, in welke collection dan ook. */
+/** A font-family variable, in whatever collection. */
 function isFontFamilyVariable(spec) {
   return spec.type === 'STRING' && /(^|\/)font-family(\/|$)/.test(spec.name);
 }
 
 /**
- * Laadt elke familie die in een font-family-variable staat, in al haar stijlen.
+ * Loads every family that is in a font-family variable, in all its styles.
  *
- * Een font-family-variable die al aan tekstlagen hangt, zet bij een nieuwe
- * waarde die lagen direct om naar het nieuwe lettertype. Figma weigert dat
- * zolang het font niet geladen is: `setValueForMode` gooit dan "unloaded font".
- * Bij een eerste import in een leeg bestand speelt dat niet, bij een wissel van
- * lettertype in een bestaande bibliotheek wel. Welke stijlen de gebonden lagen
- * gebruiken is hier niet bekend, dus alle stijlen van de familie gaan mee.
+ * A font-family variable that already hangs on text layers converts those
+ * layers to the new typeface right away on a new value. Figma refuses that
+ * as long as the font is not loaded: `setValueForMode` then throws "unloaded font".
+ * On a first import into an empty file that does not matter, on a change of
+ * typeface in an existing library it does. Which styles the bound layers
+ * use is not known here, so all styles of the family are included.
  */
 async function loadVariableFonts(payload, log) {
   const families = new Set();
@@ -147,8 +147,8 @@ async function loadVariableFonts(payload, log) {
 }
 
 /**
- * @param {object} payload de inhoud van variables.json
- * @param {object} log verzamelaar met .info/.warn/.error
+ * @param {object} payload the content of variables.json
+ * @param {object} log collector with .info/.warn/.error
  */
 export async function importVariables(payload, log) {
   assertSchema(payload, 'variables');
@@ -158,7 +158,7 @@ export async function importVariables(payload, log) {
   await loadVariableFonts(payload, log);
 
   // ---------------------------------------------------------------------------
-  // Pass 1: collections, modes en alle variables met hun letterlijke waarde.
+  // Pass 1: collections, modes and all variables with their literal value.
   // ---------------------------------------------------------------------------
   for (const spec of payload.collections) {
     log.progress?.(
@@ -189,7 +189,7 @@ export async function importVariables(payload, log) {
 
       if (spec2.description) variable.description = spec2.description;
 
-      // Aliassen komen in pass 2; hier alleen de vaste waarden.
+      // Aliases come in pass 2; here only the fixed values.
       if (!spec2.valuesByMode) continue;
 
       for (const [modeName, value] of Object.entries(spec2.valuesByMode)) {
@@ -210,7 +210,7 @@ export async function importVariables(payload, log) {
   }
 
   // ---------------------------------------------------------------------------
-  // Pass 2: aliassen. Nu bestaan alle doelen.
+  // Pass 2: aliases. Now all targets exist.
   // ---------------------------------------------------------------------------
   log.progress?.('aliassen leggen');
   let aliasCount = 0;
@@ -235,8 +235,8 @@ export async function importVariables(payload, log) {
       const alias = figma.variables.createVariableAlias(targetVariable);
       const variable = entry.variables.get(spec2.name);
 
-      // Een alias geldt voor elke mode van de eigen collection; het doel lost
-      // zelf per mode op. Zo blijft de delegatieketen in Figma intact.
+      // An alias applies to every mode of its own collection; the target resolves
+      // per mode itself. That way the delegation chain stays intact in Figma.
       for (const modeId of Object.values(entry.modeIds)) {
         try {
           variable.setValueForMode(modeId, alias);
@@ -263,16 +263,16 @@ export async function importVariables(payload, log) {
 }
 
 /**
- * Schrijft de schaduwprimitieven als effect styles.
+ * Writes the shadow primitives as effect styles.
  *
- * Bijwerken op naam, nooit weggooien en opnieuw maken: een laag die een style
- * gebruikt hangt aan het id ervan. Een nieuwe style met dezelfde naam is voor
- * Figma een andere style, en dan houdt elke laag die een designer er al aan
- * hing een losse kopie van de oude schaduw. Zelfde afweging als bij de
- * iconen en de varianten.
+ * Update by name, never discard and recreate: a layer that uses a style
+ * hangs on its id. A new style with the same name is to
+ * Figma a different style, and then every layer a designer already attached to it
+ * keeps a detached copy of the old shadow. The same trade-off as for the
+ * icons and the variants.
  *
- * De kleur van elke laag hangt aan een Primitives-variable; zo volgt een style
- * zonder eigen modes toch de theme- en light/dark-schakelaar.
+ * The color of each layer hangs on a Primitives variable; that way a style
+ * without modes of its own still follows the theme and light/dark switch.
  */
 async function importEffectStyles(specs, state, log) {
   if (!specs.length) return { created: 0, updated: 0, bound: 0 };

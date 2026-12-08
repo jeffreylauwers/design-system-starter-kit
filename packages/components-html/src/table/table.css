@@ -2,21 +2,21 @@
 
 /* ===== Scroll-wrapper ===== */
 /*
- * Scroll-affordance schaduw (Lea Verou techniek):
- * - Dekkende overlagen (background-attachment: local) scrollen mee met de content
- *   en verbergen de schaduwen wanneer je aan het begin of einde bent.
- * - Schaduw-overlagen (background-attachment: scroll) blijven gefixeerd aan de viewport
- *   van de wrapper en zijn altijd aanwezig.
- * - Resultaat: schaduw is zichtbaar zodra er content is om naartoe te scrollen,
- *   en verdwijnt automatisch als je de rand bereikt.
+ * Scroll affordance shadow (Lea Verou technique):
+ * - Opaque covers (background-attachment: local) scroll along with the content
+ *   and hide the shadows when you are at the start or end.
+ * - Shadow layers (background-attachment: scroll) stay fixed to the viewport
+ *   of the wrapper and are always present.
+ * - Result: the shadow is visible as soon as there is content to scroll to,
+ *   and disappears automatically when you reach the edge.
  *
- * ⚠️ Vereist dat --dsn-table-wrapper-background-color overeenkomt met de omringende
- * pagina-achtergrond. Overschrijf dit token als de tabel op een gekleurde achtergrond staat.
- * Overschrijf --dsn-table-wrapper-scroll-shadow-color als je een andere schaduwkleur wilt.
+ * ⚠️ Requires --dsn-table-wrapper-background-color to match the surrounding
+ * page background. Override this token if the table sits on a coloured background.
+ * Override --dsn-table-wrapper-scroll-shadow-color if you want a different shadow colour.
  */
 
 .dsn-table-wrapper {
-  /* Lokale variabelen zodat de waarden maar één keer herhaald hoeven te worden. */
+  /* Local variables so the values only need to be repeated once. */
   --_bg: var(
     --dsn-table-wrapper-background-color,
     var(--dsn-color-neutral-bg-document)
@@ -29,16 +29,16 @@
   overflow-x: auto;
   background-color: var(--_bg);
   background-image:
-    /* Start-cover (local): verbergt de startschaduw als je helemaal links bent */
+    /* Start cover (local): hides the start shadow when you are all the way to the left */
     linear-gradient(to right, var(--_bg) 0%, transparent 100%),
-    /* Einde-cover (local): verbergt de eindschaduw als je helemaal rechts bent */
+    /* End cover (local): hides the end shadow when you are all the way to the right */
     linear-gradient(to left, var(--_bg) 0%, transparent 100%),
-    /* Startschaduw (scroll): altijd aanwezig, gedekt door de start-cover zolang je links bent */
+    /* Start shadow (scroll): always present, covered by the start cover while you are at the left */
     linear-gradient(to right, var(--_shadow) 0%, transparent 100%),
-    /* Eindschaduw (scroll): altijd aanwezig, gedekt door de einde-cover zolang je rechts bent */
+    /* End shadow (scroll): always present, covered by the end cover while you are at the right */
     linear-gradient(to left, var(--_shadow) 0%, transparent 100%);
   background-repeat: no-repeat;
-  /* Cover (4rem) is breder dan de schaduw (2rem) zodat hij volledig dekt bij rust */
+  /* The cover (4rem) is wider than the shadow (2rem) so it covers completely at rest */
   background-size:
     4rem 100%,
     4rem 100%,
@@ -88,8 +88,8 @@
   padding-inline-end: var(--dsn-table-cell-padding-inline-end);
   font-weight: var(--dsn-table-header-cell-font-weight);
   text-align: start;
-  /* middle i.p.v. bottom: zorgt voor consistente uitlijning tussen
-   * kolomkoppen met én zonder sorteerknop */
+  /* middle instead of bottom: gives consistent alignment between
+   * column headers with and without a sort button */
   vertical-align: middle;
 }
 
@@ -110,7 +110,7 @@
   vertical-align: middle;
 }
 
-/* Rijkoppen (th scope="row") krijgen hetzelfde gewicht als kolomkoppen */
+/* Row headers (th scope="row") get the same weight as column headers */
 .dsn-table tbody th {
   font-weight: var(--dsn-table-header-cell-font-weight);
 }
@@ -138,12 +138,12 @@
   vertical-align: middle;
 }
 
-/* ===== Kolomhoofd-inhoud (sorteerbaar) ===== */
+/* ===== Column header content (sortable) ===== */
 /*
- * Flexbox-wrapper binnenin een sorteerbare <th>.
- * Plaatst de kolomtekst links en de icon-only sorteerknop rechts naast elkaar.
+ * Flexbox wrapper inside a sortable <th>.
+ * Places the column text on the left and the icon-only sort button on the right, side by side.
  *
- * HTML-patroon:
+ * HTML pattern:
  * <th scope="col" aria-sort="ascending">
  *   <span class="dsn-table__header-content">
  *     Naam
@@ -166,36 +166,37 @@
   gap: var(--dsn-space-inline-sm);
 }
 
-/* In numerieke kolommen de hele header-content rechts uitlijnen,
- * zodat de kolomtitel en het sorteerknopje uitlijnen met de data eronder. */
+/* In numeric columns align the whole header content to the end,
+ * so the column title and the sort button line up with the data below. */
 .dsn-table .dsn-table__cell--numeric .dsn-table__header-content {
   justify-content: flex-end;
 }
 
 /* ===== Sorteerknop ===== */
 /*
- * Aanvullende klasse op dsn-button dsn-button--size-small dsn-button--subtle dsn-button--icon-only.
- * Voorkomt dat de knop inkrimpt in smalle kolommen.
+ * Additional class on dsn-button dsn-button--size-small dsn-button--subtle dsn-button--icon-only.
+ * Prevents the button from shrinking in narrow columns.
  *
- * De knop leunt volledig op dsn-button voor zijn reset, typografie en kleur.
- * Zie de @dsn-depends-on bovenaan dit bestand: zonder button.css rendert de
- * sorteerknop met de standaard knop-chrome van de browser.
+ * The button relies entirely on dsn-button for its reset, typography and colour.
+ * See the @dsn-depends-on at the top of this file: without button.css the
+ * sort button renders with the browser's default button chrome.
  */
 
 .dsn-table__sort-button {
   flex-shrink: 0;
 }
 
-/* ===== Sorteericoon — drie staten via aria-sort op de th ===== */
+/* ===== Sort icon — three states through aria-sort on the th ===== */
 /*
- * De sorteericonen dragen ook .dsn-icon, en icon.css zet daarop
- * `display: inline-block`. Dat is dezelfde specificiteit (0,1,0) als een kale
- * .dsn-table__sort-icon--*, dus dan beslist de bronvolgorde wie wint. Bundlers
- * splitsen CSS per component-chunk en die volgorde is niet gegarandeerd: laadt
- * icon.css na table.css, dan verschijnen alle drie de iconen tegelijk.
+ * The sort icons also carry .dsn-icon, and icon.css sets
+ * `display: inline-block` on it. That is the same specificity (0,1,0) as a
+ * bare .dsn-table__sort-icon--*, so source order then decides who wins.
+ * Bundlers split CSS per component chunk and that order is not guaranteed: if
+ * icon.css loads after table.css, all three icons appear at once.
  *
- * Daarom zijn beide selectors met .dsn-icon verzwaard: verbergen wordt (0,2,0)
- * en tonen (0,3,0). Zo wint de uitkomst op specificiteit in plaats van volgorde.
+ * That is why both selectors are made heavier with .dsn-icon: hiding becomes
+ * (0,2,0) and showing (0,3,0). That way the outcome is decided by specificity
+ * instead of order.
  */
 
 .dsn-icon.dsn-table__sort-icon--none,
@@ -218,13 +219,13 @@
 
 /* ===== Numerieke cellen ===== */
 /*
- * Gebruik op <th> en <td> voor kolommen met cijfers of geldbedragen.
- * Tabular-nums zorgt voor consistente cijferbreedte zodat komma's en
- * decimalen netjes uitlijnen bij vergelijking.
+ * Use on <th> and <td> for columns with numbers or amounts of money.
+ * Tabular-nums gives consistent digit widths so commas and decimals line up
+ * neatly for comparison.
  *
- * ⚠️ Dubbele klasse-selector (.dsn-table .dsn-table__cell--numeric) is nodig
- * om de text-align: start op .dsn-table tbody td (specificiteit 0,1,2) te
- * overwinnen. Deze selector heeft specificiteit 0,2,0 en wint daarmee.
+ * ⚠️ The double class selector (.dsn-table .dsn-table__cell--numeric) is
+ * needed to beat the text-align: start on .dsn-table tbody td (specificity
+ * 0,1,2). This selector has specificity 0,2,0 and therefore wins.
  */
 
 .dsn-table .dsn-table__cell--numeric {
@@ -234,11 +235,11 @@
 
 /* ===== Inline-componenten in tabelcellen ===== */
 /*
- * Inline-flex elementen (zoals .dsn-checkbox) gebruiken baseline-uitlijning
- * binnen de inline formatting context van een tabelcel. Dit veroorzaakt een
- * kleine verticale offset ondanks vertical-align: middle op de <td>/<th>.
- * Door vertical-align: middle ook op het element zelf te zetten, wordt het
- * uitgelijnd op de helft van de x-hoogte van de cel — wat visueel klopt.
+ * Inline-flex elements (such as .dsn-checkbox) use baseline alignment inside
+ * the inline formatting context of a table cell. That causes a small vertical
+ * offset despite vertical-align: middle on the <td>/<th>. Setting
+ * vertical-align: middle on the element itself too aligns it to half the
+ * x-height of the cell — which is visually correct.
  */
 
 .dsn-table td .dsn-checkbox,
@@ -248,8 +249,8 @@
 
 /* ===== Selecteerbare rijen ===== */
 /*
- * Zet aria-selected="true" op <tr> om een rij als geselecteerd te markeren.
- * Gebruik in combinatie met een checkbox in de eerste kolom.
+ * Set aria-selected="true" on <tr> to mark a row as selected.
+ * Use in combination with a checkbox in the first column.
  */
 
 .dsn-table tbody tr[aria-selected='true'] {

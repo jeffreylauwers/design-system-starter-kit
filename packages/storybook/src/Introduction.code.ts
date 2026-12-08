@@ -1,6 +1,6 @@
-// Codevoorbeelden voor Introduction.mdx. Ze staan hier en niet in de MDX,
-// omdat Prettier template literals in MDX als markdown herformatteert
-// (inspringing weg, lege regels na elke `#`-regel).
+// Code examples for Introduction.mdx. They live here and not in the MDX,
+// because Prettier reformats template literals in MDX as markdown
+// (indentation removed, empty lines after every `#` line).
 
 export const installCode = `
 # Clone de repository

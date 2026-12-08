@@ -1,14 +1,14 @@
 /**
- * Variant-matrix voor FileInput.
+ * Variant matrix for FileInput.
  *
- * Het enige veld dat zijn eigen knop meebrengt: `::file-selector-button` is een
- * pseudo-element, dus die knop is geen DOM-node en komt in Figma niet als
- * aparte laag terug. Wat er wel overkomt is het veld eromheen met zijn randen
- * en padding.
+ * The only field that brings its own button: `::file-selector-button` is a
+ * pseudo-element, so that button is not a DOM node and does not come back in Figma as a
+ * separate layer. What does come across is the field around it with its borders
+ * and padding.
  *
- * Anders dan `::marker` bij de lijsten is er geen laag van te maken: de knop
- * heeft een eigen rand, padding en tekst, en die zijn niet als één teken na
- * te tekenen. Daarom expliciet gemeld in plaats van stil gelaten.
+ * Unlike `::marker` for the lists, no layer can be made of it: the button
+ * has its own border, padding and text, and those cannot be redrawn as a single
+ * character. That is why it is reported explicitly instead of left silent.
  */
 
 import { FLAG, skipFlagCombinations } from '../flags.js';

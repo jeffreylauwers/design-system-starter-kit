@@ -48,7 +48,7 @@ type Story = StoryObj<typeof OptionLabel>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Disabled: Story = {
@@ -56,7 +56,7 @@ export const Disabled: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllVariants: Story = {
@@ -70,7 +70,7 @@ export const AllVariants: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

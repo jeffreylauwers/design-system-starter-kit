@@ -46,7 +46,7 @@
  *   </li>
  * </ul>
  *
- * <!-- Aangepast aria-label -->
+ * <!-- Custom aria-label -->
  * <ul class="dsn-action-group" aria-label="Formulierknoppen">
  *   ...
  * </ul>
@@ -75,10 +75,10 @@
   align-items: center;
 }
 
-/* Link en LinkButton hebben align-self: flex-start om uitrekken te voorkomen
-   in verticale contexten — align-self op het element zelf overschrijft de
-   align-items van het omringende dsn-action-group__item, dus resetten we dit
-   hier zodat ze verticaal centreren met de Button ernaast. */
+/* Link and LinkButton have align-self: flex-start to prevent stretching in
+   vertical contexts — align-self on the element itself overrides the
+   align-items of the surrounding dsn-action-group__item, so we reset it here
+   so they centre vertically with the Button next to them. */
 .dsn-action-group__item > .dsn-link,
 .dsn-action-group__item > .dsn-link-button {
   align-self: center;

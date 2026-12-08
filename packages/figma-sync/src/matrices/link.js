@@ -1,14 +1,14 @@
 /**
- * Variant-matrix voor Link.
+ * Variant matrix for Link.
  *
- * Link is een inline-flex met een icoonslot aan weerszijden, dus het icoon
- * hoort hier bij de tekst en niet in een eigen kolom. De maten zitten op een
- * as en niet op een property: `dsn-link--size-large` verandert font-size,
- * gap én icoongrootte, en dat zijn gemeten tokens.
+ * Link is an inline-flex with an icon slot on either side, so the icon
+ * belongs to the text here and not in a column of its own. The sizes are on an
+ * axis and not on a property: `dsn-link--size-large` changes font-size,
+ * gap and icon size, and those are measured tokens.
  *
- * De uitgeschakelde stand komt van `aria-disabled="true"` en niet van het
- * `disabled`-attribuut: een `<a>` kent dat attribuut niet, en de CSS haakt op
- * het aria-attribuut aan.
+ * The disabled state comes from `aria-disabled="true"` and not from the
+ * `disabled` attribute: an `<a>` does not know that attribute, and the CSS hooks into
+ * the aria attribute.
  */
 
 import { icon } from '../icons.js';
@@ -39,8 +39,8 @@ export default {
     disabled: FLAG,
   },
 
-  // `current` (de huidige pagina) is een eigen stand in rust: geen
-  // onderstreping. Een uitgeschakelde link is nooit de huidige pagina.
+  // `current` (the current page) is a state of its own at rest: no
+  // underline. A disabled link is never the current page.
   skipVariant: skipFlagCombinations({
     flags: ['disabled'],
     base: { state: 'default' },

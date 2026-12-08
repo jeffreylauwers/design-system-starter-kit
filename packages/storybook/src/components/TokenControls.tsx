@@ -13,7 +13,7 @@ function readCurrentConfig() {
 }
 
 export function TokenControls({ onRefresh }: TokenControlsProps) {
-  // Start met de configuratie die de loader al heeft geladen
+  // Start with the configuration the loader has already loaded
   const [initialConfig] = useState(readCurrentConfig);
   const [theme, setTheme] = useState(
     initialConfig?.theme ?? themeList.themes[0].id
@@ -28,8 +28,8 @@ export function TokenControls({ onRefresh }: TokenControlsProps) {
     newMode: string,
     newProjectType: string
   ) => {
-    // Het laden en injecteren gebeurt in de loader uit preview-head.html; die
-    // dispatcht ook zelf 'storybook-globals-updated' voor de TokenTables.
+    // Loading and injecting happen in the loader from preview-head.html; it
+    // also dispatches 'storybook-globals-updated' for the TokenTables itself.
     const loader = getTokenLoader();
     if (!loader) return;
 

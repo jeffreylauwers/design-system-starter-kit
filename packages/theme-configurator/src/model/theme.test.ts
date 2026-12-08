@@ -70,11 +70,11 @@ describe('exportTheme', () => {
       expect(exported.dsn.color['accent-1']).not.toEqual(
         original.dsn.color['accent-1']
       );
-      // Een verwijzing blijft een verwijzing.
+      // A reference stays a reference.
       expect(exported.dsn.color['accent-2']).toEqual(
         original.dsn.color['accent-2']
       );
-      // Tokens zonder bediening gaan ongewijzigd mee.
+      // Tokens without a control pass through unchanged.
       const { color: exportedColor, ...exportedRest } = exported.dsn;
       const { color: originalColor, ...originalRest } = original.dsn;
       expect(exportedRest).toEqual(originalRest);
@@ -105,7 +105,7 @@ describe('exportTheme', () => {
     expect(base.dsn.heading['font-family'].$description).toBeTruthy();
     expect(base.dsn.viewport['min-inline-size'].$value).toBe('320px');
     expect(base.dsn.space.base.$value).toBe('0.375rem');
-    // Kleuren en de rest van base.json blijven van Start.
+    // Colours and the rest of base.json stay Start's.
     const start = exportTheme(defaultConfig());
     expect(files['colors-light.json']).toBe(start['colors-light.json']);
     expect(JSON.parse(files['theme.config.json'])).toEqual(config);
@@ -139,7 +139,7 @@ describe('resolveTheme', () => {
     .filter((token) => token.component === null)
     .map((token) => token.name);
 
-  /** De custom properties in het :root-blok van de gebouwde CSS. */
+  /** The custom properties in the :root block of the built CSS. */
   function builtTokens(mode: string, density: Density): Map<string, string> {
     const css = fs.readFileSync(
       path.join(DESIGN_TOKENS, `dist/css/start-${mode}-${density}.css`),
@@ -158,9 +158,9 @@ describe('resolveTheme', () => {
     (mode, density) => {
       const built = builtTokens(mode, density);
       const resolved = resolveTheme(defaultConfig(), mode, density);
-      // Elk semantisch token zit erin. token-docs.json rekent een paar
-      // tokens uit base.json (zoals dsn.heading.*) tot een component; die
-      // horen er ook bij.
+      // Every semantic token is in it. token-docs.json counts a few tokens
+      // from base.json (such as dsn.heading.*) as a component; those belong
+      // in it too.
       const names = new Set(resolved.map((token) => token.name));
       expect(semantic.filter((name) => !names.has(name))).toEqual([]);
       for (const token of resolved) {
@@ -213,11 +213,11 @@ describe('resolveTheme', () => {
     const fluid = values('default');
     expect(fluid.get('--dsn-text-font-size-lg')).toMatch(/^clamp\(1\.2rem, /);
     expect(fluid.get('--dsn-text-font-size-min-lg')).toBe('1.2rem');
-    // md is in beide schalen 16 en 20 px: geen verschil met Start.
+    // md is 16 and 20 px in both scales: no difference from Start.
     expect(fluid.has('--dsn-text-font-size-md')).toBe(false);
 
     const dense = values('information-dense');
-    // In information-dense verwijst de maat naar de min-waarde; die verandert.
+    // In information-dense the size refers to the min value; that changes.
     expect(dense.has('--dsn-text-font-size-lg')).toBe(false);
     expect(dense.get('--dsn-text-font-size-min-lg')).toBe('1.2rem');
   });
@@ -237,7 +237,7 @@ describe('vorm, schaduw, focus en beweging in de export', () => {
     const files = exportTheme(config);
     const light = JSON.parse(files['colors-light.json']);
     const dark = JSON.parse(files['colors-dark.json']);
-    // Intensiteit 0: geen schaduw, zoals Wireframe.
+    // Intensity 0: no shadow, like Wireframe.
     expect(light.dsn.color.shadow.direct.$value).toBe('transparent');
     expect(dark.dsn.color.shadow.highlight.$value).toBe('transparent');
     expect(light.dsn.color.shadow.scroll.$value).toBe('rgba(0, 0, 0, 0.15)');
@@ -245,7 +245,7 @@ describe('vorm, schaduw, focus en beweging in de export', () => {
     expect(dark.dsn.focus['outline-color'].$value).toBe('#ffffff');
     const base = JSON.parse(files['base.json']);
     expect(base.dsn['pointer-target']['min-block-size'].$value).toBe('3.25rem');
-    // Wat niet is ingesteld blijft van Start.
+    // What is not set stays Start's.
     expect(base.dsn.border).toEqual(
       JSON.parse(exportTheme(defaultConfig())['base.json']).dsn.border
     );
@@ -268,9 +268,9 @@ describe('sanitizeSettings', () => {
       ...themeSettings(defaultConfig()).focus,
       outline: { light: '#8a8a8a', dark: '#f4f4f4' },
     };
-    // Op de pagina van Start haalt #8a8a8a 3,36:1.
+    // On Start's page #8a8a8a reaches 3.36:1.
     expect(sanitizeSettings({ ...defaultConfig(), focus }).dropped).toEqual([]);
-    // Met een neutrale pagina die donkerder is nog maar 2,49:1.
+    // With a neutral page that is darker, only 2.49:1.
     const darker = withGroups({
       neutral: {
         base: '#595959',

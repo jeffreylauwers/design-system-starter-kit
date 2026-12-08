@@ -1,18 +1,18 @@
 # @dsn-starter-kit/design-tokens
 
-Design tokens for the design system: the single source of truth for colors, typography, spacing, sizing, borders, shadows, and more.
+Design tokens voor het design system: de enige bron van waarheid voor kleuren, typografie, ruimte, maten, randen, schaduwen en meer.
 
-## Architecture
+## Architectuur
 
-Tokens are organized in a **three-axis configuration model**:
+Tokens zijn geordend in een **configuratiemodel met drie assen**:
 
-| Axis             | Values                         | Affects                                                  |
-| ---------------- | ------------------------------ | -------------------------------------------------------- |
-| **Theme**        | `start`, `wireframe`, ...      | All tokens (typography, spacing, borders, focus, colors) |
-| **Mode**         | `light`, `dark`                | Only color tokens                                        |
-| **Project Type** | `default`, `information-dense` | Which scales are fluid: font sizes and spacing           |
+| As              | Waarden                        | Raakt                                                  |
+| --------------- | ------------------------------ | ------------------------------------------------------ |
+| **Thema**       | `start`, `wireframe`, ...      | Alle tokens (typografie, ruimte, randen, focus, kleur) |
+| **Modus**       | `light`, `dark`                | Alleen kleur-tokens                                    |
+| **Projecttype** | `default`, `information-dense` | Welke schalen fluid zijn: lettergroottes en ruimte     |
 
-This creates a matrix of configurations: **Theme × Mode × Project Type**.
+Dat geeft een matrix van configuraties: **thema × modus × projecttype**.
 
 ```
 start-light-default
@@ -25,13 +25,13 @@ wireframe-dark-default
 wireframe-dark-information-dense
 ```
 
-### Why Three Axes?
+### Waarom drie assen?
 
-- **Theme**: Defines the visual identity/branding. Different clients or products can have their own theme while sharing the same component library.
-- **Mode**: Light/dark color schemes. Users can switch modes without changing the theme.
-- **Project Type**: Density. `default` lets font sizes and spacing grow with the viewport, and `information-dense` (dashboards, data tables) keeps both fixed.
+- **Thema**: bepaalt de visuele identiteit. Verschillende klanten of producten kunnen een eigen thema hebben en toch dezelfde componentbibliotheek delen.
+- **Modus**: lichte en donkere kleurschema's. Gebruikers wisselen van modus zonder van thema te wisselen.
+- **Projecttype**: density. `default` laat lettergroottes en ruimte meegroeien met de viewport, `information-dense` (dashboards, datatabellen) houdt beide vast.
 
-## Folder Structure
+## Mappenstructuur
 
 ```
 src/tokens/
@@ -56,28 +56,28 @@ src/tokens/
     └── form-control.json         # Component-level semantic tokens
 ```
 
-## Token Categories
+## Soorten tokens
 
-### In Theme Base (`themes/*/base.json`)
+### In de basis van het thema (`themes/*/base.json`)
 
-- **Viewport**: `dsn.viewport.min-inline-size` (360px) and `max-inline-size` (1440px), the range of the fluid scale
-- **Typography**: Font families, weights, line heights, and per font size a min and max value (`dsn.text.font-size.min.*` / `max.*`)
-- **Spacing**: 5 concepts (block, inline, text, column, row), each size with a min and max value (`dsn.space.*.min.*` / `max.*`). The size itself (`dsn.space.block.md`) refers to the min value, so it is fixed unless a project type makes it fluid
-- **Sizing**: Icon sizes (coupled to typography)
-- **Borders**: Radius and width values
-- **Focus States**: Accessible focus indicators
-- **Form Controls**: Structural tokens (spacing, borders)
+- **Viewport**: `dsn.viewport.min-inline-size` (360px) en `max-inline-size` (1440px), het bereik van de fluid-schaal
+- **Typografie**: fonts, gewichten, regelhoogtes, en per lettergrootte een min- en max-waarde (`dsn.text.font-size.min.*` / `max.*`)
+- **Ruimte**: vijf soorten (block, inline, text, column, row), elke maat met een min- en max-waarde (`dsn.space.*.min.*` / `max.*`). De maat zelf (`dsn.space.block.md`) verwijst naar de min-waarde, en is dus vast tenzij een projecttype hem fluid maakt
+- **Maten**: icoongroottes (gekoppeld aan de typografie)
+- **Randen**: afronding en dikte
+- **Focus**: toegankelijke focusindicatoren
+- **Formuliercontrols**: structurele tokens (ruimte, randen)
 
-### In Theme Colors (`themes/*/colors-*.json`)
+### In de kleuren van het thema (`themes/*/colors-*.json`)
 
-- **Colors**: 10 semantic color sets with full state coverage
+- **Kleuren**: 10 semantische kleurgroepen met alle toestanden
   - Neutral, Accent 1-3, Action 1-2, Positive, Negative, Warning, Info
-  - Each with: bg, border, color × document, subtle, default, hover, active
-  - Plus inverse variants for dark backgrounds
+  - Elk met: bg, border, color × document, subtle, default, hover, active
+  - Plus inverse varianten voor donkere achtergronden
 
-### Generated Color Groups (`themes/*/theme.config.json`)
+### Gegenereerde kleurgroepen (`themes/*/theme.config.json`)
 
-The color groups of Start are not written by hand. `theme.config.json` sets one base color per group, or a reference to another group, and [`@dsn-starter-kit/theme-engine`](../theme-engine) derives all 30 tokens per group and mode from it, with the WCAG contrast rules (text 4.5:1, borders 3:1, inverse text 4.5:1 on all six inverse backgrounds):
+De kleurgroepen van Start worden niet met de hand geschreven. `theme.config.json` legt per groep één basiskleur vast, of een verwijzing naar een andere groep, en [`@dsn-starter-kit/theme-engine`](../theme-engine) leidt daaruit alle 30 tokens per groep en modus af, met de contrastregels van WCAG (tekst 4.5:1, randen 3:1, inverse tekst 4.5:1 op alle zes inverse achtergronden):
 
 ```json
 {
@@ -93,43 +93,43 @@ The color groups of Start are not written by hand. `theme.config.json` sets one 
 }
 ```
 
-- `base` is any CSS color. Start uses `oklch()` for the colored groups: in hex the hue of the reds and oranges shifts noticeably
-- `alias` makes the group refer to another group token for token, inverse group included. In Start, accent-2, accent-3, action-1, action-2 and info refer to accent-1
-- `intensity` scales the chroma of every group
-- Optional per group, for a theme of your own: `lock` puts the base color exactly on `color-default`, `border-default` and/or `inverse-bg-default` in light mode, and `curves` with `linkedLightness` steer lightness, chroma and hue per group. See the [theme-engine README](../theme-engine/README.md#theme-config). Start uses none of them
+- `base` is elke CSS-kleur. Start gebruikt `oklch()` voor de gekleurde groepen: in hex verschuift de tint van de rode en oranje kleuren zichtbaar
+- `alias` laat de groep token voor token naar een andere groep verwijzen, inclusief de inverse groep. In Start verwijzen accent-2, accent-3, action-1, action-2 en info naar accent-1
+- `intensity` schaalt de chroma van elke groep
+- Optioneel per groep, voor een eigen thema: `lock` zet de basiskleur in de lichte modus precies op `color-default`, `border-default` en/of `inverse-bg-default`, en `curves` met `linkedLightness` sturen per groep de lichtheid, chroma en tint. Zie de [README van theme-engine](../theme-engine/README.md#themaconfig). Start gebruikt geen van beide
 
-To change a color, edit `theme.config.json` and run:
+Wil je een kleur veranderen, pas dan `theme.config.json` aan en draai:
 
 ```bash
 pnpm --filter @dsn-starter-kit/design-tokens generate:colors
 ```
 
-The script only writes `$value` in `dsn.color.{group}` and `dsn.color.{group}-inverse`. `$type`, `$description`, the key order and every other token in `colors-*.json` (shadow, transparent, focus, form-control, heading, backdrop) stay as they are, so those you edit in the JSON itself. The build runs the script too; in CI it only checks (`validate:colors`) and fails when the JSON does not match the config. The generated JSON is checked in, so the published package does not depend on the engine.
+Het script schrijft alleen `$value` in `dsn.color.{group}` en `dsn.color.{group}-inverse`. `$type`, `$description`, de volgorde van de keys en alle andere tokens in `colors-*.json` (shadow, transparent, focus, form-control, heading, backdrop) blijven zoals ze zijn; die bewerk je dus in de JSON zelf. De build draait het script ook; in CI controleert hij alleen (`validate:colors`) en faalt hij als de JSON niet bij de config past. De gegenereerde JSON is ingecheckt, zodat het gepubliceerde package niet van de engine afhangt.
 
-A theme without `theme.config.json`, such as Wireframe, keeps hand-written colors.
+Een thema zonder `theme.config.json`, zoals Wireframe, houdt met de hand geschreven kleuren.
 
-### In Project Type (`project-types/*/`)
+### In het projecttype (`project-types/*/`)
 
-A project type decides per size whether it grows with the viewport. `fluid({min}, {max})` grows from the min value at 360px to the max value at 1440px; the `dsn/fluid` transform in `src/config/config.js` turns it into a `clamp()`. A plain reference to the min value stays fixed.
+Een projecttype bepaalt per maat of die meegroeit met de viewport. `fluid({min}, {max})` groeit van de min-waarde bij 360px naar de max-waarde bij 1440px; de transform `dsn/fluid` in `src/config/config.js` maakt daar een `clamp()` van. Een gewone verwijzing naar de min-waarde blijft vast.
 
 ```json
 "md": { "$value": "fluid({dsn.text.font-size.min.md}, {dsn.text.font-size.max.md})" }
 ```
 
-| Project type        | Font sizes  | Spacing     |
-| ------------------- | ----------- | ----------- |
-| `default`           | fluid       | fluid       |
-| `information-dense` | fixed (min) | fixed (min) |
+| Projecttype         | Lettergroottes | Ruimte     |
+| ------------------- | -------------- | ---------- |
+| `default`           | fluid          | fluid      |
+| `information-dense` | vast (min)     | vast (min) |
 
-## Installation
+## Installatie
 
 ```bash
 pnpm add @dsn-starter-kit/design-tokens
 ```
 
-## Usage
+## Gebruik
 
-### CSS Custom Properties
+### CSS custom properties
 
 ```css
 /* Full configuration (recommended) */
@@ -140,18 +140,18 @@ pnpm add @dsn-starter-kit/design-tokens
 @import '@dsn-starter-kit/design-tokens/css/dark'; /* → start-dark-default */
 ```
 
-### Available Configurations
+### Beschikbare configuraties
 
-| Configuration                       | Description                                         |
-| ----------------------------------- | --------------------------------------------------- |
-| `start-light-default`               | Start theme, light mode, fluid text and spacing     |
-| `start-light-information-dense`     | Start theme, light mode, fixed text and spacing     |
-| `start-dark-default`                | Start theme, dark mode, fluid text and spacing      |
-| `start-dark-information-dense`      | Start theme, dark mode, fixed text and spacing      |
-| `wireframe-light-default`           | Wireframe theme, light mode, fluid text and spacing |
-| `wireframe-light-information-dense` | Wireframe theme, light mode, fixed text and spacing |
-| `wireframe-dark-default`            | Wireframe theme, dark mode, fluid text and spacing  |
-| `wireframe-dark-information-dense`  | Wireframe theme, dark mode, fixed text and spacing  |
+| Configuratie                        | Beschrijving                                    |
+| ----------------------------------- | ----------------------------------------------- |
+| `start-light-default`               | Start, lichte modus, fluid tekst en ruimte      |
+| `start-light-information-dense`     | Start, lichte modus, vaste tekst en ruimte      |
+| `start-dark-default`                | Start, donkere modus, fluid tekst en ruimte     |
+| `start-dark-information-dense`      | Start, donkere modus, vaste tekst en ruimte     |
+| `wireframe-light-default`           | Wireframe, lichte modus, fluid tekst en ruimte  |
+| `wireframe-light-information-dense` | Wireframe, lichte modus, vaste tekst en ruimte  |
+| `wireframe-dark-default`            | Wireframe, donkere modus, fluid tekst en ruimte |
+| `wireframe-dark-information-dense`  | Wireframe, donkere modus, vaste tekst en ruimte |
 
 ### SCSS
 
@@ -171,13 +171,13 @@ import tokens from '@dsn-starter-kit/design-tokens/dist/js/start-light-default';
 import tokens from '@dsn-starter-kit/design-tokens';
 ```
 
-### Runtime Theme Switching
+### Van thema wisselen tijdens het gebruik
 
-The simplest way is with classes: import `css` plus the files from `css/scoped/` and set `dsn-theme-{theme}`, `dsn-mode-dark` and `dsn-density-dense` on a container. See "Theming" in [`docs/00-getting-started.md`](../../docs/00-getting-started.md).
+De eenvoudigste manier is met classes: importeer `css` plus de bestanden uit `css/scoped/` en zet `dsn-theme-{theme}`, `dsn-mode-dark` en `dsn-density-dense` op een container. Zie "Thema's" in [`docs/00-getting-started.md`](../../docs/00-getting-started.md).
 
-Each scoped file holds the tokens that differ on its axis plus every token that refers to them, component tokens included, copied from the full configurations. The build derives them in `src/config/scoped.js`, with the rules from `@dsn-starter-kit/theme-engine` (`scoped.ts`), and `tests/scoped-tokens.test.ts` checks in Chromium that the classes give the same values as the full configuration (see DR-2026-18).
+Elk scoped bestand bevat de tokens die op zijn as verschillen, plus elk token dat daarnaar verwijst, ook de component-tokens, gekopieerd uit de volledige configuraties. De build leidt ze af in `src/config/scoped.js`, met de regels uit `@dsn-starter-kit/theme-engine` (`scoped.ts`), en `tests/scoped-tokens.test.ts` controleert in Chromium dat de classes dezelfde waarden geven als de volledige configuratie (zie DR-2026-18).
 
-Alternatively, swap the full configuration CSS file dynamically:
+Je kunt ook het CSS-bestand van de volledige configuratie dynamisch verwisselen:
 
 ```ts
 function loadTheme(theme: string, mode: string, projectType: string) {
@@ -198,23 +198,23 @@ function loadTheme(theme: string, mode: string, projectType: string) {
 loadTheme('wireframe', 'dark', 'default');
 ```
 
-## Output Formats
+## Uitvoerformaten
 
-Built with [Style Dictionary](https://amzn.github.io/style-dictionary/), tokens are exported as:
+De tokens worden gebouwd met [Style Dictionary](https://amzn.github.io/style-dictionary/) en geëxporteerd als:
 
-| Format                 | Path Pattern                                   |
-| ---------------------- | ---------------------------------------------- |
-| CSS Custom Properties  | `dist/css/{theme}-{mode}-{projectType}.css`    |
-| SCSS Variables         | `dist/scss/_{theme}-{mode}-{projectType}.scss` |
-| JavaScript module      | `dist/js/{theme}-{mode}-{projectType}.js`      |
-| TypeScript definitions | `dist/js/{theme}-{mode}-{projectType}.d.ts`    |
-| JSON                   | `dist/json/{theme}-{mode}-{projectType}.json`  |
+| Formaat               | Padpatroon                                     |
+| --------------------- | ---------------------------------------------- |
+| CSS custom properties | `dist/css/{theme}-{mode}-{projectType}.css`    |
+| SCSS-variabelen       | `dist/scss/_{theme}-{mode}-{projectType}.scss` |
+| JavaScript-module     | `dist/js/{theme}-{mode}-{projectType}.js`      |
+| TypeScript-definities | `dist/js/{theme}-{mode}-{projectType}.d.ts`    |
+| JSON                  | `dist/json/{theme}-{mode}-{projectType}.json`  |
 
-### Backward Compatibility Aliases
+### Aliassen voor achterwaartse compatibiliteit
 
-For existing consumers, these aliases are maintained:
+Voor bestaande gebruikers blijven deze aliassen bestaan:
 
-| Alias                            | Points To                   |
+| Alias                            | Verwijst naar               |
 | -------------------------------- | --------------------------- |
 | `dist/css/variables.css`         | `start-light-default.css`   |
 | `dist/css/variables-dark.css`    | `start-dark-default.css`    |
@@ -223,21 +223,21 @@ For existing consumers, these aliases are maintained:
 | `dist/js/tokens.js`              | `start-light-default.js`    |
 | `dist/js/tokens-dark.js`         | `start-dark-default.js`     |
 
-## Adding a New Theme
+## Een nieuw thema toevoegen
 
-A theme is a folder. The build finds every folder in `src/tokens/themes/`, so there is nothing to register.
+Een thema is een map. De build vindt elke map in `src/tokens/themes/`, dus je hoeft niets te registreren.
 
-The quickest way to make one is the [theme configurator](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/): set the colors, typography, space, shape, shadow, focus and motion with a live preview, and download the theme as a zip with this folder, or as one CSS file for a project that uses the npm packages. Its [README](../theme-configurator/README.md#thema-integreren) has the steps. By hand:
+De snelste manier om er een te maken is de [themaconfigurator](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/): stel kleuren, typografie, ruimte, vorm, schaduw, focus en beweging in met een live preview, en download het thema als zip met deze map, of als één CSS-bestand voor een project dat de npm-packages gebruikt. De [README](../theme-configurator/README.md#thema-integreren) beschrijft de stappen. Met de hand:
 
-1. Copy Start as a starting point:
+1. Kopieer Start als startpunt:
 
    ```bash
    cp -r src/tokens/themes/start src/tokens/themes/my-theme
    ```
 
-   A theme folder needs `base.json`, `colors-light.json` and `colors-dark.json`; `theme.config.json` is optional. The folder name is the theme id in class names (`dsn-theme-my-theme`), file names and import paths: lowercase letters, digits and single hyphens, starting with a letter.
+   Een themamap heeft `base.json`, `colors-light.json` en `colors-dark.json` nodig; `theme.config.json` is optioneel. De mapnaam is de id van het thema in classnamen (`dsn-theme-my-theme`), bestandsnamen en importpaden: kleine letters, cijfers en enkele koppeltekens, beginnend met een letter.
 
-2. Give the theme a display name in `theme.config.json`:
+2. Geef het thema een weergavenaam in `theme.config.json`:
 
    ```json
    {
@@ -246,44 +246,44 @@ The quickest way to make one is the [theme configurator](https://jeffreylauwers.
    }
    ```
 
-   Storybook shows it in the theme toolbar. Without a `name`, or without a `theme.config.json` (like Wireframe), the build uses the folder name: `my-theme` becomes "My theme".
+   Storybook toont hem in de themaknop van de toolbar. Zonder `name`, of zonder `theme.config.json` (zoals bij Wireframe), gebruikt de build de mapnaam: `my-theme` wordt "My theme".
 
-3. Customize the tokens. Keep `theme.config.json` to generate the color groups from base colors (see "Generated Color Groups"), or delete it to write them by hand. The theme configurator writes these four files for you, in `start/` or in a folder of the theme's own.
+3. Pas de tokens aan. Houd `theme.config.json` om de kleurgroepen uit basiskleuren te genereren (zie "Gegenereerde kleurgroepen"), of verwijder het om ze met de hand te schrijven. De themaconfigurator schrijft deze vier bestanden voor je, in `start/` of in een eigen map van het thema.
 
-4. Build:
+4. Bouw:
 
    ```bash
    pnpm build
    ```
 
-What follows from the folder, without further changes:
+Wat er uit de map volgt, zonder verdere wijzigingen:
 
-- Four full configurations, `my-theme-{light|dark}-{default|information-dense}`, as CSS, SCSS, JS and JSON.
-- `css/scoped/my-theme-light` and `css/scoped/my-theme-dark` for the `dsn-theme-my-theme` class. The exports map has a wildcard for `./css/scoped/*`, so `package.json` needs no new entries.
-- Light colors in a Hero with an image: `css/scoped/hero-image` holds every theme, and `hero.css` imports that one file. `css/scoped/{theme}-hero-image-light` still exists per theme.
-- `dist/json/themes.json` (export `@dsn-starter-kit/design-tokens/themes.json`) lists the themes with their names, Start first. The Storybook theme toolbar and the theme select on the Design Tokens page read it.
-- The token description tests run over every theme folder.
+- Vier volledige configuraties, `my-theme-{light|dark}-{default|information-dense}`, als CSS, SCSS, JS en JSON.
+- `css/scoped/my-theme-light` en `css/scoped/my-theme-dark` voor de class `dsn-theme-my-theme`. De exports-map heeft een wildcard voor `./css/scoped/*`, dus `package.json` heeft geen nieuwe entries nodig.
+- Lichte kleuren in een Hero met een afbeelding: `css/scoped/hero-image` bevat alle thema's, en `hero.css` importeert dat ene bestand. `css/scoped/{theme}-hero-image-light` bestaat nog per thema.
+- `dist/json/themes.json` (export `@dsn-starter-kit/design-tokens/themes.json`) somt de thema's op met hun naam, Start voorop. De themaknop in de toolbar van Storybook en de themakeuze op de pagina Design Tokens lezen het.
+- De tests voor de token-descriptions draaien over elke themamap.
 
 ### Figma
 
-`pnpm build:figma` takes the new theme along too, but Figma Professional allows 10 modes per collection. `dsn/Density` gets three modes per theme (one per density and viewport, see [DR-2026-14](../../docs/decisions/DR-2026-14-density-collection-draagt-de-theme-as.md)), so three themes fit. With a fourth, the Figma build stops and says why; CSS, SCSS and JavaScript still build. A fourth theme in Figma needs a different layout of the collections, which is a decision of its own.
+`pnpm build:figma` neemt het nieuwe thema ook mee, maar Figma Professional staat 10 modes per collection toe. `dsn/Density` krijgt drie modes per thema (één per density en viewport, zie [DR-2026-14](../../docs/decisions/DR-2026-14-density-collection-draagt-de-theme-as.md)), dus er passen drie thema's. Bij een vierde stopt de Figma-build en zegt hij waarom; CSS, SCSS en JavaScript bouwen gewoon. Een vierde thema in Figma vraagt een andere indeling van de collections, en dat is een beslissing op zich.
 
-### Replacing Start
+### Start vervangen
 
-Start is the theme on `:root` and behind the default exports (`css`, `css/dark`, `scss`, the JavaScript tokens), and it comes first in every list. To make the system your own, change the files in `src/tokens/themes/start/` and its `name` instead of renaming the folder. The build expects a `start` folder and stops with a message when it is missing.
+Start is het thema op `:root` en achter de standaard exports (`css`, `css/dark`, `scss`, de JavaScript-tokens), en het staat in elke lijst voorop. Wil je het systeem tot het jouwe maken, pas dan de bestanden in `src/tokens/themes/start/` en de `name` aan in plaats van de map te hernoemen. De build verwacht een map `start` en stopt met een melding als die ontbreekt.
 
-Wireframe can stay as a low-fidelity theme. Removing it means also updating the tests that compare it with Start: `tests/scoped-tokens.test.ts` and the Figma plugin smoke test.
+Wireframe kan blijven als thema met lage detaillering. Haal je het weg, werk dan ook de tests bij die het met Start vergelijken: `tests/scoped-tokens.test.ts` en de smoke test van de Figma-plugin.
 
-## Adding a New Project Type
+## Een nieuw projecttype toevoegen
 
-1. Create a new folder under `src/tokens/project-types/`:
+1. Maak een nieuwe map onder `src/tokens/project-types/`:
 
    ```
    src/tokens/project-types/my-density/
    └── typography.json
    ```
 
-2. Define all font sizes (sm, md, lg, xl, 2xl, 3xl, 4xl). Refer to the min and max tokens of the theme: `fluid({min}, {max})` grows with the viewport, a single reference stays fixed:
+2. Definieer alle lettergroottes (sm, md, lg, xl, 2xl, 3xl, 4xl). Verwijs naar de min- en max-tokens van het thema: `fluid({min}, {max})` groeit mee met de viewport, één enkele verwijzing blijft vast:
 
    ```json
    {
@@ -299,35 +299,35 @@ Wireframe can stay as a low-fidelity theme. Removing it means also updating the 
    }
    ```
 
-   Spacing works the same way (see `project-types/default/space.json`). Without a spacing file, spacing stays at the fixed min values of the theme.
+   Ruimte werkt op dezelfde manier (zie `project-types/default/space.json`). Zonder bestand voor ruimte blijft de ruimte op de vaste min-waarden van het thema.
 
-3. Update `src/config/config.js`: add the name to `projectTypes`, its files to `projectTypeSources` and a class to `densitySelectors`:
+3. Werk `src/config/config.js` bij: zet de naam in `projectTypes`, de bestanden in `projectTypeSources` en een class in `densitySelectors`:
 
    ```js
    const projectTypes = ['default', 'information-dense', 'my-density'];
    ```
 
-4. Build.
+4. Bouw.
 
-## Theme Comparison
+## Thema's vergeleken
 
-### Start Theme
+### Start
 
 - **Font**: Fira Sans / Fira Mono
-- **Border radius**: 4px (sm), 8px (md), 16px (lg)
-- **Colors**: Full brand palette with blues, greens, reds, oranges
-- **Focus**: Yellow background with dashed outline (GOV.UK style)
+- **Afronding**: 4px (sm), 8px (md), 16px (lg)
+- **Kleuren**: volledig merkpalet met blauw, groen, rood en oranje
+- **Focus**: gele achtergrond met gestippelde outline (in de stijl van GOV.UK)
 
-### Wireframe Theme
+### Wireframe
 
-- **Font**: System UI stack (system-ui, -apple-system, etc.)
-- **Border radius**: 2px (sm), 4px (md), 8px (lg): more minimal
-- **Colors**: Grayscale only: all semantic colors alias to neutral/accent-1
-- **Focus**: Blue outline (standard browser style)
+- **Font**: systeemfonts (system-ui, -apple-system, enz.)
+- **Afronding**: 2px (sm), 4px (md), 8px (lg): minimaler
+- **Kleuren**: alleen grijstinten: alle semantische kleuren verwijzen naar neutral/accent-1
+- **Focus**: blauwe outline (standaardstijl van de browser)
 
-### Font sizes per project type
+### Lettergroottes per projecttype
 
-| Size | Min (360px) | Max (1440px) | `default`        | `information-dense` |
+| Maat | Min (360px) | Max (1440px) | `default`        | `information-dense` |
 | ---- | ----------- | ------------ | ---------------- | ------------------- |
 | sm   | 14px        | 17.5px       | fluid, min → max | 14px                |
 | md   | 16px        | 20px         | fluid, min → max | 16px                |
@@ -337,24 +337,24 @@ Wireframe can stay as a low-fidelity theme. Removing it means also updating the 
 | 3xl  | 40px        | 50px         | fluid, min → max | 40px                |
 | 4xl  | 48px        | 60px         | fluid, min → max | 48px                |
 
-Spacing follows the same pattern with max = min × 1.25 (sizes of 1px and 2px stay fixed). See `docs/02-design-tokens-reference.md` for the full scale.
+Ruimte volgt hetzelfde patroon, met max = min × 1,25 (maten van 1px en 2px blijven vast). Zie `docs/02-design-tokens-reference.md` voor de volledige schaal.
 
-## Building
+## Bouwen
 
 ```bash
 pnpm --filter @dsn-starter-kit/design-tokens build
 ```
 
-## Storybook Integration
+## Storybook
 
-Storybook is configured with three toolbar controls:
+Storybook heeft drie knoppen in de toolbar:
 
-- **Theme**: Switch between the themes in `dist/json/themes.json` (Start and Wireframe, plus any theme folder you add)
-- **Mode**: Switch between Light and Dark
-- **Density**: Switch between Default (Fluid) and Information Dense (Fixed)
+- **Theme**: wisselen tussen de thema's in `dist/json/themes.json` (Start en Wireframe, plus elke themamap die je toevoegt)
+- **Mode**: wisselen tussen licht en donker
+- **Density**: wisselen tussen Default (fluid) en Information Dense (vast)
 
-The TokenTable component shows live computed CSS values that update when you change these settings.
+Het component TokenTable toont de live berekende CSS-waarden, die meeveranderen als je deze instellingen wijzigt.
 
-## License
+## Licentie
 
 MIT

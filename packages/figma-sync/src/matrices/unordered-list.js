@@ -1,18 +1,18 @@
 /**
- * Variant-matrix voor UnorderedList.
+ * Variant matrix for UnorderedList.
  *
- * De items staan in een slot (`data-figma-children`, issue #450): een
- * designer zet er zelf items bij of haalt ze weg, in de instance, zonder te
- * detachen. De standaardinhoud is 3 instances van `__item`
- * (`dsn-unordered-list__item`). Zie "Slots" in de README.
+ * The items sit in a slot (`data-figma-children`, issue #450): a
+ * designer adds or removes items themselves, in the instance, without
+ * detaching. The default content is 3 instances of `__item`
+ * (`dsn-unordered-list__item`). See "Slots" in the README.
  *
- * Het bolletje komt uit `::marker`, dat de extractor als laag tekent. De
- * inspringing van de lijst staat daardoor niet meer op de lijst maar in de
- * markerkolom van elk item, met hetzelfde token. Zie "Markers van lijsten" in
- * de README.
+ * The bullet comes from `::marker`, which the extractor draws as a layer. The
+ * indentation of the list therefore no longer sits on the list but in the
+ * marker column of each item, with the same token. See "Markers van lijsten" in
+ * the README.
  *
- * Een item is geen `cssBlock` uit de manifest (het is een kale `<li>`), dus
- * de generator herkent hem niet vanzelf; `data-figma-instance` wijst hem aan.
+ * An item is not a `cssBlock` from the manifest (it is a bare `<li>`), so
+ * the generator does not recognise it by itself; `data-figma-instance` points it out.
  */
 
 import { TEKST } from '../text.js';

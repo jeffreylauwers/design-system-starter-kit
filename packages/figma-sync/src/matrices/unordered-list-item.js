@@ -1,21 +1,21 @@
 /**
- * Variant-matrix voor het list item van UnorderedList.
+ * Variant matrix for the list item of UnorderedList.
  *
- * Geen component in code: een UnorderedList bevat kale `<li>`-elementen. In
- * Figma is het wel een eigen set, zodat de lijst uit instances van één item
- * bestaat en een designer de tekst per item in het paneel invult. Later vult
- * een slot de lijst met deze items (issue #450).
+ * Not a component in code: an UnorderedList contains bare `<li>` elements. In
+ * Figma it is a set of its own, so the list consists of instances of one item
+ * and a designer fills in the text per item in the panel. Later a
+ * slot fills the list with these items (issue #450).
  *
- * Het item is een rij met een markerkolom en de tekst. Het bolletje komt uit
- * `::marker`, dat de extractor als laag tekent; de kolom is zo breed als de
- * inspringing van de lijst en hangt aan hetzelfde token. Zie "Markers van
- * lijsten" in de README.
+ * The item is a row with a marker column and the text. The bullet comes from
+ * `::marker`, which the extractor draws as a layer; the column is as wide as the
+ * indentation of the list and is bound to the same token. See "Markers van
+ * lijsten" in the README.
  *
- * `level` is de geneste weergave. De matrix rendert een echt geneste lijst en
- * meet het diepste item; de inspringing van de lijsten erboven wordt padding,
- * elk met het padding-token van zijn lijst: op het item zelf, en vanaf niveau
- * 3 op een frame `indent` om marker en tekst heen. Het bolletje blijft op elk
- * niveau een `disc`, want zo zet de CSS het.
+ * `level` is the nested view. The matrix renders a really nested list and
+ * measures the deepest item; the indentation of the lists above becomes padding,
+ * each with the padding token of its list: on the item itself, and from level
+ * 3 on a frame `indent` around marker and text. The bullet stays a `disc` at every
+ * level, because that is how the CSS sets it.
  */
 
 import { TEKST } from '../text.js';
@@ -24,9 +24,9 @@ export default {
   component: 'UnorderedListItem',
   setName: 'dsn-unordered-list__item',
 
-  // Hoort bij de lijst en wordt nooit los geplaatst. Daarom staat het op de
-  // pagina van de lijst, links ervan, en heet het in Figma `__item`: met de
-  // underscore ervoor publiceert Figma het niet naar de bibliotheek.
+  // Belongs to the list and is never placed on its own. That is why it is on the
+  // page of the list, to the left of it, and is called `__item` in Figma: with the
+  // underscore in front Figma does not publish it to the library.
   partOf: 'UnorderedList',
 
   fonts: [
@@ -49,7 +49,7 @@ export default {
   render({ level }) {
     const item = `<li data-figma-root><span data-figma-slot="label">${TEKST}</span></li>`;
 
-    // Elk niveau erboven is een item met tekst en daarin de volgende lijst.
+    // Every level above is an item with text and the next list inside it.
     let markup = `<ul class="dsn-unordered-list">${item}</ul>`;
     for (let depth = 1; depth < Number(level); depth += 1) {
       markup = `<ul class="dsn-unordered-list"><li>${TEKST}${markup}</li></ul>`;

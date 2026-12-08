@@ -1,15 +1,15 @@
 /**
  * PageFooter Component
- * Paginavoettekst met accent-1 achtergrond, dikke border-block-start en
- * een 4-koloms grid. Mobile-first: slots stapelen verticaal; op grote
- * viewports (≥ 64em) vier gelijke kolommen naast elkaar.
+ * Page footer with accent-1 background, thick border-block-start and a
+ * 4-column grid. Mobile-first: slots stack vertically; on large viewports
+ * (≥ 64em) four equal columns side by side.
  *
- * Structuur:
+ * Structure:
  * <footer class="dsn-page-footer">
  *   <div class="dsn-page-footer__inner">
  *     <div class="dsn-grid">
  *       <div class="dsn-col-12 dsn-col-lg-3"><!-- logo slot --></div>
- *       <div class="dsn-col-12 dsn-col-lg-3"><!-- slot 2 (optioneel) --></div>
+ *       <div class="dsn-col-12 dsn-col-lg-3"><!-- slot 2 (optional) --></div>
  *       <div class="dsn-col-12 dsn-col-lg-3"><!-- content slot --></div>
  *       <div class="dsn-col-12 dsn-col-lg-3"><!-- links slot --></div>
  *     </div>
@@ -31,7 +31,7 @@
 }
 
 /* =============================================================================
-   Inner container — max-breedte + padding
+   Inner container — max width + padding
    ============================================================================= */
 
 .dsn-page-footer__inner {
@@ -42,7 +42,7 @@
 }
 
 /* =============================================================================
-   Logo — max-block-size op directe child van het logo-slot
+   Logo — max-block-size on the direct child of the logo slot
    ============================================================================= */
 
 .dsn-page-footer .dsn-logo {
@@ -50,14 +50,14 @@
   inline-size: auto;
 }
 
-/* Logo-link display — inline <a> rond een block SVG fragmenteert de focus ring */
+/* Logo link display — an inline <a> around a block SVG fragments the focus ring */
 .dsn-page-footer a:not(.dsn-link) {
   display: inline-block;
 }
 
 /* =============================================================================
-   Grid slot-gap — verticale ruimte tussen gestapelde slots op small viewport.
-   Op large viewport (4 kolommen naast elkaar) is row-gap visueel niet storend.
+   Grid slot gap — vertical space between stacked slots on a small viewport.
+   On a large viewport (4 columns side by side) row-gap is not visually disturbing.
    ============================================================================= */
 
 .dsn-page-footer .dsn-grid {
@@ -65,7 +65,7 @@
 }
 
 /* =============================================================================
-   Inverse modifier — schakelt naar accent-1-inverse kleurenschaal
+   Inverse modifier — switches to the accent-1-inverse colour scale
    ============================================================================= */
 
 .dsn-page-footer--inverse {
@@ -77,7 +77,7 @@
   );
 }
 
-/* Tekst- en linkkleur-overrides op inverse achtergrond */
+/* Text and link colour overrides on an inverse background */
 .dsn-page-footer--inverse {
   --dsn-paragraph-color: var(--dsn-color-accent-1-inverse-color-default);
   --dsn-link-color: var(--dsn-color-accent-1-inverse-color-default);
@@ -91,9 +91,9 @@
   );
 }
 
-/* Logo-kleuren aanpassen op inverse achtergrond:
-   primary → wit (logo-rand zichtbaar op donkere achtergrond)
-   label   → donkerblauw (doorkijkje-effect: letters tonen de achtergrondkleur) */
+/* Adjust the logo colours on an inverse background:
+   primary → white (logo edge visible on a dark background)
+   label   → dark blue (see-through effect: the letters show the background colour) */
 .dsn-page-footer--inverse .dsn-logo {
   --dsn-logo-color-primary: var(--dsn-color-accent-1-inverse-color-default);
   --dsn-logo-color-label: var(--dsn-color-accent-1-inverse-bg-default);

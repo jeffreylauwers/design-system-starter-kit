@@ -94,7 +94,7 @@ describe('Table', () => {
   });
 
   // ===========================
-  // scrollable=false (standaard)
+  // scrollable=false (default)
   // ===========================
 
   it('renders without scroll-wrapper by default', () => {
@@ -174,7 +174,7 @@ describe('Table', () => {
   });
 
   // ===========================
-  // Realistisch gebruik
+  // Realistic usage
   // ===========================
 
   it('renders a product table with row headers and footer', () => {

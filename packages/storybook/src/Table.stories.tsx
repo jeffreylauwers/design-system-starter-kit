@@ -15,8 +15,8 @@ import DocsPage from './Table.docs.mdx';
 import { rtlDecorator } from './story-helpers';
 
 /**
- * Drie sorteericonen in één fragment — de CSS toont er één op basis van
- * aria-sort op de bovenliggende <th>. Gebruik samen met dsn-button--icon-only.
+ * Three sort icons in one fragment — the CSS shows one of them based on
+ * aria-sort on the parent <th>. Use together with dsn-button--icon-only.
  */
 const SortIcons = () => (
   <>
@@ -39,9 +39,9 @@ const SortIcons = () => (
 );
 
 /**
- * Actiemenu per rij: icon-only button die een PopoverMenu opent.
- * De productnaam zit visueel verborgen in het label, zodat elke knop een
- * unieke toegankelijke naam heeft.
+ * Action menu per row: icon-only button that opens a PopoverMenu.
+ * The product name is visually hidden in the label, so every button has a
+ * unique accessible name.
  */
 const RowActions = ({ productName }: { productName: string }) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -177,7 +177,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithRowHeaders: Story = {
@@ -326,7 +326,7 @@ export const SortableColumns: Story = {
       </caption>
       <thead>
         <tr>
-          {/* Gesorteerde kolom: oplopend */}
+          {/* Sorted column: ascending */}
           <th scope="col" aria-sort="ascending">
             <span className="dsn-table__header-content">
               Naam
@@ -339,7 +339,7 @@ export const SortableColumns: Story = {
               </button>
             </span>
           </th>
-          {/* Ongesorteerde sorteerbare kolom */}
+          {/* Unsorted sortable column */}
           <th scope="col" aria-sort="none">
             <span className="dsn-table__header-content">
               Afdeling
@@ -352,7 +352,7 @@ export const SortableColumns: Story = {
               </button>
             </span>
           </th>
-          {/* Niet-sorteerbare kolom: geen button, geen aria-sort */}
+          {/* Non-sortable column: no button, no aria-sort */}
           <th scope="col">Status</th>
         </tr>
       </thead>
@@ -378,7 +378,7 @@ export const SortableColumns: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllFeatures: Story = {
@@ -449,7 +449,7 @@ export const AllFeatures: Story = {
 };
 
 // =============================================================================
-// INTERACTIESTORIES
+// INTERACTION STORIES
 // =============================================================================
 
 /* ===== Selecteerbare rijen ===== */
@@ -558,7 +558,7 @@ export const SelectableRows: Story = {
   render: (args: TableProps) => <SelectableRowsTable {...args} />,
 };
 
-/* ===== Link in eerste cel ===== */
+/* ===== Link in first cell ===== */
 
 export const WithLink: Story = {
   name: 'With link in first cell',

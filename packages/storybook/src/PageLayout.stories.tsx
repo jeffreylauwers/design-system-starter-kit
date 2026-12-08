@@ -17,7 +17,7 @@ import {
 } from '@dsn-starter-kit/components-react';
 
 // =============================================================================
-// PAGE HEADER CONTENT (identiek aan PageHeader.stories.tsx Default)
+// PAGE HEADER CONTENT (identical to PageHeader.stories.tsx Default)
 // =============================================================================
 
 const logoSlot = (
@@ -165,7 +165,7 @@ const searchSlot = (
 );
 
 // =============================================================================
-// PAGE FOOTER CONTENT (identiek aan PageFooter.stories.tsx Default)
+// PAGE FOOTER CONTENT (identical to PageFooter.stories.tsx Default)
 // =============================================================================
 
 const footerSlot1 = (

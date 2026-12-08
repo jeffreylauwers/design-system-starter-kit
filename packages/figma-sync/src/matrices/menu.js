@@ -1,12 +1,12 @@
 /**
- * Variant-matrix voor Menu.
+ * Variant matrix for Menu.
  *
- * De `<ul>` die MenuLink-items bij elkaar houdt. De oriëntatie is een echte as:
- * `--horizontal` verandert niet alleen de richting maar ook de spacing en de
- * scheidingslijnen van de items erin.
+ * The `<ul>` that keeps MenuLink items together. The orientation is a real axis:
+ * `--horizontal` changes not only the direction but also the spacing and the
+ * separator lines of the items in it.
  *
- * De items hierin zijn gemeten lagen en geen instances van de MenuLink-set;
- * zie issue #369.
+ * The items in here are measured layers and not instances of the MenuLink set;
+ * see issue #369.
  */
 
 import { icon } from '../icons.js';
@@ -36,10 +36,10 @@ export default {
     iconStart: FLAG,
   },
 
-  // `iconStart` verandert alleen de inspringing van MenuLinks vanaf level 2
-  // (de breedte van een icoon plus de gap). Daarom staat er in de verticale
-  // stand een level-2-item onder het eerste item. Een horizontaal Menu heeft
-  // geen levels, dus daar bestaat `iconStart=true` niet.
+  // `iconStart` only changes the indentation of MenuLinks from level 2 onward
+  // (the width of an icon plus the gap). That is why in the vertical
+  // orientation there is a level-2 item below the first item. A horizontal Menu has
+  // no levels, so `iconStart=true` does not exist there.
   skipVariant: ({ orientation, iconStart }) =>
     orientation === 'horizontal' && iconStart === 'true',
 
@@ -52,7 +52,7 @@ export default {
       .filter(Boolean)
       .join(' ');
 
-    // Met `iconStart` hebben de level-1-items een icoon, zoals in de stories.
+    // With `iconStart` the level-1 items have an icon, as in the stories.
     const item = (current, level = 1) =>
       `<li class="dsn-menu-link${level > 1 ? ` dsn-menu-link--level-${level}` : ''}">
          <a href="#" class="dsn-menu-link__link"${current ? ' aria-current="page"' : ''}>

@@ -1,23 +1,23 @@
 /**
- * De thema's van de token-build, gevonden in src/tokens/themes/.
+ * The themes of the token build, found in src/tokens/themes/.
  *
- * Elke map daar is een thema. Er hoeft niets geregistreerd te worden: de
- * volledige configs, de scoped bestanden, de hero-bestanden, de exports-map
- * (met wildcards) en de lijst in dist/json/themes.json volgen vanzelf.
+ * Every folder there is a theme. Nothing needs to be registered: the full
+ * configs, the scoped files, the hero files, the exports map (with
+ * wildcards) and the list in dist/json/themes.json follow automatically.
  *
- * De volgorde ligt vast: Start voorop, daarna de rest op naam. Het eerste
- * thema staat op :root en zit achter de standaardexports (`css`, `css/dark`,
- * `scss`, de JavaScript-tokens), dus een nieuw thema mag niet toevallig voor
- * Start belanden omdat zijn naam eerder in het alfabet komt.
+ * The order is fixed: Start first, then the rest by name. The first theme is
+ * on :root and is behind the default exports (`css`, `css/dark`, `scss`,
+ * the JavaScript tokens), so a new theme must not end up before Start by
+ * accident because its name comes earlier in the alphabet.
  */
 
 import fs from 'fs';
 import path from 'path';
 
-/** Het thema op :root en achter de standaardexports. */
+/** The theme on :root and behind the default exports. */
 export const DEFAULT_THEME = 'start';
 
-/** De bestanden die elk thema heeft; theme.config.json is optioneel. */
+/** The files every theme has; theme.config.json is optional. */
 export const THEME_FILES = [
   'base.json',
   'colors-light.json',
@@ -25,20 +25,20 @@ export const THEME_FILES = [
 ];
 
 /**
- * Een themanaam komt terug in klassen (`dsn-theme-{naam}`), bestandsnamen,
- * exportpaden en Figma-modes: kleine letters, cijfers en losse streepjes.
+ * A theme name comes back in classes (`dsn-theme-{name}`), file names,
+ * export paths and Figma modes: lower case letters, digits and single hyphens.
  */
 const THEME_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
-/** `gemeente-utrecht` wordt `Gemeente utrecht`. */
+/** `gemeente-utrecht` becomes `Gemeente utrecht`. */
 function nameFromId(id) {
   const words = id.replace(/-/g, ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /**
- * De weergavenaam: `name` uit theme.config.json, of anders de mapnaam met een
- * hoofdletter.
+ * The display name: `name` from theme.config.json, or otherwise the folder
+ * name with a capital letter.
  */
 export function themeName(themesDir, id) {
   const file = path.join(themesDir, id, 'theme.config.json');
@@ -48,10 +48,10 @@ export function themeName(themesDir, id) {
 }
 
 /**
- * Leest de thema's uit een map met themamappen.
+ * Reads the themes from a folder of theme folders.
  *
  * @param {string} themesDir
- * @returns {{ id: string, name: string }[]} Start voorop, de rest op naam
+ * @returns {{ id: string, name: string }[]} Start first, the rest by name
  */
 export function discoverThemes(themesDir) {
   const ids = fs

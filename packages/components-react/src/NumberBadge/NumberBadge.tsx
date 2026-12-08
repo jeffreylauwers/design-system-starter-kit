@@ -21,20 +21,20 @@ export interface NumberBadgeProps extends React.HTMLAttributes<HTMLSpanElement> 
 
 /**
  * NumberBadge component
- * Compact inline-element dat een getal toont — zoals het aantal ongelezen berichten
- * of openstaande taken. Geplaatst binnen een Button of Menu-item, naast het label.
+ * Compact inline element that shows a number, such as the number of unread messages
+ * or open tasks. Placed inside a Button or Menu item, next to the label.
  *
- * Altijd aria-hidden="true" — context via dsn-visually-hidden in de parent.
+ * Always aria-hidden="true": context comes via dsn-visually-hidden in the parent.
  *
  * @example
  * ```tsx
- * // Basis gebruik — inline in een Button
+ * // Basic usage: inline in a Button
  * <Button variant="subtle" iconStart={<Icon name="inbox" aria-hidden />}>
  *   Inbox
  *   <NumberBadge variant="negative">5</NumberBadge>
  * </Button>
  *
- * // Afgekapt getal — toont "99+" als count > 99
+ * // Truncated number: shows "99+" when count > 99
  * <Button variant="subtle" iconStart={<Icon name="inbox" aria-hidden />}>
  *   <span>
  *     Inbox

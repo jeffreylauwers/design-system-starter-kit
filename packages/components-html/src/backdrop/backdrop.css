@@ -1,10 +1,10 @@
 /**
  * Backdrop Component
- * Vaste, volledig-scherm overlay die de achtergrondinhoud visueel verhult
- * wanneer een modaal UI-element open is (Modal Dialog, Drawer).
+ * Fixed, full-screen overlay that visually obscures the background content
+ * when a modal UI element is open (Modal Dialog, Drawer).
  *
- * Altijd aria-hidden="true" — puur decoratief, geen interactieve rol.
- * Conditioneel renderen vanuit de parent.
+ * Always aria-hidden="true" — purely decorative, no interactive role.
+ * Render conditionally from the parent.
  *
  * Usage:
  * <div class="dsn-backdrop" aria-hidden="true"></div>
@@ -14,13 +14,13 @@
   position: fixed;
   inset: 0;
   /*
-   * Geen terugval voor browsers zonder color-mix(). Een losse regel
-   * `background-color: var(...)` hiervoor zou niet werken: deze declaratie
-   * bevat var() en is bij het parsen dus altijd geldig, ook zonder
-   * color-mix(). Hij wint dan, blijkt pas bij de berekende waarde ongeldig,
-   * en de achtergrond wordt transparant. Een terugval via @supports is ook
-   * niet nodig: de kleurtokens zelf zijn oklch() en color-mix(), en die
-   * vragen dezelfde browserversies.
+   * No fallback for browsers without color-mix(). A separate rule
+   * `background-color: var(...)` before this one would not work: this
+   * declaration contains var() and is therefore always valid at parse time,
+   * even without color-mix(). It then wins, only turns out to be invalid at
+   * computed-value time, and the background becomes transparent. A fallback
+   * through @supports is not needed either: the colour tokens themselves are
+   * oklch() and color-mix(), and those need the same browser versions.
    */
   background-color: color-mix(
     in srgb,

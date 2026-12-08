@@ -1,25 +1,25 @@
 /**
- * Variant-matrix voor ActionGroup.
+ * Variant matrix for ActionGroup.
  *
- * Een layoutcomponent, en die krijgen volgens de README geen matrix: een
- * designer gebruikt daar auto layout voor. ActionGroup is de uitzondering
- * sinds er slots zijn (issue #450). De knoppen staan in een slot, en dat slot
- * draagt wat een designer anders zelf moet nabouwen: de richting, het afbreken
- * naar een nieuwe regel en de twee gaps, aan hun variables gebonden. Een knop
- * die erbij komt krijgt zo vanzelf dezelfde ruimte.
+ * A layout component, and according to the README those get no matrix: a
+ * designer uses auto layout for that. ActionGroup is the exception
+ * since there are slots (issue #450). The buttons sit in a slot, and that slot
+ * carries what a designer would otherwise have to rebuild: the direction, wrapping
+ * to a new line and the two gaps, bound to their variables. A button
+ * that is added thus automatically gets the same space.
  *
- * Gemeten in Figma Desktop (28 oktober 2026): een slot kan afbreken met beide
- * gaps gebonden, en een designer kan de knoppen in het slot van een geneste
- * ActionGroup (in de footer van ModalDialog) aanpassen; dat blijft staan na
- * een tweede import.
+ * Measured in Figma Desktop (28 October 2026): a slot can wrap with both
+ * gaps bound, and a designer can adjust the buttons in the slot of a nested
+ * ActionGroup (in the footer of ModalDialog); that persists after
+ * a second import.
  *
- * De `<li>`'s komen niet mee (`data-figma-unwrap`). Ze bestaan voor de
- * semantiek en tekenen niets, en in een slot sleept een designer een Button,
- * geen `<li>` met een Button erin. De knoppen staan dus direct in het slot.
+ * The `<li>`s are not carried over (`data-figma-unwrap`). They exist for the
+ * semantics and draw nothing, and in a slot a designer drags a Button,
+ * not an `<li>` with a Button in it. So the buttons sit directly in the slot.
  *
- * De knoppen renderen dezelfde opbouw als de Button-set, met een chevron aan
- * weerszijden: die staan in de instance uit via `showIconStart` en
- * `showIconEnd`, net als in de losse set.
+ * The buttons render the same structure as the Button set, with a chevron on
+ * either side: those are off in the instance via `showIconStart` and
+ * `showIconEnd`, just as in the standalone set.
  */
 
 import { icon } from '../icons.js';

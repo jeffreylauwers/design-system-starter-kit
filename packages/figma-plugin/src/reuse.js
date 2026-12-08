@@ -1,14 +1,14 @@
 /**
- * Een bestaande variant bijwerken in plaats van vervangen.
+ * Updating an existing variant instead of replacing it.
  *
- * Elke geplaatste instance hangt aan de node-id van zijn variant, en overrides
- * van andere sets hangen aan de lagen erbinnen. Een tweede import zet de
- * variant daarom terug naar de staat van een vers component, maar bewaart de
- * lagen, geneste instances en slots die op dezelfde plek terugkomen; zie
+ * Every placed instance hangs on the node id of its variant, and overrides
+ * from other sets hang on the layers inside it. A second import therefore resets the
+ * variant to the state of a fresh component, but keeps the
+ * layers, nested instances and slots that come back in the same place; see
  * `resetVariant`.
  *
- * Wat er per variant onthouden wordt staat in één object, `context.variant`;
- * zie `createVariantState`. De rest van `context` geldt voor de hele import.
+ * What is remembered per variant lives in one object, `context.variant`;
+ * see `createVariantState`. The rest of `context` applies to the whole import.
  */
 
 import { SIZE_LIMIT_FIELDS } from './layout.js';
@@ -20,52 +20,52 @@ import {
 } from './nodes.js';
 
 /**
- * De state van één variant terwijl hij gebouwd wordt.
+ * The state of one variant while it is being built.
  *
- * Elke variant begint met een lege, ook als de vorige variant iets in de pool
- * liet liggen: anders zou een icoon uit die variant in deze belanden. Bij een
- * bestaande variant vult `resetVariant` de pool daarna met wat er al stond.
+ * Every variant starts with an empty one, even if the previous variant left something in the pool:
+ * otherwise an icon from that variant would end up in this one. For an
+ * existing variant `resetVariant` then fills the pool with what was already there.
  *
- * @param {ComponentNode} component de variant
+ * @param {ComponentNode} component the variant
  */
 export function createVariantState(component) {
   return {
-    // Het component dat nu gebouwd wordt: alleen daarop bestaat `createSlot`.
+    // The component being built now: `createSlot` only exists on it.
     component,
-    // Elke variant heeft zijn eigen lagen, dus ook zijn eigen slots; zie
+    // Every variant has its own layers, so also its own slots; see
     // `registerSlot`.
     slots: new Map(),
-    // Het pad van indexen naar de laag die nu gebouwd wordt; zie `takeLayer`.
+    // The path of indexes to the layer being built now; see `takeLayer`.
     layerPath: [],
-    // De geneste instances van de vorige import, op component-id; zie
+    // The nested instances of the previous import, by component id; see
     // `takeReusable`.
     reusable: new Map(),
-    // Alle instances in die pool, ook nadat ze eruit zijn opgehaald.
+    // All instances in that pool, also after they have been taken out.
     pooled: new Set(),
-    // De ene tekstlaag van een component dat tot tekst inklapt.
+    // The single text layer of a component that collapses into text.
     reusableText: null,
-    // De frames en tekstlagen van de vorige import, op hun pad.
+    // The frames and text layers of the previous import, by their path.
     reusableLayers: new Map(),
-    // De slots van de vorige import, op naam; zie `buildContentSlot`.
+    // The slots of the previous import, by name; see `buildContentSlot`.
     reusableSlots: new Map(),
-    // Alle slots die blijven staan, ook nadat ze zijn opgehaald.
+    // All slots that stay, also after they have been taken out.
     keptSlots: new Set(),
   };
 }
 
 /**
- * De frames en tekstlagen van een variant, op hun pad van indexen.
+ * The frames and text layers of a variant, by their path of indexes.
  *
- * Bij een tweede import bouwt de plugin een variant van binnen opnieuw op.
- * Een laag die daarbij nieuw wordt gemaakt, verliest elke override die een
- * andere set op hem had gelegd: Figma koppelt een override aan de laag zelf.
- * Zo viel de tekst van een Heading in een HeadingGroup terug op HUG, en
- * verloor een MenuLink in PageHeader zijn indicator onderaan na een nieuwe
- * import van menu-link.json. Daarom worden de lagen eerst onthouden en bij
- * het bouwen op dezelfde plek hergebruikt; zie `takeLayer`.
+ * On a second import the plugin rebuilds a variant from the inside.
+ * A layer that is newly created in the process loses every override that
+ * another set had put on it: Figma links an override to the layer itself.
+ * That is how the text of a Heading in a HeadingGroup fell back to HUG, and
+ * a MenuLink in PageHeader lost its bottom indicator after a new
+ * import of menu-link.json. That is why the layers are remembered first and
+ * reused in the same place during the build; see `takeLayer`.
  *
- * Niet binnen een instance (die lagen zijn van zijn eigen component) en niet
- * binnen een slot (dat blijft zelf staan, en zijn inhoud is van de designer).
+ * Not inside an instance (those layers belong to its own component) and not
+ * inside a slot (that stays itself, and its content belongs to the designer).
  */
 function collectLayers(component) {
   const layers = new Map();
@@ -83,11 +83,11 @@ function collectLayers(component) {
 }
 
 /**
- * De laag van de vorige import op deze plek, als hij nog past.
+ * The layer of the previous import at this place, if it still fits.
  *
- * Passen is: hetzelfde type, en bij een frame dezelfde naam. Zo komt een
- * laag die in de nieuwe spec iets anders voorstelt niet op de verkeerde plek
- * terecht; die wordt gewoon opnieuw gemaakt.
+ * Fitting means: the same type, and for a frame the same name. That way a
+ * layer that represents something else in the new spec does not end up in the wrong place;
+ * it is simply recreated.
  */
 export function takeLayer(context, type, name) {
   const { variant } = context;
@@ -100,11 +100,11 @@ export function takeLayer(context, type, name) {
 }
 
 /**
- * Zet een hergebruikte laag terug op de stand van een verse laag.
+ * Resets a reused layer to the state of a fresh layer.
  *
- * Wat de bouw alleen zet als de spec het noemt, moet hier weg; anders houdt
- * de laag een rand, een radius of een verborgen stand uit de vorige import.
- * Dezelfde lijst als voor de variant zelf in `resetVariant`.
+ * What the build only sets when the spec mentions it must go here; otherwise
+ * the layer keeps a border, a radius or a hidden state from the previous import.
+ * The same list as for the variant itself in `resetVariant`.
  */
 function resetLayer(layer) {
   clearBoundVariables(layer);
@@ -120,7 +120,7 @@ function resetLayer(layer) {
     try {
       layer[field] = null;
     } catch {
-      // Zonder auto layout is er ook geen minimum-maat.
+      // Without auto layout there is no minimum size either.
     }
   }
   layer.strokes = [];
@@ -132,10 +132,10 @@ function resetLayer(layer) {
 }
 
 /**
- * Hangt een hergebruikte laag op zijn nieuwe plek in de stroom.
+ * Hangs a reused layer in the flow at its new place.
  *
- * Wat er nog in een frame hangt en niet hergebruikt wordt, gaat eruit; de
- * bouw zet zijn kinderen opnieuw neer.
+ * Whatever still hangs in a frame and is not reused goes out; the
+ * build puts its children down again.
  */
 export function placeReused(layer, parent, context) {
   parent.appendChild(layer);
@@ -153,12 +153,12 @@ export function placeReused(layer, parent, context) {
 }
 
 /**
- * Het component waar deze instance aan hangt.
+ * The component this instance hangs on.
  *
- * Onder `documentAccess: dynamic-page` is `mainComponent` geen synchrone
- * eigenschap meer; de oudere API wordt als terugval geprobeerd zodat de plugin
- * niet aan één versie vastzit. Lukt geen van beide, dan is de laag voor
- * hergebruik onbruikbaar en behandelt de aanroeper hem als een gewone laag.
+ * Under `documentAccess: dynamic-page` `mainComponent` is no longer a synchronous
+ * property; the older API is tried as a fallback so the plugin
+ * is not tied to one version. If neither works, the layer is unusable for
+ * reuse and the caller treats it as an ordinary layer.
  */
 async function mainComponentOf(instance, context) {
   try {
@@ -174,23 +174,23 @@ async function mainComponentOf(instance, context) {
   }
 }
 
-/** Haalt een bewaarde instance van dit component uit de pool, of niets. */
+/** Takes a kept instance of this component out of the pool, or nothing. */
 export function takeReusable(context, component) {
   const pool = context.variant.reusable.get(component.id);
   return pool && pool.length ? pool.shift() : null;
 }
 
 /**
- * Ruimt op wat er na het bouwen van een variant niet is opgehaald: het hoort
- * niet meer bij deze variant.
+ * Cleans up whatever was not picked up after building a variant: it no longer
+ * belongs to this variant.
  *
- * Een variant die in de nieuwe spec minder iconen heeft, of een ander icoon op
- * die plek, houdt anders een laag over die nergens meer bij hoort. Ze hangen op
- * dat moment nog gewoon in de variant, want `resetVariant` heeft ze juist láten
- * staan. Hetzelfde voor frames, tekstlagen en slots.
+ * A variant that has fewer icons in the new spec, or a different icon in
+ * that place, otherwise keeps a layer that no longer belongs anywhere. At
+ * that moment they still simply hang in the variant, because `resetVariant` deliberately
+ * left them. The same for frames, text layers and slots.
  *
- * Een slot dat zo verdwijnt, gaat naar `context.staleSlots`: zijn property
- * staat op de set en kan pas weg als geen enkele variant hem nog heeft; zie
+ * A slot that disappears this way goes to `context.staleSlots`: its property
+ * is on the set and can only go once no variant has it anymore; see
  * `dropStaleContentSlots`.
  */
 export function dropUnused(context) {
@@ -209,43 +209,43 @@ export function dropUnused(context) {
 }
 
 /**
- * Zet een hergebruikte variant terug naar de staat van een vers component.
+ * Resets a reused variant to the state of a fresh component.
  *
- * Dit is de kern van het bijwerken: het component zélf blijft bestaan, alleen
- * zijn inhoud gaat eruit. Elke geplaatste instance hangt aan de node-id van dit
- * component, en een nieuw component met dezelfde naam is voor Figma een ander
- * component: dan raakt elke instance los. Dezelfde afweging als bij de iconen.
+ * This is the core of updating: the component itself keeps existing, only
+ * its content goes out. Every placed instance hangs on the node id of this
+ * component, and a new component with the same name is to Figma a different
+ * component: then every instance detaches. The same trade-off as for the icons.
  *
- * De prijs is dat overrides die een designer op de gestapelde lagen van een
- * instance heeft gelegd wegvallen, want Figma zoekt die terug via het laagpad
- * en dat pad wordt opnieuw opgebouwd. De instance blijft wel aan zijn component
- * hangen, en dat is het verschil tussen een import die je kunt draaien en een
- * die je niet kunt draaien.
+ * The price is that overrides a designer put on the stacked layers of an
+ * instance drop away, because Figma finds them back via the layer path
+ * and that path is rebuilt. The instance does stay attached to its component,
+ * and that is the difference between an import you can run and one
+ * you cannot run.
  *
- * **Op één laag na: de geneste instances blijven staan.** Een icoon in een
- * variant is een instance van het icooncomponent, en zijn kleur is een override
- * op de geneste `Group > Shape`. Die override hangt aan de node-id van de
- * icoon-instance. Gooit deze functie hem weg en maakt `buildIcon` een nieuwe,
- * dan klopt de kleur op de variant nog steeds (dat is in Figma gemeten) maar
- * moet een geplaatste instance zijn spiegel van die geneste laag opnieuw
- * afleiden, en daarbij gaat de override verloren: het icoon valt terug op
- * `color/neutral/color-default`, de eigen kleur van het icooncomponent.
+ * **Except for one layer: the nested instances stay.** An icon in a
+ * variant is an instance of the icon component, and its color is an override
+ * on the nested `Group > Shape`. That override hangs on the node id of the
+ * icon instance. If this function discards it and `buildIcon` makes a new one,
+ * the color on the variant is still right (that was measured in Figma) but
+ * a placed instance has to re-derive its mirror of that nested layer,
+ * and in the process the override is lost: the icon falls back to
+ * `color/neutral/color-default`, the own color of the icon component.
  *
- * Gemeten in Figma Desktop: na een tweede import droeg elke laag ín de variant
- * de kleur uit de spec, en op een geplaatste instance waren precies de twee
- * icoonlagen fout terwijl de tekstlaag aan dezelfde variable goed bleef. Een
- * tekstlaag heeft die tussenlaag niet; zijn vulling is een eigenschap van de
- * laag zelf en spiegelt gewoon mee. Zie issue #388.
+ * Measured in Figma Desktop: after a second import every layer inside the variant carried
+ * the color from the spec, and on a placed instance exactly the two
+ * icon layers were wrong while the text layer on the same variable stayed right. A
+ * text layer does not have that intermediate layer; its fill is a property of the
+ * layer itself and simply mirrors along. See issue #388.
  *
- * De instances gaan daarom naar `context.variant.reusable`, waar `buildIcon` ze
- * weer ophaalt. Wat daar niet uit opgehaald wordt gaat na het bouwen alsnog
- * weg; zie `dropUnused`.
+ * The instances therefore go to `context.variant.reusable`, where `buildIcon` picks them
+ * up again. Whatever is not picked up there still goes away after the build;
+ * see `dropUnused`.
  *
- * Vult `context.variant`, die al vers moet zijn; zie `createVariantState`.
+ * Fills `context.variant`, which must already be fresh; see `createVariantState`.
  *
- * Alles wat `applyFrame` alleen zet wanneer de spec het noemt moet hier weg.
- * Anders houdt een variant een rand, een radius of een gap uit de vorige
- * import die in de nieuwe spec niet meer voorkomt.
+ * Everything `applyFrame` only sets when the spec mentions it must go here.
+ * Otherwise a variant keeps a border, a radius or a gap from the previous
+ * import that no longer occurs in the new spec.
  */
 export async function resetVariant(
   component,
@@ -255,9 +255,9 @@ export async function resetVariant(
   const { variant } = context;
   let keptSvgShapes = null;
 
-  // Elk frame en elke tekstlaag op zijn plek in de variant, vóórdat er iets
-  // verhuist; zie `takeLayer`. Een component dat tot één tekstlaag of één
-  // SVG inklapt heeft daar `keepText` en `keepSvg` voor.
+  // Every frame and every text layer at its place in the variant, before anything
+  // moves; see `takeLayer`. A component that collapses into one text layer or one
+  // SVG has `keepText` and `keepSvg` for that.
   const layers = keepText || keepSvg ? new Map() : collectLayers(component);
   variant.reusableLayers = layers;
   const keptLayers = new Set(layers.values());
@@ -266,13 +266,13 @@ export async function resetVariant(
     stepAside(layer, context.log);
   }
 
-  // Een slot blijft staan; zie `buildContentSlot`. Ook een slot dieper in de
-  // variant, zoals de navigatie van PageHeader: dat wordt eerst naar de
-  // variant zelf verhangen, net als de geneste instances hieronder, anders
-  // verdwijnt het met zijn ouder en is wat een designer erin zette weg. Niet
-  // in een instance (die lagen zijn van zijn eigen component) en niet in een
-  // ander slot (dat blijft zelf staan). Zijn standaardinhoud gaat er bij het
-  // bouwen uit.
+  // A slot stays; see `buildContentSlot`. Also a slot deeper in the
+  // variant, such as the navigation of PageHeader: it is first re-parented to the
+  // variant itself, just like the nested instances below, otherwise
+  // it disappears with its parent and whatever a designer put in it is gone. Not
+  // in an instance (those layers belong to its own component) and not in another
+  // slot (that stays itself). Its default content goes out during the
+  // build.
   const slots = [];
   const collectSlots = (node) => {
     for (const child of node.children ?? []) {
@@ -287,19 +287,19 @@ export async function resetVariant(
   variant.reusableSlots = new Map(slots.map((slot) => [slot.name, slot]));
   const keptSlots = new Set(variant.reusableSlots.values());
   variant.keptSlots = keptSlots;
-  // Een slot dat blijft staan houdt anders zijn cel bezet; zie `stepAside`.
+  // A slot that stays otherwise keeps its cell occupied; see `stepAside`.
   for (const slot of keptSlots) stepAside(slot, context.log);
 
-  // Een component dat in zijn geheel tot één tekstlaag inklapt (Heading,
-  // Paragraph, PreHeading) houdt die laag, in plaats van hem weg te gooien en
-  // opnieuw te maken. Elke instance ervan in een andere set (een Heading in
-  // een HeadingGroup) heeft overrides op precies die laag, zoals FILL zodat de
-  // tekst afbreekt. Figma zoekt zo'n override terug via de laag, en een nieuwe
-  // laag heeft hem niet: gemeten in Figma Desktop, waar de tekst in de
-  // HeadingGroup na een nieuwe import van heading.json op HUG terugviel.
+  // A component that collapses entirely into one text layer (Heading,
+  // Paragraph, PreHeading) keeps that layer, instead of discarding it and
+  // recreating it. Every instance of it in another set (a Heading in
+  // a HeadingGroup) has overrides on exactly that layer, such as FILL so the
+  // text wraps. Figma finds such an override back via the layer, and a new
+  // layer does not have it: measured in Figma Desktop, where the text in the
+  // HeadingGroup fell back to HUG after a new import of heading.json.
   //
-  // Dat kan hier wel en bij een gewone variant niet, omdat de identiteit
-  // eenduidig is: er is één laag, en die hoort bij de ene tekstlaag in de spec.
+  // That is possible here and not for an ordinary variant, because the identity
+  // is unambiguous: there is one layer, and it belongs to the one text layer in the spec.
   if (keepText) {
     const text = component.children.find((child) => child.type === 'TEXT');
     if (text) {
@@ -308,19 +308,19 @@ export async function resetVariant(
     }
   }
 
-  // Hetzelfde voor een component dat tot één SVG inklapt die geen icoon is
-  // (Logo): een instance in PageHeader heeft overrides op die vector en zijn
-  // vormen (de maat, de kleuren in inverse). Alleen als de SVG niet
-  // veranderd is; anders kloppen de vormen niet meer met de spec.
+  // The same for a component that collapses into one SVG that is not an icon
+  // (Logo): an instance in PageHeader has overrides on that vector and its
+  // shapes (the size, the colors in inverse). Only if the SVG has not
+  // changed; otherwise the shapes no longer match the spec.
   if (keepSvg && component.getPluginData?.(SVG_KEY) === keepSvg) {
     keptSvgShapes = new Set(component.children);
   }
 
-  // Ook de instances die dieper zitten, in een frame binnen de variant: een
-  // Paragraph in de content van een Alert, een icoon in de control van een
-  // Checkbox. Ze worden naar de variant zelf verhangen voordat de rest weggaat,
-  // anders verdwijnen ze met hun ouder en is hun node-id alsnog kwijt. Binnen
-  // een instance wordt niet gezocht: die lagen zijn van zijn eigen component.
+  // Also the instances that sit deeper, in a frame inside the variant: a
+  // Paragraph in the content of an Alert, an icon in the control of a
+  // Checkbox. They are re-parented to the variant itself before the rest goes,
+  // otherwise they disappear with their parent and their node id is lost after all. Nothing is
+  // searched inside an instance: those layers belong to its own component.
   const instances = [];
   const collect = (node) => {
     for (const child of node.children ?? []) {
@@ -332,19 +332,19 @@ export async function resetVariant(
 
   const pooled = new Set();
   for (const instance of instances) {
-    // `mainComponent` is onder `documentAccess: dynamic-page` niet synchroon te
-    // lezen, vandaar dat de pool hier wordt opgebouwd en niet in `buildIcon`.
+    // `mainComponent` cannot be read synchronously under `documentAccess: dynamic-page`,
+    // hence the pool is built here and not in `buildIcon`.
     const main = await mainComponentOf(instance, context);
     if (!main) continue;
-    // De standaardinhoud van een slot blijft in zijn slot: dat blijft staan,
-    // dus daar verdwijnt hij niet mee.
+    // The default content of a slot stays in its slot: the slot stays,
+    // so the content does not disappear with it.
     if (instance.parent !== component && instance.parent?.type !== 'SLOT') {
       component.appendChild(instance);
     }
-    // Uit de stroom, zodat hij geen cel of plek bezet houdt terwijl de
-    // variant opnieuw wordt opgebouwd. Een volle grid maakt voor een
-    // instance die erbij komt anders een rij bij, en die rij kon daarna niet
-    // meer weg: "Cannot delete occupied row/column".
+    // Out of the flow, so it does not keep a cell or position occupied while the
+    // variant is rebuilt. A full grid otherwise adds a row for an
+    // instance that joins, and that row could not be removed
+    // afterwards: "Cannot delete occupied row/column".
     if (instance.parent === component) stepAside(instance, context.log);
     const pool = variant.reusable.get(main.id) ?? [];
     pool.push(instance);
@@ -364,25 +364,25 @@ export async function resetVariant(
   clearBoundVariables(component);
   component.componentPropertyReferences = {};
 
-  // Zoals een vers frame: geen minimum-maat. Zet de spec er een, dan komt
-  // die terug in `applyMinimumSizes`.
+  // Like a fresh frame: no minimum size. If the spec sets one, it comes
+  // back in `applyMinimumSizes`.
   for (const field of SIZE_LIMIT_FIELDS) {
     try {
       component[field] = null;
     } catch {
-      // Stond er geen auto layout op, dan staat er ook geen minimum-maat.
+      // If there was no auto layout, there is no minimum size either.
     }
   }
 
-  // De layout blijft staan. Wisselen van layout gaat in Figma mis zodra er
-  // nog een kind in een gridcel staat: dan breekt de import hier af, nadat
-  // de bindingen al losgemaakt zijn, en houdt de variant vaste waarden.
-  // `applyAutoLayout` zet de layout uit de spec, en elk veld ervan expliciet.
+  // The layout stays. Switching layout goes wrong in Figma as soon as
+  // a child is still in a grid cell: then the import breaks off here, after
+  // the bindings have already been detached, and the variant keeps fixed values.
+  // `applyAutoLayout` sets the layout from the spec, and each of its fields explicitly.
   component.fills = [];
   component.strokes = [];
   component.dashPattern = [];
   component.cornerRadius = 0;
-  // Haalt ook een effect style eraf; die komt terug uit de spec.
+  // Also removes an effect style; it comes back from the spec.
   component.effects = [];
   component.opacity = 1;
   component.clipsContent = true;

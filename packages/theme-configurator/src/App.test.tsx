@@ -155,7 +155,7 @@ describe('theme configurator', () => {
         '--dsn-text-font-family-default: Atkinson Hyperlegible, sans-serif;'
       )
     );
-    // Atkinson Hyperlegible heeft alleen 400 en 700: daar blijven de gewichten.
+    // Atkinson Hyperlegible only has 400 and 700: the weights stay there.
     const links = [
       ...frameDocument().querySelectorAll('link[data-preview-style]'),
     ].map((link) => link.getAttribute('href'));
@@ -172,7 +172,7 @@ describe('theme configurator', () => {
       'pnpm add @fontsource/atkinson-hyperlegible'
     );
     expect(fontsNote()).toBeNull();
-    // Het paneel zelf houdt Fira Sans.
+    // The panel itself keeps Fira Sans.
     expect(tokensInMainDocument()).toEqual(before);
     expect(document.documentElement.getAttribute('style')).toBeNull();
   });
@@ -218,13 +218,13 @@ describe('theme configurator', () => {
         target: { value: '1.5' },
       }
     );
-    // lg op de grootste viewport: 20 × 1,5 = 30px = 1.875rem.
+    // lg at the largest viewport: 20 × 1.5 = 30px = 1.875rem.
     await waitFor(() =>
       expect(previewStyle('overrides')).toContain(
         '--dsn-text-font-size-max-lg: 1.875rem;'
       )
     );
-    // Een eigen ratio, buiten de presets.
+    // A custom ratio, outside the presets.
     fireEvent.change(
       document.getElementById('scale-max-preset') as HTMLElement,
       {
@@ -267,7 +267,7 @@ describe('theme configurator', () => {
         '--dsn-border-radius-lg: 32px;'
       )
     );
-    // De strook staat alleen op de tab Vorm en Schaduw.
+    // The strip is only on the Shape and Shadow tab.
     fireEvent.click(screen.getByRole('tab', { name: 'Interactie' }));
     expect(screen.queryByTitle(/^Componenten met het thema/)).toBeNull();
   });
@@ -291,7 +291,7 @@ describe('theme configurator', () => {
     );
     await waitFor(() =>
       expect(previewStyle('overrides')).toContain(
-        // Zoals de build: transparent wordt rgba(0, 0, 0, 0).
+        // Like the build: transparent becomes rgba(0, 0, 0, 0).
         '--dsn-color-shadow-direct: rgba(0, 0, 0, 0);'
       )
     );
@@ -303,11 +303,11 @@ describe('theme configurator', () => {
     const background = screen.getByLabelText('Achtergrond', {
       selector: '#focus-background',
     });
-    // Donkere achtergrond met de donkere tekst van Start: te weinig contrast.
+    // Dark background with Start's dark text: too little contrast.
     fireEvent.change(background, { target: { value: '#003366' } });
     expect(screen.getByText('Nog niet toegepast')).toBeInTheDocument();
     expect(previewStyle('overrides')).not.toContain('--dsn-focus-');
-    // Met lichte tekst haalt het paar het wel.
+    // With light text the pair does pass.
     fireEvent.change(
       screen.getByLabelText('Tekst', { selector: '#focus-text' }),
       {

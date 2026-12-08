@@ -1,28 +1,28 @@
 /**
- * Controleert of elk publiek package vanuit GitHub Actions via npm Trusted
- * Publishing (OIDC) gepubliceerd kan worden, zonder iets te publiceren.
+ * Checks that every public package can be published from GitHub Actions via
+ * npm Trusted Publishing (OIDC), without publishing anything.
  *
- * Draait in `.github/workflows/publish.yml`: vóór elke publish, en los in de
- * handmatige modus `verify-oidc`. Buiten GitHub Actions werkt hij niet, want
- * het ID-token komt van de runner.
+ * Runs in `.github/workflows/publish.yml`: before every publish, and on its
+ * own in the manual `verify-oidc` mode. It does not work outside GitHub
+ * Actions, because the ID token comes from the runner.
  *
- * Drie controles:
+ * Three checks:
  *
- * 1. De npm op het PATH is minstens 11.5.1. `pnpm publish` geeft de tarball
- *    aan `npm publish`, en npm doet de OIDC-uitwisseling.
- * 2. Elk publiek package heeft een `repository.url` die naar deze repository
- *    wijst. Bij trusted publishing maakt npm zelf provenance aan, en de
- *    registry weigert dan (422) een package waarvan `repository.url`
- *    ontbreekt of naar een andere repository wijst dan de provenance noemt.
- *    Deze controle werkt ook lokaal; zonder `GITHUB_REPOSITORY` kijkt hij
- *    alleen of het veld naar een GitHub-repository wijst.
- * 3. Per publiek package vraagt hij GitHub om een ID-token en wisselt dat bij
- *    npm in, met hetzelfde verzoek dat npm bij het publiceren doet. Mislukt
- *    dat, dan ontbreekt de trusted publisher op npmjs.com of noemt hij een
- *    andere repository, workflow of environment.
+ * 1. The npm on the PATH is at least 11.5.1. `pnpm publish` hands the tarball
+ *    to `npm publish`, and npm does the OIDC exchange.
+ * 2. Every public package has a `repository.url` that points to this
+ *    repository. With trusted publishing npm creates provenance itself, and
+ *    the registry then rejects (422) a package whose `repository.url` is
+ *    missing or points to a different repository than the provenance names.
+ *    This check also works locally; without `GITHUB_REPOSITORY` it only
+ *    checks that the field points to a GitHub repository.
+ * 3. For every public package it asks GitHub for an ID token and exchanges
+ *    it at npm, with the same request npm makes when publishing. If that
+ *    fails, the trusted publisher is missing on npmjs.com or names a
+ *    different repository, workflow or environment.
  *
- * Het token dat npm teruggeeft mag het package publiceren. Het wordt nooit
- * gelogd of bewaard.
+ * The token npm returns may publish the package. It is never logged or
+ * stored.
  */
 
 import fs from 'fs';
@@ -52,7 +52,7 @@ function isAtLeast(version, minimum) {
   return true;
 }
 
-/** De `package.json` van alle packages in `packages/` zonder `private: true`. */
+/** The `package.json` of every package in `packages/` without `private: true`. */
 function publicPackages() {
   const packagesDir = path.join(root, 'packages');
   return fs
@@ -65,10 +65,10 @@ function publicPackages() {
 }
 
 /**
- * `owner/repo` (kleine letters) uit het `repository`-veld, of `null` als het
- * niet naar GitHub wijst. Kent de vormen die npm ook kent:
+ * `owner/repo` (lower case) from the `repository` field, or `null` if it does
+ * not point to GitHub. Knows the forms npm knows too:
  * `git+https://github.com/o/r.git`, `git@github.com:o/r.git`, `github:o/r`
- * en `o/r`.
+ * and `o/r`.
  */
 function githubSlug(repository) {
   const url = typeof repository === 'string' ? repository : repository?.url;
@@ -79,14 +79,14 @@ function githubSlug(repository) {
   return match ? match[1].toLowerCase() : null;
 }
 
-/** Een fout als GitHub-annotatie, zodat hij bovenaan de run staat. */
+/** An error as a GitHub annotation, so it shows at the top of the run. */
 function annotate(title, message) {
   const escape = (text) =>
     text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
   console.log(`::error title=${escape(title)}::${escape(message)}`);
 }
 
-/** Leest de foutmelding uit een npm-antwoord, zonder iets anders te tonen. */
+/** Reads the error message from an npm response, without showing anything else. */
 async function errorMessage(response) {
   const text = await response.text();
   try {
@@ -97,7 +97,7 @@ async function errorMessage(response) {
   }
 }
 
-/** Een vers ID-token van GitHub, met npm als audience. Eén per package. */
+/** A fresh ID token from GitHub, with npm as audience. One per package. */
 async function githubIdToken() {
   const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
   url.searchParams.set('audience', `npm:${new URL(REGISTRY).hostname}`);
@@ -118,7 +118,7 @@ async function githubIdToken() {
   return value;
 }
 
-/** Wisselt het ID-token in bij npm. Geeft `null` bij succes, anders de fout. */
+/** Exchanges the ID token at npm. Returns `null` on success, otherwise the error. */
 async function exchange(packageName, idToken) {
   const escapedName = packageName.replace('/', '%2f');
   const response = await fetch(
@@ -133,7 +133,7 @@ async function exchange(packageName, idToken) {
     }
   );
   if (response.ok) {
-    // Het antwoord bevat een publish-token: ongelezen weggooien.
+    // The response contains a publish token: discard it unread.
     await response.body?.cancel();
     return null;
   }

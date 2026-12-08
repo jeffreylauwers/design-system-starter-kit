@@ -1,12 +1,12 @@
 /**
- * Variant-matrix voor FormFieldDescription.
+ * Variant matrix for FormFieldDescription.
  *
- * Uitleg onder een label. Bewust één laag zonder opsmuk: uit toegankelijkheids-
- * onderzoek met VoiceOver volgde dat er geen lijst en geen link in een
- * description hoort, dus die staan hier ook niet in de matrix. Wat er wel in
- * mag is een regelafbreking, maar daarvoor is geen eigen variant nodig: de
- * laag staat op HUG en groeit mee met de tekst die de designer typt, dus de
- * regelhoogte is op elke lengte te zien.
+ * Explanation below a label. Deliberately a single layer without frills: accessibility
+ * research with VoiceOver showed that a list or a link does not belong in a
+ * description, so those are not in the matrix either. What is allowed
+ * is a line break, but that needs no variant of its own: the
+ * layer is on HUG and grows with the text the designer types, so the
+ * line height can be seen at any length.
  */
 
 import { TEKST } from '../text.js';
@@ -25,9 +25,9 @@ export default {
 
   wrapperStyle: 'width: 328px;',
 
-  // Geen assen: dit component heeft niets dat per variant verschilt. Een
-  // component set in Figma moet een as hebben, dus dit wordt geen set maar een
-  // los component. Zie "Een matrix zonder assen" in de README.
+  // No axes: this component has nothing that differs per variant. A
+  // component set in Figma must have an axis, so this becomes not a set but a
+  // standalone component. See "Een matrix zonder assen" in the README.
   hugRoot: true,
 
   componentProperties: [{ name: 'label', type: 'TEXT', slot: 'label' }],

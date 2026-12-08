@@ -1,7 +1,7 @@
 import type { Decorator } from '@storybook/react';
 
 // =============================================================================
-// CANONICAL TEKSTEN
+// CANONICAL TEXTS
 // =============================================================================
 
 export const TEKST = 'Tekst';
@@ -10,7 +10,7 @@ export const VEEL_TEKST =
   'Dit is een tekst om te laten zien hoe dit component zich gedraagt bij veel tekst. ' +
   'Daardoor kunnen we zien wat er gebeurt als tekst over meerdere regels loopt.';
 
-// Arabisch (voor RTL stories)
+// Arabic (for RTL stories)
 export const TEKST_AR = 'نص';
 export const WEINIG_TEKST_AR = 'أ';
 export const VEEL_TEKST_AR =
@@ -22,8 +22,8 @@ export const VEEL_TEKST_AR =
 // =============================================================================
 
 /**
- * Simuleert right-to-left tekstrichting (bijv. Arabisch).
- * Voeg toe aan een story via: decorators: [rtlDecorator]
+ * Simulates right-to-left text direction (e.g. Arabic).
+ * Add to a story with: decorators: [rtlDecorator]
  */
 export const rtlDecorator: Decorator = (Story) => (
   <div dir="rtl" lang="ar" style={{ textAlign: 'start' }}>

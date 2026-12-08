@@ -72,7 +72,7 @@ const SPACE_LABELS: Record<string, string> = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllSpaces: Story = {

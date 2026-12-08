@@ -1,16 +1,16 @@
 /**
- * Variant-matrix voor CheckboxOption.
+ * Variant matrix for CheckboxOption.
  *
- * Checkbox en label naast elkaar in één klikbaar `<label>`. De uitlijning is
- * `align-items: flex-start`, zodat het vakje bij de eerste tekstregel blijft
- * staan als het label afbreekt.
+ * Checkbox and label side by side in one clickable `<label>`. The alignment is
+ * `align-items: flex-start`, so the box stays with the first line of text
+ * when the label wraps.
  *
- * De tekstlengte is geen as: het frame staat op HUG (`hugRoot`) en groeit mee
- * met het label dat de designer zelf typt. Een tweede variant met veel tekst
- * voegde daar niets aan toe behalve varianten om door te klikken.
+ * The text length is not an axis: the frame is on HUG (`hugRoot`) and grows
+ * with the label the designer types. A second variant with a lot of text
+ * added nothing but more variants to click through.
  *
- * De checkbox hierin is een gemeten laag en geen instance van de Checkbox-set.
- * Zie issue #369.
+ * The checkbox in here is a measured layer and not an instance of the Checkbox set.
+ * See issue #369.
  */
 
 import { icon } from '../icons.js';
@@ -44,8 +44,8 @@ export default {
     invalid: FLAG,
   },
 
-  // Dezelfde assen en weglatingen als Checkbox: `invalid` heeft net als
-  // `disabled` geen eigen hover- of active-stijl.
+  // The same axes and omissions as Checkbox: `invalid`, like
+  // `disabled`, has no hover or active style of its own.
   skipVariant: skipFlagCombinations({
     flags: ['disabled', 'invalid'],
     base: { interaction: 'default' },
@@ -53,11 +53,11 @@ export default {
 
   pseudoStates: { hover: 'hover', active: 'active' },
 
-  // De hover- en active-stijlen hangen aan het `<input>`, niet aan het label:
-  // het midden van de root valt in de tekst en raakt de input niet.
+  // The hover and active styles hang on the `<input>`, not on the label:
+  // the centre of the root falls in the text and does not hit the input.
   pseudoTarget: '.dsn-checkbox__input',
 
-  // `:indeterminate` is een DOM-property; zie de matrix van Checkbox.
+  // `:indeterminate` is a DOM property; see the Checkbox matrix.
   domSetup: `
     for (const input of document.querySelectorAll('input[data-indeterminate]')) {
       input.indeterminate = true;

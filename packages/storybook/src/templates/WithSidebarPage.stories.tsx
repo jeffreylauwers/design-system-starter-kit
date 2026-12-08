@@ -37,7 +37,7 @@ type CurrentPage =
   'homepage' | 'level-1a' | 'level-2a' | 'level-3a' | 'level-4a';
 
 // =============================================================================
-// GEDEELDE CONTENT
+// SHARED CONTENT
 // =============================================================================
 
 function PrimaryNavigation({
@@ -207,7 +207,7 @@ const mainStyle: React.CSSProperties = {
 };
 
 // =============================================================================
-// SIDEBAR NAVIGATIE
+// SIDEBAR NAVIGATION
 // =============================================================================
 
 function SidebarNavigation({ currentPage }: { currentPage: CurrentPage }) {
@@ -288,13 +288,13 @@ function SidebarNavigation({ currentPage }: { currentPage: CurrentPage }) {
 }
 
 // =============================================================================
-// GEDEELDE GRID-INHOUD
+// SHARED GRID CONTENT
 // =============================================================================
 
 function GridContent() {
   return (
     <Stack space="2xl">
-      {/* Rij 1: volle breedte */}
+      {/* Row 1: full width */}
       <Grid>
         <GridItem colSpan={12}>
           <Container>
@@ -303,7 +303,7 @@ function GridContent() {
         </GridItem>
       </Grid>
 
-      {/* Rij 2: 2 kolommen vanaf md */}
+      {/* Row 2: 2 columns from md */}
       <Grid>
         <GridItem colSpan={12} colSpanMd={6}>
           <Container>
@@ -317,7 +317,7 @@ function GridContent() {
         </GridItem>
       </Grid>
 
-      {/* Rij 3: 3 kolommen vanaf md */}
+      {/* Row 3: 3 columns from md */}
       <Grid>
         <GridItem colSpan={12} colSpanMd={4}>
           <Container>
@@ -340,7 +340,7 @@ function GridContent() {
 }
 
 // =============================================================================
-// PAGINA-INHOUD MET KOPPEN EN GRID
+// PAGE CONTENT WITH HEADINGS AND GRID
 // =============================================================================
 
 function MainContent({ pageName }: { pageName: string }) {
@@ -365,7 +365,7 @@ function MainContent({ pageName }: { pageName: string }) {
 
 // =============================================================================
 // TABLE OF CONTENTS
-// Alleen H2's worden in de Table of Contents opgenomen.
+// Only H2s are included in the Table of Contents.
 // =============================================================================
 
 const tocItems = [
@@ -375,7 +375,7 @@ const tocItems = [
 ];
 
 // =============================================================================
-// PAGINA-INHOUD MET H2-SECTIES EN TABLE OF CONTENTS
+// PAGE CONTENT WITH H2 SECTIONS AND TABLE OF CONTENTS
 // =============================================================================
 
 function MainContentWithToc({ pageName }: { pageName: string }) {

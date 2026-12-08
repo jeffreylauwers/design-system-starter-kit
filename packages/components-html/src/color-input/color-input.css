@@ -1,13 +1,13 @@
 /**
  * ColorInput Component
- * Een kleur intypen in elk CSS-formaat, of kiezen met de kleurkiezer van de
- * browser.
+ * Type a colour in any CSS format, or pick it with the browser's colour
+ * picker.
  *
- * Het tekstveld is een gewone dsn-text-input: toestanden als hover, focus,
- * invalid en disabled komen van TextInput. Deze CSS zet de kleurkiezer ernaast
- * en geeft hem de rand, hoekafronding en toestanden van een formulierveld,
- * zodat kiezer en veld als één geheel lezen. Invalid staat alleen op het
- * tekstveld: de kiezer heeft altijd een geldige #rrggbb.
+ * The text field is a regular dsn-text-input: states such as hover, focus,
+ * invalid and disabled come from TextInput. This CSS puts the colour picker
+ * next to it and gives it the border, corner radius and states of a form
+ * field, so picker and field read as one whole. Invalid is only on the text
+ * field: the picker always has a valid #rrggbb.
  *
  * Usage:
  * <label for="accent">Basiskleur</label>
@@ -59,7 +59,7 @@
   cursor: pointer;
 }
 
-/* Het kleurvlak: een afronding die concentrisch binnen de rand past. */
+/* The colour swatch: a radius that fits concentrically inside the border. */
 .dsn-color-input__picker::-webkit-color-swatch-wrapper {
   padding: 0;
 }

@@ -53,7 +53,7 @@ type Story = StoryObj<typeof DateInput>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithValue: Story = {
@@ -75,7 +75,7 @@ export const Invalid: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

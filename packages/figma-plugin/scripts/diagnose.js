@@ -1,46 +1,46 @@
 /**
- * Meet wat Figma daadwerkelijk met de kleur op een gebonden laag doet.
+ * Measures what Figma actually does with the color on a bound layer.
  *
- * Dit is geen controle die iets repareert. Het is een meting, en hij bestaat
- * omdat vier eerdere aannames over de icoonkleur na een tweede import allemaal
- * naast de oorzaak bleken te zitten. `verifyIconColors` leest de kleur terug op
- * de laag ín de variant en die klopt; in Figma is hij toch fout. Dat kan op twee
- * manieren tegelijk waar zijn, en deze meting scheidt ze:
+ * This is not a check that repairs anything. It is a measurement, and it exists
+ * because four earlier assumptions about the icon color after a second import all
+ * turned out to miss the cause. `verifyIconColors` reads the color back on
+ * the layer inside the variant and it is correct; in Figma it is still wrong. That can be
+ * true in two ways at once, and this measurement separates them:
  *
- * 1. **De kleur is fout op een geplaatste instance, niet op de variant.** Figma
- *    zoekt de override van een geneste laag terug via het laagpad, en een
- *    variant wordt bij elke import van binnen opnieuw opgebouwd. Dan meet de
- *    plugin op de variant iets anders dan de designer op zijn pagina ziet.
- * 2. **De kleur wordt pas ná de import opgeruimd.** Alles wat de plugin schrijft
- *    gebeurt binnen één synchrone run. Ruimt Figma daarna nog iets op, dan leest
- *    elke controle die in diezelfde run draait de goede waarde terug.
+ * 1. **The color is wrong on a placed instance, not on the variant.** Figma
+ *    finds the override of a nested layer back via the layer path, and a
+ *    variant is rebuilt from the inside on every import. Then the
+ *    plugin measures something on the variant other than what the designer sees on their page.
+ * 2. **The color is only cleared after the import.** Everything the plugin writes
+ *    happens within one synchronous run. If Figma clears something afterwards, then
+ *    every check running in that same run reads back the correct value.
  *
- * Vandaar twee metingen: één direct na de import, één na een tick. En elke
- * meting op twee plekken: op de variant en op elke geplaatste instance ervan.
+ * Hence two measurements: one directly after the import, one after a tick. And each
+ * measurement in two places: on the variant and on every placed instance of it.
  *
- * De TEXT-laag gaat mee omdat hij aan dezelfde variable hangt als de iconen.
- * Verliest het icoon zijn kleur en de tekst niet, dan is het iets van de geneste
- * instance en niet van de binding in het algemeen.
+ * The TEXT layer is included because it hangs on the same variable as the icons.
+ * If the icon loses its color and the text does not, it is something about the nested
+ * instance and not about the binding in general.
  *
- * Staat bij de smoke test en niet in de plugin: in Figma werd hij alleen
- * gebruikt om #388 te vinden, en sinds de fix is hij de controle in de smoke
- * test die op een geplaatste instance kijkt. De lagen komen uit
- * `colorChecks` in het resultaat van `importComponentSet`.
+ * Lives with the smoke test and not in the plugin: in Figma it was only
+ * used to find #388, and since the fix it is the check in the smoke
+ * test that looks at a placed instance. The layers come from
+ * `colorChecks` in the result of `importComponentSet`.
  */
 
 import { nodeAt, paintedNode } from '../src/nodes.js';
 
-/** Hoe lang er gewacht wordt voordat er een tweede keer gemeten wordt. */
+/** How long to wait before measuring a second time. */
 const SETTLE_MS = 400;
 
-/** Hoeveel varianten er regel voor regel in de log komen. */
+/** How many variants are logged line by line. */
 const SAMPLE_VARIANTS = 3;
 
 /**
- * `collection|naam` per variable-id.
+ * `collection|name` per variable id.
  *
- * Een gelezen binding levert een id op en dat zegt in een log niets. De index
- * van de import gaat de andere kant op, dus die wordt hier omgedraaid.
+ * A read binding yields an id, and in a log that says nothing. The import's index
+ * goes the other way, so it is inverted here.
  */
 function namesById(variables) {
   const byId = new Map();
@@ -48,23 +48,23 @@ function namesById(variables) {
   return byId;
 }
 
-/** `dsn/Components|link/color` wordt `Components|link/color`. */
+/** `dsn/Components|link/color` becomes `Components|link/color`. */
 function short(name) {
   return name ? name.replace(/^dsn\//, '') : name;
 }
 
-/** De naam achter een gelezen binding, of wat er in plaats daarvan stond. */
+/** The name behind a read binding, or whatever was there instead. */
 function nameOf(id, byId) {
   if (!id) return 'geen binding';
   return short(byId.get(id) ?? `onbekende variable ${id}`);
 }
 
 /**
- * Het pad van kind-indexen van `root` naar `node`.
+ * The path of child indexes from `root` to `node`.
  *
- * Op index en niet op naam: een geplaatste instance spiegelt de lagen van zijn
- * component op volgorde, en laagnamen zijn niet uniek. De twee iconen in
- * dezelfde variant heten allebei naar hun glyph.
+ * By index and not by name: a placed instance mirrors the layers of its
+ * component in order, and layer names are not unique. The two icons in
+ * the same variant are both named after their glyph.
  */
 function pathTo(root, node) {
   const path = [];
@@ -82,18 +82,18 @@ function pathTo(root, node) {
   return current === root ? path : null;
 }
 
-/** De variable-id die aan de eerste vulling van deze laag hangt. */
+/** The variable id bound to the first fill of this layer. */
 function boundColorOf(node) {
   const paint = node?.fills?.[0];
   return paint?.boundVariables?.color?.id ?? null;
 }
 
 /**
- * De geplaatste instances van een variant.
+ * The placed instances of a variant.
  *
- * Welke API dat oplevert verschilt per versie, en in de mock bestaat geen van
- * beide. Zonder instances blijft de meting bruikbaar; hij meldt dan alleen
- * niets over de kant die er het meest toe doet.
+ * Which API yields them differs per version, and neither exists in the
+ * mock. Without instances the measurement stays usable; it then just reports
+ * nothing about the side that matters most.
  */
 async function placedInstancesOf(variant) {
   try {
@@ -102,12 +102,12 @@ async function placedInstancesOf(variant) {
     }
     if (Array.isArray(variant.instances)) return variant.instances;
   } catch {
-    // Zonder loadAllPagesAsync weigert Figma dit; dan is er niets te meten.
+    // Without loadAllPagesAsync Figma refuses this; then there is nothing to measure.
   }
   return [];
 }
 
-/** De lagen die de import aan een kleur-variable had moeten binden. */
+/** The layers the import should have bound to a color variable. */
 function buildProbes(colorChecks) {
   const probes = [];
 
@@ -130,7 +130,7 @@ function buildProbes(colorChecks) {
   return probes;
 }
 
-/** Leest elke probe terug, op de variant en op elke instance ervan. */
+/** Reads back every probe, on the variant and on every instance of it. */
 async function measure(probes, byId) {
   const instancesPerVariant = new Map();
   const rows = [];
@@ -162,7 +162,7 @@ async function measure(probes, byId) {
   return { rows, instances: instancesPerVariant };
 }
 
-/** Telt hoeveel lagen dragen wat de spec wilde, per plek en per laagtype. */
+/** Counts how many layers carry what the spec wanted, per place and per layer type. */
 function tally(rows) {
   const counts = {
     variantOk: 0,
@@ -199,12 +199,12 @@ function tally(rows) {
 }
 
 /**
- * Regel voor regel, zodat de meting na te lezen is en niet alleen te tellen.
+ * Line by line, so the measurement can be read through and not just counted.
  *
- * De varianten met een geplaatste instance gaan voor. Zonder die voorrang laat
- * een steekproef van de eerste drie varianten precies de kant weg waar het om
- * gaat: bij negen varianten en één instance is de kans klein dat die er tussen
- * zit, en dan staat er drie keer "geen instance" en verder niets.
+ * Variants with a placed instance go first. Without that priority a
+ * sample of the first three variants leaves out exactly the side that
+ * matters: with nine variants and one instance the chance is small that it is
+ * among them, and then it says "no instance" three times and nothing else.
  */
 function sampleLines(allRows, log) {
   const seen = new Set();
@@ -242,12 +242,12 @@ function sampleLines(allRows, log) {
 }
 
 /**
- * Meet de kleuren, wacht een tick, en meet ze nog een keer.
+ * Measures the colors, waits a tick, and measures them again.
  *
- * @param {object} input `{ colorChecks, variables }`: de `colorChecks` uit het
- *   resultaat van `importComponentSet`, en de index van `loadVariableIndex`
- * @param {object} log verzamelaar met .info/.warn/.error
- * @param {string} name de naam van de component set, voor de kop in de log
+ * @param {object} input `{ colorChecks, variables }`: the `colorChecks` from the
+ *   result of `importComponentSet`, and the index from `loadVariableIndex`
+ * @param {object} log collector with .info/.warn/.error
+ * @param {string} name the name of the component set, for the heading in the log
  */
 export async function diagnoseColors({ colorChecks, variables }, log, name) {
   const byId = namesById(variables);
@@ -287,9 +287,9 @@ export async function diagnoseColors({ colorChecks, variables }, log, name) {
 
   sampleLines(first.rows, log);
 
-  // De tweede meting. Alles wat de plugin schrijft gebeurt in één synchrone
-  // run; ruimt Figma daarna nog iets op, dan is dat hier te zien en nergens
-  // anders.
+  // The second measurement. Everything the plugin writes happens in one synchronous
+  // run; if Figma clears something afterwards, it shows here and nowhere
+  // else.
   await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
   const second = await measure(probes, byId);
   const after = tally(second.rows);

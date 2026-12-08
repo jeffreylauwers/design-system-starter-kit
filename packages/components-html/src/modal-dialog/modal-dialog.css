@@ -1,27 +1,27 @@
 /* ===== Modal Dialog ===== */
 
 /*
- * dsn-modal-dialog — Modaal dialoogvenster
+ * dsn-modal-dialog — Modal dialog
  *
- * Gebaseerd op het native <dialog> element.
- * Altijd openen via .showModal() (niet .show()) voor:
- *   - Automatische aria-modal=true semantiek
- *   - Automatische inert-attribuut op achtergrond
- *   - Natieve focus-trap
+ * Based on the native <dialog> element.
+ * Always open with .showModal() (not .show()) for:
+ *   - Automatic aria-modal=true semantics
+ *   - Automatic inert attribute on the background
+ *   - Native focus trap
  *   - ::backdrop pseudo-element
  *
- * Toetsenbord en screenreaders (JS-gedrag, zie components-react/src/ModalDialog):
- *   - De trigger krijgt aria-expanded="false"/"true", synchroon met de open-staat.
+ * Keyboard and screen readers (JS behaviour, see components-react/src/ModalDialog):
+ *   - The trigger gets aria-expanded="false"/"true", in sync with the open state.
  *
- * Zonder JavaScript (HTML/CSS-laag): open met commandfor + command="show-modal",
- * sluit met command="close", en zet autofocus op de heading. Escape en het
- * terugzetten van de focus bij sluiten doet de browser zelf.
- *   - De heading heeft tabindex="-1" en krijgt bij openen de focus, zodat de
- *     titel als eerste wordt voorgelezen.
- *   - Een expliciete focus-trap houdt de focus binnen het venster. De native
- *     trap van .showModal() volstaat niet in een <iframe>.
+ * Without JavaScript (HTML/CSS layer): open with commandfor + command="show-modal",
+ * close with command="close", and put autofocus on the heading. The browser
+ * handles Escape and returning focus on close itself.
+ *   - The heading has tabindex="-1" and gets focus on opening, so the title
+ *     is read out first.
+ *   - An explicit focus trap keeps focus inside the dialog. The native trap
+ *     of .showModal() is not enough in an <iframe>.
  *
- * HTML-structuur:
+ * HTML structure:
  *
  * <button type="button" class="dsn-button dsn-button--default dsn-button--size-default" aria-expanded="false" commandfor="dialog" command="show-modal">
  *   <span class="dsn-button__label">Dialoogvenster</span>
@@ -35,19 +35,19 @@
  *     </button>
  *   </div>
  *   <div class="dsn-modal-dialog__body">
- *     <!-- inhoud -->
+ *     <!-- content -->
  *   </div>
  *   <div class="dsn-modal-dialog__footer">
  *     <div class="dsn-action-group">
- *       <!-- knoppen -->
+ *       <!-- buttons -->
  *     </div>
  *   </div>
  * </dialog>
  *
- * Alertdialog: een dringende melding die een reactie vraagt, zoals de
- * bevestiging van een destructieve actie. Zelfde markup, met
- * role="alertdialog" en aria-describedby naar de body. Geen extra CSS:
- * het verschil is alleen semantiek.
+ * Alertdialog: an urgent message that asks for a response, such as the
+ * confirmation of a destructive action. Same markup, with
+ * role="alertdialog" and aria-describedby to the body. No extra CSS:
+ * the difference is only semantics.
  *
  * <dialog class="dsn-modal-dialog" role="alertdialog" tabindex="-1"
  *         aria-labelledby="dialog-title" aria-describedby="dialog-body">
@@ -69,29 +69,30 @@
   padding: 0;
 
   /*
-   * De UA-stylesheet zet `color: CanvasText` op het element zelf, en dat wint
-   * van overerving. Zonder deze regel krijgt alles wat zijn kleur erft (kale
-   * tekstnodes, inline elementen, componenten zonder eigen kleurtoken) de
-   * systeemkleur in plaats van de documentkleur. Popover doet hetzelfde.
+   * The UA stylesheet sets `color: CanvasText` on the element itself, and that
+   * wins over inheritance. Without this rule everything that inherits its
+   * colour (bare text nodes, inline elements, components without their own
+   * colour token) gets the system colour instead of the document colour.
+   * Popover does the same.
    */
   color: inherit;
 
-  /* Grootte en positionering */
+  /* Size and positioning */
   inline-size: min(var(--dsn-modal-dialog-max-width), calc(100svw - 2rem));
   max-block-size: min(calc(100svh - 4rem), 40rem);
   margin: auto;
 
-  /* Altijd flex-direction column, ook tijdens sluitanimatie */
+  /* Always flex-direction column, also during the close animation */
   flex-direction: column;
 
   /*
-   * Animatietransitie (openen én sluiten).
+   * Animation transition (opening and closing).
    *
-   * De basis-selector houdt de *gesloten* waarden. Bij het sluiten valt
-   * `[open]` weg en animeert de dialog dus terug naar deze waarden, terwijl
-   * `display`/`overlay` via allow-discrete tot het einde van de transitie
-   * blijven staan. Zonder deze gesloten waarden op de basis-selector
-   * verdwijnt de dialog abrupt.
+   * The base selector holds the *closed* values. On closing, `[open]` drops
+   * away and the dialog animates back to these values, while
+   * `display`/`overlay` stay until the end of the transition through
+   * allow-discrete. Without these closed values on the base selector the
+   * dialog disappears abruptly.
    */
   opacity: 0;
   transform: translateY(-0.5rem) scale(0.98);
@@ -107,19 +108,19 @@
 }
 
 /*
- * Flexbox layout alleen bij open staat.
- * Gebruik [open] zodat de UA-stylesheet's display:none van kracht blijft
- * wanneer de dialog gesloten is — anders overschrijft display:flex de UA.
+ * Flexbox layout only in the open state.
+ * Use [open] so the UA stylesheet's display:none stays in effect when the
+ * dialog is closed — otherwise display:flex overrides the UA.
  */
 .dsn-modal-dialog[open] {
   display: flex;
 
-  /* Zichtbare eindwaarden van de openingsanimatie */
+  /* Visible end values of the opening animation */
   opacity: 1;
   transform: translateY(0) scale(1);
 }
 
-/* Openingsanimatie: startwaarden voor de [open] staat */
+/* Opening animation: start values for the [open] state */
 @starting-style {
   .dsn-modal-dialog[open] {
     opacity: 0;
@@ -127,7 +128,7 @@
   }
 }
 
-/* Animatie uitschakelen bij prefers-reduced-motion */
+/* Disable the animation with prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .dsn-modal-dialog {
     transition: none;
@@ -135,8 +136,8 @@
 }
 
 /*
- * Native backdrop van het dialog element, met de tokens en opbouw van de
- * Backdrop-component (backdrop.css)
+ * Native backdrop of the dialog element, with the tokens and structure of the
+ * Backdrop component (backdrop.css)
  */
 .dsn-modal-dialog::backdrop {
   background-color: color-mix(
@@ -146,7 +147,7 @@
   );
   backdrop-filter: blur(var(--dsn-backdrop-blur));
 
-  /* Gesloten waarde: de backdrop fade't ook weer uit bij sluiten */
+  /* Closed value: the backdrop fades out again on closing */
   opacity: 0;
   transition:
     opacity var(--dsn-transition-duration-normal)
@@ -185,7 +186,7 @@
   padding-block-end: var(--dsn-modal-dialog-header-padding-block-end);
   padding-inline: var(--dsn-modal-dialog-header-padding-inline);
 
-  /* Scheidingslijn onder de header */
+  /* Divider below the header */
   border-block-end: var(--dsn-modal-dialog-border-width) solid
     var(--dsn-modal-dialog-border-color);
 }
@@ -204,9 +205,9 @@
 }
 
 /*
- * De heading krijgt tabindex="-1" zodat hij bij openen de focus kan krijgen.
- * Bij muisgebruik hoort daar geen focusomtrek bij, bij toetsenbordgebruik wel:
- * :focus-visible laat de browser dat onderscheid maken.
+ * The heading gets tabindex="-1" so it can receive focus on opening. With
+ * mouse use no focus outline belongs there, with keyboard use it does:
+ * :focus-visible lets the browser make that distinction.
  */
 .dsn-modal-dialog-heading:focus {
   outline: none;
@@ -218,15 +219,15 @@
   outline-offset: var(--dsn-focus-outline-offset);
 }
 
-/* ===== Body met scroll-affordance ===== */
+/* ===== Body with scroll affordance ===== */
 /*
- * Scroll-affordance schaduw (Lea Verou techniek — verticale variant):
- * - Dekkende overlagen (background-attachment: local) scrollen mee met de content
- *   en verbergen de schaduwen wanneer je aan het begin of einde bent.
- * - Schaduw-overlagen (background-attachment: scroll) blijven gefixeerd.
- * - Resultaat: schaduw is zichtbaar zodra er content is om naartoe te scrollen.
+ * Scroll affordance shadow (Lea Verou technique — vertical variant):
+ * - Opaque covers (background-attachment: local) scroll along with the content
+ *   and hide the shadows when you are at the start or end.
+ * - Shadow layers (background-attachment: scroll) stay fixed.
+ * - Result: the shadow is visible as soon as there is content to scroll to.
  *
- * ⚠️ Vereist dat de achtergrondkleur overeenkomt met de dialoogachtergrond.
+ * ⚠️ Requires the background colour to match the dialog background.
  */
 
 .dsn-modal-dialog__body {
@@ -234,19 +235,20 @@
   --_shadow: var(--dsn-color-shadow-scroll);
 
   /*
-   * `flex: 1 1 auto`, niet `flex: 1`.
+   * `flex: 1 1 auto`, not `flex: 1`.
    *
-   * De dialog heeft geen vaste hoogte: alleen een `max-block-size`. De hoogte
-   * volgt dus uit de inhoud. Bij `flex: 1` (= `flex-basis: 0`) berekent Safari
-   * de intrinsieke hoogte van de kolom-flexcontainer uit die basis van 0, niet
-   * uit de inhoud van de body. De dialog wordt dan zo hoog als header + footer
-   * en de body klapt samen tot alleen zijn padding, met een scrollbalk voor
-   * alle tekst. Chrome en Firefox gebruiken hier wél de inhoudshoogte.
+   * The dialog has no fixed height: only a `max-block-size`. The height
+   * therefore follows from the content. With `flex: 1` (= `flex-basis: 0`)
+   * Safari computes the intrinsic height of the column flex container from
+   * that basis of 0, not from the content of the body. The dialog then becomes
+   * as tall as header + footer and the body collapses to just its padding,
+   * with a scrollbar for all the text. Chrome and Firefox do use the content
+   * height here.
    *
-   * Met `flex-basis: auto` is de basis de inhoudshoogte, in alle browsers.
-   * Groeien en krimpen blijven aan: zodra de inhoud boven `max-block-size`
-   * uitkomt, krimpt de body en scrollt hij. Dat mag ook echt krimpen, want
-   * `overflow-y: auto` zet de automatische minimumhoogte op 0.
+   * With `flex-basis: auto` the basis is the content height, in all browsers.
+   * Growing and shrinking stay on: as soon as the content exceeds
+   * `max-block-size`, the body shrinks and scrolls. It really may shrink,
+   * because `overflow-y: auto` sets the automatic minimum height to 0.
    */
   flex: 1 1 auto;
   overflow-y: auto;
@@ -256,13 +258,13 @@
 
   background-color: var(--_bg);
   background-image:
-    /* Top-cover (local): verbergt de bovenschaduw als je helemaal boven bent */
+    /* Top cover (local): hides the top shadow when you are all the way up */
     linear-gradient(to bottom, var(--_bg) 0%, transparent 100%),
-    /* Onder-cover (local): verbergt de onderschaduw als je helemaal onder bent */
+    /* Bottom cover (local): hides the bottom shadow when you are all the way down */
     linear-gradient(to top, var(--_bg) 0%, transparent 100%),
-    /* Bovenschaduw (scroll): altijd aanwezig */
+    /* Top shadow (scroll): always present */
     linear-gradient(to bottom, var(--_shadow) 0%, transparent 100%),
-    /* Onderschaduw (scroll): altijd aanwezig */
+    /* Bottom shadow (scroll): always present */
     linear-gradient(to top, var(--_shadow) 0%, transparent 100%);
   background-repeat: no-repeat;
   background-size:
@@ -283,7 +285,7 @@
   padding-block-end: var(--dsn-modal-dialog-footer-padding-block-end);
   padding-inline: var(--dsn-modal-dialog-footer-padding-inline);
 
-  /* Scheidingslijn boven de footer */
+  /* Divider above the footer */
   border-block-start: var(--dsn-modal-dialog-border-width) solid
     var(--dsn-modal-dialog-border-color);
 }

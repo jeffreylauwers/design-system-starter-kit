@@ -68,7 +68,7 @@ type Story = StoryObj<typeof RadioOption>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Checked: Story = {
@@ -89,7 +89,7 @@ export const Invalid: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {
@@ -141,7 +141,7 @@ export const AllStates: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

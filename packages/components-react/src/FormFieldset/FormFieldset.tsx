@@ -134,9 +134,9 @@ export const FormFieldset = React.forwardRef<
     const errorId = error ? `${idBase}-error` : undefined;
     const statusId = status ? `${idBase}-status` : undefined;
 
-    // Bij een groep controls hangt de koppeling aan het fieldset zelf: er is
-    // geen enkele control om hem aan te hangen. De volgorde volgt de visuele
-    // volgorde, zodat een screenreader dezelfde route loopt als het oog.
+    // For a group of controls the association hangs on the fieldset itself: there is
+    // no single control to hang it on. The order follows the visual
+    // order, so a screen reader takes the same route as the eye.
     const describedBy =
       [descriptionId, errorId, statusId].filter(Boolean).join(' ') || undefined;
 

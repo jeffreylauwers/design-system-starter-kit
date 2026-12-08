@@ -59,7 +59,7 @@ type Story = StoryObj<typeof Heading>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const AllLevels: Story = {
@@ -113,7 +113,7 @@ export const SemanticVsVisual: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

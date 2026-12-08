@@ -1,28 +1,28 @@
 /**
- * Toestanden die in Figma een eigen as horen te zijn.
+ * States that should be an axis of their own in Figma.
  *
- * `disabled` en `invalid` zijn in code geen waarde van één toestand maar een
- * eigen schakelaar: een veld kan tegelijk hover en invalid zijn. Zolang ze
- * waarden van de `state`-as waren, moest een designer kiezen.
+ * In code `disabled` and `invalid` are not a value of one state but a
+ * toggle of their own: a field can be hover and invalid at the same time. As long as they were
+ * values of the `state` axis, a designer had to choose.
  *
- * Het worden variant-assen met `false` en `true`, geen BOOLEAN-properties: die
- * kunnen in Figma alleen een laag tonen of verbergen, en deze toestanden
- * veranderen kleuren en randen. Een as met precies deze twee waarden toont
- * Figma als schakelaar, dus in het properties panel is het verschil er niet.
+ * They become variant axes with `false` and `true`, not BOOLEAN properties: those
+ * can only show or hide a layer in Figma, and these states
+ * change colors and borders. Figma shows an axis with exactly these two values
+ * as a toggle, so in the properties panel there is no difference.
  */
 
 export const FLAG = ['false', 'true'];
 
 /**
- * Laat de combinaties weg die niets betekenen.
+ * Leaves out the combinations that mean nothing.
  *
- * Een uitgeschakelde knop heeft geen hover, en een veld is niet tegelijk
- * disabled en invalid. Zonder deze uitsluiting zou elke as het aantal
- * varianten verdubbelen met standen die een designer nooit kiest.
+ * A disabled button has no hover, and a field is not disabled and invalid
+ * at the same time. Without this exclusion every axis would double the number of
+ * variants with states a designer never chooses.
  *
  * @param {{flags: string[], base?: Record<string, string>}} options
- *   `flags` zijn de assen met `false`/`true`; `base` is de stand die de andere
- *   assen moeten hebben zodra een van die vlaggen aan staat.
+ *   `flags` are the axes with `false`/`true`; `base` is the state the other
+ *   axes must have as soon as one of those flags is on.
  */
 export function skipFlagCombinations({ flags, base = {} }) {
   return (combination) => {

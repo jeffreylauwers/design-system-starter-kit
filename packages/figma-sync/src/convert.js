@@ -1,9 +1,9 @@
 /**
- * Zet een gemeten DOM-boom om naar een Figma node spec, element voor element.
+ * Converts a measured DOM tree to a Figma node spec, element by element.
  *
- * `convertNode` en `convertElement` roepen elkaar aan (een element zet zijn
- * kinderen om), en staan daarom in hetzelfde bestand, samen met de plaatsing
- * van een kind in zijn ouder.
+ * `convertNode` and `convertElement` call each other (an element converts its
+ * children), and therefore live in the same file, together with the placement
+ * of a child in its parent.
  */
 
 import { bindingsFor } from './bindings.js';
@@ -24,7 +24,7 @@ import {
 } from './styles-from-css.js';
 import { paintFrom, px, svgWithHexColors } from './values.js';
 
-/** Heeft de spec afgeronde hoeken? */
+/** Does the spec have rounded corners? */
 function hasRoundedCorners(figmaNode) {
   return [
     figmaNode.cornerRadius,
@@ -36,12 +36,12 @@ function hasRoundedCorners(figmaNode) {
 }
 
 /**
- * Vallen alle kinderen binnen dit element? Dan kan `clipsContent` aan zonder
- * iets weg te snijden dat in de browser wél zichtbaar is.
+ * Do all children fall within this element? Then `clipsContent` can be on without
+ * cutting away anything that is visible in the browser.
  *
- * Twee redenen om te clippen. Een afgeronde root: zonder clip steken de
- * rechthoekige secties van ModalDialog en Popover over de ronde hoeken heen.
- * En een schaduw met spread: die tekent Figma op een frame alleen met clip.
+ * Two reasons to clip. A rounded root: without clip the
+ * rectangular sections of ModalDialog and Popover stick out over the rounded corners.
+ * And a shadow with spread: Figma only draws that on a frame with clip.
  */
 function childrenWithin(node) {
   const tolerance = 0.5;
@@ -58,23 +58,23 @@ function childrenWithin(node) {
   });
 }
 
-/** Heeft dit element een schaduw? Dan klapt het niet in tot een tekstlaag. */
+/** Does this element have a shadow? Then it does not collapse into a text layer. */
 function hasShadow(boxShadow) {
   return Boolean(boxShadow) && boxShadow !== 'none';
 }
 
 /**
- * De naam van elke tekstlaag.
+ * The name of every text layer.
  *
- * Eén vaste naam in plaats van de klasse (`dsn-heading`) of de eerste woorden
- * van de tekst. Een designer herkent een tekstlaag aan zijn type, en een naam
- * die meeverandert met de inhoud maakt een laagpad onvoorspelbaar.
+ * One fixed name instead of the class (`dsn-heading`) or the first words
+ * of the text. A designer recognizes a text layer by its type, and a name
+ * that changes along with the content makes a layer path unpredictable.
  */
 const TEXT_LAYER_NAME = 'Tekst';
 
 /**
- * De tekstlaag die de extractor onder een tekstveld heeft gezet: de ingevulde
- * waarde of de placeholder. Zie "Tekst in een tekstveld" in de README.
+ * The text layer the extractor put under a text field: the filled-in
+ * value or the placeholder. See "Tekst in een tekstveld" in the README.
  */
 function isFieldText(child) {
   return (
@@ -84,15 +84,15 @@ function isFieldText(child) {
 }
 
 /**
- * Mag de tekst aan het eind van deze rij de resterende breedte vullen?
+ * May the text at the end of this row fill the remaining width?
  *
- * In CSS is tekst in een flex-rij een item dat mag krimpen, en dus afbreekt
- * zodra hij niet meer past. In Figma breekt tekst alleen af als de laag een
- * breedte heeft: op HUG groeit hij de rij uit. FILL is daar het equivalent.
+ * In CSS text in a flex row is an item that may shrink, and so wraps
+ * as soon as it no longer fits. In Figma text only wraps if the layer has a
+ * width: on HUG it grows out of the row. FILL is the equivalent there.
  *
- * Alleen in een rij die zelf een blok is (`flex`, geen `inline-flex`): een
- * inline rij hugt, en FILL in een HUG-ouder kan Figma niet. En alleen als de
- * rij vooraan uitlijnt, anders schuift het vullen de uitlijning op.
+ * Only in a row that is itself a block (`flex`, not `inline-flex`): an
+ * inline row hugs, and Figma cannot do FILL in a HUG parent. And only if the
+ * row aligns at the start, otherwise filling shifts the alignment.
  */
 function fillsRemainingRow(styles, layout) {
   return (
@@ -104,11 +104,11 @@ function fillsRemainingRow(styles, layout) {
 }
 
 /**
- * Zet de plaatsing van een kind binnen zijn ouder.
+ * Sets the placement of a child inside its parent.
  *
- * Twee gevallen die niet in de gewone auto layout-stroom passen:
- * een absoluut gepositioneerd kind (Figma: layoutPositioning ABSOLUTE) en een
- * kind met een expliciete cel in een grid (Figma: grid anchors).
+ * Two cases that do not fit the ordinary auto layout flow:
+ * an absolutely positioned child (Figma: layoutPositioning ABSOLUTE) and a
+ * child with an explicit cell in a grid (Figma: grid anchors).
  */
 function applyChildPlacement(
   converted,
@@ -118,21 +118,21 @@ function applyChildPlacement(
   label,
   parentContentWidth
 ) {
-  // Een tekstlaag in een tekstveld heeft geen eigen styles, maar wel een
-  // gemeten contentvlak; daarmee kan hij net als een blok FILL krijgen.
+  // A text layer in a text field has no styles of its own, but does have a
+  // measured content box; with that it can get FILL just like a block.
   const styles = child.styles ?? (child.rect ? {} : null);
   if (!styles) return;
 
-  // Een absoluut kind staat buiten de auto-layout stroom, dus meerekken is er
-  // niet bij: zijn maat komt uit zijn eigen insets. FILL en ABSOLUTE zijn in
-  // Figma tegenstrijdig, en de control van een Checkbox is allebei tegelijk.
+  // An absolute child is outside the auto layout flow, so stretching along does
+  // not apply: its size comes from its own insets. FILL and ABSOLUTE are
+  // contradictory in Figma, and the control of a Checkbox is both at once.
   const outOfFlow =
     styles.position === 'absolute' || styles.position === 'fixed';
 
-  // Een kind dat precies de binnenbreedte van zijn ouder vult is een
-  // blok-element. In Figma hoort dat FILL te zijn: met een vaste breedte
-  // schaalt het niet mee als de ouder groeit. FILL kan alleen binnen een
-  // auto-layout ouder; anders weigert de API het.
+  // A child that exactly fills the inner width of its parent is a
+  // block element. In Figma that should be FILL: with a fixed width
+  // it does not scale along when the parent grows. FILL only works inside an
+  // auto-layout parent; otherwise the API refuses it.
   if (
     !outOfFlow &&
     parentLayout.layoutMode &&
@@ -143,8 +143,8 @@ function applyChildPlacement(
     converted.layoutSizingHorizontal = 'FILL';
   }
 
-  // Een blok met een maximale breedte dat CSS in het midden zet: FILL, en de
-  // `maxWidth` houdt hem op een brede pagina smal. Zie `maxWidthFrom`.
+  // A block with a maximum width that CSS centers: FILL, and the
+  // `maxWidth` keeps it narrow on a wide page. See `maxWidthFrom`.
   if (
     !outOfFlow &&
     converted.maxWidth !== undefined &&
@@ -155,15 +155,15 @@ function applyChildPlacement(
     converted.layoutSizingHorizontal = 'FILL';
   }
 
-  // Een kind in een `fr`-kolom van een grid dat een rij werd; zie
+  // A child in an `fr` column of a grid that became a row; see
   // `rowGridLayoutFrom`.
   if (
     !outOfFlow &&
     parentLayout.layoutMode === 'HORIZONTAL' &&
     child.gridTrack
   ) {
-    // Een `auto`-kolom is zo breed als zijn inhoud: HUG, als de laag zelf
-    // auto layout heeft. Anders houdt hij zijn gemeten breedte.
+    // An `auto` column is as wide as its content: HUG, if the layer itself
+    // has auto layout. Otherwise it keeps its measured width.
     if (child.gridTrack === 'FLEX') {
       converted.layoutSizingHorizontal = 'FILL';
     } else if (converted.layoutMode && converted.layoutMode !== 'NONE') {
@@ -171,9 +171,9 @@ function applyChildPlacement(
     }
   }
 
-  // `flex-grow` in een rij is in Figma FILL: het kind neemt de ruimte die
-  // over is. Zonder dit stond de kop in de header van ModalDialog op HUG en
-  // schoof de sluitknop mee met de lengte van de titel.
+  // `flex-grow` in a row is FILL in Figma: the child takes the space that
+  // is left. Without this the heading in the header of ModalDialog was on HUG and
+  // the close button moved along with the length of the title.
   if (
     !outOfFlow &&
     parentLayout.layoutMode === 'HORIZONTAL' &&
@@ -182,18 +182,18 @@ function applyChildPlacement(
     converted.layoutSizingHorizontal = 'FILL';
   }
 
-  // Visually hidden: in de browser onzichtbaar maar er wel, voor
-  // screenreaders. In Figma een verborgen laag in de stroom; een verborgen
-  // laag neemt in auto layout geen ruimte in. Zo blijft het label van een
-  // icon-only Button aan zijn TEXT-property hangen, als toegankelijke naam.
+  // Visually hidden: invisible in the browser but present, for
+  // screen readers. In Figma a hidden layer in the flow; a hidden
+  // layer takes no space in auto layout. That way the label of an
+  // icon-only Button stays attached to its TEXT property, as the accessible name.
   if (isVisuallyHidden(styles)) {
     converted.visible = false;
     return;
   }
 
   if (styles.position === 'absolute' || styles.position === 'fixed') {
-    // Een absoluut kind valt buiten de stroom; Figma houdt het op zijn plek
-    // ten opzichte van de ouder in plaats van het mee te laten stromen.
+    // An absolute child falls outside the flow; Figma keeps it in its place
+    // relative to the parent instead of letting it flow along.
     converted.layoutPositioning = 'ABSOLUTE';
     return;
   }
@@ -204,17 +204,17 @@ function applyChildPlacement(
   const rowStart = Number.parseInt(styles.gridRowStart, 10);
 
   if (!Number.isFinite(columnStart) || !Number.isFinite(rowStart)) {
-    // Een kind zonder expliciete cel maar mét een span is autoplaatsing:
-    // `grid-column: span 3` komt uit de browser als
-    // `grid-column-start: "span 3"` met `grid-column-end: "auto"`. Dat is hoe
-    // de GridItems van PageFooter werken (`colSpan=12`, `colSpanLg=3`), en
-    // Figma kan dat ook: de span gaat op het kind en de ouder plaatst zelf, in
-    // dezelfde leesvolgorde als `grid-auto-flow: row`.
-    // Een expliciete kolom zonder expliciete rij. Zo staan de key, de value en
-    // de acties in de rij van DataList: `grid-column: 1|2|3` zonder
-    // `grid-row`, want de rij heeft er maar één. Heeft het grid precies één
-    // rij, dan is die rij de plek; anders zou CSS-autoplaatsing nagebootst
-    // moeten worden en dat is het niet waard.
+    // A child without an explicit cell but with a span is auto-placement:
+    // `grid-column: span 3` comes out of the browser as
+    // `grid-column-start: "span 3"` with `grid-column-end: "auto"`. That is how
+    // the GridItems of PageFooter work (`colSpan=12`, `colSpanLg=3`), and
+    // Figma can do that too: the span goes on the child and the parent places itself, in
+    // the same reading order as `grid-auto-flow: row`.
+    // An explicit column without an explicit row. That is how the key, the value and
+    // the actions sit in the row of DataList: `grid-column: 1|2|3` without
+    // `grid-row`, because the row has only one. If the grid has exactly one
+    // row, that row is the place; otherwise CSS auto-placement would have to be
+    // imitated, and that is not worth it.
     if (Number.isFinite(columnStart) && !Number.isFinite(rowStart)) {
       const columns = parentLayout.gridColumnCount ?? 1;
       const end = Number.parseInt(styles.gridColumnEnd, 10);
@@ -228,9 +228,9 @@ function applyChildPlacement(
           ? columnEnd - columnStart
           : 1;
 
-      // Eén rij in het grid: dan is die rij de plek. Zo staan de key, de value
-      // en de acties in de rij van DataList (`grid-column: 1|2|3` zonder
-      // `grid-row`, want de rij heeft er maar één).
+      // One row in the grid: then that row is the place. That is how the key, the value
+      // and the actions sit in the row of DataList (`grid-column: 1|2|3` without
+      // `grid-row`, because the row has only one).
       if ((parentLayout.gridRowCount ?? 1) === 1) {
         converted.gridColumnAnchorIndex = columnStart - 1;
         converted.gridRowAnchorIndex = 0;
@@ -245,10 +245,10 @@ function applyChildPlacement(
         return;
       }
 
-      // Meer rijen, en dit kind pakt ze allemaal in de breedte: dat is
-      // autoplaatsing over de rijen, zoals de rijen van DataList met
-      // `grid-column: 1 / -1`. De span gaat mee en de ouder plaatst zelf, net
-      // als bij een kind met alleen een span.
+      // More rows, and this child takes all of them in width: that is
+      // auto-placement across the rows, like the rows of DataList with
+      // `grid-column: 1 / -1`. The span goes along and the parent places itself, just
+      // like for a child with only a span.
       if (span === columns) {
         converted.gridColumnSpan = span;
         converted.layoutSizingHorizontal = 'FILL';
@@ -259,9 +259,9 @@ function applyChildPlacement(
     const autoSpan = /^span (\d+)$/.exec(styles.gridColumnStart ?? '');
     if (autoSpan) {
       converted.gridColumnSpan = Number.parseInt(autoSpan[1], 10);
-      // Een grid-kind rekt in CSS standaard op tot zijn cel
-      // (`justify-items: stretch`), dus FILL en niet de gemeten breedte: die
-      // hoort bij de viewport waarop gemeten is, niet bij het component.
+      // A grid child stretches to its cell by default in CSS
+      // (`justify-items: stretch`), so FILL and not the measured width: that
+      // belongs to the viewport it was measured on, not to the component.
       converted.layoutSizingHorizontal = 'FILL';
       return;
     }
@@ -276,9 +276,9 @@ function applyChildPlacement(
   converted.gridColumnAnchorIndex = columnStart - 1;
   converted.gridRowAnchorIndex = rowStart - 1;
 
-  // Een negatieve lijn telt van achteren: `-1` is de laatste lijn, dus in een
-  // grid van drie kolommen is dat lijn 4. `grid-column: 1 / -1` (de rij van
-  // DataList, de inhoud van Note) spant daarmee over alles.
+  // A negative line counts from the back: `-1` is the last line, so in a
+  // grid of three columns that is line 4. `grid-column: 1 / -1` (the row of
+  // DataList, the content of Note) thereby spans everything.
   const lineOf = (value, count) => {
     const line = Number.parseInt(value, 10);
     if (!Number.isFinite(line)) return undefined;
@@ -299,16 +299,16 @@ function applyChildPlacement(
     converted.gridRowSpan = rowEnd - rowStart;
   }
 
-  // Een kind in een grid vult zijn *cel*, niet de hele ouder. De vergelijking
-  // met de ouderbreedte hierboven slaat daar dus altijd op mis; hier wordt hij
-  // alsnog tegen de juiste tracks gedaan.
+  // A child in a grid fills its *cell*, not the whole parent. The comparison
+  // with the parent width above therefore always misses there; here it is
+  // done after all against the right tracks.
   const tracks = (parentLayout.gridColumnSizes ?? []).slice(
     columnStart - 1,
     columnStart - 1 + columnSpan
   );
 
-  // Een flexibele track heeft geen pixelmaat om tegen af te zetten: wie daarin
-  // staat groeit per definitie mee.
+  // A flexible track has no pixel size to compare against: whatever sits in it
+  // grows along by definition.
   if (tracks.some((track) => track.type === 'FLEX')) {
     converted.layoutSizingHorizontal = 'FILL';
     return;
@@ -326,12 +326,12 @@ function applyChildPlacement(
 }
 
 /**
- * Zet één DOM-node om naar een Figma-node.
+ * Converts one DOM node to a Figma node.
  *
- * @param {object} node computed DOM-node
- * @param {string[]} warnings verzamelt alles wat niet exact vertaald kon worden
- * @param {string} pathLabel leesbaar pad voor in de waarschuwing
- * @param {object} [bindings] variable-index en report, zie bindings.js
+ * @param {object} node computed DOM node
+ * @param {string[]} warnings collects everything that could not be translated exactly
+ * @param {string} pathLabel readable path for the warning
+ * @param {object} [bindings] variable index and report, see bindings.js
  */
 export function convertNode(
   node,
@@ -349,24 +349,24 @@ export function convertNode(
     bindings,
     options
   );
-  // `data-figma-slot` uit de matrix: hier hangt straks een component property
-  // aan. Het reist als `componentSlot` mee tot in de plugin, die de laag erop
-  // terugvindt in plaats van hem op klassenaam te moeten raden.
+  // `data-figma-slot` from the matrix: a component property will hang
+  // here. It travels as `componentSlot` all the way into the plugin, which finds the layer back by it
+  // instead of having to guess it by class name.
   if (node.slot) converted.componentSlot = node.slot;
   return converted;
 }
 
 /**
- * Geeft een subgrid-rij de kolommen van zijn ouder.
+ * Gives a subgrid row the columns of its parent.
  *
- * Figma kent geen subgrid: een rij die in CSS de kolommen van de lijst
- * overneemt moet in Figma dezelfde tracks zelf dragen. De ouder is de enige
- * die ze kent, en pas nadat zijn eigen tracks bepaald zijn, dus dit gebeurt na
- * het omzetten van de kinderen.
+ * Figma has no subgrid: a row that takes over the columns of the list in CSS
+ * must carry the same tracks itself in Figma. The parent is the only one
+ * that knows them, and only after its own tracks are determined, so this happens after
+ * converting the children.
  *
- * De kinderen van die rij hebben hun cel al gekregen, maar hun sizing is
- * bepaald toen de tracks nog leeg waren. Een kind in een flexibele track hoort
- * mee te groeien, dus die beslissing wordt hier opnieuw genomen.
+ * The children of that row have already got their cell, but their sizing was
+ * determined when the tracks were still empty. A child in a flexible track should
+ * grow along, so that decision is made again here.
  */
 function resolveSubgrid(frame) {
   for (const child of frame.children ?? []) {
@@ -389,17 +389,17 @@ function resolveSubgrid(frame) {
 }
 
 /**
- * Laat rijen aan het eind van een grid weg waar geen enkele laag in staat.
+ * Leaves out rows at the end of a grid that no layer sits in.
  *
- * Een Note zonder kop houdt twee rijen over terwijl er maar één gevuld is. In
- * de computed `grid-template-rows` staan ze er allebei: het icoon spant met
- * `grid-row: 1 / span 2` in de tweede, en bij de varianten met een voorlees-
- * label staat dat visueel verborgen spanje er ook nog in. Dat label haalt de
- * walker eruit (het is in Figma geen laag), maar de rij bleef staan, en in het
- * grid van Figma is dat een lege track.
+ * A Note without a heading keeps two rows while only one is filled. In
+ * the computed `grid-template-rows` both are there: the icon spans into the second with
+ * `grid-row: 1 / span 2`, and in the variants with a screen reader
+ * label that visually hidden span is in there too. The walker removes that label
+ * (it is not a layer in Figma), but the row stayed, and in the
+ * grid of Figma that is an empty track.
  *
- * Alleen aan het eind: een lege rij tussen twee gevulde in houdt de nummering
- * overeind, en de kinderen dragen hun eigen rijnummer.
+ * Only at the end: an empty row between two filled ones keeps the numbering
+ * intact, and the children carry their own row number.
  */
 function trimEmptyTrailingRows(frame) {
   const rows = frame.gridRowSizes;
@@ -416,7 +416,7 @@ function trimEmptyTrailingRows(frame) {
   frame.gridRowCount = frame.gridRowSizes.length;
 }
 
-/** Zet een declaratie een maat, of krimpt hij om de inhoud? */
+/** Does a declaration set a size, or does it shrink to the content? */
 const INTRINSIC_SIZES = /^\s*(fit-content|max-content|min-content|auto)\s*$/;
 function declaresSize(source) {
   if (!source) return false;
@@ -432,26 +432,26 @@ function convertElement(
   { root = false } = {}
 ) {
   if (node.kind === 'text') {
-    // Een kale tekstnode erft zijn stijl van de ouder; die wordt daar gezet.
+    // A bare text node inherits its style from the parent; it is set there.
     return { type: 'TEXT', characters: node.text };
   }
 
   if (node.kind === 'vector') {
     const vector = {
       type: 'VECTOR',
-      // `iconName` komt uit `data-icon` en is het koppelstuk met de iconset.
-      // Een SVG die géén icoon uit die set is (de cirkel van Spinner) valt
-      // terug op zijn eigen klassenaam: "icon" zou een designer het bestand
-      // laten opentrekken om te zien wat de laag voorstelt.
+      // `iconName` comes from `data-icon` and is the link with the icon set.
+      // An SVG that is not an icon from that set (the circle of Spinner) falls
+      // back to its own class name: "icon" would make a designer dig into the file
+      // to see what the layer represents.
       name: node.iconName ?? node.classes[0] ?? 'icon',
       width: node.rect.width,
       height: node.rect.height,
-      // De plugin importeert dit met figma.createNodeFromSvg().
+      // The plugin imports this with figma.createNodeFromSvg().
       svg: node.shapes ? svgWithHexColors(node.svg) : node.svg,
     };
     if (node.shapes) {
-      // Geen icoon: de kleuren en lijndiktes zitten per vorm, elk met een
-      // eigen token. De plugin zoekt zo'n SVG niet op in de iconset.
+      // Not an icon: the colors and stroke widths are per shape, each with its
+      // own token. The plugin does not look up such an SVG in the icon set.
       vector.shapes = node.shapes.map((shape) => {
         const strokes = paintFrom(shape.stroke);
         const spec = {
@@ -459,7 +459,7 @@ function convertElement(
           name: shape.name,
           fills: paintFrom(shape.fill),
           strokes,
-          // Zonder lijn is er geen dikte om te zetten of te binden.
+          // Without a stroke there is no width to set or bind.
           ...(strokes.length ? { strokeWeight: shape.strokeWeight } : {}),
         };
         spec.boundVariables = bindVariables(spec, shape.tokens, bindings);
@@ -480,8 +480,8 @@ function convertElement(
 
   const { styles } = node;
 
-  // Wat de walker niet kon tekenen, zoals een marker in een lijststijl die de
-  // generator niet kent. Hoort in de build, niet stil weg.
+  // What the walker could not draw, such as a marker in a list style the
+  // generator does not know. Belongs in the build, not silently dropped.
   for (const note of node.notes ?? []) warnings.push(`${pathLabel}: ${note}`);
 
   const layout = autoLayoutFrom(
@@ -493,9 +493,9 @@ function convertElement(
   );
   const strokes = strokesFrom(styles, warnings, pathLabel);
 
-  // Een element dat alleen tekst bevat en zelf niets tekent, wordt in Figma
-  // één TEXT-node. Zonder deze stap krijgt elke <span> een eigen frame en
-  // ontstaat precies de diepe nesting die een Figma-library onwerkbaar maakt.
+  // An element that only contains text and draws nothing itself becomes
+  // one TEXT node in Figma. Without this step every <span> gets a frame of its own and
+  // exactly the deep nesting arises that makes a Figma library unworkable.
   const onlyChildIsText =
     node.children.length === 1 && node.children[0].kind === 'text';
   const drawsNothing =
@@ -504,19 +504,19 @@ function convertElement(
     !hasShadow(styles.boxShadow) &&
     px(styles.borderTopLeftRadius) === 0;
 
-  // De markerkolom van een list item is de uitzondering: die tekent niets,
-  // maar zijn breedte is de inspringing van de lijst. Ingeklapt tot tekst
-  // zou hij die maat en zijn token verliezen.
+  // The marker column of a list item is the exception: it draws nothing,
+  // but its width is the indentation of the list. Collapsed into text
+  // it would lose that size and its token.
   if (onlyChildIsText && drawsNothing && node.synthetic !== 'marker') {
-    // Bewust zonder bindingen: de ouder overschrijft de tekststijl zo meteen
-    // met de zijne, en dan zou een hier gelegde binding een andere waarde
-    // aanwijzen dan er in de spec staat. De ouder legt ze.
+    // Deliberately without bindings: the parent overwrites the text style right away
+    // with its own, and then a binding applied here would point to a different value
+    // than the one in the spec. The parent applies them.
     return {
       type: 'TEXT',
       name: TEXT_LAYER_NAME,
       characters: node.children[0].text,
-      // De plek in de ouder. Alleen nodig als die ouder geen auto layout
-      // heeft; zonder komt de laag daar op 0,0 te staan.
+      // The position in the parent. Only needed if that parent has no auto layout;
+      // without it the layer lands on 0,0 there.
       x: node.rect.x,
       y: node.rect.y,
       ...textStyleFrom(styles, node.tokens, bindings?.index),
@@ -536,14 +536,14 @@ function convertElement(
 
   const { stretchChildren, reversed, ...autoLayout } = layout;
 
-  // Kinderen aan hun tegenhanger in de brede meting koppelen op index; beide
-  // bomen komen uit dezelfde DOM en hebben dus dezelfde volgorde.
+  // Link children to their counterpart in the wide measurement by index; both
+  // trees come from the same DOM and so have the same order.
   const paired = (node.children ?? []).map((child, index) => ({
     child,
     wide: wideNode?.children?.[index],
   }));
 
-  // Binnenbreedte van dit element: de rect min padding en randen.
+  // Inner width of this element: the rect minus padding and borders.
   const contentWidth =
     node.rect.width -
     px(styles.paddingLeft) -
@@ -552,7 +552,7 @@ function convertElement(
     px(styles.borderRightWidth);
   const children = reversed ? [...paired].reverse() : paired;
 
-  // Het laatste kind dat meestroomt; een absoluut kind staat buiten de rij.
+  // The last child that flows along; an absolute child is outside the row.
   const lastInFlowIndex = children.reduce(
     (last, { child }, index) =>
       child.styles?.position === 'absolute' ||
@@ -562,11 +562,11 @@ function convertElement(
     -1
   );
 
-  // Een tekstveld met een waarde of placeholder erin. De tekstlaag hugt en
-  // loopt daarmee buiten het veld zodra hij te lang is, precies zoals in de
-  // browser, waar het veld de tekst afknipt en niet meegroeit. Dat afknippen
-  // doet `clipsContent`. Een textarea doet dit níet: daar breekt de tekst af
-  // en groeit hij naar beneden, dus die houdt FILL en lijnt bovenaan uit.
+  // A text field with a value or placeholder in it. The text layer hugs and
+  // thereby runs outside the field as soon as it is too long, exactly as in the
+  // browser, where the field clips the text and does not grow along. That clipping
+  // is done by `clipsContent`. A textarea does not do this: there the text wraps
+  // and grows downward, so it keeps FILL and aligns at the top.
   const fieldText =
     node.tag !== 'textarea' && children.some(({ child }) => isFieldText(child));
 
@@ -578,9 +578,9 @@ function convertElement(
     x: node.rect.x,
     y: node.rect.y,
     ...autoLayout,
-    // Tekst in een veld staat verticaal gecentreerd en links, zoals de browser
-    // hem zet. In een verticale auto layout is dat de hoofdas voor het
-    // centreren en de kruisas voor links.
+    // Text in a field is vertically centered and left-aligned, as the browser
+    // places it. In a vertical auto layout that is the main axis for
+    // centering and the cross axis for left.
     ...(fieldText && autoLayout.layoutMode === 'VERTICAL'
       ? { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'MIN' }
       : {}),
@@ -603,17 +603,17 @@ function convertElement(
         bindings
       );
       if (converted.type === 'TEXT') {
-        // Een kále tekstnode erft de typografie van het element waarin hij
-        // staat, dus ook de tokens daarvan. Zo wijzen spec en binding dezelfde
-        // waarde aan. De placeholder van een tekstveld is de uitzondering: die
-        // heeft zijn eigen stijl en tokens, uit `::placeholder`.
+        // A bare text node inherits the typography of the element it sits in,
+        // so also its tokens. That way spec and binding point to the same
+        // value. The placeholder of a text field is the exception: it
+        // has its own style and tokens, from `::placeholder`.
         //
-        // Een élement dat tot tekst inklapt houdt zijn eigen tokens. Het label
-        // van DateInputGroup wijst naar `form-field-label/*`; die van zijn
-        // ouder overnemen leverde daar de generieke `text/*` op.
-        // Een `<option>` is de uitzondering: de browser tekent een dichte
-        // `<select>` met de stijl van het veld zelf, niet met de UA-stijl van
-        // de optie. De tokens van de ouder zijn daar dus de juiste.
+        // An element that collapses into text keeps its own tokens. The label
+        // of DateInputGroup points to `form-field-label/*`; taking over those of its
+        // parent yielded the generic `text/*` there.
+        // An `<option>` is the exception: the browser draws a closed
+        // `<select>` with the style of the field itself, not with the UA style of
+        // the option. The parent's tokens are the right ones there.
         const collapsed = child.kind !== 'text' && child.tag !== 'option';
         const textStyles = child.textStyles ?? (collapsed ? null : styles);
         const textTokens =
@@ -631,9 +631,9 @@ function convertElement(
           bindings
         );
       }
-      // `align-self` op het kind gaat voor `align-items` van de ouder. Een
-      // kind dat zichzelf centreert rekt dus niet mee, ook niet in een ouder
-      // die uitrekt; zie `selfAlignment` hieronder.
+      // `align-self` on the child takes precedence over `align-items` of the parent. A
+      // child that centers itself therefore does not stretch, not even in a parent
+      // that stretches; see `selfAlignment` below.
       if (
         ownAlignment(child)
           ? child.styles.alignSelf === 'stretch'
@@ -659,14 +659,14 @@ function convertElement(
       if (shrinksInRow(converted, child, autoLayout, styles)) {
         converted.layoutSizingHorizontal = 'HUG';
       }
-      // De tekst in een veld hugt: te lange tekst loopt het veld uit in plaats
-      // van af te breken. Het veld knipt hem af, zie `clipsContent` hierboven.
+      // The text in a field hugs: text that is too long runs out of the field instead
+      // of wrapping. The field clips it, see `clipsContent` above.
       if (fieldText && isFieldText(child)) {
         converted.layoutSizingHorizontal = 'HUG';
       }
-      // Een subboom die een ander component ís wordt een instance daarvan.
-      // Pas hier, nu de gemeten laag zijn plek in deze ouder heeft: die plek
-      // gaat mee naar de instance. Zie instances.js.
+      // A subtree that is another component becomes an instance of it.
+      // Only here, now that the measured layer has its place in this parent: that place
+      // goes along to the instance. See instances.js.
       const block = bindings?.instances
         ? blockOf(child, bindings.instances.own)
         : null;
@@ -683,55 +683,55 @@ function convertElement(
     figmaNode.clipsContent = true;
   }
 
-  // Figma gebruikt de spread van een schaduw op een frame alleen als dat frame
-  // zijn inhoud afknipt; anders staat het veld grijs op 0. De rand van een leeg
-  // tekstveld (`inset 0 0 0 3px`) verdween daardoor helemaal, net als de
-  // highlight-laag van Drawer. Kan het niet zonder iets weg te snijden, dan
-  // meldt `checkSpreadClip` het, op de opgeleverde boom.
+  // Figma only uses the spread of a shadow on a frame if that frame
+  // clips its content; otherwise the field is greyed out at 0. The border of an empty
+  // text field (`inset 0 0 0 3px`) therefore disappeared completely, as did the
+  // highlight layer of Drawer. If it cannot be done without cutting something off,
+  // `checkSpreadClip` reports it, on the finished tree.
   const spreads = (figmaNode.effects ?? []).some((effect) => effect.spread);
   if (spreads && !figmaNode.clipsContent && childrenWithin(node)) {
     figmaNode.clipsContent = true;
   }
 
-  // HUG kan Figma alleen op een node met een eigen layoutMode; zonder
-  // auto layout is er niets om naar te huggen en weigert de API het.
+  // Figma can only HUG on a node with its own layoutMode; without
+  // auto layout there is nothing to hug and the API refuses it.
   const hasAutoLayout =
     autoLayout.layoutMode && autoLayout.layoutMode !== 'NONE';
 
-  // HUG laat Figma de maat opnieuw uitrekenen uit de inhoud, en gooit de
-  // gemeten maat dus weg. Dat is precies de bedoeling bij een knop of een
-  // alert, die met zijn tekst moet meegroeien, maar fout zodra de CSS de maat
-  // zélf vastzet. Twee gevallen waarin dat zo is:
+  // HUG makes Figma recompute the size from the content, and so throws away the
+  // measured size. That is exactly the intent for a button or an
+  // alert, which must grow with its text, but wrong as soon as the CSS fixes the size
+  // itself. Two cases where that is so:
   //
-  //  - de CSS zet een `width` of `height` (`.dsn-checkbox` is 24x24 via
+  //  - the CSS sets a `width` or `height` (`.dsn-checkbox` is 24x24 via
   //    `--dsn-checkbox-size`);
-  //  - de node is absoluut gepositioneerd, en haalt zijn maat dus uit zijn
-  //    insets en niet uit zijn inhoud.
+  //  - the node is absolutely positioned, and so takes its size from its
+  //    insets and not from its content.
   //
-  // Checkbox liep op allebei stuk. De control hugde naar het vinkje van 16px
-  // in plaats van de 24 aan te houden, en de root hugde naar niets, want een
-  // absoluut kind telt in Figma niet mee voor de maat van zijn ouder.
+  // Checkbox broke on both. The control hugged to the 16px check mark
+  // instead of keeping the 24, and the root hugged to nothing, because an
+  // absolute child does not count towards its parent's size in Figma.
   //
-  // De root van een variant telt niet als absoluut. Hij is in Figma het
-  // component zelf, en er is niets waartegen zijn insets gelden. SkipLink is
-  // alleen absoluut om zich buiten beeld te zetten; zijn maat komt gewoon uit
-  // zijn tekst.
+  // The root of a variant does not count as absolute. In Figma it is the
+  // component itself, and there is nothing its insets apply against. SkipLink is
+  // only absolute to move itself off screen; its size simply comes from
+  // its text.
   const absolute = styles.position === 'absolute' && !root;
-  // `fit-content`, `max-content` en `min-content` zijn geen maat maar een
-  // instructie om om de inhoud te krimpen, dus het tegendeel van vast. Een
-  // CheckboxOption is `width: fit-content`, en kwam daardoor op een vaste
-  // 69px in een CheckboxGroup te staan, waar een lang label dan in een smalle
-  // kolom afbrak.
+  // `fit-content`, `max-content` and `min-content` are not a size but an
+  // instruction to shrink around the content, so the opposite of fixed. A
+  // CheckboxOption is `width: fit-content`, and so ended up at a fixed
+  // 69px in a CheckboxGroup, where a long label then wrapped in a narrow
+  // column.
   const fixedWidth = absolute || declaresSize(node.tokens?.width);
-  // Een textarea haalt zijn hoogte uit `rows`, niet uit zijn inhoud: met één
-  // regel tekst erin zou HUG hem laten krimpen.
+  // A textarea takes its height from `rows`, not from its content: with one
+  // line of text in it HUG would make it shrink.
   const fixedHeight =
     absolute || declaresSize(node.tokens?.height) || node.tag === 'textarea';
 
-  // Krimpt om zijn inhoud: `inline-block` net als `inline-flex`, en een
-  // absoluut gepositioneerde root zonder eigen breedte ook. Voor die laatste
-  // kijken naar `display` werkt niet: de browser rekent `inline-block` op een
-  // absoluut element om naar `block`.
+  // Shrinks around its content: `inline-block` just like `inline-flex`, and an
+  // absolutely positioned root without its own width as well. For the latter,
+  // looking at `display` does not work: the browser computes `inline-block` on an
+  // absolute element to `block`.
   const positioned =
     styles.position === 'absolute' || styles.position === 'fixed';
   const shrinkWraps =
@@ -739,20 +739,20 @@ function convertElement(
     styles.display === 'inline-block' ||
     (root && positioned);
 
-  // HUG zonder iets om naar te huggen klapt in tot 0. Een DotBadge is een lege
-  // stip, en de wrapper van Popover heeft alleen een absoluut kind.
+  // HUG with nothing to hug collapses to 0. A DotBadge is an empty
+  // dot, and the wrapper of Popover only has an absolute child.
   const canHug = hasAutoLayout && lastInFlowIndex >= 0;
 
   figmaNode.layoutSizingHorizontal =
     canHug && shrinkWraps && !fixedWidth ? 'HUG' : 'FIXED';
   figmaNode.layoutSizingVertical = canHug && !fixedHeight ? 'HUG' : 'FIXED';
 
-  // `flex-grow` in een kolom is in Figma FILL in de hoogte: het kind neemt de
-  // hoogte die over is. De body van Drawer is `flex: 1` tussen een header en
-  // een footer in een drawer van vaste hoogte. Alleen in een ouder met een
-  // vaste hoogte: in een ouder die hugt is er geen hoogte over, en dan blijft
-  // het kind op HUG. Zo houdt de body van ModalDialog, ook `flex: 1 1 auto`,
-  // zijn HUG.
+  // `flex-grow` in a column is FILL in the height in Figma: the child takes the
+  // height that is left. The body of Drawer is `flex: 1` between a header and
+  // a footer in a drawer of fixed height. Only in a parent with a
+  // fixed height: in a parent that hugs there is no height left, and then the
+  // child stays on HUG. That way the body of ModalDialog, also `flex: 1 1 auto`,
+  // keeps its HUG.
   if (
     figmaNode.layoutMode === 'VERTICAL' &&
     figmaNode.layoutSizingVertical === 'FIXED'
@@ -772,16 +772,16 @@ function convertElement(
     });
   }
 
-  // Pas als de kinderen omgezet zijn is te zien welke grid-rijen gevuld zijn,
-  // en kan een subgrid-rij de tracks van zijn ouder krijgen.
+  // Only once the children are converted can we see which grid rows are filled,
+  // and can a subgrid row get the tracks of its parent.
   if (figmaNode.layoutMode === 'GRID') {
     resolveSubgrid(figmaNode);
     trimEmptyTrailingRows(figmaNode);
   }
 
-  // En of de kinderen hun eigen cel dragen. Doet geen enkel kind dat, terwijl
-  // ze wel een span hebben, dan is het autoplaatsing en moet Figma zelf
-  // plaatsen; met MANUAL zou elk kind in cel 1 belanden.
+  // And whether the children carry their own cell. If no child does, while
+  // they do have a span, it is auto-placement and Figma must place them
+  // itself; with MANUAL every child would end up in cell 1.
   if (figmaNode.layoutMode === 'GRID') {
     const children = figmaNode.children ?? [];
     const anchored = children.some(
@@ -790,8 +790,8 @@ function convertElement(
     const spanned = children.some(
       (child) => child.gridColumnSpan !== undefined
     );
-    // `ROW_AUTO_FLOW` is wat Figma kent; de API accepteert alleen 'MANUAL' en
-    // 'ROW_AUTO_FLOW'. Het staat voor hetzelfde als `grid-auto-flow: row`.
+    // `ROW_AUTO_FLOW` is what Figma knows; the API only accepts 'MANUAL' and
+    // 'ROW_AUTO_FLOW'. It means the same as `grid-auto-flow: row`.
     if (!anchored && spanned) {
       figmaNode.gridItemsPositioning = 'ROW_AUTO_FLOW';
     }
@@ -800,8 +800,8 @@ function convertElement(
   const rotation = rotationFrom(styles.transform, warnings, pathLabel);
   if (rotation) figmaNode.rotation = rotation;
 
-  // Als laatste: de bindingen worden geverifieerd tegen de waarden die
-  // hierboven in de spec terecht zijn gekomen.
+  // Last: the bindings are verified against the values that
+  // ended up in the spec above.
   figmaNode.boundVariables = bindVariables(figmaNode, node.tokens, bindings);
 
   if (node.contentSlot) {
@@ -811,24 +811,24 @@ function convertElement(
 }
 
 /**
- * Zet de kinderen van een frame in een Figma-slot (`data-figma-children`).
+ * Puts the children of a frame in a Figma slot (`data-figma-children`).
  *
- * Een slot laat een designer zelf items of opties toevoegen en weghalen in een
- * instance, zonder te detachen. Gemeten in Figma (issue #450):
+ * A slot lets a designer add and remove items or options in an
+ * instance themselves, without detaching. Measured in Figma (issue #450):
  *
- * - de root van een component kan zelf geen slot zijn;
- * - een slot kan auto layout dragen, maar geen grid;
- * - een instance in een slot kan niet exposed zijn;
- * - wat een designer in een slot zette blijft een tweede import alleen
- *   staan als het slot zelf blijft staan.
+ * - the root of a component cannot itself be a slot;
+ * - a slot can carry auto layout, but not a grid;
+ * - an instance in a slot cannot be exposed;
+ * - what a designer put in a slot only survives a second import
+ *   if the slot itself stays.
  *
- * Daarom twee vormen. Staat de markering op de root (een lijst, een groep),
- * dan komt er binnen de root een frame `slot` met de richting en de
- * tussenruimte van de root, inclusief de binding; de root houdt zijn padding.
- * Staat hij op een kind van de root (de footer van ModalDialog), dan wórdt dat
- * kind het slot, met zijn eigen padding en rand. Dieper wordt het element
- * zelf het slot, zoals de navigatie van PageHeader; de plugin bewaart het bij
- * een herimport net zo (zie `resetVariant`).
+ * Hence two forms. If the marker is on the root (a list, a group),
+ * a frame `slot` is added inside the root with the direction and the
+ * gap of the root, including the binding; the root keeps its padding.
+ * If it is on a child of the root (the footer of ModalDialog), that
+ * child becomes the slot, with its own padding and border. Deeper down the element
+ * itself becomes the slot, like the navigation of PageHeader; the plugin keeps it the same way
+ * on a re-import (see `resetVariant`).
  */
 export function withContentSlot(frame, name, root, label) {
   if (frame.layoutMode === 'GRID') {
@@ -842,8 +842,8 @@ export function withContentSlot(frame, name, root, label) {
     );
   }
 
-  // Figma weigert een exposed instance in een slot, ook dieper erin (de
-  // knoppen in de ActionGroup van de footer van ModalDialog).
+  // Figma refuses an exposed instance in a slot, also deeper inside (the
+  // buttons in the ActionGroup of the footer of ModalDialog).
   const notExposed = (node) =>
     node.type === 'INSTANCE'
       ? { ...node, exposed: false }
@@ -895,7 +895,7 @@ export function withContentSlot(frame, name, root, label) {
       : {}),
   };
 
-  // Het afbreken en de gaps zitten nu in het slot; de root heeft één kind.
+  // The wrapping and the gaps are now in the slot; the root has one child.
   const rootFrame = { ...frame };
   delete rootFrame.counterAxisSpacing;
   return {
@@ -908,10 +908,10 @@ export function withContentSlot(frame, name, root, label) {
 }
 
 /**
- * De visually-hidden techniek: absoluut, en weggeknipt met `clip-path`. Zo
- * verbergen `dsn-visually-hidden` en het label van een icon-only Button hun
- * tekst. `dsn-visually-hidden` zelf slaat de extractie al over; dit vangt de
- * plekken waar dezelfde techniek op een eigen klasse staat.
+ * The visually-hidden technique: absolute, and clipped away with `clip-path`. That is how
+ * `dsn-visually-hidden` and the label of an icon-only Button hide their
+ * text. `dsn-visually-hidden` itself is already skipped by the extraction; this catches the
+ * places where the same technique sits on a class of its own.
  */
 function isVisuallyHidden(styles) {
   return (
@@ -921,22 +921,22 @@ function isVisuallyHidden(styles) {
 }
 
 /**
- * Een flex-item in een rij krimpt in CSS om zijn inhoud.
+ * A flex item in a row shrinks around its content in CSS.
  *
- * Een kind van `display: flex; flex-direction: row` zonder eigen breedte en
- * zonder `flex-grow` is precies zo breed als zijn inhoud (`flex-basis: auto`).
- * In Figma is dat HUG. Zonder deze regel kwam alleen `inline-flex` of
- * `inline-block` op HUG, en stond een item van BreadcrumbNavigation (een
- * `display: flex`-`<li>` in een `<ol>` die een rij is) op een vaste 61,8px.
+ * A child of `display: flex; flex-direction: row` without its own width and
+ * without `flex-grow` is exactly as wide as its content (`flex-basis: auto`).
+ * In Figma that is HUG. Without this rule only `inline-flex` or
+ * `inline-block` got HUG, and an item of BreadcrumbNavigation (a
+ * `display: flex` `<li>` in an `<ol>` that is a row) sat at a fixed 61.8px.
  *
- * Alleen als de gemeten breedte ook echt de breedte van de inhoud is. Een item
- * dat door `flex-shrink` smaller is gedrukt, of een tekst die afbreekt, zou
- * met HUG in Figma breder worden dan in de browser.
+ * Only if the measured width really is the width of the content. An item
+ * squeezed narrower by `flex-shrink`, or text that wraps, would
+ * become wider in Figma with HUG than in the browser.
  */
 function shrinksInRow(converted, child, parentLayout, parentStyles) {
   if (parentLayout.layoutMode !== 'HORIZONTAL') return false;
-  // Alleen een echte flex-rij. Een tabelrij wordt in Figma ook HORIZONTAL,
-  // maar daar verdeelt het tabelalgoritme de breedte, niet de inhoud.
+  // Only a real flex row. A table row also becomes HORIZONTAL in Figma,
+  // but there the table algorithm distributes the width, not the content.
   if (!/flex/.test(parentStyles?.display ?? '')) return false;
   if (
     converted.type !== 'FRAME' ||
@@ -950,8 +950,8 @@ function shrinksInRow(converted, child, parentLayout, parentStyles) {
   if (Number.parseFloat(styles.flexGrow) > 0) return false;
   if (declaresSize(child.tokens?.width)) return false;
 
-  // De breedte van de inhoud uit de meting: elementen met hun `rect`, tekst
-  // met zijn `textRect`. Wat buiten de stroom staat telt niet mee.
+  // The width of the content from the measurement: elements with their `rect`, text
+  // with its `textRect`. What is out of flow does not count.
   const widths = (child.children ?? [])
     .filter((item) =>
       item.kind === 'text'
@@ -972,7 +972,7 @@ function shrinksInRow(converted, child, parentLayout, parentStyles) {
   return Math.abs(hugged - converted.width) < 1;
 }
 
-/** Wikkel zodat convertNode niets van de vorm van het bindings-object hoeft te weten. */
+/** Wrapper so convertNode does not need to know the shape of the bindings object. */
 export function bindVariables(spec, tokens, bindings) {
   if (!bindings?.index) return undefined;
   return bindingsFor(spec, tokens, bindings.index, bindings.report);

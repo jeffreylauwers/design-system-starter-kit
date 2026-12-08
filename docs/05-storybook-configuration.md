@@ -1,69 +1,69 @@
-# Storybook Configuration
+# Storybook-configuratie
 
-**Last Updated:** July 10, 2026
+**Laatst bijgewerkt:** 10 juli 2026
 
-Documentation for the Storybook setup, runtime theme switching, UI components, and documentation structure.
-
----
-
-## Table of Contents
-
-1. [Architecture Overview](#architecture-overview)
-2. [Configuration Files](#configuration-files)
-3. [Runtime Theme Switching](#runtime-theme-switching)
-4. [UI Components](#ui-components)
-5. [Documentation Structure](#documentation-structure)
-6. [Development Workflow](#development-workflow)
+Documentatie van de Storybook-opzet, het wisselen van thema tijdens het gebruik, de UI-componenten en de opbouw van de documentatie.
 
 ---
 
-## Architecture Overview
+## Inhoud
 
-Storybook uses a four-file configuration for runtime theme switching and documentation:
+1. [Overzicht van de architectuur](#overzicht-van-de-architectuur)
+2. [Configuratiebestanden](#configuratiebestanden)
+3. [Van thema wisselen tijdens het gebruik](#van-thema-wisselen-tijdens-het-gebruik)
+4. [UI-componenten](#ui-componenten)
+5. [Opbouw van de documentatie](#opbouw-van-de-documentatie)
+6. [Werkwijze](#werkwijze)
+
+---
+
+## Overzicht van de architectuur
+
+Storybook gebruikt een configuratie van vier bestanden voor de documentatie en het wisselen van thema tijdens het gebruik:
 
 ```
 packages/storybook/.storybook/
 ├── main.ts              # Storybook config, static dirs, multilevel-sort
 ├── preview.ts           # Decorator, globalTypes (toolbar), storySort
-├── preview-head.html    # Dynamic token loading script
+├── preview-head.html    # Script that loads tokens dynamically
 └── preview-body.css     # Preview iframe styles
 ```
 
-**Documentation structure per component (three files):**
+**Documentatie per component (drie bestanden):**
 
 ```
 packages/storybook/src/
-├── Button.stories.tsx    # Stories + argTypes + DocsPage import + htmlTemplate
+├── Button.stories.tsx    # Stories + argTypes + htmlTemplate
 ├── Button.docs.mdx       # MDX wrapper (Meta, PreviewFrame, CodeTabs, Controls, Markdown)
 └── Button.docs.md        # Dutch documentation content
 ```
 
-**UI components:**
+**UI-componenten:**
 
 ```
 packages/storybook/src/components/
-├── PreviewFrame.tsx      # Visueel kader rondom story previews
-├── CodeTabs.tsx          # React / HTML/CSS tabs met syntax highlighting
-├── TokenControls.tsx     # Live token configuratie op de Design Tokens pagina
+├── PreviewFrame.tsx      # Visual frame around story previews
+├── CodeTabs.tsx          # React / HTML/CSS tabs with syntax highlighting
+├── TokenControls.tsx     # Live token configuration on the Design Tokens page
 └── index.ts              # Barrel export
 ```
 
 ---
 
-## Configuration Files
+## Configuratiebestanden
 
 ### main.ts
 
-**Location:** `packages/storybook/.storybook/main.ts`
+**Locatie:** `packages/storybook/.storybook/main.ts`
 
-**Purpose:** Core Storybook configuration
+**Doel:** de basisconfiguratie van Storybook
 
-**Key features:**
+**Belangrijkste kenmerken:**
 
-- Static file serving (design tokens, icons)
-- Addon configuration
-- Story file patterns
-- Multilevel sort plugin for docs-first ordering
+- Statische bestanden serveren (design tokens, iconen)
+- Configuratie van de addons
+- Patronen voor story-bestanden
+- Multilevel-sort-plugin, zodat docs vooraan staan
 
 ```ts
 import type { StorybookConfig } from '@storybook/react-vite';
@@ -102,15 +102,15 @@ export default config;
 
 ### preview.ts
 
-**Location:** `packages/storybook/.storybook/preview.ts`
+**Locatie:** `packages/storybook/.storybook/preview.ts`
 
-**Purpose:** Defines toolbar controls and decorator for theme switching
+**Doel:** definieert de toolbar-knoppen en de decorator voor het wisselen van thema
 
-**Key features:**
+**Belangrijkste kenmerken:**
 
-- Toolbar controls for Theme, Mode, Density
-- Decorator for dynamic token loading: also applies `dsn-body` to `document.body` so all story previews inherit document-level base styles
-- Story sorting
+- Toolbar-knoppen voor thema, modus en density
+- Decorator die tokens dynamisch laadt: zet ook `dsn-body` op `document.body`, zodat alle story-previews de basisstijlen van het document erven
+- Sortering van stories
 
 De thema's komen uit `@dsn-starter-kit/design-tokens/themes.json`, de lijst die de token-build schrijft: elke map in `design-tokens/src/tokens/themes/`, met Start voorop en de naam uit `theme.config.json`. Een nieuw thema verschijnt zo zonder wijziging in Storybook in de toolbar en in de themakeuze van `TokenControls`.
 
@@ -159,7 +159,7 @@ const preview: Preview = {
       const projectType = context.globals.projectType || 'default';
 
       // Load CSS configuration dynamically...
-      // (see Runtime Theme Switching section)
+      // (see the section on switching themes at runtime)
 
       return Story();
     },
@@ -169,26 +169,26 @@ const preview: Preview = {
 export default preview;
 ```
 
-**Important:** Token CSS is NOT imported statically. This prevents CSS cascade conflicts.
+**Belangrijk:** de token-CSS wordt NIET statisch geïmporteerd. Dat voorkomt conflicten in de CSS-cascade.
 
 ### preview-head.html
 
-**Location:** `packages/storybook/.storybook/preview-head.html`
+**Locatie:** `packages/storybook/.storybook/preview-head.html`
 
-**Purpose:** Handles dynamic token loading in the preview iframe
+**Doel:** laadt de tokens dynamisch in het preview-iframe
 
 Dit script is de **enige bron van waarheid** voor het pad naar de token-CSS en
 voor het injecteren van de stylesheet. `preview.ts` (de decorator) en
 `TokenControls.tsx` laden zelf geen CSS; zij roepen de loader aan via
 `window.__DSN_TOKENS__`, getypeerd in `packages/storybook/src/token-loader.ts`.
 
-**Key features:**
+**Belangrijkste kenmerken:**
 
-- Fetch-based CSS loading (no `<link>` tags)
+- CSS laden met fetch (geen `<link>`-tags)
 - Basispad afgeleid van `document.baseURI`, niet absoluut (zie hieronder)
-- `:root:root` selector for higher specificity
-- MutationObserver to keep styles at end of `<head>`
-- URL parameter parsing for toolbar state
+- Selector `:root:root` voor een hogere specificiteit
+- MutationObserver die de stijlen aan het eind van `<head>` houdt
+- Leest de stand van de toolbar uit de URL-parameters
 - Publieke API op `window.__DSN_TOKENS__` voor de rest van Storybook
 
 **Waarom geen absoluut pad?** Lokaal draait Storybook op base `/`, op GitHub
@@ -202,7 +202,7 @@ afgeleid van de URL van de iframe.
 ```html
 <script>
   (function () {
-    // Lokaal: http://localhost:6006/design-tokens/dist/css/
+    // Local: http://localhost:6006/design-tokens/dist/css/
     // GitHub Pages: https://<user>.github.io/design-system-starter-kit/design-tokens/dist/css/
     const CONFIG_BASE_URL = new URL('design-tokens/dist/css/', document.baseURI)
       .href;
@@ -242,8 +242,8 @@ afgeleid van de URL van de iframe.
       }
     }, 100);
 
-    // Publieke API: preview.ts en TokenControls.tsx gebruiken deze,
-    // zodat het pad en de injectie op één plek staan.
+    // Public API: preview.ts and TokenControls.tsx use this,
+    // so the path and the injection live in one place.
     window.__DSN_TOKENS__ = {
       configUrl,
       load: loadTokenConfig,
@@ -256,9 +256,9 @@ afgeleid van de URL van de iframe.
 
 ### token-loader.ts
 
-**Location:** `packages/storybook/src/token-loader.ts`
+**Locatie:** `packages/storybook/src/token-loader.ts`
 
-**Purpose:** Getypeerde toegang tot `window.__DSN_TOKENS__` vanuit TypeScript.
+**Doel:** getypeerde toegang tot `window.__DSN_TOKENS__` vanuit TypeScript.
 
 Omdat `preview-head.html` als klassiek inline-script in de head van de iframe
 draait, staat de loader er al voordat de Storybook-bundel begint. `preview.ts`
@@ -275,9 +275,9 @@ if (loader) {
 
 ### preview-body.css
 
-**Location:** `packages/storybook/.storybook/preview-body.css`
+**Locatie:** `packages/storybook/.storybook/preview-body.css`
 
-**Purpose:** Base styles for the preview iframe
+**Doel:** basisstijlen voor het preview-iframe
 
 ```css
 body {
@@ -288,59 +288,59 @@ body {
 
 ---
 
-## Runtime Theme Switching
+## Van thema wisselen tijdens het gebruik
 
-### Why This Architecture?
+### Waarom deze architectuur?
 
-1. **Static imports cause cascade issues**: Vite/webpack bundles CSS imports, which may load after dynamically injected styles
-2. **`:root:root` selector**: Higher specificity ensures dynamic tokens override bundled ones
-3. **MutationObserver**: New styles added by HMR or components don't break theming
-4. **URL parameter parsing**: Storybook encodes globals in URL (`?globals=mode:dark`)
-5. **Works for Stories AND Docs**: Unlike decorators, the script runs for all iframe content
+1. **Statische imports geven problemen in de cascade**: Vite/webpack bundelt CSS-imports, en die kunnen laden na de dynamisch ingevoegde stijlen
+2. **Selector `:root:root`**: door de hogere specificiteit winnen de dynamische tokens van de gebundelde
+3. **MutationObserver**: nieuwe stijlen van HMR of componenten breken het thema niet
+4. **URL-parameters uitlezen**: Storybook zet de globals in de URL (`?globals=mode:dark`)
+5. **Werkt voor stories ÉN docs**: anders dan een decorator draait het script voor alle inhoud van het iframe
 
-### How It Works
+### Hoe het werkt
 
-1. User changes toolbar control (Theme, Mode, or Density)
-2. Storybook updates URL with new global values
-3. Script in `preview-head.html` detects URL change
-4. Script parses globals from URL parameters
-5. Script fetches new CSS configuration
-6. Script removes old `<style>` element
-7. Script creates new `<style>` with `:root:root` selector
-8. Script appends to end of `<head>`
-9. MutationObserver ensures it stays last
-10. All components update with new token values
+1. De gebruiker verandert een toolbar-knop (thema, modus of density)
+2. Storybook zet de nieuwe globals in de URL
+3. Het script in `preview-head.html` ziet dat de URL verandert
+4. Het script leest de globals uit de URL-parameters
+5. Het script haalt de nieuwe CSS-configuratie op
+6. Het script verwijdert het oude `<style>`-element
+7. Het script maakt een nieuw `<style>` met de selector `:root:root`
+8. Het script zet dat aan het eind van `<head>`
+9. MutationObserver zorgt dat het als laatste blijft staan
+10. Alle componenten krijgen de nieuwe tokenwaarden
 
-### Example: Switching to Dark Mode
+### Voorbeeld: naar de donkere modus
 
-1. User clicks "Dark Mode" in toolbar
-2. URL changes to `?globals=mode:dark`
-3. Script detects change
-4. Script fetches `<base>/design-tokens/dist/css/start-dark-default.css`
-5. Script injects with `:root:root` selector
-6. All `--dsn-*` variables update
-7. Components re-render with new colors
+1. De gebruiker klikt op "Dark Mode" in de toolbar
+2. De URL verandert in `?globals=mode:dark`
+3. Het script ziet de wijziging
+4. Het script haalt `<base>/design-tokens/dist/css/start-dark-default.css` op
+5. Het script voegt het in met de selector `:root:root`
+6. Alle `--dsn-*`-variabelen krijgen de nieuwe waarde
+7. De componenten tonen de nieuwe kleuren
 
 ---
 
-## UI Components
+## UI-componenten
 
-Custom React components voor Storybook documentation, gelocaliseerd in `packages/storybook/src/components/`.
+Eigen React-componenten voor de Storybook-documentatie, in `packages/storybook/src/components/`.
 
 ### PreviewFrame
 
-**Location:** `packages/storybook/src/components/PreviewFrame.tsx`
+**Locatie:** `packages/storybook/src/components/PreviewFrame.tsx`
 
-**Purpose:** Visueel kader rondom story previews op docs pagina's. Verbindt visueel met CodeTabs eronder.
+**Doel:** visueel kader rondom story previews op docs pagina's. Verbindt visueel met CodeTabs eronder.
 
-**Features:**
+**Kenmerken:**
 
 - `dsn-body` class op de wrapper div: zorgt voor correcte typography tokens (`font-size`, `font-family`, `line-height`, `font-weight`) en achtergrondkleur (`--dsn-color-neutral-bg-document`); gedrag identiek aan de afzonderlijke story-canvassen
 - `sb-unstyled` class op de wrapper div: sluit de PreviewFrame en al zijn kind-elementen uit van Storybook's docs-pagina CSS-reset (`.css-qa4clq :where(div:not(.sb-unstyled, ...))`), die anders `font-size: 16px` zou opleggen en de token-waarde overschrijven
 - Subtiele border (`--dsn-color-neutral-border-subtle`) en border-radius bovenaan
 - Geen onderkant border: verbindt visueel met de CodeTabs eronder als één geheel
 
-**Usage in docs.mdx:**
+**Gebruik in docs.mdx:**
 
 ```mdx
 import { PreviewFrame, CodeTabs } from './components';
@@ -352,9 +352,9 @@ import { PreviewFrame, CodeTabs } from './components';
 
 ### CodeTabs
 
-**Location:** `packages/storybook/src/components/CodeTabs.tsx`
+**Locatie:** `packages/storybook/src/components/CodeTabs.tsx`
 
-**Purpose:** Twee tabs (React en HTML/CSS) met syntax highlighting, direct onder de PreviewFrame. Beide tabs updaten live als de gebruiker props aanpast via het Controls panel.
+**Doel:** twee tabs (React en HTML/CSS) met syntax highlighting, direct onder de PreviewFrame. Beide tabs updaten live als de gebruiker props aanpast via het Controls panel.
 
 **Props:**
 
@@ -368,7 +368,7 @@ import { PreviewFrame, CodeTabs } from './components';
 - **React tab**: `Source of={story}` subscribet automatisch op `STORY_ARGS_UPDATED`. Storybook genereert de React code live op basis van de huidige args.
 - **HTML/CSS tab**: `Source of={story} transform={...}` intercepteert de code-output. Als `parameters.dsn.htmlTemplate` aanwezig is in de story, roept de transform die functie aan met de live args. Anders valt het terug op de statische `html` prop.
 
-**Usage in docs.mdx:**
+**Gebruik in docs.mdx:**
 
 ```mdx
 <CodeTabs
@@ -383,20 +383,19 @@ import { PreviewFrame, CodeTabs } from './components';
 - Border-radius alleen onderaan
 - Tab bar met token-based achtergrond en active tab kleur via `--dsn-link-color`
 
-### `htmlTemplate` patroon
+### Het patroon `htmlTemplate`
 
 Elke story file definieert een `htmlTemplate` functie in `parameters.dsn`. Deze functie genereert de HTML string op basis van de huidige args en wordt door de CodeTabs HTML tab aangeroepen via `transform`.
 
 De template **spiegelt de daadwerkelijke component-render** (elementen, klassen, attributen) en volgt de story-args zodat het codeblok live meebeweegt met de Controls. Zie [DR-2026-04](./decisions/DR-2026-04-htmltemplate-spiegelt-echte-render.md) voor de conventie en de toegestane bewuste afwijkingen (statische id's in plaats van `useId`-waarden, svg-inhoud als comment, didactische `onclick`/`popovertarget`-attributen, story-scaffolding buiten het codeblok).
 
-**Pattern:**
+**Patroon:**
 
 ```tsx
 const meta: Meta<typeof Button> = {
   title: 'Components/Button',
   component: Button,
   parameters: {
-    docs: { page: DocsPage },
     dsn: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       htmlTemplate: (args: any) => {
@@ -421,18 +420,18 @@ const meta: Meta<typeof Button> = {
 
 ### TokenControls
 
-**Location:** `packages/storybook/src/components/TokenControls.tsx`
+**Locatie:** `packages/storybook/src/components/TokenControls.tsx`
 
-**Purpose:** Display live CSS variable values in documentation
+**Doel:** toont de live waarden van CSS-variabelen in de documentatie
 
-**Features:**
+**Kenmerken:**
 
-- Shows token name, CSS variable, and computed value
-- Updates automatically on theme change
-- Uses MutationObserver to detect style changes
-- Listens for `storybook-globals-updated` event
+- Toont de tokennaam, de CSS-variabele en de berekende waarde
+- Werkt zichzelf bij als het thema verandert
+- Gebruikt MutationObserver om wijzigingen in de stijlen te zien
+- Luistert naar het event `storybook-globals-updated`
 
-**Usage in Documentation:**
+**Gebruik in de documentatie:**
 
 ```tsx
 <TokenControls
@@ -445,9 +444,9 @@ const meta: Meta<typeof Button> = {
 
 ### TokenTable
 
-**Location:** `packages/storybook/src/components/TokenTable.tsx`
+**Locatie:** `packages/storybook/src/components/TokenTable.tsx`
 
-**Purpose:** Tabel met design tokens voor de pagina Foundations/Design Tokens: preview, naam, beschrijving en de live waarde.
+**Doel:** tabel met design tokens voor de pagina Foundations/Design Tokens: preview, naam, beschrijving en de live waarde.
 
 Net als bij `DocsMarkdown` typ je geen tokens over. Namen en beschrijvingen komen uit `token-docs.json`; je kiest alleen welke tokens in de tabel komen:
 
@@ -466,18 +465,18 @@ Net als bij `DocsMarkdown` typ je geen tokens over. Namen en beschrijvingen kome
 
 **Props:**
 
-| Prop          | Type          | Default  | Description                                                                         |
-| ------------- | ------------- | -------- | ----------------------------------------------------------------------------------- |
-| `prefix`      | `string`      | -        | Eén of meer prefixen (spatie ertussen); toont de tokens in JSON-volgorde            |
-| `exclude`     | `string`      | -        | Prefixen of namen die binnen `prefix` niet meedoen, zoals de `min`/`max`-bouwstenen |
-| `tokens`      | `string`      | -        | Losse tokens op naam, na de `prefix`-tokens                                         |
-| `previewType` | `PreviewType` | `'none'` | Visual preview type                                                                 |
+| Prop          | Type          | Standaard | Beschrijving                                                                        |
+| ------------- | ------------- | --------- | ----------------------------------------------------------------------------------- |
+| `prefix`      | `string`      | -         | Eén of meer prefixen (spatie ertussen); toont de tokens in JSON-volgorde            |
+| `exclude`     | `string`      | -         | Prefixen of namen die binnen `prefix` niet meedoen, zoals de `min`/`max`-bouwstenen |
+| `tokens`      | `string`      | -         | Losse tokens op naam, na de `prefix`-tokens                                         |
+| `previewType` | `PreviewType` | `'none'`  | Soort visuele preview                                                               |
 
 De live waarde leest de custom property uit de pagina en volgt dus thema, mode en density. De selectielogica staat los in `tokenSelection.ts`, zodat `tests/design-tokens-page.test.ts` dezelfde regels toepast. Die test faalt als een semantisch token (een token zonder component) in geen of in meer dan één tabel staat, als een tabel leeg is of als een losse naam niet bestaat. Een nieuw semantisch token vraagt dus hooguit een nieuwe `prefix` of tabel; meestal valt het al onder een bestaande.
 
-**`previewType` values:**
+**Waarden van `previewType`:**
 
-| Value                   | Preview                                                       |
+| Waarde                  | Preview                                                       |
 | ----------------------- | ------------------------------------------------------------- |
 | `'color'`               | Gekleurd vlak 32×32px                                         |
 | `'spacing'`             | Horizontale balk (breedte = tokenwaarde)                      |
@@ -493,9 +492,9 @@ Alle kleur-previews gebruiken `--dsn-color-accent-1-inverse-bg-default` als acce
 
 ### DocsMarkdown
 
-**Location:** `packages/storybook/src/components/DocsMarkdown.tsx`
+**Locatie:** `packages/storybook/src/components/DocsMarkdown.tsx`
 
-**Purpose:** Rendert het tweede deel van een `.docs.md` (na `<!-- VOORBEELD -->`) en vervangt token-markers door een tabel uit de design tokens.
+**Doel:** rendert het tweede deel van een `.docs.md` (na `<!-- VOORBEELD -->`) en vervangt token-markers door een tabel uit de design tokens.
 
 Token-tabellen schrijf je **niet** met de hand. In de Markdown staat een marker:
 
@@ -516,44 +515,42 @@ Namen en descriptions komen uit `design-tokens/dist/json/token-docs.json` (expor
 
 ### TocLink
 
-**Location:** `packages/storybook/src/components/TocLink.tsx`
+**Locatie:** `packages/storybook/src/components/TocLink.tsx`
 
-**Purpose:** Anchor-navigatie binnen een Storybook docs-pagina zonder de Storybook URL te breken.
+**Doel:** anchor-navigatie binnen een Storybook docs-pagina zonder de Storybook URL te breken.
 
 Storybook gebruikt `?path=`-gebaseerde URL-routing. Een gewone `<a href="#section">` vervangt de hele URL en laat de sidebar verdwijnen. `TocLink` onderschept de klik via `e.preventDefault()` en roept `document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' })` aan.
 
 ```tsx
 <TocLink targetId="colors">Colors</TocLink>
-// rendert als: <a class="dsn-link" href="#colors">Colors</a>
-// klik: scrollt naar element met id="colors", geen URL-verandering
+// renders as: <a class="dsn-link" href="#colors">Colors</a>
+// click: scrolls to the element with id="colors", no URL change
 ```
 
 ---
 
-## Documentation Structure
+## Opbouw van de documentatie
 
-### Component Documentation Files
+### Documentatiebestanden per component
 
-Each component has **three files**:
+Elk component heeft **drie bestanden**:
 
-1. **Stories file** (`.stories.tsx`): Interactive examples + argTypes + DocsPage import + `htmlTemplate`
-2. **MDX file** (`.docs.mdx`): Documentation wrapper met PreviewFrame, CodeTabs, Controls
-3. **Markdown file** (`.docs.md`): Dutch content, including headings (Doel, Wel gebruiken als..., Goed gebruik, etc.)
+1. **Stories-bestand** (`.stories.tsx`): interactieve voorbeelden + argTypes + `htmlTemplate`
+2. **MDX-bestand** (`.docs.mdx`): de documentatie-wrapper met PreviewFrame, CodeTabs en Controls
+3. **Markdown-bestand** (`.docs.md`): de Nederlandse inhoud, inclusief de koppen (Doel, Wel gebruiken als..., Goed gebruik, enz.)
 
-### Stories File Pattern
+### Patroon voor het stories-bestand
 
 ```tsx
 // Button.stories.tsx
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@dsn-starter-kit/components-react';
-import DocsPage from './Button.docs.mdx';
 import { TEKST, rtlDecorator } from './story-helpers';
 
 const meta: Meta<typeof Button> = {
   title: 'Components/Button',
   component: Button,
   parameters: {
-    docs: { page: DocsPage },
     dsn: {
       htmlTemplate: (args: any) => {
         const cls = ['dsn-button', `dsn-button--${args.variant ?? 'strong'}`]
@@ -582,7 +579,9 @@ export const Disabled: Story = {
 };
 ```
 
-**Opmerking:** `Button.stories.tsx` importeert **geen** DocsPage en heeft **geen** `parameters.docs.page`: `Button.docs.mdx` importeert `ButtonStories` terug, wat een circulaire import geeft die Storybook laat crashen.
+**Hoe de docs-pagina aan het component hangt:** via `<Meta of={ButtonStories} />` in `Button.docs.mdx`. Storybook maakt daar een _attached_ docs-pagina van (tag `attached-mdx` in `index.json`) en zet die als `Docs` boven de stories in de sidebar. Het stories-bestand hoeft de MDX dus niet te importeren, en heeft geen `parameters.docs.page` nodig. Die parameter geldt alleen voor autodocs-pagina's, en autodocs staat in dit project niet aan.
+
+Oudere stories-bestanden importeren nog `DocsPage` uit hun `.docs.mdx` en zetten `parameters.docs.page`. Dat is overbodig maar onschuldig: de import is circulair (de MDX importeert de stories terug), maar Storybook bouwt en toont die pagina's precies zo als de rest. Neem het patroon niet over in nieuwe bestanden.
 
 **Story volgorde (standaard):**
 
@@ -597,7 +596,7 @@ export const Disabled: Story = {
 - ❌ `HighContrast` stories: CSS-simulatie geeft onrealistisch beeld
 - ❌ `LargeText` stories: form inputs gebruiken `clamp()` met rem-waarden; een wrapper div heeft geen effect
 
-### MDX File Pattern
+### Patroon voor het MDX-bestand
 
 ```mdx
 {/* Button.docs.mdx */}
@@ -628,7 +627,7 @@ export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
 <DocsMarkdown>{rest}</DocsMarkdown>
 ```
 
-### Markdown File Sections
+### Secties van het Markdown-bestand
 
 ```markdown
 <!-- Button.docs.md -->
@@ -671,9 +670,9 @@ Uitleg wat het component doet.
 
 ### story-helpers.tsx
 
-**Location:** `packages/storybook/src/story-helpers.tsx`
+**Locatie:** `packages/storybook/src/story-helpers.tsx`
 
-Canonical text constants and decorators for consistent story content:
+Vaste tekstconstanten en decorators, voor consistente inhoud van stories:
 
 ```tsx
 import {
@@ -696,9 +695,9 @@ import {
 | `VEEL_TEKST_AR`   | `string`    | Lange Arabische tekst                      |
 | `rtlDecorator`    | `Decorator` | Voegt RTL richting toe aan de story iframe |
 
-### Docs-First Ordering
+### Docs vooraan
 
-The `storybook-multilevel-sort` plugin ensures Docs pages appear first:
+De plugin `storybook-multilevel-sort` zorgt dat de docs-pagina's vooraan staan:
 
 ```ts
 configureSort({
@@ -706,7 +705,7 @@ configureSort({
 });
 ```
 
-**Sidebar structure:**
+**Opbouw van de zijbalk:**
 
 ```
 Components
@@ -723,9 +722,9 @@ Components
 
 ---
 
-## Development Workflow
+## Werkwijze
 
-### Running Storybook
+### Storybook draaien
 
 ```bash
 # Start Storybook
@@ -735,23 +734,22 @@ pnpm dev
 pnpm --filter @dsn-starter-kit/storybook build
 ```
 
-### Adding Documentation for a New Component
+### Documentatie voor een nieuw component toevoegen
 
-1. **Create stories file**: `ComponentName.stories.tsx`
-   - Import `DocsPage` from `.docs.mdx`
-   - Add `parameters.docs.page: DocsPage`
-   - Add `parameters.dsn.htmlTemplate` met een functie die HTML genereert
-   - Import text constants from `story-helpers.tsx`
-2. **Create MDX file**: `ComponentName.docs.mdx`
-   - Wrap story in `<PreviewFrame>`
-   - Add `<CodeTabs of={} html="..." />`
-3. **Create markdown file**: `ComponentName.docs.md`
-   - Follow the standard section structure
+1. **Maak het stories-bestand**: `ComponentName.stories.tsx`
+   - Voeg `parameters.dsn.htmlTemplate` toe, met een functie die HTML genereert
+   - Importeer de tekstconstanten uit `story-helpers.tsx`
+2. **Maak het MDX-bestand**: `ComponentName.docs.mdx`
+   - Koppel de pagina aan de stories met `<Meta of={ComponentNameStories} />`
+   - Zet de story in `<PreviewFrame>`
+   - Voeg `<CodeTabs of={} html="..." />` toe
+3. **Maak het markdown-bestand**: `ComponentName.docs.md`
+   - Volg de vaste opbouw van de secties
    - Onder `## Design tokens` een marker `<!-- tokens: component-name -->`, geen tabel (zie DocsMarkdown)
-4. **Test theme switching**: Verify all themes/modes work
-5. **Verify both tabs**: Check that React and HTML/CSS tabs show correct, dynamic code
+4. **Test het wisselen van thema**: controleer of alle thema's en modi werken
+5. **Controleer beide tabs**: kijk of de tabs React en HTML/CSS de juiste, dynamische code tonen
 
-### TypeScript Import Check
+### Imports controleren met TypeScript
 
 Na het toevoegen of wijzigen van imports altijd controleren op ontbrekende of ongebruikte imports:
 
@@ -761,35 +759,35 @@ pnpm --filter storybook exec tsc --noEmit 2>&1 | grep "TS2304\|TS6133"
 
 ---
 
-## Storybook Features
+## Functies van Storybook
 
-### Toolbar Controls
+### Toolbar-knoppen
 
-- **Theme**: Switch between the themes in `themes.json` (Start, Wireframe and any theme folder you add)
-- **Mode**: Switch between light/dark modes
-- **Density**: Switch between fluid text and spacing (`default`) and fixed sizes (`information-dense`)
+- **Theme**: wisselen tussen de thema's in `themes.json` (Start, Wireframe en elke themamap die je toevoegt)
+- **Mode**: wisselen tussen lichte en donkere modus
+- **Density**: wisselen tussen fluid tekst en ruimte (`default`) en vaste maten (`information-dense`)
 
 ### Addons
 
-- `@storybook/addon-links`: Navigation between stories
-- `@storybook/addon-essentials`: Core Storybook features
-- `@storybook/addon-interactions`: Testing interactions
-- `@storybook/addon-a11y`: Accessibility testing
-- `storybook-multilevel-sort`: Sidebar ordering
+- `@storybook/addon-links`: navigeren tussen stories
+- `@storybook/addon-essentials`: de basisfuncties van Storybook
+- `@storybook/addon-interactions`: interacties testen
+- `@storybook/addon-a11y`: toegankelijkheid testen
+- `storybook-multilevel-sort`: volgorde in de zijbalk
 
-### Accessibility Testing
+### Toegankelijkheid testen
 
-Every story automatically includes accessibility checks via `@storybook/addon-a11y`:
+Elke story krijgt automatisch toegankelijkheidscontroles via `@storybook/addon-a11y`:
 
-- WCAG 2.2 Level AA violations
-- Color contrast issues
-- Missing ARIA attributes
-- Keyboard navigation problems
+- Overtredingen van WCAG 2.2 niveau AA
+- Problemen met kleurcontrast
+- Ontbrekende ARIA-attributen
+- Problemen met toetsenbordnavigatie
 
 ---
 
-## Related Documentation
+## Gerelateerde documentatie
 
-- **[Architecture](./01-architecture.md)** - Theme architecture
-- **[Components](./03-components.md)** - Component specifications
-- **[Development Workflow](./04-development-workflow.md)** - Development guidelines
+- **[Architectuur](./01-architecture.md)**: architectuur van de thema's
+- **[Componenten](./03-components.md)**: specificaties van de componenten
+- **[Ontwikkelworkflow](./04-development-workflow.md)**: richtlijnen voor ontwikkeling

@@ -1,18 +1,18 @@
 /**
- * Variant-matrix voor TextInput.
+ * Variant matrix for TextInput.
  *
- * Het referentieveld van het hele formulier: elk ander tekstveld erft zijn
- * padding, randen en `min-block-size` hiervan. Dat laatste is de 48px die het
- * aanraakdoel uit WCAG 2.5.5 haalt, en een leeg frame zonder auto layout zou
- * die maat in Figma verliezen.
+ * The reference field of the whole form: every other text field inherits its
+ * padding, borders and `min-block-size` from this one. The latter is the 48px that
+ * meets the touch target from WCAG 2.5.5, and an empty frame without auto layout would
+ * lose that size in Figma.
  *
- * De maten staan op een as en niet op een property, want `--inline-size-md` zet een
- * `max-inline-size` en verandert dus de gemeten breedte. Geen maat opgeven is
- * ook een stand, en die heet hier `auto`.
+ * The sizes are on an axis and not on a property, because `--inline-size-md` sets a
+ * `max-inline-size` and so changes the measured width. Specifying no size is
+ * also a state, and it is called `auto` here.
  *
- * `invalid` komt van `aria-invalid="true"` en niet van `:invalid`: die tweede
- * hangt van een validatiepatroon af, en in een matrix zonder formulier levert
- * dat een toestand op die van de inhoud afhangt in plaats van van de variant.
+ * `invalid` comes from `aria-invalid="true"` and not from `:invalid`: the latter
+ * depends on a validation pattern, and in a matrix without a form that yields
+ * a state that depends on the content instead of on the variant.
  */
 
 import {
@@ -44,7 +44,7 @@ export default {
     disabled: FLAG,
     invalid: FLAG,
     ...FIELD_TEXT_AXES,
-    // Uit de manifest: `auto` (niet gezet) en daarna de maten uit React.
+    // From the manifest: `auto` (not set) followed by the sizes from React.
     inlineSize: axisValues('TextInput', 'inlineSize'),
   },
 

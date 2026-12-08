@@ -3,19 +3,19 @@ import { readFileSync, readdirSync } from 'fs';
 import path from 'path';
 
 /**
- * Elk component-token wordt ook echt gebruikt.
+ * Every component token is actually used.
  *
- * Een token dat geen component leest, doet niets: wie hem aanpast, ziet geen
- * verschil. Toch stond hij in de npm-dist, in Figma en in de token-tabel in
- * Storybook. Zo bleven onder meer `legend-*`-tokens van CheckboxGroup en
- * RadioGroup en de `box-shadow-x/y/blur`-tokens van TextInput en TextArea
- * jarenlang bestaan zonder effect.
+ * A token that no component reads does nothing: whoever changes it sees no
+ * difference. Yet it was in the npm dist, in Figma and in the token table in
+ * Storybook. That is how, among others, the `legend-*` tokens of
+ * CheckboxGroup and RadioGroup and the `box-shadow-x/y/blur` tokens of
+ * TextInput and TextArea existed for years without effect.
  *
- * Gebruikt betekent: de CSS-naam staat in de broncode van components-html,
- * components-react of components-web, of een ander gebruikt token verwijst
- * ernaar (zoals `icon-gap` in de berekening van `padding-inline-end-with-icon`).
- * Prettier zet `var(` en de naam soms op aparte regels; daarom zoeken we op de
- * naam zelf en niet op `var(--naam`.
+ * Used means: the CSS name is in the source of components-html,
+ * components-react or components-web, or another used token refers to it
+ * (such as `icon-gap` in the calculation of `padding-inline-end-with-icon`).
+ * Prettier sometimes puts `var(` and the name on separate lines; that is why
+ * we search for the name itself and not for `var(--name`.
  */
 
 const ROOT = path.resolve(__dirname, '..');
@@ -36,7 +36,7 @@ function files(dir: string, pattern: RegExp): string[] {
   });
 }
 
-/** Alle tokens als `dsn.a.b` → lijst van waarden (een token kan in meerdere bestanden staan). */
+/** All tokens as `dsn.a.b` → list of values (a token can be in several files). */
 function readTokens(file: string, into: Map<string, string[]>) {
   const walk = (node: TokenTree, trail: string[]) => {
     if ('$value' in node) {
@@ -73,7 +73,7 @@ describe('component-tokens', () => {
     const used = new Set(
       [...all.keys()].filter((key) => named.has(`--${key.replace(/\./g, '-')}`))
     );
-    // Een token waar een gebruikt token naar verwijst, is ook gebruikt.
+    // A token that a used token refers to is used too.
     const queue = [...used];
     while (queue.length) {
       for (const value of all.get(queue.pop()!) ?? []) {

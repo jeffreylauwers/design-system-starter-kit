@@ -11,8 +11,8 @@ import {
 } from './Drawer';
 import { mockDialogApi, mockPopoverApi } from '../test-utils/dialogMocks';
 
-// jsdom heeft geen volledige HTMLDialogElement- en Popover API-implementatie.
-// Mock showModal, show, close, showPopover en hidePopover voor alle tests.
+// jsdom has no full HTMLDialogElement and Popover API implementation.
+// Mock showModal, show, close, showPopover and hidePopover for all tests.
 beforeEach(() => {
   mockDialogApi();
   mockPopoverApi();
@@ -249,7 +249,7 @@ describe('Drawer', () => {
   });
 
   // ===========================
-  // Focus bij openen (titel wordt voorgelezen)
+  // Focus on open (the title is announced)
   // ===========================
 
   it('gives the heading tabindex="-1" so it can receive focus', () => {
@@ -282,7 +282,7 @@ describe('Drawer', () => {
   });
 
   // ===========================
-  // aria-expanded op de trigger
+  // aria-expanded on the trigger
   // ===========================
 
   const DrawerWithTrigger = ({ isOpen }: { isOpen: boolean }) => {
@@ -392,12 +392,12 @@ describe('Drawer', () => {
     applyButton.focus();
     fireEvent.keyDown(applyButton, { key: 'Tab' });
 
-    // Zonder trap verplaatst jsdom de focus niet: hij blijft staan waar hij was
+    // Without a trap jsdom does not move focus: it stays where it was
     expect(applyButton).toHaveFocus();
   });
 
   // ===========================
-  // Focusherstel bij de non-modale variant
+  // Focus restore in the non-modal variant
   // ===========================
 
   describe('focus restore (non-modal)', () => {

@@ -6,10 +6,10 @@
  * Button hover/focus/color states come from the Button component itself.
  */
 
-/* Het veld draagt ook dsn-text-input. Overrides worden daarom geschreven als
-   .dsn-text-input.dsn-date-input, zodat ze op specificiteit winnen en niet op
-   volgorde. Bundlers splitsen CSS per component-chunk, en dan is de volgorde
-   niet gegarandeerd. */
+/* The field also carries dsn-text-input. Overrides are therefore written as
+   .dsn-text-input.dsn-date-input, so they win on specificity and not on
+   order. Bundlers split CSS per component chunk, and then the order is not
+   guaranteed. */
 /* @dsn-depends-on: text-input */
 
 /* Wrapper — fixed md inline-size (20ch), positions calendar button absolutely inside the input */
@@ -22,17 +22,17 @@
 
 /* Calendar button — centered vertically, positioned at inline-end with reduced margin */
 /*
- * Verzwaard met .dsn-button, want de knop draagt die klasse ook en button.css
- * zet daarop `position: relative` als ankerpunt voor DotBadge. Een kale
- * .dsn-date-input__button heeft dezelfde specificiteit (0,1,0), en dan beslist
- * de bronvolgorde. Bundlers splitsen CSS per component-chunk en die volgorde is
- * niet gegarandeerd: elk chunk dat button.css meeneemt en ná dit bestand laadt
- * (Table en MenuLink doen dat) zet de knop terug op `position: relative`. De
- * knop belandt dan op zijn statische positie, links onder het veld.
+ * Made heavier with .dsn-button, because the button carries that class too and
+ * button.css sets `position: relative` on it as the anchor for DotBadge. A
+ * bare .dsn-date-input__button has the same specificity (0,1,0), and then
+ * source order decides. Bundlers split CSS per component chunk and that order
+ * is not guaranteed: every chunk that brings along button.css and loads after
+ * this file (Table and MenuLink do) puts the button back to
+ * `position: relative`. The button then ends up in its static position, at
+ * the bottom left of the field.
  *
- * Met (0,2,0) wint de uitkomst op specificiteit in plaats van op volgorde.
- * Zelfde afweging als bij het veld hierboven, en als bij de sorteericonen in
- * table.css.
+ * With (0,2,0) the outcome is decided by specificity instead of order. Same
+ * trade-off as for the field above, and as for the sort icons in table.css.
  */
 .dsn-button.dsn-date-input__button {
   position: absolute;
@@ -55,9 +55,9 @@
   display: none;
 }
 
-/* Chromium geeft de datum/tijd-velden 1px padding boven en onder. Bij een
-   grotere font-size (fluid type scale op een brede viewport) wordt het veld
-   daardoor 2px hoger dan een gewone text input. */
+/* Chromium gives the date/time fields 1px padding at the top and bottom. With
+   a larger font-size (fluid type scale on a wide viewport) the field then
+   becomes 2px taller than a regular text input. */
 .dsn-date-input::-webkit-datetime-edit,
 .dsn-date-input::-webkit-datetime-edit-fields-wrapper {
   padding-block: 0;

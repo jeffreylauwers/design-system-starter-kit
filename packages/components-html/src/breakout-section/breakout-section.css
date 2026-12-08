@@ -1,14 +1,14 @@
 /**
  * BreakoutSection Layout Component
- * Laat een sectie "uitslaan" buiten een beperkte paginabreedte om de volledige
- * viewportbreedte te beslaan.
+ * Lets a section "break out" of a limited page width to span the full
+ * viewport width.
  *
- * Vereiste: de parent (.dsn-page-body) moet overflow-x: clip hebben om
- * horizontale scrolbalken te voorkomen.
+ * Requirement: the parent (.dsn-page-body) must have overflow-x: clip to
+ * prevent horizontal scrollbars.
  *
  * Usage:
  * <section class="dsn-breakout-section">
- *   <!-- inhoud beslaat volledige viewportbreedte -->
+ *   <!-- content spans the full viewport width -->
  * </section>
  */
 

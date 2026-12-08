@@ -16,11 +16,11 @@ export interface BreakoutSectionProps extends React.HTMLAttributes<HTMLElement> 
 
 /**
  * BreakoutSection layout component
- * Laat een sectie "uitslaan" buiten een beperkte paginabreedte om de volledige
- * viewportbreedte te beslaan via `margin-inline: calc(50% - 50vw)`.
+ * Lets a section "break out" of a constrained page width to span the full
+ * viewport width via `margin-inline: calc(50% - 50vw)`.
  *
- * Vereiste: de parent (.dsn-page-body) heeft `overflow-x: clip` zodat er geen
- * horizontale scrolbalk verschijnt.
+ * Requirement: the parent (.dsn-page-body) has `overflow-x: clip` so no
+ * horizontal scrollbar appears.
  *
  * @example
  * ```tsx

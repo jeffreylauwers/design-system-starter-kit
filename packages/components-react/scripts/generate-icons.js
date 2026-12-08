@@ -4,15 +4,15 @@
  * Run: node scripts/generate-icons.js
  *
  * This produces src/Icon/icon-registry.generated.ts containing:
- * - Eén React-component per icoon, met de SVG-inhoud inline
+ * - One React component per icon, with the SVG content inline
  * - IconName union type
  * - iconMap record
  *
- * De SVG-inhoud wordt bewust ingelijfd in plaats van geïmporteerd. Een import als
- * `../../../components-html/assets/icons/x.svg?react` werkt alleen binnen deze monorepo
- * met vite-plugin-svgr geconfigureerd. Consumers die het npm-package installeren hebben
- * geen van beide, waardoor hun bundler faalt op "Module not found". Inline SVG maakt
- * dist zelfstandig en bundler-onafhankelijk.
+ * The SVG content is deliberately inlined instead of imported. An import like
+ * `../../../components-html/assets/icons/x.svg?react` only works inside this monorepo
+ * with vite-plugin-svgr configured. Consumers who install the npm package have
+ * neither, so their bundler fails with "Module not found". Inline SVG makes
+ * dist self-contained and bundler-independent.
  *
  * To add a new icon: drop the SVG into components-html/assets/icons/ and re-run this script.
  */
@@ -56,8 +56,8 @@ function toPascalCase(name) {
     .join('');
 }
 
-// SVG-attribuutnaam naar React-propnaam: stroke-width -> strokeWidth.
-// aria-* en data-* houdt React zelf in kebab-case.
+// SVG attribute name to React prop name: stroke-width -> strokeWidth.
+// React keeps aria-* and data-* in kebab-case itself.
 function toReactAttributeName(attribute) {
   if (attribute.startsWith('aria-') || attribute.startsWith('data-')) {
     return attribute;
@@ -71,8 +71,8 @@ function parseAttributes(source, file) {
   let match;
   while ((match = pattern.exec(source)) !== null) {
     const [, name, value] = match;
-    // De class van Tabler ('icon icon-tabler ...') is overbodig: Icon.tsx zet zelf
-    // de dsn-icon-klassen via className.
+    // Tabler's class ('icon icon-tabler ...') is redundant: Icon.tsx sets
+    // the dsn-icon classes itself via className.
     if (name === 'class') continue;
     attributes[toReactAttributeName(name)] = value;
   }
@@ -80,9 +80,9 @@ function parseAttributes(source, file) {
 }
 
 /**
- * Parseert een Tabler-SVG naar root-attributen plus een platte lijst kindelementen.
- * Alleen self-closing kindelementen worden ondersteund; alles anders faalt hard,
- * zodat een afwijkend icoon opvalt tijdens de build in plaats van stil verkeerd te renderen.
+ * Parses a Tabler SVG into root attributes plus a flat list of child elements.
+ * Only self-closing child elements are supported; anything else fails hard,
+ * so a deviating icon stands out during the build instead of silently rendering wrong.
  */
 function parseSvg(svgSource, file) {
   const rootMatch = svgSource.match(/<svg\b([^>]*)>/);
@@ -103,8 +103,8 @@ function parseSvg(svgSource, file) {
   let consumed = 0;
   let match;
   while ((match = childPattern.exec(inner)) !== null) {
-    // Alles tussen twee elementen moet whitespace zijn; anders staat er markup
-    // die deze parser niet aankan (geneste elementen, <title>, tekst).
+    // Everything between two elements must be whitespace; otherwise there is markup
+    // this parser cannot handle (nested elements, <title>, text).
     const between = inner.slice(consumed, match.index).trim();
     if (between !== '') {
       throw new Error(
@@ -167,8 +167,8 @@ const mapEntries = icons
 const output = `// Auto-generated — do not edit manually.
 // Run: node scripts/generate-icons.js
 //
-// De SVG-inhoud staat hier inline zodat dist zelfstandig is: geen losse .svg-bestanden
-// en geen svgr-configuratie nodig bij de consumer.
+// The SVG content is inline here so dist is self-contained: no separate .svg files
+// and no svgr configuration needed by the consumer.
 import React from 'react';
 
 export type IconComponent = React.ForwardRefExoticComponent<

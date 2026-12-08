@@ -1,13 +1,13 @@
 /**
- * Variant-matrix voor Select.
+ * Variant matrix for Select.
  *
- * Een `<select>` met een eigen chevron ernaast: de native pijl wordt met
- * `appearance: none` weggehaald, en het icoon is een echte laag die absoluut
- * over het veld heen ligt. De root is de wrapper, want die draagt de maat.
+ * A `<select>` with its own chevron next to it: the native arrow is removed with
+ * `appearance: none`, and the icon is a real layer that lies absolutely
+ * over the field. The root is the wrapper, because that carries the size.
  *
- * De chevron verdwijnt in de uitgeschakelde stand, precies zoals in
- * `Select.tsx`. Dat is geen boolean maar een gevolg van de stand, dus het
- * hangt aan de `state`-as.
+ * The chevron disappears in the disabled state, exactly as in
+ * `Select.tsx`. That is not a boolean but a consequence of the state, so it
+ * hangs on the `state` axis.
  */
 
 import { icon } from '../icons.js';
@@ -32,9 +32,9 @@ export default {
 
   wrapperStyle: 'width: 328px;',
 
-  // De root is een wrapper-div om het veld en zijn icoon heen; die naam zegt
-  // een designer niets. De set heet naar het component zelf.
-  // Het veld en zijn icoon worden in Figma één frame, zie `mergeAdornments`.
+  // The root is a wrapper div around the field and its icon; that name means
+  // nothing to a designer. The set is named after the component itself.
+  // The field and its icon become one frame in Figma, see `mergeAdornments`.
   mergeAdornments: true,
 
   setName: 'dsn-select',
@@ -43,7 +43,7 @@ export default {
     state: ['default', 'hover', 'focus'],
     disabled: FLAG,
     invalid: FLAG,
-    // Uit de manifest: `auto` (niet gezet) en daarna de maten uit React.
+    // From the manifest: `auto` (not set) followed by the sizes from React.
     inlineSize: axisValues('Select', 'inlineSize'),
   },
 
@@ -52,9 +52,9 @@ export default {
     base: { state: 'default' },
   }),
 
-  // Een `<select>` toont de gekozen optie; er is niets in te typen en er is
-  // geen placeholder, dus één tekst-property in plaats van de twee van een
-  // tekstveld.
+  // A `<select>` shows the chosen option; there is nothing to type and there is
+  // no placeholder, so one text property instead of the two of a
+  // text field.
   componentProperties: [{ name: 'value', type: 'TEXT', slot: 'value' }],
 
   pseudoStates: { hover: 'hover', focus: 'focus' },

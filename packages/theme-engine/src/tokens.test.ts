@@ -41,7 +41,7 @@ describe('flattenTokens', () => {
       shadow: { $value: '0 1px 2px {dsn.color.base}' },
       duration: {
         pulse: { $value: '1500ms', $type: 'duration' },
-        // Zonder $type blijft een duur zoals hij is, net als in de build.
+        // Without $type a duration stays as it is, just like in the build.
         fast: { $value: '100ms' },
       },
     },

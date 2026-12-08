@@ -22,21 +22,21 @@ export interface ContainerProps extends React.HTMLAttributes<HTMLElement> {
 
 /**
  * Container component
- * Visuele groepering van gerelateerde content met achtergrond, border en optionele schaduw.
+ * Visual grouping of related content with background, border and optional shadow.
  *
  * @example
  * ```tsx
- * // Standaard
+ * // Default
  * <Container>
  *   <Paragraph>Inhoud</Paragraph>
  * </Container>
  *
- * // Elevated (kaart-achtig)
+ * // Elevated (card-like)
  * <Container elevated>
  *   <Paragraph>Inhoud</Paragraph>
  * </Container>
  *
- * // Semantisch element
+ * // Semantic element
  * <Container as="section">
  *   <Heading level={2}>Sectietitel</Heading>
  *   <Paragraph>Inhoud</Paragraph>

@@ -1,9 +1,9 @@
 /**
  * BreadcrumbNavigation Component
- * Toont de hiërarchische locatie van de gebruiker en biedt navigatie naar bovenliggende pagina's.
+ * Shows the user's hierarchical location and offers navigation to parent pages.
  *
  * Usage:
- * <!-- Standaard -->
+ * <!-- Default -->
  * <nav aria-label="Broodkruimelpad" class="dsn-breadcrumb-navigation">
  *   <ol class="dsn-breadcrumb-navigation__list">
  *     <li class="dsn-breadcrumb-navigation__item">
@@ -11,7 +11,7 @@
  *       <svg class="dsn-icon dsn-breadcrumb-navigation__separator" aria-hidden="true"><!-- chevron-right --></svg>
  *     </li>
  *
- * <!-- Compact item met terug-pijl (back-icon zit binnen de <a>) -->
+ * <!-- Compact item with back arrow (back icon sits inside the <a>) -->
  *     <li class="dsn-breadcrumb-navigation__item">
  *       <a href="/fruit" class="dsn-breadcrumb-navigation__link">
  *         <svg class="dsn-icon dsn-breadcrumb-navigation__back-icon" aria-hidden="true"><!-- arrow-left --></svg>
@@ -19,7 +19,7 @@
  *       </a>
  *       <svg class="dsn-icon dsn-breadcrumb-navigation__separator" aria-hidden="true"><!-- chevron-right --></svg>
  *     </li>
- * <!-- Huidige pagina: geen link, aria-current op de <li> -->
+ * <!-- Current page: no link, aria-current on the <li> -->
  *     <li
  *       class="dsn-breadcrumb-navigation__item dsn-breadcrumb-navigation__item--current"
  *       aria-current="page"
@@ -142,7 +142,7 @@
   color: var(--dsn-breadcrumb-navigation-separator-color);
 }
 
-/* Verberg separator na het laatste item */
+/* Hide separator after the last item */
 .dsn-breadcrumb-navigation__item:last-child
   .dsn-breadcrumb-navigation__separator {
   display: none;
@@ -175,26 +175,26 @@
 }
 
 @container breadcrumb (max-width: 32rem) {
-  /* Verberg alle items */
+  /* Hide all items */
   .dsn-breadcrumb-navigation--compact .dsn-breadcrumb-navigation__item {
     display: none;
   }
 
-  /* Toon het ouder-item (tweede van achteren) */
+  /* Show the parent item (second from the end) */
   .dsn-breadcrumb-navigation--compact
     .dsn-breadcrumb-navigation__item:nth-last-child(2) {
     display: flex;
     align-items: center;
   }
 
-  /* Toon het terug-icoon in het ouder-item */
+  /* Show the back icon in the parent item */
   .dsn-breadcrumb-navigation--compact
     .dsn-breadcrumb-navigation__item:nth-last-child(2)
     .dsn-breadcrumb-navigation__back-icon {
     display: block;
   }
 
-  /* Verberg het scheidingsteken na het ouder-item */
+  /* Hide the separator after the parent item */
   .dsn-breadcrumb-navigation--compact
     .dsn-breadcrumb-navigation__item:nth-last-child(2)
     .dsn-breadcrumb-navigation__separator {

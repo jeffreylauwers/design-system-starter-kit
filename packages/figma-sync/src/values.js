@@ -1,32 +1,32 @@
 /**
- * Een gemeten CSS-waarde omzetten naar wat Figma verwacht: pixels, afgeronde
- * getallen, kleuren als paints, en een SVG met hexkleuren.
+ * Converts a measured CSS value to what Figma expects: pixels, rounded
+ * numbers, colors as paints, and an SVG with hex colors.
  */
 
 import { parseCssColor } from './css-color.js';
 
 // =============================================================================
-// WAARDE-CONVERSIE
+// VALUE CONVERSION
 // =============================================================================
 
-/** `12px` -> 12. `normal` en lege waarden -> fallback. */
+/** `12px` -> 12. `normal` and empty values -> fallback. */
 export function px(value, fallback = 0) {
   const number = Number.parseFloat(value);
   return Number.isFinite(number) ? Math.round(number * 100) / 100 : fallback;
 }
 
-/** Figma scheidt kleur en alpha: opacity zit op de paint, niet in de kleur. */
+/** Figma separates color and alpha: opacity sits on the paint, not in the color. */
 export function rgbOf({ r, g, b }) {
   return { r, g, b };
 }
 
 /**
- * Zet de kleuren in de attributen van een SVG om naar hex.
+ * Converts the colors in the attributes of an SVG to hex.
  *
- * De extractor schrijft de computed kleur in de SVG, en die is in dit design
- * system vaak `oklch()`. Of `figma.createNodeFromSvg` dat leest is niet
- * zeker; hex leest elke SVG-parser. Een doorzichtige kleur zet zijn alpha in
- * het bijbehorende `-opacity`-attribuut.
+ * The extractor writes the computed color into the SVG, and in this design
+ * system that is often `oklch()`. Whether `figma.createNodeFromSvg` reads that is not
+ * certain; every SVG parser reads hex. A transparent color puts its alpha in
+ * the corresponding `-opacity` attribute.
  */
 export function svgWithHexColors(svg) {
   const hex = (channel) =>
@@ -66,7 +66,7 @@ export function paintFrom(cssColor) {
   return [{ type: 'SOLID', color: rgbOf(color), opacity: color.a }];
 }
 
-/** Twee decimalen, zoals de meting ze ook levert. */
+/** Two decimals, as the measurement also yields them. */
 export function round(value) {
   return Math.round(value * 100) / 100;
 }

@@ -12,32 +12,32 @@ import type {
 } from '../packages/components-html/manifest';
 
 /**
- * De `api` in de manifest komt overeen met de Figma-matrix van het component.
+ * The `api` in the manifest matches the component's Figma matrix.
  *
- * Elke as, elke waarde op een gedeelde as, elke component property en elk
- * Figma-slot in de matrix hoort bij precies één prop, slot of state in de
- * manifest, en andersom. Wat bewust niet in Figma staat, heeft daar een
- * binding `none` met een reden. Zo is "loading staat niet in Figma (#323)"
- * data, en geen commentaar dat stil kan verouderen.
+ * Every axis, every value on a shared axis, every component property and
+ * every Figma slot in the matrix belongs to exactly one prop, slot or state
+ * in the manifest, and the other way round. What is deliberately not in
+ * Figma has a binding `none` there with a reason. That way "loading is not
+ * in Figma (#323)" is data, not a comment that can silently go stale.
  *
- * Alleen componenten mét een matrix worden gecontroleerd; de andere hebben
- * in de manifest overal `none`, met de reden waarom ze geen set hebben.
+ * Only components with a matrix are checked; the others have `none`
+ * everywhere in the manifest, with the reason why they have no set.
  */
 
 const MATRICES = path.resolve(__dirname, '../packages/figma-sync/src/matrices');
 
-/** Een matrix uit figma-sync; alleen de velden die hier tellen. */
+/** A matrix from figma-sync; only the fields that matter here. */
 interface Matrix {
   axes?: Record<string, string[]>;
   componentProperties?: { name: string; type: string; slot?: string }[];
-  /** De as die viewports kiest: een keuze van figma-sync, geen API. */
+  /** The axis that picks viewports: a choice of figma-sync, not API. */
   viewportAxis?: string;
-  /** Bouwt geneste componenten als instance (zie figma-sync/src/instances.js). */
+  /** Builds nested components as instances (see figma-sync/src/instances.js). */
   instances?: boolean;
   render: (combination: Record<string, string>) => string;
 }
 
-/** De vlag-as uit figma-sync/src/flags.js. */
+/** The flag axis from figma-sync/src/flags.js. */
 const FLAG = ['false', 'true'];
 
 const PROPERTY_KINDS: Record<string, FigmaBinding['kind']> = {
@@ -55,8 +55,8 @@ const matrixPath = (name: string) =>
 const loadMatrix = async (name: string) =>
   (await import(matrixPath(name))).default as Matrix;
 
-// Een describe-callback moet synchroon zijn, dus de matrices worden vooraf
-// geladen.
+// A describe callback must be synchronous, so the matrices are loaded
+// beforehand.
 const covered = await Promise.all(
   manifest.components
     .filter((component) => existsSync(matrixPath(component.name)))
@@ -66,7 +66,7 @@ const covered = await Promise.all(
     }))
 );
 
-/** De matrices van geneste instances waar een binding naar wijst. */
+/** The matrices of nested instances that a binding points to. */
 const nestedMatrices = new Map<string, Matrix>();
 for (const { component } of covered) {
   for (const binding of bindingsOf(component)) {
@@ -100,7 +100,7 @@ function bindingsOf(component: ComponentEntry) {
   return claimsOf(component).map((claim) => claim.binding);
 }
 
-/** De eerste waarde van elke as: genoeg om de opbouw van de markup te zien. */
+/** The first value of every axis: enough to see the structure of the markup. */
 function firstCombination(matrix: Matrix) {
   return Object.fromEntries(
     Object.entries(matrix.axes ?? {}).map(([axis, values]) => [axis, values[0]])
@@ -108,9 +108,9 @@ function firstCombination(matrix: Matrix) {
 }
 
 /**
- * De markup met elke waarde van elke as minstens één keer, de andere assen
- * op hun eerste waarde. Een onderdeel dat alleen bij `invalid=true` bestaat
- * (de foutmelding van FormField) staat er dan ook in.
+ * The markup with every value of every axis at least once, the other axes on
+ * their first value. A part that only exists with `invalid=true` (the error
+ * message of FormField) is then in it too.
  */
 function everyValueMarkup(matrix: Matrix) {
   const base = firstCombination(matrix);
@@ -152,8 +152,8 @@ describe('manifest-api versus Figma-matrix', () => {
       });
 
       it('een enum-as leest zijn waarden met axisValues', () => {
-        // Eén werkwijze: de waarden staan alleen in de manifest. Een matrix
-        // die ze overtypt, kan stil achterlopen zodra de manifest verandert.
+        // One way of working: the values only live in the manifest. A matrix
+        // that retypes them can silently fall behind once the manifest changes.
         const source = readFileSync(matrixPath(component.name), 'utf-8');
         const typed = component.api.props
           .filter((prop) => prop.values)
@@ -194,7 +194,7 @@ describe('manifest-api versus Figma-matrix', () => {
             const { unset, values: spelled } = whole[0].binding;
             const before = unset ? [unset] : [];
             if (spelled) {
-              // De binding noemt de waarden zoals Figma ze spelt.
+              // The binding names the values as Figma spells them.
               expect(values, `waarden van as '${axis}'`).toEqual([
                 ...before,
                 ...spelled,
@@ -203,8 +203,8 @@ describe('manifest-api versus Figma-matrix', () => {
             }
             const prop = owner === 'prop' ? (part as ApiProp) : undefined;
             if (prop?.values) {
-              // Een enum is zijn waarden, met de waarde voor "niet gezet"
-              // ervoor als de prop geen default heeft.
+              // An enum is its values, with the value for "not set" in front
+              // if the prop has no default.
               expect(values, `waarden van as '${axis}'`).toEqual([
                 ...before,
                 ...prop.values.map(String),
@@ -212,15 +212,15 @@ describe('manifest-api versus Figma-matrix', () => {
             } else if (prop?.type === 'boolean') {
               expect(values, `waarden van as '${axis}'`).toEqual(FLAG);
             } else {
-              // Een slot, of een tekst die er wel of niet is: twee waarden.
+              // A slot, or a text that is there or not: two values.
               expect(values, `as '${axis}' van ${part.name}`).toHaveLength(2);
             }
             continue;
           }
 
-          // Verdeeld: elk onderdeel heeft een eigen waarde, en hooguit één
-          // waarde blijft over als basis (unchecked, default). Geen basis kan
-          // ook: SkipLink bestaat in Figma alleen met focus.
+          // Split: every part has its own value, and at most one value is
+          // left over as the base (unchecked, default). No base is possible
+          // too: SkipLink only exists in Figma with focus.
           const taken = axisClaims.map((claim) => claim.binding.value!);
           const unknown = taken.filter((value) => !values.includes(value));
           expect(unknown, `waarden die as '${axis}' niet heeft`).toEqual([]);
@@ -252,8 +252,8 @@ describe('manifest-api versus Figma-matrix', () => {
       });
 
       it('hangt een property aan een manifest-slot, dan heet dat slot zo', () => {
-        // Een property kan ook aan een prop hangen (value en placeholder van
-        // een tekstveld): dat is een attribuut, geen inhoud.
+        // A property can also hang on a prop (value and placeholder of a
+        // text field): that is an attribute, not content.
         for (const property of matrix.componentProperties ?? []) {
           if (!property.slot) continue;
           const owner = component.api.slots.find((slot) =>
@@ -285,9 +285,9 @@ describe('manifest-api versus Figma-matrix', () => {
         const html = everyValueMarkup(matrix);
         for (const { binding, part } of claims) {
           if (!binding.instance) continue;
-          // Alleen een matrix met `instances: true` maakt van een genest
-          // component een instance; anders worden het gemeten lagen, zonder
-          // property.
+          // Only a matrix with `instances: true` turns a nested component
+          // into an instance; otherwise it becomes measured layers, without
+          // a property.
           expect(
             matrix.instances,
             `${part.name}: ${binding.instance} is alleen een instance met instances: true`
@@ -299,14 +299,14 @@ describe('manifest-api versus Figma-matrix', () => {
             html,
             `${part.name}: ${block} staat in de markup van de matrix`
           ).toMatch(
-            // Een klasse, of `data-figma-instance` als de klassen het blok
-            // niet tonen (de Heading in HeadingGroup).
+            // A class, or `data-figma-instance` if the classes do not show
+            // the block (the Heading in HeadingGroup).
             new RegExp(
               `class="([^"]* )?${block}( |")|data-figma-instance="${block}"`
             )
           );
-          // Bij meer instances van hetzelfde component wijst `layer` de laag
-          // aan; die moet als data-figma-slot in de markup staan.
+          // With several instances of the same component, `layer` points to
+          // the layer; it must be in the markup as data-figma-slot.
           if (binding.layer) {
             expect(
               html,

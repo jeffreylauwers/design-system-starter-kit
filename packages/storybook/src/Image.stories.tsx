@@ -78,7 +78,7 @@ type Story = StoryObj<typeof Image>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithRatio: Story = {

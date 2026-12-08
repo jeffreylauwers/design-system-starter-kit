@@ -1,24 +1,24 @@
 /**
- * Variant-matrix voor Popover.
+ * Variant matrix for Popover.
  *
- * De enige van de drie overlays die de Popover API gebruikt in plaats van
- * `<dialog>`. Zonder `showPopover()` geldt de `display: none` uit de
- * UA-stylesheet en valt er niets te meten, dus die aanroep staat in `domSetup`.
+ * The only one of the three overlays that uses the Popover API instead of
+ * `<dialog>`. Without `showPopover()` the `display: none` from the
+ * UA stylesheet applies and there is nothing to measure, so that call is in `domSetup`.
  *
- * Popover zet zelf `color: inherit`, en is daarmee het component dat laat zien
- * hoe ModalDialog en Drawer het hadden moeten doen: die twee erven de
- * tekstkleur niet en houden de zwarte `CanvasText` van de UA-stylesheet.
+ * Popover itself sets `color: inherit`, and so is the component that shows
+ * how ModalDialog and Drawer should have done it: those two do not inherit the
+ * text color and keep the black `CanvasText` of the UA stylesheet.
  *
- * De root is de popover zelf. In code zet CSS Anchor Positioning hem naast
- * zijn trigger; hier is er geen trigger, dus ook geen anker, en een designer
- * zet hem in Figma zelf op zijn plek. De verouderde `dsn-popover-wrapper`
- * staat er niet meer omheen.
+ * The root is the popover itself. In code CSS Anchor Positioning puts it next to
+ * its trigger; here there is no trigger, so no anchor either, and a designer
+ * places it in Figma themselves. The deprecated `dsn-popover-wrapper`
+ * no longer surrounds it.
  *
- * De body en de footer zijn slots, net als bij ModalDialog: de body met de
- * Paragraph als standaardinhoud, de footer met een instance van ActionGroup.
- * De header is bewust geen slot, want daar zet PopoverHeader in code altijd
- * zelf de sluitknop in. Er is geen `footer`-as meer, dus Popover is een los
- * component: wil een designer geen footer, dan zet hij het slot uit.
+ * The body and the footer are slots, just like with ModalDialog: the body with the
+ * Paragraph as default content, the footer with an instance of ActionGroup.
+ * The header is deliberately not a slot, because in code PopoverHeader always
+ * puts the close button there itself. There is no `footer` axis anymore, so Popover is a standalone
+ * component: if a designer wants no footer, they turn the slot off.
  */
 
 import { icon } from '../icons.js';
@@ -27,11 +27,10 @@ import { HEADING, TEKST } from '../text.js';
 export default {
   component: 'Popover',
 
-  // De sluitknop is een instance van de icon-only Button, met `x` via de
-  // instance swap `icon`. De Paragraph en de ActionGroup in de slots zijn
-  // instances van hun eigen sets; de knoppen in de ActionGroup renderen
-  // dezelfde opbouw als de ActionGroup-set, zodat die geen overrides nodig
-  // heeft.
+  // The close button is an instance of the icon-only Button, with `x` via the
+  // instance swap `icon`. The Paragraph and the ActionGroup in the slots are
+  // instances of their own sets; the buttons in the ActionGroup render
+  // the same structure as the ActionGroup set, so it needs no overrides.
   instances: true,
 
   fonts: [
@@ -51,8 +50,8 @@ export default {
   wrapperStyle: 'width: 328px;',
 
   /**
-   * `:popover-open` is geen attribuut maar een toestand die de Popover API
-   * zet. Zonder deze aanroep blijft de popover `display: none`.
+   * `:popover-open` is not an attribute but a state the Popover API
+   * sets. Without this call the popover stays `display: none`.
    */
   domSetup: `
     for (const popover of document.querySelectorAll('[popover]')) {
@@ -60,10 +59,10 @@ export default {
     }
   `,
 
-  // De knoppen in de footer zijn de standaardinhoud van de ActionGroup-set,
-  // op de standaardmaat. In code staan ze in een Popover vaak op `small`; een
-  // andere maat is een andere opbouw dan de ActionGroup-set, en dan kan hij
-  // geen instance zijn. Een designer zet ze in het slot op `small`.
+  // The buttons in the footer are the default content of the ActionGroup set,
+  // at the default size. In code they are often `small` in a Popover; a
+  // different size is a different structure than the ActionGroup set, and then it cannot
+  // be an instance. A designer sets them to `small` in the slot.
   render() {
     const button = (variant) =>
       `<li class="dsn-action-group__item" data-figma-unwrap>

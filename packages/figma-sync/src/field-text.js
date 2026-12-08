@@ -1,17 +1,17 @@
 /**
- * Show Value en Show Placeholder voor de tekstvelden.
+ * Show Value and Show Placeholder for the text fields.
  *
- * Een designer wil een tekstveld leeg, ingevuld of met placeholder kunnen
- * tonen, en de tekst zelf in het properties panel kunnen typen. In de browser
- * is dat een attribuut van het element, dus er valt niets van te meten; de
- * matrix zet daarom `data-figma-value` of `data-figma-placeholder`, en de
- * extractor maakt daar een tekstlaag van. Zie "Tekst in een tekstveld" in de
+ * A designer wants to be able to show a text field empty, filled in or with a placeholder,
+ * and type the text itself in the properties panel. In the browser
+ * that is an attribute of the element, so there is nothing to measure; the
+ * matrix therefore sets `data-figma-value` or `data-figma-placeholder`, and the
+ * extractor turns that into a text layer. See "Tekst in een tekstveld" in the
  * README.
  *
- * Twee assen met `false` en `true`, geen booleans: Figma toont zo'n as als
- * schakelaar, en de placeholder heeft een andere kleur dan de waarde. Een
- * boolean kan alleen een laag aan- of uitzetten. Staan ze allebei aan, dan
- * toont de variant de waarde, net als in de browser.
+ * Two axes with `false` and `true`, not booleans: Figma shows such an axis as a
+ * toggle, and the placeholder has a different color than the value. A
+ * boolean can only show or hide a layer. If both are on, the
+ * variant shows the value, just like in the browser.
  */
 
 export const FIELD_TEXT_AXES = {
@@ -20,8 +20,8 @@ export const FIELD_TEXT_AXES = {
 };
 
 /**
- * De tekst-properties. `optional`: de laag bestaat alleen in de varianten waar
- * die tekst zichtbaar is.
+ * The text properties. `optional`: the layer only exists in the variants where
+ * that text is visible.
  */
 export const FIELD_TEXT_PROPERTIES = [
   { name: 'value', type: 'TEXT', slot: 'value', optional: true },
@@ -29,13 +29,13 @@ export const FIELD_TEXT_PROPERTIES = [
 ];
 
 /**
- * De attributen voor het veld.
+ * The attributes for the field.
  *
  * @param {{showValue: string, showPlaceholder: string}} variant
  * @param {{value: string, placeholder: string, native?: boolean}} texts
- *   `native: false` voor een veld waar de browser `value` en `placeholder`
- *   niet als tekst toont (`type="date"`, `type="time"`); dan gaan alleen de
- *   meet-attributen mee.
+ *   `native: false` for a field where the browser does not show `value` and `placeholder`
+ *   as text (`type="date"`, `type="time"`); then only the
+ *   measurement attributes go along.
  */
 export function fieldTextAttributes(
   { showValue, showPlaceholder },

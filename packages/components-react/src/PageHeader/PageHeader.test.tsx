@@ -3,8 +3,8 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { PageHeader } from './PageHeader';
 import { mockDialogApi } from '../test-utils/dialogMocks';
 
-// De menuknop opent een Drawer, en jsdom heeft geen volledige
-// HTMLDialogElement implementatie. Mock showModal, show en close.
+// The menu button opens a Drawer, and jsdom has no full
+// HTMLDialogElement implementation. Mock showModal, show and close.
 beforeEach(() => {
   mockDialogApi();
 });
@@ -163,7 +163,7 @@ describe('PageHeader', () => {
         }
       />
     );
-    // Navigatie verschijnt in de Drawer (small layout) én in de navbar (large layout)
+    // Navigation appears in the Drawer (small layout) and in the navbar (large layout)
     expect(container.querySelector('.dsn-drawer')?.textContent).toContain(
       'Home'
     );
@@ -180,7 +180,7 @@ describe('PageHeader', () => {
         }
       />
     );
-    // Navigatie verschijnt in de Drawer (small layout) én in de masthead (large layout)
+    // Navigation appears in the Drawer (small layout) and in the masthead (large layout)
     expect(container.querySelector('.dsn-drawer')?.textContent).toContain(
       'Contact'
     );

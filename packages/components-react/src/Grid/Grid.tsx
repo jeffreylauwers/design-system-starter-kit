@@ -18,18 +18,18 @@ export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Grid layout component
- * 12-koloms CSS Grid container met gutter en optionele max-width.
- * Gebruik GridItem voor kolomspanning van directe children.
+ * 12-column CSS Grid container with gutter and optional max-width.
+ * Use GridItem for column spans of direct children.
  *
  * @example
  * ```tsx
- * // Standaard grid (volledige breedte)
+ * // Default grid (full width)
  * <Grid>
  *   <GridItem colSpan={8}>Hoofdinhoud</GridItem>
  *   <GridItem colSpan={4}>Sidebar</GridItem>
  * </Grid>
  *
- * // Contained grid met max-width
+ * // Contained grid with max-width
  * <Grid contained>
  *   <GridItem colSpan={12}>Full-width sectie</GridItem>
  * </Grid>

@@ -1,15 +1,15 @@
 /**
- * Iconen voor in een matrix, uit dezelfde bron als de iconset.
+ * Icons for use in a matrix, from the same source as the icon set.
  *
- * De matrices tekenden hun iconen eerst met de hand overgetypte paden. Dat
- * werkt zolang het er twee zijn, maar het is een tweede waarheid: een icoon dat
- * in `assets/icons` wordt bijgewerkt verandert dan wel in de iconset en niet in
- * de componenten die hem tonen. Hier wordt hetzelfde bestand gelezen dat
- * `build-icons.js` leest.
+ * The matrices first drew their icons with hand-copied paths. That
+ * works as long as there are two of them, but it is a second truth: an icon that
+ * is updated in `assets/icons` then changes in the icon set and not in
+ * the components that show it. Here the same file is read that
+ * `build-icons.js` reads.
  *
- * Het `data-icon`-attribuut is het koppelstuk: het wordt de naam van de laag in
- * Figma, en de plugin zoekt daarmee het icooncomponent op `dsn/Icons` op om er
- * een instance van te plaatsen.
+ * The `data-icon` attribute is the link: it becomes the name of the layer in
+ * Figma, and the plugin uses it to look up the icon component on `dsn/Icons` and
+ * place an instance of it.
  */
 
 import fs from 'fs';
@@ -27,11 +27,11 @@ const iconsDir = path.resolve(
 );
 
 /**
- * De tekenende paden van een icoon.
+ * The drawing paths of an icon.
  *
- * De 24x24-hulppath die Tabler meelevert (`<path stroke="none" d="M0 0h24v24H0z"
- * fill="none"/>`) gaat eruit, net als in `build-icons.js`: hij tekent niets en
- * levert in Figma alleen een extra lege vectorlaag op.
+ * The 24x24 helper path Tabler ships (`<path stroke="none" d="M0 0h24v24H0z"
+ * fill="none"/>`) is removed, just like in `build-icons.js`: it draws nothing and
+ * only yields an extra empty vector layer in Figma.
  */
 function drawingPaths(name) {
   const file = path.join(iconsDir, `${name}.svg`);
@@ -49,13 +49,13 @@ function drawingPaths(name) {
 }
 
 /**
- * Eén icoon als inline SVG, klaar voor de meetpagina.
+ * A single icon as inline SVG, ready for the measurement page.
  *
- * @param {string} name bestandsnaam uit de assets-map, zonder `.svg`
+ * @param {string} name file name from the assets folder, without `.svg`
  * @param {{modifier?: string, className?: string, slot?: string}} [options]
- *   `modifier` is een `dsn-icon--*`-maatklasse, `className` een extra klasse
- *   waarmee een component zijn eigen icoon aanstuurt (`dsn-icon-list__icon`),
- *   en `slot` een `data-figma-slot` waar een component property aan hangt.
+ *   `modifier` is a `dsn-icon--*` size class, `className` an extra class
+ *   a component uses to control its own icon (`dsn-icon-list__icon`),
+ *   and `slot` a `data-figma-slot` a component property is attached to.
  */
 export function icon(name, { modifier, className, slot } = {}) {
   const classes = ['dsn-icon', modifier && `dsn-icon--${modifier}`, className]

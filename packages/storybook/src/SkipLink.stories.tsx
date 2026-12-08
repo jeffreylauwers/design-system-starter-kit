@@ -37,12 +37,12 @@ type Story = StoryObj<typeof SkipLink>;
 export const Default: Story = {};
 
 // =============================================================================
-// ALLE STATES
+// ALL STATES
 // =============================================================================
 
 /**
- * De skip-link is standaard onzichtbaar. Tab naar de link om de zichtbare focus-staat te zien.
- * In deze story worden beide staten naast elkaar getoond voor documentatiedoeleinden.
+ * The skip link is invisible by default. Tab to the link to see the visible focus state.
+ * In this story both states are shown side by side for documentation purposes.
  */
 export const AllStates: Story = {
   name: 'All states',
@@ -108,7 +108,7 @@ export const AllStates: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {
@@ -125,7 +125,7 @@ export const LongText: Story = {
 };
 
 // =============================================================================
-// MEERDERE SKIP-LINKS
+// MULTIPLE SKIP LINKS
 // =============================================================================
 
 export const MultipleSkipLinks: Story = {

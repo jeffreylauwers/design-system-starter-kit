@@ -16,7 +16,7 @@ import {
 } from './story-helpers';
 
 // =============================================================================
-// ICON OPTIONS (zelfde lijst als Link/Button stories)
+// ICON OPTIONS (same list as Link/Button stories)
 // =============================================================================
 
 const iconOptions: (IconName | undefined)[] = [
@@ -148,7 +148,7 @@ const meta: Meta<typeof MenuLink> = {
 export default meta;
 type Story = StoryObj<typeof MenuLink>;
 
-// Helper: wikkelt een enkel MenuLink in een semantisch correcte <ul>
+// Helper: wraps a single MenuLink in a semantically correct <ul>
 const renderSingle = (args: React.ComponentProps<typeof MenuLink>) => (
   <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
     <MenuLink {...args} />
@@ -164,7 +164,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Current: Story = {
@@ -212,7 +212,7 @@ export const WithExpandButton: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const LongText: Story = {
@@ -222,7 +222,7 @@ export const LongText: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const Levels: Story = {

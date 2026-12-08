@@ -20,7 +20,7 @@ const meta: Meta<typeof UnorderedList> = {
     dsn: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       htmlTemplate: (args: any) => {
-        // Serialiseer <li> elementen uit args.children (ook binnen fragments)
+        // Serialise <li> elements from args.children (also inside fragments)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const items: any[] = [];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -64,7 +64,7 @@ type Story = StoryObj<typeof UnorderedList>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Nested: Story = {
@@ -91,7 +91,7 @@ export const Nested: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

@@ -3,12 +3,11 @@ import path from 'path';
 import ts from 'typescript';
 
 /**
- * Leest de API van een React-component uit de broncode.
+ * Reads the API of a React component from its source.
  *
- * Met de TypeScript-parser, niet door te importeren: het gaat om het
- * gedeclareerde type (de volgorde van een union, of een prop optioneel is),
- * en dat bestaat at runtime niet meer. Gebruikt door
- * `tests/manifest-react.test.ts`.
+ * With the TypeScript parser, not by importing: it is about the declared
+ * type (the order of a union, whether a prop is optional), and that no
+ * longer exists at runtime. Used by `tests/manifest-react.test.ts`.
  */
 
 const REACT_SRC = path.resolve(
@@ -39,8 +38,8 @@ const parse = (file: string) =>
   );
 
 /**
- * Type-aliassen uit `@dsn-starter-kit/core` (`FormControlInlineSize`). Een
- * component importeert ze van het package; de bron staat in core/src/types.
+ * Type aliases from `@dsn-starter-kit/core` (`FormControlInlineSize`). A
+ * component imports them from the package; the source is in core/src/types.
  */
 let coreAliases: Map<string, { node: ts.TypeNode; source: ts.SourceFile }>;
 function getCoreAliases() {
@@ -60,14 +59,14 @@ function getCoreAliases() {
 }
 
 /**
- * De props van `{Name}Props` en de defaults uit de destructuring.
+ * The props of `{Name}Props` and the defaults from the destructuring.
  *
- * Breidt het interface dat van een ander component uit
- * (`CheckboxOptionProps extends CheckboxProps`, ook via `Omit<...>`), dan
- * tellen die props mee: ze zijn deel van de API, en de manifest noemt ze
- * zonder `native`. Wat uit de React-attributen van het element komt
- * (`disabled` uit ButtonHTMLAttributes) staat in geen van die interfaces;
- * dat zijn in de manifest de `native` props.
+ * If the interface extends that of another component
+ * (`CheckboxOptionProps extends CheckboxProps`, also through `Omit<...>`),
+ * those props count too: they are part of the API, and the manifest lists
+ * them without `native`. What comes from the element's React attributes
+ * (`disabled` from ButtonHTMLAttributes) is in none of those interfaces;
+ * those are the `native` props in the manifest.
  */
 export function readReactApi(name: string): ReactApi {
   const own = readOwnApi(name);
@@ -101,7 +100,7 @@ function readOwnApi(name: string) {
   let propsInterface: ts.InterfaceDeclaration | undefined;
   let propsAlias: ts.TypeNode | undefined;
 
-  // Types uit een relatief geïmporteerd bestand (`PopoverPlacement` uit
+  // Types from a relatively imported file (`PopoverPlacement` from
   // `../utils/popover`).
   source.forEachChild((node) => {
     if (
@@ -115,8 +114,8 @@ function readOwnApi(name: string) {
     const [target] = [
       `${base}.ts`,
       `${base}.tsx`,
-      // `../FormFieldStatus`: de map van een component; de types staan in
-      // het componentbestand, index.ts exporteert ze alleen door.
+      // `../FormFieldStatus`: the folder of a component; the types are in
+      // the component file, index.ts only re-exports them.
       path.join(base, `${path.basename(base)}.tsx`),
       path.join(base, 'index.ts'),
     ].filter(existsSync);
@@ -146,9 +145,9 @@ function readOwnApi(name: string) {
   };
   visit(source);
 
-  // Een interface (`interface XProps extends A { ... }`) of een alias
-  // (`type XProps = A & { ... }`): in beide gevallen eigen members, plus
-  // types waar ze op voortbouwen.
+  // An interface (`interface XProps extends A { ... }`) or an alias
+  // (`type XProps = A & { ... }`): in both cases its own members, plus the
+  // types they build on.
   const members: ts.TypeElement[] = [];
   const bases: { target: string; typeArguments?: ts.NodeArray<ts.TypeNode> }[] =
     [];
@@ -202,7 +201,7 @@ function readOwnApi(name: string) {
       if (/^(React\.)?(Ref|RefObject|MutableRefObject)$/.test(ref)) {
         return { type: 'object' };
       }
-      // Exclude<Union, 'a' | 'b'>: de union zonder die waarden.
+      // Exclude<Union, 'a' | 'b'>: the union without those values.
       if (ref === 'Exclude' && node.typeArguments?.length === 2) {
         const [base, removed] = node.typeArguments;
         const described = describeType(base, from);
@@ -218,7 +217,7 @@ function readOwnApi(name: string) {
       if (alias) return describeType(alias.node, alias.source);
       if (interfaces.has(ref)) return { type: 'object' };
     }
-    // Eén literal ('bday') is een lijst met één waarde.
+    // One literal ('bday') is a list with one value.
     const single = literal(node);
     if (single !== undefined) return { values: [single] };
     if (ts.isUnionTypeNode(node)) {
@@ -242,9 +241,9 @@ function readOwnApi(name: string) {
     });
   }
 
-  // `CheckboxProps` of `Omit<CheckboxProps, 'id'>`: alleen
-  // interfaces van andere componenten in components-react. React.*Attributes
-  // en andere types horen bij het element, niet bij de API.
+  // `CheckboxProps` or `Omit<CheckboxProps, 'id'>`: only interfaces of other
+  // components in components-react. React.*Attributes and other types
+  // belong to the element, not to the API.
   const extendsComponents: { component: string; omit: string[] }[] = [];
   for (const base of bases) {
     let { target } = base;
@@ -266,8 +265,8 @@ function readOwnApi(name: string) {
     }
   }
 
-  // De destructuring van het component is het patroon dat de meeste props
-  // noemt; een callback verderop in het bestand kan er ook een hebben.
+  // The component's destructuring is the pattern that names the most props;
+  // a callback further down the file can have one too.
   const overlap = (pattern: ts.ObjectBindingPattern) =>
     pattern.elements.filter((element) =>
       props.has(element.name.getText(source))

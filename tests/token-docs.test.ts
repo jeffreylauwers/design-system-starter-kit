@@ -3,19 +3,19 @@ import { existsSync, readFileSync, readdirSync } from 'fs';
 import path from 'path';
 
 /**
- * De token-tabellen in Storybook komen uit de design tokens, niet uit de
- * Markdown. Een `.docs.md` bevat alleen markers als
- * `<!-- tokens: checkbox-group -->`; `DocsMarkdown` maakt daar bij het renderen
- * een tabel van met de namen en descriptions uit `token-docs.json`.
+ * The token tables in Storybook come from the design tokens, not from the
+ * Markdown. A `.docs.md` only contains markers such as
+ * `<!-- tokens: checkbox-group -->`; `DocsMarkdown` turns them into a table
+ * with the names and descriptions from `token-docs.json` when rendering.
  *
- * Deze test bewaakt dat dat zo blijft:
- * - elke marker wijst naar een bestaand component of token;
- * - elk component met tokens heeft ergens een marker, zodat een nieuw
- *   component niet stil zonder tabel blijft;
- * - een token-naam die in de tekst van een docs-pagina staat, bestaat ook
- *   echt (als token of als custom property in de component-CSS).
+ * This test guards that it stays that way:
+ * - every marker points to an existing component or token;
+ * - every component with tokens has a marker somewhere, so a new component
+ *   does not silently stay without a table;
+ * - a token name in the text of a docs page also really exists (as a token
+ *   or as a custom property in the component CSS).
  *
- * `token-docs.json` is build-uitvoer: draai eerst `pnpm build`.
+ * `token-docs.json` is build output: run `pnpm build` first.
  */
 
 const ROOT = path.resolve(__dirname, '..');
@@ -59,7 +59,7 @@ function markerItems(text: string): string[] {
   );
 }
 
-/** Custom properties die een component zelf zet, zoals `--dsn-stack-space`. */
+/** Custom properties a component sets itself, such as `--dsn-stack-space`. */
 function declaredCustomProperties(): Set<string> {
   const names = new Set<string>();
   const walk = (dir: string) => {

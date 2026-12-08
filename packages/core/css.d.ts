@@ -1,17 +1,17 @@
 /**
- * Type-stub voor de CSS- en SCSS-exports van dit package.
+ * Type stub for the CSS and SCSS exports of this package.
  *
- * Een side-effect import zoals `import '@dsn-starter-kit/core/css'` moet voor
- * TypeScript naar een module oplossen. Zonder deze stub faalt dat met TS2882
- * ("Cannot find module or type declarations for side-effect import") zodra de
- * consument `noUncheckedSideEffectImports` aanzet, en tonen editors een fout
- * ook als `tsc` zwijgt.
+ * A side-effect import such as `import '@dsn-starter-kit/core/css'` must
+ * resolve to a module for TypeScript. Without this stub that fails with TS2882
+ * ("Cannot find module or type declarations for side-effect import") as soon
+ * as the consumer turns on `noUncheckedSideEffectImports`, and editors show
+ * an error even when `tsc` is silent.
  *
- * Elke CSS- en SCSS-entry in de `exports`-map van de package.json wijst met
- * haar `types`-conditie naar dit bestand. Eén stub per package is genoeg; hij
- * blijft bewust binnen het package, zodat het gepubliceerde artifact nooit naar
- * een bestand buiten zijn eigen map wijst.
+ * Every CSS and SCSS entry in the `exports` map of the package.json points
+ * its `types` condition to this file. One stub per package is enough; it
+ * deliberately stays inside the package, so the published artifact never
+ * points to a file outside its own folder.
  *
- * Leeg met opzet: deze imports leveren geen waarde op, alleen stijl.
+ * Empty on purpose: these imports provide no value, only style.
  */
 export {};

@@ -1,12 +1,12 @@
-# Getting started
+# Aan de slag
 
-This guide takes you from zero to a working component in under five minutes. It covers installation, CSS setup, a first component, theming, and where to go next.
+Met deze handleiding heb je binnen vijf minuten een werkend component. Hij behandelt de installatie, het inladen van de CSS, een eerste component, thema's en waar je daarna verder leest.
 
 ---
 
-## 1. Install
+## 1. Installeren
 
-Install the component library and core styles from npm:
+Installeer de componentbibliotheek en de basisstijlen vanuit npm:
 
 ```bash
 npm install @dsn-starter-kit/components-react @dsn-starter-kit/core
@@ -14,15 +14,15 @@ npm install @dsn-starter-kit/components-react @dsn-starter-kit/core
 pnpm add @dsn-starter-kit/components-react @dsn-starter-kit/core
 ```
 
-`@dsn-starter-kit/core` provides the design tokens (as CSS custom properties) and a CSS reset. `@dsn-starter-kit/components-react` provides the React components and their styles.
+`@dsn-starter-kit/core` levert de design tokens (als CSS custom properties) en een CSS-reset. `@dsn-starter-kit/components-react` levert de React-componenten en hun stijlen.
 
 ---
 
-## 2. Import the CSS
+## 2. De CSS importeren
 
-Import both CSS files once in your application entry point — before any component imports.
+Importeer beide CSS-bestanden één keer in het startpunt van je applicatie, vóór je componenten importeert.
 
-**Vite / plain React:**
+**Vite / gewone React:**
 
 ```tsx
 // main.tsx
@@ -46,20 +46,19 @@ import '@dsn-starter-kit/core/css';
 import '@dsn-starter-kit/components-react/css';
 ```
 
-The order matters: core first (tokens), then components (which reference those tokens).
+De volgorde doet ertoe: eerst core (de tokens), dan de componenten (die naar die tokens verwijzen).
 
-Both imports are required. The JavaScript ships without CSS imports of its own, so
-nothing arrives on its own if you skip this step. That is a deliberate trade-off: it
-is what makes the packages loadable by Node, and therefore usable in server-side
-rendering. See step 7.
+Beide imports zijn nodig. Het JavaScript bevat zelf geen CSS-imports, dus als je deze stap
+overslaat komt er niets vanzelf mee. Dat is een bewuste afweging: daardoor kan Node de
+packages laden, en werken ze bij server-side rendering. Zie stap 7.
 
-These imports type-check out of the box, including with
-`noUncheckedSideEffectImports` enabled: every CSS and SCSS export carries a `types`
-condition. You do not need a local `declare module '@dsn-starter-kit/core/css'`.
+Deze imports zijn zonder extra werk type-veilig, ook met `noUncheckedSideEffectImports`
+aan: elke CSS- en SCSS-export heeft een `types`-conditie. Een eigen
+`declare module '@dsn-starter-kit/core/css'` is niet nodig.
 
 ---
 
-## 3. Use your first component
+## 3. Je eerste component gebruiken
 
 ```tsx
 import {
@@ -72,29 +71,29 @@ import {
 export function MyPage() {
   return (
     <Stack space="lg">
-      <Heading level={1}>Hello, design system</Heading>
-      <Paragraph>You are up and running.</Paragraph>
-      <Button variant="strong" onClick={() => alert('clicked')}>
-        Get started
+      <Heading level={1}>Hallo, design system</Heading>
+      <Paragraph>Je bent klaar om te beginnen.</Paragraph>
+      <Button variant="strong" onClick={() => alert('geklikt')}>
+        Aan de slag
       </Button>
     </Stack>
   );
 }
 ```
 
-That is all you need. No additional configuration, no theme provider, no CSS module setup.
+Meer heb je niet nodig. Geen extra configuratie, geen theme provider, geen CSS modules.
 
 ---
 
-## 4. Theming
+## 4. Thema's
 
-The system ships with two themes: **Start** (blue accent) and **Wireframe** (monochrome), each in light and dark mode.
+Het systeem heeft twee thema's: **Start** (blauw accent) en **Wireframe** (zwart-wit), elk met een lichte en een donkere modus.
 
-`@dsn-starter-kit/design-tokens/css` gives you Start light on `:root`. That is the baseline, and if it is the only theme you need you are already done.
+`@dsn-starter-kit/design-tokens/css` zet Start licht op `:root`. Dat is de basis. Heb je alleen dat thema nodig, dan ben je al klaar.
 
-### Switching at runtime
+### Wisselen tijdens het gebruik
 
-To switch theme or mode without swapping stylesheets, import the scoped token files you need. Each one applies its tokens under a class selector, so you switch by changing classes:
+Wil je van thema of modus wisselen zonder stylesheets te verwisselen, importeer dan de scoped token-bestanden die je nodig hebt. Elk bestand zet zijn tokens onder een class-selector, dus je wisselt door classes te veranderen:
 
 ```tsx
 import '@dsn-starter-kit/design-tokens/css'; // baseline: Start light
@@ -103,7 +102,7 @@ import '@dsn-starter-kit/design-tokens/css/scoped/wireframe-light';
 import '@dsn-starter-kit/design-tokens/css/scoped/wireframe-dark';
 ```
 
-The classes are `dsn-theme-{theme}` and `dsn-mode-{mode}`:
+De classes zijn `dsn-theme-{thema}` en `dsn-mode-{modus}`:
 
 ```html
 <!-- Start theme, light mode: the baseline, no classes required -->
@@ -122,68 +121,68 @@ The classes are `dsn-theme-{theme}` and `dsn-mode-{mode}`:
 </body>
 ```
 
-To toggle dark mode at runtime:
+Donkere modus aan- en uitzetten tijdens het gebruik:
 
 ```tsx
 document.body.classList.add('dsn-theme-start');
 document.body.classList.toggle('dsn-mode-dark');
 ```
 
-The classes can be set on any container, not just `<body>`, which is what makes side-by-side theme previews possible. Import `css/scoped/start-light` as well if you nest a Start container inside a Wireframe one: without it, the Wireframe tokens are inherited and the nested container keeps the Wireframe look.
+De classes werken op elke container, niet alleen op `<body>`. Zo kun je thema's naast elkaar tonen. Importeer ook `css/scoped/start-light` als je een Start-container binnen een Wireframe-container zet: zonder dat bestand erft de geneste container de Wireframe-tokens en houdt hij het Wireframe-uiterlijk.
 
-Density works the same way, with `dsn-density-dense`, and `dsn-density-default` to switch back inside a dense container:
+Density werkt op dezelfde manier, met `dsn-density-dense`, en `dsn-density-default` om binnen een dense container terug te schakelen:
 
 ```tsx
 import '@dsn-starter-kit/design-tokens/css/scoped/density-information-dense';
 import '@dsn-starter-kit/design-tokens/css/scoped/density-default'; // only for dsn-density-default
 ```
 
-Classes from both axes combine, on one element or nested, in any import order: `<body class="dsn-theme-wireframe dsn-mode-dark dsn-density-dense">` gives exactly the values of the Wireframe dark dense configuration. Each scoped file repeats every token that depends on its classes, component tokens included, so a button inside a dark container really is a dark-mode button.
+Classes van beide assen zijn te combineren, op één element of genest, in elke importvolgorde: `<body class="dsn-theme-wireframe dsn-mode-dark dsn-density-dense">` geeft precies de waarden van de configuratie Wireframe donker dense. Elk scoped bestand herhaalt alle tokens die van zijn classes afhangen, ook de component-tokens. Een button in een donkere container is dus echt een button in donkere modus.
 
-Three limits:
+Drie beperkingen:
 
-- Mode is inherited. Every theme container below a `dsn-mode-dark` element is dark; light inside dark is not possible.
-- Prefer the density class on the same element as the theme class, or above it. Deeper down works too, unless two different themes are nested above it: form-field padding then follows the Wireframe theme.
-- With a theme that has its own type scale or space, avoid a dense container inside a default container inside a dense container, all above a theme class: the element with the theme class then gets the default sizes. A density class on the theme element itself, a density container above it, and `dsn-density-default` inside a dense container all work.
+- De modus wordt geërfd. Elke themacontainer onder een `dsn-mode-dark`-element is donker; licht binnen donker kan niet.
+- Zet de density-class bij voorkeur op hetzelfde element als de thema-class, of erboven. Dieper werkt ook, behalve als er twee verschillende thema's genest boven staan: de padding van formuliervelden volgt dan het Wireframe-thema.
+- Bij een thema met een eigen typeschaal of eigen ruimtematen: vermijd een dense container binnen een default container binnen een dense container, allemaal boven een thema-class. Het element met de thema-class krijgt dan de default maten. Een density-class op het thema-element zelf, een density-container erboven, en `dsn-density-default` binnen een dense container werken wel.
 
-### Switching at build time
+### Kiezen tijdens de build
 
-If the theme is fixed for your application, import that one stylesheet instead and skip the classes entirely. `css/dark` is Start dark on `:root`:
+Ligt het thema van je applicatie vast, importeer dan alleen dat ene stylesheet en laat de classes weg. `css/dark` is Start donker op `:root`:
 
 ```tsx
 import '@dsn-starter-kit/design-tokens/css/dark';
 ```
 
-### Your own theme
+### Een eigen thema
 
-The npm packages contain Start and Wireframe. With the [theme configurator](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/) you make a theme of your own, and export it in one of two ways.
+De npm-packages bevatten Start en Wireframe. Met de [themaconfigurator](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/) maak je een eigen thema, dat je op twee manieren exporteert.
 
-**As CSS, for a project that uses the npm packages.** Download `{name}.css` and import it after the tokens of the package:
+**Als CSS, voor een project dat de npm-packages gebruikt.** Download `{naam}.css` en importeer het na de tokens van het package:
 
 ```tsx
 import '@dsn-starter-kit/design-tokens/css';
 import './my-theme.css';
 ```
 
-Then set `dsn-theme-my-theme` on `<body>` or a container, with `dsn-mode-dark` for dark mode. The file holds every token that differs between themes, component tokens included, the same set the package's own scoped files have. Its header names the version of `@dsn-starter-kit/design-tokens` it was made for: tokens a later version adds keep Start's value until you export again. The link in the header opens the theme in the configurator.
+Zet daarna `dsn-theme-my-theme` op `<body>` of een container, met `dsn-mode-dark` voor de donkere modus. Het bestand bevat elk token dat per thema verschilt, ook de component-tokens: dezelfde set als de scoped bestanden van het package zelf. In de kop staat voor welke versie van `@dsn-starter-kit/design-tokens` het is gemaakt: tokens die een latere versie toevoegt, houden de waarde van Start tot je opnieuw exporteert. De link in de kop opent het thema in de configurator.
 
-**As a zip, for a fork of the starter kit.** The theme either replaces Start (the default) or comes next to it:
+**Als zip, voor een fork van de starter kit.** Het thema vervangt Start (de standaard) of komt ernaast:
 
-1. Unpack the zip. It has a README with these steps.
-2. Replace the files in `packages/design-tokens/src/tokens/themes/start/` with those in `start/`, or put the theme's own folder, for example `my-theme/`, next to `start/`.
-3. Run `pnpm build`.
+1. Pak de zip uit. Er zit een README in met deze stappen.
+2. Vervang de bestanden in `packages/design-tokens/src/tokens/themes/start/` door die in `start/`, of zet de eigen map van het thema, bijvoorbeeld `my-theme/`, naast `start/`.
+3. Draai `pnpm build`.
 
-Without the configurator, copy `themes/start/` to a folder of your own, set `name` in its `theme.config.json` and adjust the tokens.
+Zonder de configurator kopieer je `themes/start/` naar een eigen map, zet je `name` in de `theme.config.json` en pas je de tokens aan.
 
-The build finds the folder by itself. `css/scoped/my-theme-light` and `-dark`, the class `dsn-theme-my-theme` and the Storybook theme toolbar follow without registering the theme anywhere.
+De build vindt de map zelf. `css/scoped/my-theme-light` en `-dark`, de class `dsn-theme-my-theme` en de themaknop in Storybook volgen vanzelf, zonder het thema ergens te registreren.
 
-To make Start itself your theme, change the files in `themes/start/` instead of adding a folder: Start is what `css` and `css/dark` put on `:root`. More detail, including the limit Figma puts on the number of themes, is under "Adding a New Theme" in [`packages/design-tokens/README.md`](../packages/design-tokens/README.md).
+Wil je Start zelf tot je thema maken, pas dan de bestanden in `themes/start/` aan in plaats van een map toe te voegen: Start is wat `css` en `css/dark` op `:root` zetten. Meer details, ook over de grens die Figma aan het aantal thema's stelt, staan onder "Een nieuw thema toevoegen" in [`packages/design-tokens/README.md`](../packages/design-tokens/README.md).
 
 ---
 
-## 5. HTML/CSS (no framework)
+## 5. HTML/CSS (zonder framework)
 
-All components are available as plain CSS classes if you are not using React:
+Alle componenten zijn beschikbaar als gewone CSS-classes als je geen React gebruikt:
 
 ```bash
 npm install @dsn-starter-kit/components-html @dsn-starter-kit/core
@@ -200,15 +199,15 @@ npm install @dsn-starter-kit/components-html @dsn-starter-kit/core
 />
 
 <div class="dsn-stack dsn-stack--space-lg">
-  <h1 class="dsn-heading dsn-heading--level-1">Hello, design system</h1>
-  <p class="dsn-paragraph">You are up and running.</p>
+  <h1 class="dsn-heading dsn-heading--level-1">Hallo, design system</h1>
+  <p class="dsn-paragraph">Je bent klaar om te beginnen.</p>
   <button type="button" class="dsn-button dsn-button--strong">
-    <span class="dsn-button__label">Get started</span>
+    <span class="dsn-button__label">Aan de slag</span>
   </button>
 </div>
 ```
 
-A machine-readable index of all components and their CSS classes is available at:
+Een machineleesbaar overzicht van alle componenten en hun CSS-classes:
 
 ```ts
 import manifest from '@dsn-starter-kit/components-html/manifest';
@@ -218,7 +217,7 @@ import manifest from '@dsn-starter-kit/components-html/manifest';
 
 ## 6. Web Components
 
-A subset of components is available as framework-agnostic Web Components:
+Een deel van de componenten is beschikbaar als Web Components, los van een framework:
 
 ```bash
 npm install @dsn-starter-kit/components-web @dsn-starter-kit/core
@@ -230,44 +229,44 @@ npm install @dsn-starter-kit/components-web @dsn-starter-kit/core
   src="node_modules/@dsn-starter-kit/components-web/dist/index.mjs"
 ></script>
 
-<dsn-button variant="strong">Get started</dsn-button>
-<dsn-heading level="1">Hello, design system</dsn-heading>
+<dsn-button variant="strong">Aan de slag</dsn-button>
+<dsn-heading level="1">Hallo, design system</dsn-heading>
 ```
 
-Available Web Components: `Button`, `Heading`, `Icon`, `Link`, `OrderedList`, `Paragraph`, `UnorderedList`.
+Beschikbare Web Components: `Button`, `Heading`, `Icon`, `Link`, `OrderedList`, `Paragraph`, `UnorderedList`.
 
 ---
 
-## 7. Module formats and server-side rendering
+## 7. Moduleformaten en server-side rendering
 
-`@dsn-starter-kit/components-react`, `@dsn-starter-kit/core` and
-`@dsn-starter-kit/design-tokens` ship both ESM and CommonJS builds, with matching
-type declarations per format. Your bundler or Node picks the right one through the
-`exports` field, so all of these work:
+`@dsn-starter-kit/components-react`, `@dsn-starter-kit/core` en
+`@dsn-starter-kit/design-tokens` leveren zowel een ESM- als een CommonJS-build, met
+bijpassende typedeclaraties per formaat. Je bundler of Node kiest de juiste via het
+`exports`-veld, dus dit werkt allebei:
 
 ```js
 import { Button } from '@dsn-starter-kit/components-react'; // ESM
 const { Button } = require('@dsn-starter-kit/components-react'); // CommonJS
 ```
 
-The JavaScript contains no CSS imports. That is what makes the packages loadable
-by Node itself, so server-side rendering works without a bundler:
+Het JavaScript bevat geen CSS-imports. Daardoor kan Node de packages zelf laden en
+werkt server-side rendering zonder bundler:
 
 ```js
-// werkt in kaal Node, zonder build-stap
+// works in plain Node, without a build step
 import { renderToString } from 'react-dom/server';
 import { Button } from '@dsn-starter-kit/components-react';
 ```
 
-The trade-off: styles never arrive on their own. Import the CSS once in your entry
-point, as described in step 2.
+De keerzijde: stijlen komen nooit vanzelf mee. Importeer de CSS één keer in het
+startpunt van je applicatie, zoals beschreven in stap 2.
 
 ---
 
-## Where to go next
+## Verder lezen
 
-- **[Live Storybook](https://jeffreylauwers.github.io/design-system-starter-kit/)** — browse all 73 components with interactive examples and usage guidelines
-- **[Design Tokens Reference](./02-design-tokens-reference.md)** — all token values, scales, and how to use them in your own CSS
-- **[Components Reference](./03-components.md)** — component API specifications
-- **[Contributing](../CONTRIBUTING.md)** — how to add or change components
-- **[Upgrading from 2.x](./changelog.md#upgraden-van-2x-naar-300)** — the four breaking changes in 3.0.0, two of which only affect hand-written HTML/CSS
+- **[Storybook](https://jeffreylauwers.github.io/design-system-starter-kit/)**: alle 73 componenten met interactieve voorbeelden en richtlijnen
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: alle tokenwaarden en schalen, en hoe je ze in je eigen CSS gebruikt
+- **[Componentenreferentie](./03-components.md)**: de API-specificaties van de componenten
+- **[Bijdragen](../CONTRIBUTING.md)**: componenten toevoegen of wijzigen
+- **[Upgraden vanaf 2.x](./changelog.md#upgraden-van-2x-naar-300)**: de vier breaking changes in 3.0.0, waarvan er twee alleen met de hand geschreven HTML/CSS raken

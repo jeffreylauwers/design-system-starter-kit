@@ -71,8 +71,8 @@ export default meta;
 type Story = StoryObj<typeof PopoverMenu>;
 
 /**
- * Trigger + PopoverMenu met eigen open-staat. De items sluiten het menu zelf;
- * een eigen onClick is voor de actie, niet om te sluiten.
+ * Trigger + PopoverMenu with its own open state. The items close the menu
+ * themselves; your own onClick is for the action, not for closing.
  */
 function Demo({
   trigger,
@@ -129,7 +129,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithLinks: Story = {
@@ -224,7 +224,7 @@ export const PlacementStart: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllVariants: Story = {
@@ -247,7 +247,7 @@ export const AllVariants: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

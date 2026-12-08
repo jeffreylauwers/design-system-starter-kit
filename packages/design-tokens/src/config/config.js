@@ -21,25 +21,25 @@ const packageRoot = path.join(
 // FLUID SCALE
 // =============================================================================
 
-// Een fluid token schrijf je in JSON als `fluid({min-token}, {max-token})`.
-// Style Dictionary lost de twee referenties op, waarna de transform hieronder
-// er een clamp() van maakt: de min-waarde op de kleinste viewport, de
-// max-waarde op de grootste, en daartussen een rechte lijn.
+// You write a fluid token in JSON as `fluid({min-token}, {max-token})`.
+// Style Dictionary resolves the two references, after which the transform
+// below turns them into a clamp(): the min value at the smallest viewport,
+// the max value at the largest, and a straight line in between.
 //
-// We rekenen dit tijdens de build uit en niet in de browser (zoals met de
-// tan(atan2())-truc kan): het resultaat is hetzelfde, maar een gewone clamp()
-// kan de Figma-export omrekenen naar vaste waarden per viewport.
+// We compute this during the build and not in the browser (as the
+// tan(atan2()) trick allows): the result is the same, but a plain clamp()
+// can be converted by the Figma export into fixed values per viewport.
 //
-// De berekening zelf staat in @dsn-starter-kit/theme-engine, zodat de theme
-// configurator in zijn preview precies dezelfde clamp() uitrekent.
+// The calculation itself lives in @dsn-starter-kit/theme-engine, so the theme
+// configurator computes exactly the same clamp() in its preview.
 
 function isFluid(token) {
   return isFluidValue(token.original?.$value ?? token.original?.value);
 }
 
 /**
- * Leest het viewport-bereik van de fluid schaal uit het thema.
- * Deze tokens moeten vaste px-waarden zijn: de build rekent ermee.
+ * Reads the viewport range of the fluid scale from the theme.
+ * These tokens must be fixed px values: the build calculates with them.
  */
 function readFluidViewport(theme) {
   const file = path.join(packageRoot, `src/tokens/themes/${theme}/base.json`);
@@ -68,7 +68,7 @@ StyleDictionary.registerTransform({
   },
 });
 
-// De standaardgroepen plus de fluid transform.
+// The default groups plus the fluid transform.
 for (const group of ['css', 'scss', 'js']) {
   StyleDictionary.registerTransformGroup({
     name: `dsn/${group}`,
@@ -76,8 +76,8 @@ for (const group of ['css', 'scss', 'js']) {
   });
 }
 
-// Een fluid token houdt in de CSS geen var()-referenties: de clamp() is het
-// resultaat, de min- en max-tokens staan er als losse custom properties naast.
+// A fluid token keeps no var() references in the CSS: the clamp() is the
+// result, the min and max tokens sit next to it as separate custom properties.
 const outputReferences = (token) => !isFluid(token);
 
 // =============================================================================
@@ -121,7 +121,7 @@ StyleDictionary.registerFormat({
   },
 });
 
-// Token-naam naar PascalCase constante: dsn-text-font-family-default -> DsnTextFontFamilyDefault
+// Token name to PascalCase constant: dsn-text-font-family-default -> DsnTextFontFamilyDefault
 function toConstantName(tokenName) {
   return tokenName
     .split('-')
@@ -129,13 +129,13 @@ function toConstantName(tokenName) {
     .join('');
 }
 
-// JavaScript-output: de geneste default export van javascript/esm, plus een platte
-// benoemde constante per token.
+// JavaScript output: the nested default export of javascript/esm, plus a flat
+// named constant per token.
 //
-// De .d.ts beloofde altijd al die benoemde exports, maar javascript/esm levert
-// alleen een default export. Wie `import { DsnTextFontFamilyDefault } from
-// '@dsn-starter-kit/design-tokens'` schreef, kwam door de type-check en kreeg
-// op runtime `undefined`. Beide vormen bestaan nu echt.
+// The .d.ts always promised those named exports, but javascript/esm only
+// provides a default export. Whoever wrote `import { DsnTextFontFamilyDefault }
+// from '@dsn-starter-kit/design-tokens'` passed the type check and got
+// `undefined` at runtime. Both forms really exist now.
 StyleDictionary.registerFormat({
   name: 'javascript/esm-with-named',
   format: async function (args) {
@@ -149,7 +149,7 @@ StyleDictionary.registerFormat({
 });
 
 // Custom format for TypeScript declarations
-// Beschrijft beide exportvormen van javascript/esm-with-named
+// Describes both export forms of javascript/esm-with-named
 StyleDictionary.registerFormat({
   name: 'typescript/declarations',
   format: function ({ dictionary }) {
@@ -157,8 +157,8 @@ StyleDictionary.registerFormat({
       const comment = token.description ? ` // ${token.description}` : '';
       return `export declare const ${toConstantName(token.name)}: string;${comment}`;
     });
-    // De default export is de geneste Style Dictionary-structuur, met per token
-    // een object dat naast $value ook $description en filePath draagt.
+    // The default export is the nested Style Dictionary structure, with per
+    // token an object that carries $description and filePath next to $value.
     const defaultExport = [
       '',
       'export interface DesignToken {',
@@ -179,13 +179,13 @@ StyleDictionary.registerFormat({
   },
 });
 
-// Documentatie-output: per token de echte CSS-naam, de description en het
-// component waar het bij hoort. Storybook bouwt hier de token-tabellen van de
-// componentpagina's uit, zodat namen en descriptions alleen in de JSON staan.
+// Documentation output: per token the real CSS name, the description and the
+// component it belongs to. Storybook builds the token tables of the component
+// pages from it, so names and descriptions only live in the JSON.
 //
-// Het component volgt uit het bronbestand (src/tokens/components/{naam}.json).
-// Een token dat een project type overschrijft (zoals de grid-gutter) komt uit
-// een ander bestand; dan geeft het tweede padsegment de doorslag.
+// The component follows from the source file (src/tokens/components/{name}.json).
+// A token that a project type overrides (such as the grid gutter) comes from
+// another file; then the second path segment decides.
 const componentNames = new Set(
   fs
     .readdirSync(path.join(packageRoot, 'src/tokens/components'))
@@ -216,17 +216,17 @@ StyleDictionary.registerFormat({
 // CONFIGURATION AXES
 // =============================================================================
 
-// Thema's (branding/visual identity): elke map in src/tokens/themes/, met
-// Start voorop. Zie themes.js.
+// Themes (branding/visual identity): every folder in src/tokens/themes/, with
+// Start first. See themes.js.
 const themeList = discoverThemes(path.join(packageRoot, 'src/tokens/themes'));
 const themes = themeList.map((theme) => theme.id);
 
 // Available modes (light/dark - affects only colors)
 const modes = ['light', 'dark'];
 
-// Available project types (density: welke schalen meegroeien met de viewport)
-// - default:           fluid tekst + fluid ruimte
-// - information-dense: vaste tekst en vaste ruimte (de min-waarden)
+// Available project types (density: which scales grow with the viewport)
+// - default:           fluid text + fluid space
+// - information-dense: fixed text and fixed space (the min values)
 const projectTypes = ['default', 'information-dense'];
 
 // Bronbestanden per project type.
@@ -235,10 +235,10 @@ const projectTypeSources = {
   'information-dense': ['src/tokens/project-types/information-dense/*.json'],
 };
 
-// Klassen waarmee thema, mode en density op runtime gekozen worden
-// (densitySelectors, themeModeSelector): de scoped bestanden in
-// dist/css/scoped/ gebruiken ze als selector. Ze staan in de theme-engine,
-// zodat de CSS-export van de theme configurator dezelfde gebruikt.
+// Classes that select theme, mode and density at runtime
+// (densitySelectors, themeModeSelector): the scoped files in
+// dist/css/scoped/ use them as selectors. They live in the theme-engine, so
+// the theme configurator's CSS export uses the same ones.
 
 // =============================================================================
 // CONFIGURATION GENERATORS
@@ -314,8 +314,8 @@ function createFullConfig(theme, mode, projectType) {
           },
         ],
       },
-      // Namen en descriptions verschillen niet per configuratie: één
-      // documentatiebestand, uit de standaardconfiguratie, is genoeg.
+      // Names and descriptions do not differ per configuration: one
+      // documentation file, from the default configuration, is enough.
       ...(configName === `${DEFAULT_THEME}-light-default` && {
         docs: {
           transformGroup: 'dsn/css',
@@ -331,14 +331,14 @@ function createFullConfig(theme, mode, projectType) {
 }
 
 /**
- * Creates a scoped CSS file per thema met light-mode kleurwaarden gescoopt op .dsn-hero--image.
- * Dit zorgt dat de image/image-blend Hero altijd in light-mode kleuren rendert,
- * ongeacht of de pagina in dark mode staat. De :root dark-mode waarden worden
- * lokaal overschreven — in light mode zijn de waarden identiek aan :root (geen effect).
+ * Creates a scoped CSS file per theme with light-mode colour values scoped to .dsn-hero--image.
+ * This makes the image/image-blend Hero always render in light-mode colours,
+ * whether or not the page is in dark mode. The :root dark-mode values are
+ * overridden locally — in light mode the values are identical to :root (no effect).
  *
- * CSS-erfenis-toelichting: component-tokens zoals --dsn-hero-color-inverse erven van
- * :root als resolved waarden (#000000 in dark mode). Door ze expliciet op het element
- * te declareren, resolven var()-referenties opnieuw met de lokale lichte kleurwaarden.
+ * CSS inheritance note: component tokens such as --dsn-hero-color-inverse inherit from
+ * :root as resolved values (#000000 in dark mode). By declaring them explicitly on the
+ * element, var() references resolve again with the local light colour values.
  */
 function createHeroImageForceLightConfigForTheme(theme) {
   return {
@@ -357,9 +357,9 @@ function createHeroImageForceLightConfigForTheme(theme) {
           {
             destination: `${theme}-light-hero-image.css`,
             format: 'css/variables-scoped',
-            // Primitieve kleurschaal (dsn.color.*) + hero-specifieke tokens (dsn.hero.*).
-            // Generieke component-tokens zoals --dsn-heading-* en --dsn-button-* zijn
-            // uitgesloten — die beheert hero.css zelf via var(--dsn-hero-color-*).
+            // Primitive colour scale (dsn.color.*) + hero-specific tokens (dsn.hero.*).
+            // Generic component tokens such as --dsn-heading-* and --dsn-button-* are
+            // excluded — hero.css manages those itself through var(--dsn-hero-color-*).
             filter: (token) =>
               token.$type === 'color' &&
               (token.name.startsWith('dsn-color-') ||

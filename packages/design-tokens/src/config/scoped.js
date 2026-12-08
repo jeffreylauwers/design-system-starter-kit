@@ -1,12 +1,11 @@
 /**
- * Scoped CSS voor runtime omschakelen met klassen (dist/css/scoped/).
+ * Scoped CSS for switching at runtime with classes (dist/css/scoped/).
  *
- * De regels staan in @dsn-starter-kit/theme-engine (src/scoped.ts), met de
- * uitleg en DR-2026-18: elk scoped bestand herhaalt de tokens die op zijn as
- * verschillen plus alles wat ernaar verwijst. Hier leest de build de
- * declaraties uit de volledige configs in dist/css en schrijft hij de
- * bestanden. De theme configurator maakt met dezelfde regels de CSS-export
- * van een thema.
+ * The rules live in @dsn-starter-kit/theme-engine (src/scoped.ts), with the
+ * explanation and DR-2026-18: every scoped file repeats the tokens that
+ * differ on its axis plus everything that refers to them. Here the build
+ * reads the declarations from the full configs in dist/css and writes the
+ * files. The theme configurator uses the same rules for a theme's CSS export.
  */
 
 import fs from 'fs';
@@ -16,8 +15,8 @@ import { readDeclarations, scopedFiles } from '@dsn-starter-kit/theme-engine';
 export { readDeclarations };
 
 /**
- * Schrijft de scoped bestanden voor thema x mode en dichtheid naar
- * dist/css/scoped/, op basis van de volledige configs in dist/css/.
+ * Writes the scoped files for theme x mode and density to dist/css/scoped/,
+ * based on the full configs in dist/css/.
  */
 export function buildScopedFiles({
   distDir,

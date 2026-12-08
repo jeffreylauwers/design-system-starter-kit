@@ -3,13 +3,13 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-// @ts-expect-error: JavaScript-module zonder types
+// @ts-expect-error: JavaScript module without types
 import { buildScopedFiles } from '../packages/design-tokens/src/config/scoped.js';
 
 /**
- * De afleiding van de scoped bestanden, op kleine verzonnen configs.
- * tests/scoped-tokens.test.ts controleert de echte output in een browser;
- * deze test legt de regels vast (zie DR-2026-18).
+ * The derivation of the scoped files, on small made-up configs.
+ * tests/scoped-tokens.test.ts checks the real output in a browser; this test
+ * pins down the rules (see DR-2026-18).
  */
 
 type Configs = Record<string, Record<string, string>>;
@@ -20,7 +20,7 @@ afterEach(() => {
   if (dir) rmSync(dir, { recursive: true, force: true });
 });
 
-/** Schrijft een volledige config per thema x mode x density en bouwt de scoped bestanden. */
+/** Writes a full config per theme x mode x density and builds the scoped files. */
 function build(configs: Configs) {
   dir = mkdtempSync(path.join(os.tmpdir(), 'dsn-scoped-'));
   for (const [name, tokens] of Object.entries(configs)) {
@@ -46,7 +46,7 @@ function build(configs: Configs) {
 const read = (file: string) =>
   readFileSync(path.join(dir, 'scoped', file), 'utf8');
 
-/** Een set configs waarin elke soort token één keer voorkomt. */
+/** A set of configs in which every kind of token occurs once. */
 function configs(
   overrides: (name: string) => Record<string, string> = () => ({})
 ) {
@@ -62,7 +62,7 @@ function configs(
           '--space': density === 'dense' ? '1rem' : '2rem',
           '--space-lg': density === 'dense' ? '2rem' : '3rem',
           '--card': 'var(--space)',
-          // Per thema een andere maat, en die maat verschilt per density.
+          // A different size per theme, and that size differs per density.
           '--padding': theme === 'b' ? 'var(--space-lg)' : 'var(--space)',
           ...overrides(name),
         };
@@ -81,7 +81,7 @@ describe('buildScopedFiles', () => {
     expect(dark).toContain('  --button: var(--color);');
     expect(dark).not.toMatch(/^\s*--static:/m);
     expect(dark).not.toMatch(/^\s*--space:/m);
-    // Beschrijvingen staan al in de volledige config.
+    // Descriptions are already in the full config.
     expect(dark).not.toContain('Beschrijving');
   });
 
@@ -101,13 +101,13 @@ describe('buildScopedFiles', () => {
     expect(dense).toMatch(
       /^:where\(\.d-dense\) \{\n {2}--padding: var\(--space\);\n\}/m
     );
-    // Thema b wijkt af van :root; zijn dark-variant niet van zijn light-variant.
+    // Theme b differs from :root; its dark variant does not differ from its light variant.
     expect(dense).toMatch(
       /^:where\(\.t-b\) :where\(\.d-dense\) \{\n {2}--padding: var\(--space-lg\);\n\}/m
     );
     expect(dense).not.toContain(':where(.t-b.m-dark)');
     expect(dense).not.toContain(':where(.t-a');
-    // In het themabestand verschilt --padding niet per density: gewone regel.
+    // In the theme file --padding does not differ per density: plain rule.
     expect(read('b-light.css')).toContain('  --padding: var(--space-lg);');
     expect(read('b-light.css')).not.toContain(':where');
   });
@@ -122,8 +122,8 @@ describe('buildScopedFiles', () => {
   });
 
   describe('een declaratie die op beide assen verschilt', () => {
-    // Zoals een fluid maat als thema b een eigen schaal heeft: in default per
-    // thema een andere clamp(), in dense een verwijzing naar de min-waarde.
+    // Like a fluid size when theme b has its own scale: in default a
+    // different clamp() per theme, in dense a reference to the min value.
     const ownScale = (name: string) => ({
       '--size-min': name.startsWith('b-') ? '2rem' : '1rem',
       '--size': name.endsWith('dense')
@@ -131,8 +131,8 @@ describe('buildScopedFiles', () => {
         : name.startsWith('b-')
           ? 'clamp(2rem, 3vw, 4rem)'
           : 'clamp(1rem, 2vw, 3rem)',
-      // Verschilt alleen per density, maar staat in het themabestand omdat
-      // hij in default naar --size verwijst.
+      // Only differs per density, but is in the theme file because in
+      // default it refers to --size.
       '--gap': name.endsWith('dense') ? '1px' : 'var(--size)',
     });
 
@@ -152,13 +152,13 @@ describe('buildScopedFiles', () => {
       expect(b).toMatch(
         /^\.t-b:where\(\.d-dense\) \{\n {2}--size: var\(--size-min\);\n {2}--gap: 1px;\n\}/m
       );
-      // Het themabestand wint op één element, dus geen specificiteit 0.
+      // The theme file wins on a single element, so no specificity 0.
       expect(b).not.toMatch(/^:where\(\.t-b\)/m);
     });
 
     it('staat in het density-bestand met specificiteit 0 als hij per thema verschilt', () => {
       build(configs(ownScale));
-      // In dense is de declaratie voor elk thema gelijk: gewone regel.
+      // In dense the declaration is the same for every theme: plain rule.
       expect(read('density-dense.css')).toMatch(
         /^\.d-dense \{\n[^}]*\n {2}--size: var\(--size-min\);/m
       );

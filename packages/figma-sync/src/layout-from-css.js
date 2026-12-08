@@ -1,11 +1,11 @@
 /**
- * Flexbox, grid en block layout uit de computed styles, vertaald naar auto
- * layout in Figma: richting, gap, padding, uitlijning, tracks en de
- * minimum- en maximummaten.
+ * Flexbox, grid and block layout from the computed styles, translated to auto
+ * layout in Figma: direction, gap, padding, alignment, tracks and the
+ * minimum and maximum sizes.
  *
- * De kern van de vertaling is flexbox -> auto layout. `display: flex` met gap,
- * padding en alignment bevat precies de informatie die Figma nodig heeft om
- * een frame te laten meeschalen.
+ * The core of the translation is flexbox -> auto layout. `display: flex` with gap,
+ * padding and alignment contains exactly the information Figma needs to
+ * let a frame scale along.
  */
 
 import { px } from './values.js';
@@ -26,27 +26,27 @@ const COUNTER_AXIS_ALIGN = {
   'flex-end': 'MAX',
   end: 'MAX',
   baseline: 'BASELINE',
-  // Figma kent geen STRETCH op de counter axis van de parent; dat wordt op het
-  // kind gezet via layoutAlign. Zie stretchChildren verderop.
+  // Figma has no STRETCH on the counter axis of the parent; that is set on the
+  // child via layoutAlign. See stretchChildren further down.
   stretch: 'MIN',
 };
 
-/** Heeft dit kind een eigen `align-self`, los van zijn ouder? */
+/** Does this child have its own `align-self`, separate from its parent? */
 export const ownAlignment = (child) => {
   const value = child.styles?.alignSelf;
   return Boolean(value) && value !== 'auto' && value !== 'normal';
 };
 
 /**
- * Een kind met een eigen `align-self` in een ouder die uitrekt.
+ * A child with its own `align-self` in a parent that stretches.
  *
- * Figma kent geen `align-self`: de uitlijning op de kruisas zit op de ouder,
- * en een kind kan alleen uitrekken (`layoutAlign: STRETCH`) of de ouder volgen.
- * In een ouder die uitrekt staat die uitlijning op MIN, want de kinderen
- * rekken toch. Centreert één kind zichzelf, zoals de uitklapknop van MenuLink,
- * dan krijgt de ouder die uitlijning: de andere kinderen rekken nog steeds, en
- * het ene kind volgt de ouder. Willen kinderen verschillende kanten op, dan is
- * dat in Figma niet te maken en blijft de ouder staan.
+ * Figma has no `align-self`: the alignment on the cross axis is on the parent,
+ * and a child can only stretch (`layoutAlign: STRETCH`) or follow the parent.
+ * In a parent that stretches that alignment is MIN, because the children
+ * stretch anyway. If one child centres itself, like the expand button of MenuLink,
+ * the parent gets that alignment: the other children still stretch, and
+ * the one child follows the parent. If children want to go different ways,
+ * that cannot be done in Figma and the parent stays as it is.
  */
 export function selfAlignment(
   figmaNode,
@@ -78,13 +78,13 @@ export function selfAlignment(
 }
 
 // =============================================================================
-// NODE-CONVERSIE
+// NODE CONVERSION
 // =============================================================================
 
 /**
- * Telt de tracks in een computed grid-template.
- * De browser lost `1fr` op naar pixels, dus de tracks komen er als
- * pixelwaarden uit: `"32px 500px"`.
+ * Counts the tracks in a computed grid template.
+ * The browser resolves `1fr` to pixels, so the tracks come out as
+ * pixel values: `"32px 500px"`.
  */
 function trackSizes(template) {
   if (!template || template === 'none') return [];
@@ -95,12 +95,12 @@ function trackSizes(template) {
 }
 
 /**
- * Bepaalt per track of hij vast of flexibel is.
+ * Determines per track whether it is fixed or flexible.
  *
- * De browser lost `1fr` op naar pixels voordat wij kunnen meten, dus uit één
- * meting is `fr` niet van een vaste maat te onderscheiden. Door hetzelfde
- * component ook in een bredere container te meten wordt het wel zichtbaar:
- * een track die meegroeit was flexibel, een track die gelijk blijft was vast.
+ * The browser resolves `1fr` to pixels before we can measure, so from a single
+ * measurement `fr` cannot be told apart from a fixed size. By also measuring the same
+ * component in a wider container it does become visible:
+ * a track that grows was flexible, a track that stays the same was fixed.
  */
 function trackSizesFrom(template, wideTemplate, fallbackType = 'FIXED') {
   const sizes = trackSizes(template);
@@ -108,24 +108,24 @@ function trackSizesFrom(template, wideTemplate, fallbackType = 'FIXED') {
 
   return sizes.map((value, index) => {
     const grew = wide.length === sizes.length && wide[index] - value > 0.5;
-    // Figma's FLEX-waarde komt overeen met de fr-eenheid in CSS.
+    // Figma's FLEX value corresponds to the fr unit in CSS.
     if (grew) return { type: 'FLEX', value: 1 };
     return fallbackType === 'HUG' ? { type: 'HUG' } : { type: 'FIXED', value };
   });
 }
 
 /**
- * CSS Grid naar Figma's GRID auto layout.
+ * CSS Grid to Figma's GRID auto layout.
  *
- * Figma kent sinds 2025 een grid-layoutmodus met expliciete plaatsing per kind.
- * Dat past op een grid met expliciete `grid-column` / `grid-row`, zoals Alert.
+ * Since 2025 Figma has a grid layout mode with explicit placement per child.
+ * That fits a grid with explicit `grid-column` / `grid-row`, like Alert.
  */
 function gridLayoutFrom(styles, wideStyles, warnings, pathLabel) {
-  // Figma kent geen subgrid. Een rij die zijn kolommen van de lijst overneemt
-  // (`grid-template-columns: subgrid`, zoals de rij van DataList in de
-  // brede weergave) geeft uit de browser geen pixelmaten terug maar het woord
-  // `subgrid`, en daar is niets uit te lezen. De laag wordt daarom gemarkeerd
-  // en de ouder zet zijn eigen tracks erop zodra die bekend zijn; zie
+  // Figma has no subgrid. A row that takes over its columns from the list
+  // (`grid-template-columns: subgrid`, like the row of DataList in the
+  // wide view) does not return pixel sizes from the browser but the word
+  // `subgrid`, and nothing can be read from that. The layer is therefore marked
+  // and the parent puts its own tracks on it once those are known; see
   // `resolveSubgrid`.
   const subgridColumns = /^subgrid\b/.test(styles.gridTemplateColumns ?? '');
 
@@ -135,10 +135,10 @@ function gridLayoutFrom(styles, wideStyles, warnings, pathLabel) {
         styles.gridTemplateColumns,
         wideStyles?.gridTemplateColumns
       );
-  // Rijen in CSS Grid zijn standaard `auto`, dus inhoudsgestuurd. Uit de
-  // computed waarde is dat niet te zien (die is altijd een pixelmaat), maar
-  // een vaste rijhoogte zou betekenen dat het component niet meegroeit als
-  // tekst afbreekt. HUG is daarom de juiste standaard.
+  // Rows in CSS Grid are `auto` by default, so content-driven. That cannot be seen
+  // from the computed value (which is always a pixel size), but
+  // a fixed row height would mean the component does not grow when
+  // text wraps. HUG is therefore the right default.
   const rows = trackSizesFrom(
     styles.gridTemplateRows,
     wideStyles?.gridTemplateRows,
@@ -157,12 +157,12 @@ function gridLayoutFrom(styles, wideStyles, warnings, pathLabel) {
     gridRowCount: Math.max(rows.length, 1),
     gridColumnGap: px(styles.columnGap ?? styles.gap),
     gridRowGap: px(styles.rowGap ?? styles.gap),
-    // Let op de namen: gridAutoTracks is iets anders (automatisch rijen
-    // toevoegen). De maten van de tracks zelf horen hier.
+    // Mind the names: gridAutoTracks is something else (adding rows
+    // automatically). The sizes of the tracks themselves belong here.
     gridColumnSizes: columns,
     gridRowSizes: rows,
     ...(subgridColumns ? { subgridColumns: true } : {}),
-    // De kinderen dragen hun eigen cel, dus Figma moet niet zelf plaatsen.
+    // The children carry their own cell, so Figma must not place them itself.
     gridItemsPositioning: 'MANUAL',
     paddingTop: px(styles.paddingTop),
     paddingRight: px(styles.paddingRight),
@@ -174,18 +174,18 @@ function gridLayoutFrom(styles, wideStyles, warnings, pathLabel) {
 }
 
 /**
- * Een grid van één rij, met één kind per kolom, als horizontale auto layout.
+ * A grid of one row, with one child per column, as horizontal auto layout.
  *
- * Zo'n grid is in CSS een rij met kolommen van `auto` en `fr`: de balk van
- * PageHeader (`1fr auto 1fr`, het logo in het midden) en de compact-layout
- * (`auto 1fr auto`). In Figma is dat met auto layout te maken, en dat is daar
- * handiger dan een grid: een kolom van `fr` wordt FILL, een kolom van `auto`
- * hugt zijn inhoud, en de kinderen staan op hun kruisas uitgelijnd zoals
- * `align-items` het zegt. In een Figma-grid staan ze bovenin hun cel.
+ * In CSS such a grid is a row with columns of `auto` and `fr`: the bar of
+ * PageHeader (`1fr auto 1fr`, the logo in the middle) and the compact layout
+ * (`auto 1fr auto`). In Figma that can be done with auto layout, and that is
+ * handier there than a grid: an `fr` column becomes FILL, an `auto` column
+ * hugs its content, and the children are aligned on their cross axis as
+ * `align-items` says. In a Figma grid they sit at the top of their cell.
  *
- * Alleen als dat niets verandert: geen kind met een eigen cel of span, en de
- * `fr`-kolommen even breed. Figma verdeelt de ruimte gelijk over FILL-kinderen
- * en kent geen `2fr`.
+ * Only if that changes nothing: no child with its own cell or span, and the
+ * `fr` columns equally wide. Figma divides the space equally over FILL children
+ * and has no `2fr`.
  */
 function rowGridLayoutFrom(node, styles, wideStyles) {
   if (/^subgrid\b/.test(styles.gridTemplateColumns ?? '')) return null;
@@ -200,10 +200,10 @@ function rowGridLayoutFrom(node, styles, wideStyles) {
       child.styles.position !== 'absolute' &&
       child.styles.position !== 'fixed'
   );
-  // Minder kinderen dan kolommen kan, als de lege kolommen achteraan `auto`
-  // zijn: zo'n kolom is 0 breed, en van hem blijft in CSS alleen de gap over.
-  // Die komt bij de padding aan het eind. Zo blijft een File zonder actie
-  // dezelfde rij als een File met.
+  // Fewer children than columns is possible if the empty columns at the end are `auto`:
+  // such a column is 0 wide, and in CSS only its gap remains.
+  // That is added to the padding at the end. That way a File without an action
+  // stays the same row as a File with one.
   if (!children.length || children.length > columns.length) return null;
   const empty = columns.slice(children.length);
   if (empty.some((track) => track.type === 'FLEX')) return null;
@@ -248,9 +248,9 @@ function rowGridLayoutFrom(node, styles, wideStyles) {
 }
 
 /**
- * De kolommen zoals de CSS ze schrijft: `auto 1fr auto`. Alleen een lijst van
- * losse maten; met `repeat()`, `minmax()` of een `var()` is uit de tekst niet
- * af te lezen wat er gerenderd wordt, en geldt de meting.
+ * The columns as the CSS writes them: `auto 1fr auto`. Only a list of
+ * plain sizes; with `repeat()`, `minmax()` or a `var()` what gets rendered cannot be
+ * read from the text, and the measurement applies.
  */
 function authoredTracks(template) {
   if (!template || !/^[\w\s.%-]+$/.test(template.trim())) return null;
@@ -262,7 +262,7 @@ function authoredTracks(template) {
   );
 }
 
-/** De vier paddings als Figma ze verwacht. */
+/** The four paddings as Figma expects them. */
 function paddingFrom(styles) {
   return {
     paddingTop: px(styles.paddingTop),
@@ -272,31 +272,31 @@ function paddingFrom(styles) {
   };
 }
 
-/** Hoeveel twee gemeten waarden mogen schelen om nog "gelijk" te heten. */
+/** How much two measured values may differ and still be called "equal". */
 const STACK_TOLERANCE = 0.5;
 
 /**
- * Zet een element zonder flex of grid alsnog op verticale auto layout, als dat
- * aantoonbaar niets verschuift.
+ * Puts an element without flex or grid on vertical auto layout anyway, if that
+ * demonstrably shifts nothing.
  *
- * Figma kent padding, `minWidth` en `minHeight` uitsluitend op een auto-layout
- * frame. Een element dat in CSS gewoon een blok is (een `<input>`, een `<ol>`,
- * de footer van een Card) verloor daardoor al zijn spacing-bindingen: de maat
- * klopte visueel, want die is gemeten, maar het token erachter was weg. Dat was
- * veruit de grootste post in het bindingsrapport.
+ * Figma only has padding, `minWidth` and `minHeight` on an auto layout
+ * frame. An element that is simply a block in CSS (an `<input>`, an `<ol>`,
+ * the footer of a Card) therefore lost all its spacing bindings: the size
+ * was visually right, because it is measured, but the token behind it was gone. That was
+ * by far the largest item in the bindings report.
  *
- * Promoveren mag alleen als de plaatsing er niet van verandert, en dat is in
- * twee gevallen hard te maken:
+ * Promoting is only allowed if the placement does not change, and that can be
+ * proven in two cases:
  *
- * 1. **Geen kinderen.** Er valt niets te ordenen. Elk formulierveld valt
- *    hieronder, en dat is precies waar de meeste spacing-tokens zitten.
- * 2. **Kinderen die al onder elkaar staan, met steeds dezelfde tussenruimte.**
- *    Dat is wat verticale auto layout óók doet. Overlappen ze, staan ze naast
- *    elkaar, of verschillen de gaten, dan zou Figma ze verplaatsen en blijft
- *    het frame zonder auto layout.
+ * 1. **No children.** There is nothing to arrange. Every form field falls
+ *    under this, and that is exactly where most spacing tokens are.
+ * 2. **Children that are already stacked, with the same gap each time.**
+ *    That is what vertical auto layout does too. If they overlap, sit side by
+ *    side, or the gaps differ, Figma would move them and the
+ *    frame stays without auto layout.
  *
- * Absoluut gepositioneerde kinderen sluiten promotie uit: die vallen buiten de
- * stroom, dus uit hun rechthoek is niets af te leiden over de rest.
+ * Absolutely positioned children rule out promotion: they are out of
+ * flow, so nothing about the rest can be derived from their rectangle.
  */
 function blockLayoutFrom(node, styles, warnings, pathLabel) {
   const base = {
@@ -310,7 +310,7 @@ function blockLayoutFrom(node, styles, warnings, pathLabel) {
   };
 
   const children = node.children ?? [];
-  // Zonder kinderen valt er niets te ordenen, dus de richting maakt niet uit.
+  // Without children there is nothing to arrange, so the direction does not matter.
   if (!children.length) {
     return { ...base, layoutMode: 'VERTICAL', itemSpacing: 0 };
   }
@@ -325,10 +325,10 @@ function blockLayoutFrom(node, styles, warnings, pathLabel) {
   const gap = spacing ?? stackSpacing(children, 'horizontal');
   if (gap === null) return null;
 
-  // De ruimte tussen blokken komt uit de marges van de kinderen, niet uit een
-  // `gap`, en de binder leest alleen gaps. De waarde klopt dus wel maar hangt
-  // aan niets. Melden in plaats van stil laten: een stil verlies is in het
-  // bindingsrapport niet terug te vinden.
+  // The space between blocks comes from the margins of the children, not from a
+  // `gap`, and the binder only reads gaps. So the value is right but is bound
+  // to nothing. Report instead of staying silent: a silent loss cannot be found in the
+  // bindings report.
   if (gap > 0) {
     warnings.push(
       `${pathLabel}: de ruimte van ${gap}px tussen de kinderen komt uit hun marges en niet uit een gap, dus itemSpacing houdt een vaste waarde`
@@ -346,12 +346,12 @@ function blockLayoutFrom(node, styles, warnings, pathLabel) {
 }
 
 /**
- * Staan alle kinderen van dit blok horizontaal in het midden?
+ * Are all children of this block horizontally centred?
  *
- * Zo centreert CSS een blok met een maximale breedte: `margin-inline: auto`,
- * zoals de inner van de masthead en de navbar van PageHeader. In Figma is dat
- * de uitlijning CENTER op de ouder. Een kind dat de hele breedte vult staat
- * ook in het midden; minstens één kind moet er echt ruimte naast hebben.
+ * That is how CSS centres a block with a maximum width: `margin-inline: auto`,
+ * like the inner of the masthead and the navbar of PageHeader. In Figma that is
+ * the alignment CENTER on the parent. A child that fills the whole width is
+ * also centred; at least one child must really have space beside it.
  */
 function centersChildren(node, styles) {
   const left =
@@ -368,9 +368,9 @@ function centersChildren(node, styles) {
     const after = right - (child.rect.x + child.rect.width);
     if (Math.abs(before - after) > 1) return false;
     if (before > 1) indented = true;
-    // Een kind dat de CSS met `margin-inline: auto` centreert, ook als het
-    // op deze breedte de hele ouder vult: in Figma kan een designer de
-    // variant breder maken, en dan hoort het in het midden te blijven.
+    // A child the CSS centres with `margin-inline: auto`, even if it
+    // fills the whole parent at this width: in Figma a designer can make the
+    // variant wider, and then it should stay in the middle.
     if (maxWidthFrom(child.styles ?? {}, child.tokens).maxWidth) {
       indented = true;
     }
@@ -379,17 +379,17 @@ function centersChildren(node, styles) {
 }
 
 /**
- * De tussenruimte als de kinderen in deze richting op een rij staan, of `null`
- * als ze dat niet doen.
+ * The gap if the children are lined up in this direction, or `null`
+ * if they are not.
  *
- * Op een rij staan betekent: elk volgend kind begint na het vorige, ze
- * overlappen niet, en de gaten zijn steeds even groot. Dat is precies wat
- * auto layout ook doet, dus dan verschuift promoveren niets.
+ * Lined up means: each following child starts after the previous one, they
+ * do not overlap, and the gaps are always the same size. That is exactly what
+ * auto layout does too, so then promoting shifts nothing.
  *
- * Twee richtingen, want een tabelrij zet zijn cellen naast elkaar terwijl een
- * `<ol>` zijn items onder elkaar zet. Zonder de horizontale variant verloor
- * elke `<tr>` zijn padding-bindingen, want Figma kent padding alleen op een
- * auto-layout frame.
+ * Two directions, because a table row puts its cells side by side while an
+ * `<ol>` stacks its items. Without the horizontal variant
+ * every `<tr>` lost its padding bindings, because Figma only has padding on an
+ * auto layout frame.
  */
 function stackSpacing(children, direction) {
   const vertical = direction === 'vertical';
@@ -415,12 +415,12 @@ function stackSpacing(children, direction) {
   return spacing;
 }
 
-/** Bouwt de auto layout-eigenschappen uit de flexbox computed styles. */
+/** Builds the auto layout properties from the flexbox computed styles. */
 export function autoLayoutFrom(node, styles, wideStyles, warnings, pathLabel) {
   if (styles.display === 'grid' || styles.display === 'inline-grid') {
-    // Een grid zonder kolommen en met één rij zet zijn kinderen onder elkaar,
-    // net als een blok. Het zoekpaneel van PageHeader is zo'n grid, alleen
-    // voor de uitklapanimatie (`grid-template-rows: 0fr` naar `1fr`).
+    // A grid without columns and with one row stacks its children,
+    // just like a block. The search panel of PageHeader is such a grid, only
+    // for the expand animation (`grid-template-rows: 0fr` to `1fr`).
     const noColumns =
       !(node.tokens?.['grid-template-columns']?.value ?? '').trim() ||
       /^none$/.test(node.tokens?.['grid-template-columns']?.value?.trim());
@@ -463,8 +463,8 @@ export function autoLayoutFrom(node, styles, wideStyles, warnings, pathLabel) {
     0
   );
 
-  // Bij afbreken is er een tweede gap, tussen de rijen (of kolommen). Figma
-  // heet die counterAxisSpacing; zonder afbreken bestaat hij niet.
+  // When wrapping there is a second gap, between the rows (or columns). Figma
+  // calls it counterAxisSpacing; without wrapping it does not exist.
   const wraps = styles.flexWrap === 'wrap';
   const crossGap = wraps
     ? px(
@@ -484,25 +484,25 @@ export function autoLayoutFrom(node, styles, wideStyles, warnings, pathLabel) {
     ...paddingFrom(styles),
     primaryAxisAlignItems: PRIMARY_AXIS_ALIGN[styles.justifyContent] ?? 'MIN',
     counterAxisAlignItems: COUNTER_AXIS_ALIGN[styles.alignItems] ?? 'MIN',
-    // Kinderen krijgen layoutAlign STRETCH als de parent ze uitrekt.
+    // Children get layoutAlign STRETCH if the parent stretches them.
     stretchChildren: styles.alignItems === 'stretch',
     reversed,
   };
 }
 
 /**
- * Minimum-maten uit de CSS.
+ * Minimum sizes from the CSS.
  *
- * Zonder deze wordt een `min-block-size` stil weggegooid: het frame is in Figma
- * HUG, dus die rekent de hoogte opnieuw uit content plus padding en komt lager
- * uit dan de browser. Bij Button scheelt dat het verschil tussen 42px en het
- * aanraakdoel van 48px uit WCAG 2.5.5.
+ * Without these a `min-block-size` is silently thrown away: the frame is HUG in Figma,
+ * so it recomputes the height from content plus padding and comes out lower
+ * than the browser. For Button that is the difference between 42px and the
+ * 48px touch target from WCAG 2.5.5.
  *
- * Alleen een pixelmaat telt: `auto` is de standaard voor een flex-item, en een
- * percentage is in Figma layoutgedrag en geen maat.
+ * Only a pixel size counts: `auto` is the default for a flex item, and a
+ * percentage is layout behaviour in Figma and not a size.
  */
 export function minimumSizesFrom(styles, layout) {
-  // In Figma bestaan minWidth en minHeight alleen op een auto-layout frame.
+  // In Figma minWidth and minHeight only exist on an auto layout frame.
   if (!layout.layoutMode || layout.layoutMode === 'NONE') return {};
 
   const pixels = (value) =>
@@ -517,18 +517,18 @@ export function minimumSizesFrom(styles, layout) {
 }
 
 /**
- * De maximale breedte van een blok dat CSS in het midden zet.
+ * The maximum width of a block that CSS centres.
  *
  * `max-inline-size: var(--dsn-page-max-inline-size); margin-inline: auto` is
- * hoe de inner van PageHeader en PageFooter op een brede pagina 1200px breed
- * blijft en in het midden staat, en op een smalle pagina de hele breedte
- * vult. In Figma is dat een kind op FILL met een `maxWidth`, in een ouder die
- * centreert; zie de plaatsing en `centersChildren`. De `maxWidth` hangt aan
- * het token.
+ * how the inner of PageHeader and PageFooter stays 1200px wide on a wide page
+ * and is centred, and fills the whole width on a narrow page.
+ * In Figma that is a child on FILL with a `maxWidth`, in a parent that
+ * centres; see the placement and `centersChildren`. The `maxWidth` is bound to
+ * the token.
  *
- * Alleen met `margin-inline: auto`, zoals de CSS het schrijft: een
- * formulierveld heeft ook een maximale breedte, maar staat links en vult
- * zijn ouder niet. Die blijft zoals hij was.
+ * Only with `margin-inline: auto`, as the CSS writes it: a
+ * form field also has a maximum width, but sits on the left and does not fill
+ * its parent. That one stays as it was.
  */
 export function maxWidthFrom(styles, tokens) {
   const auto = (side) => tokens?.[`margin-${side}`]?.value?.trim() === 'auto';

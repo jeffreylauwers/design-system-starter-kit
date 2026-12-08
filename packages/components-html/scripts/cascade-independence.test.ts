@@ -4,45 +4,45 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Bewaakt dat een component-override niet van de bronvolgorde afhangt.
+ * Guards that a component override does not depend on source order.
  *
- * Sommige elementen dragen twee component-klassen tegelijk, bijvoorbeeld
- * `class="dsn-button ... dsn-date-input__button"`. Zetten beide klassen
- * dezelfde CSS-eigenschap, dan hebben ze met één klasse elk dezelfde
- * specificiteit (0,1,0) en beslist de bronvolgorde wie wint.
+ * Some elements carry two component classes at once, for example
+ * `class="dsn-button ... dsn-date-input__button"`. If both classes set the
+ * same CSS property, then with one class each they have the same specificity
+ * (0,1,0) and source order decides who wins.
  *
- * Die volgorde is geen eigenschap van dit pakket. Bundlers splitsen CSS per
- * component-chunk, en elk chunk dat een basiscomponent meeneemt (Table en
- * MenuLink importeren button.css) kan ná de override landen. Dan draait de
- * uitkomst om, zonder dat er iets aan de CSS veranderd is.
+ * That order is not a property of this package. Bundlers split CSS per
+ * component chunk, and every chunk that brings along a base component (Table
+ * and MenuLink import button.css) can land after the override. Then the
+ * outcome flips, without anything having changed in the CSS.
  *
- * De regel is daarom: overschrijf je een eigenschap van een basiscomponent,
- * verzwaar de selector dan met de klasse van dat basiscomponent, zodat de
- * uitkomst op specificiteit wordt beslist. Dus
- * `.dsn-button.dsn-date-input__button` in plaats van `.dsn-date-input__button`.
+ * The rule is therefore: if you override a property of a base component,
+ * make the selector heavier with the class of that base component, so the
+ * outcome is decided by specificity. So
+ * `.dsn-button.dsn-date-input__button` instead of `.dsn-date-input__button`.
  *
- * Deze test leest de bron-CSS en de markup uit de repo, zoekt de elementen die
- * twee component-klassen dragen, en meldt elke override die alleen door
- * volgorde overeind blijft. Hij is opgezet als vangnet voor nieuwe gevallen:
- * DateInput (`position`), TimeInput (`position`) en MenuLink (`align-self`)
- * zijn hier alle drie eerder op stukgelopen, en table.css draagt in zijn
- * commentaar dezelfde les over de sorteericonen.
+ * This test reads the source CSS and the markup from the repo, finds the
+ * elements that carry two component classes, and reports every override that
+ * only holds up because of order. It is set up as a safety net for new cases:
+ * DateInput (`position`), TimeInput (`position`) and MenuLink (`align-self`)
+ * all broke on this before, and table.css carries the same lesson about the
+ * sort icons in its comments.
  */
 
 /**
- * Gevallen die vandaag alleen door de bronvolgorde goed gaan, en die bewust
- * nog niet verzwaard zijn. Ze staan hier zodat de test nieuwe gevallen wél
- * afvangt zonder dat de bekende schuld hem permanent rood maakt.
+ * Cases that today only work because of source order, and that deliberately
+ * have not been made heavier yet. They are listed here so the test does catch
+ * new cases without the known debt keeping it permanently red.
  *
- * Waarom nog niet opgelost: bij deze regels moeten de begeleidende regels mee
- * verzwaard worden, anders verliezen die op hun beurt. `.dsn-details__icon` en
- * `.dsn-file__status-icon` worden bijvoorbeeld overschreven vanuit
- * `@media (forced-colors: active)` en `@media (prefers-reduced-motion)`, en een
- * media query verhoogt de specificiteit niet. Verzwaar je alleen de basisregel,
- * dan breekt hoog contrast of de reduced-motion-uitzondering. Dat vraagt om een
- * eigen ronde met eigen verificatie.
+ * Why not fixed yet: for these rules the accompanying rules must be made
+ * heavier too, otherwise those lose in turn. `.dsn-details__icon` and
+ * `.dsn-file__status-icon`, for example, are overridden from
+ * `@media (forced-colors: active)` and `@media (prefers-reduced-motion)`, and
+ * a media query does not raise specificity. Make only the base rule heavier
+ * and high contrast or the reduced-motion exception breaks. That needs its own
+ * round with its own verification.
  *
- * Werk je zo'n geval weg, haal het dan hier weg.
+ * If you resolve such a case, remove it from here.
  */
 const KNOWN_ORDER_DEPENDENT = new Set([
   'dsn-progress-bar__description',
@@ -56,14 +56,14 @@ const KNOWN_ORDER_DEPENDENT = new Set([
 const SRC = join(import.meta.dirname, '..', 'src');
 const REPO = join(import.meta.dirname, '..', '..', '..');
 
-/** Mappen met markup waarin twee component-klassen gecombineerd kunnen zijn. */
+/** Folders with markup in which two component classes can be combined. */
 const MARKUP_DIRS = [
   'packages/components-react/src',
   'packages/storybook/src',
   'packages/figma-sync/src/matrices',
 ];
 
-/** Leest alle bestanden onder een map, recursief. */
+/** Reads all files under a folder, recursively. */
 function readFilesUnder(dir: string, extensions: string[]): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -77,16 +77,16 @@ function readFilesUnder(dir: string, extensions: string[]): string[] {
   return out;
 }
 
-/** Verwijdert commentaar, zodat voorbeelden in comments niet meetellen. */
+/** Removes comments, so examples in comments do not count. */
 function stripComments(css: string): string {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
 /**
- * De componentnamen van dit pakket, als klassenaam: `dsn-button`,
- * `dsn-date-input`, enzovoort. Dit is bewust de mapnaam en niet elke klasse
- * die in de CSS voorkomt, zodat utility-klassen als `dsn-col-6` (die per
- * definitie met elkaar botsen en dat ook mogen) buiten beeld blijven.
+ * The component names of this package, as class names: `dsn-button`,
+ * `dsn-date-input`, and so on. This is deliberately the folder name and not
+ * every class that occurs in the CSS, so utility classes such as `dsn-col-6`
+ * (which by definition clash with each other, and may) stay out of view.
  */
 function componentClassNames(): string[] {
   return readdirSync(SRC, { withFileTypes: true })
@@ -94,7 +94,7 @@ function componentClassNames(): string[] {
     .map((e) => `dsn-${e.name}`);
 }
 
-/** Alle bron-CSS van dit pakket, samengevoegd en zonder commentaar. */
+/** All source CSS of this package, concatenated and without comments. */
 function readAllCss(): string {
   return readdirSync(SRC, { withFileTypes: true })
     .filter((e) => e.isDirectory())
@@ -105,9 +105,9 @@ function readAllCss(): string {
 }
 
 /**
- * Geeft de declaraties terug die een regel met exact deze kale selector zet,
- * als eigenschap naar waarde. Alleen de kale selector telt: `.dsn-button` wel,
- * `.dsn-button:hover` niet, want een pseudo-klasse verhoogt de specificiteit al.
+ * Returns the declarations a rule with exactly this bare selector sets, as
+ * property to value. Only the bare selector counts: `.dsn-button` does,
+ * `.dsn-button:hover` does not, because a pseudo-class already raises specificity.
  */
 function declarations(css: string, className: string): Map<string, string> {
   const found = new Map<string, string>();
@@ -133,8 +133,8 @@ function declarations(css: string, className: string): Map<string, string> {
 }
 
 /**
- * Zoekt in de markup naar class-attributen die een componentklasse combineren
- * met een klasse van een ánder component, en geeft die paren terug.
+ * Searches the markup for class attributes that combine a component class
+ * with a class of a different component, and returns those pairs.
  */
 function findCoAppliedPairs(components: string[]): Map<string, Set<string>> {
   const sources = MARKUP_DIRS.flatMap((rel) =>
@@ -142,7 +142,7 @@ function findCoAppliedPairs(components: string[]): Map<string, Set<string>> {
   );
 
   const pairs = new Map<string, Set<string>>();
-  // Zowel class="..." (HTML) als className="..." (JSX).
+  // Both class="..." (HTML) and className="..." (JSX).
   const attribute = /class(?:Name)?=["'`]([^"'`]*dsn-[^"'`]*)["'`]/g;
 
   for (const source of sources) {
@@ -156,10 +156,10 @@ function findCoAppliedPairs(components: string[]): Map<string, Set<string>> {
 
       for (const base of bases) {
         for (const other of classes) {
-          // Alleen klassen van een ánder component. De eigen modifiers en
-          // elementen (`dsn-button--subtle`, `dsn-button__label`) zijn per
-          // definitie bedoeld om het basiscomponent te overschrijven, en die
-          // staan in hetzelfde bestand, dus daar is de volgorde wél bekend.
+          // Only classes of a different component. The component's own
+          // modifiers and elements (`dsn-button--subtle`, `dsn-button__label`)
+          // are by definition meant to override the base component, and they
+          // are in the same file, so the order is known there.
           if (other === base) continue;
           if (other.startsWith(`${base}__`) || other.startsWith(`${base}--`)) {
             continue;
@@ -179,8 +179,8 @@ describe('CSS-overrides winnen op specificiteit, niet op bronvolgorde', () => {
   const pairs = findCoAppliedPairs(components);
 
   it('vindt de knoppen die naast dsn-button een tweede componentklasse dragen', () => {
-    // Zonder deze vondsten toetst de test hieronder niets. Faalt dit, dan is
-    // de markup-scan stuk en niet de CSS.
+    // Without these findings the test below checks nothing. If this fails,
+    // the markup scan is broken, not the CSS.
     const others = pairs.get('dsn-button');
     expect(others).toBeDefined();
     expect([...others!]).toEqual(
@@ -196,8 +196,8 @@ describe('CSS-overrides winnen op specificiteit, niet op bronvolgorde', () => {
     const button = declarations(css, 'dsn-button');
     expect(button.get('position')).toBe('relative');
     expect(button.get('align-self')).toBe('flex-start');
-    // `background-color` staat alleen op de varianten (`--primary` en
-    // dergelijke), niet op de kale `.dsn-button`.
+    // `background-color` is only set on the variants (`--primary` and
+    // such), not on the bare `.dsn-button`.
     expect(button.has('background-color')).toBe(false);
   });
 
@@ -211,10 +211,10 @@ describe('CSS-overrides winnen op specificiteit, niet op bronvolgorde', () => {
       for (const other of others) {
         if (KNOWN_ORDER_DEPENDENT.has(other)) continue;
 
-        // Alleen een andere wáárde is een probleem. Zet de override dezelfde
-        // waarde als het basiscomponent (button-link herhaalt bijvoorbeeld
-        // bewust `text-decoration: none` als vangnet), dan kan de volgorde de
-        // uitkomst niet veranderen.
+        // Only a different value is a problem. If the override sets the same
+        // value as the base component (button-link, for example, deliberately
+        // repeats `text-decoration: none` as a safety net), the order cannot
+        // change the outcome.
         const clashes = [...declarations(css, other)]
           .filter(([property, value]) => {
             const baseValue = baseDeclarations.get(property);
@@ -235,8 +235,8 @@ describe('CSS-overrides winnen op specificiteit, niet op bronvolgorde', () => {
   });
 
   it('houdt de lijst met bekende gevallen actueel', () => {
-    // Een naam die niet meer botst hoort uit KNOWN_ORDER_DEPENDENT, anders
-    // dekt de lijst stilletjes een geval af dat allang opgelost is.
+    // A name that no longer clashes should be removed from KNOWN_ORDER_DEPENDENT,
+    // otherwise the list silently covers a case that was fixed long ago.
     const stale: string[] = [];
 
     for (const known of KNOWN_ORDER_DEPENDENT) {

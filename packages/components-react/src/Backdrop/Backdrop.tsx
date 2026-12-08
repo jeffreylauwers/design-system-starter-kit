@@ -13,11 +13,11 @@ export interface BackdropProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Backdrop component
- * Vaste, volledig-scherm overlay die de achtergrondinhoud visueel verhult
- * wanneer een modaal UI-element open is (Modal Dialog, Drawer).
+ * Fixed, full-screen overlay that visually obscures the background content
+ * while a modal UI element is open (Modal Dialog, Drawer).
  *
- * Altijd aria-hidden="true" — puur decoratief, geen interactieve rol.
- * Conditioneel renderen vanuit de parent.
+ * Always aria-hidden="true": purely decorative, no interactive role.
+ * Render it conditionally from the parent.
  *
  * @example
  * ```tsx

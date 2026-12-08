@@ -1,18 +1,18 @@
 /**
- * Variant-matrix voor Card.
+ * Variant matrix for Card.
  *
- * Card is de test voor nesting: een flex-kolom met pre-header, header, body en
- * footer, waarbij de secties zelf ook weer flex-kolommen zijn. Als de generator
- * hier een bruikbare boom oplevert, houdt de aanpak ook voor samengestelde
- * componenten.
+ * Card is the test for nesting: a flex column with pre-header, header, body and
+ * footer, where the sections are flex columns themselves too. If the generator
+ * produces a usable tree here, the approach also holds for composite
+ * components.
  *
- * De header staat in de DOM vóór de pre-header (DR-2026-11); de pre-header komt
- * visueel bovenaan via `order: -1`. De generator meet posities, dus in Figma
- * staat de pre-header gewoon bovenaan.
+ * The header comes before the pre-header in the DOM (DR-2026-11); the pre-header comes
+ * visually at the top via `order: -1`. The generator measures positions, so in Figma
+ * the pre-header simply sits at the top.
  *
- * Card gebruikt daarnaast box-shadow en overflow:hidden, dus dit is meteen de
- * test of die twee correct als waarschuwing respectievelijk clipsContent
- * terechtkomen.
+ * Card also uses box-shadow and overflow:hidden, so this is also the
+ * test of whether those two correctly end up as a warning and clipsContent
+ * respectively.
  */
 
 import { HEADING, TEKST } from '../text.js';
@@ -32,7 +32,7 @@ export default {
     '@dsn-starter-kit/components-html/src/card/card.css',
   ],
 
-  // Mobile-first: 360px viewport met 16px padding aan weerszijden.
+  // Mobile-first: 360px viewport with 16px padding on either side.
   wrapperStyle: 'width: 328px;',
 
   axes: {
@@ -41,9 +41,9 @@ export default {
     state: ['default', 'hover'],
   },
 
-  // Hover bestaat alleen bij een card met `href`, dus de kop is hier altijd
-  // een stretched link. In rust ziet die card er hetzelfde uit als een card
-  // zonder link.
+  // Hover only exists for a card with `href`, so the heading here is always
+  // a stretched link. At rest that card looks the same as a card
+  // without a link.
   pseudoStates: { hover: 'hover' },
 
   render({ preHeader, footer }) {

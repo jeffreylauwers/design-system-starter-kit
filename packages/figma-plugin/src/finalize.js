@@ -1,21 +1,21 @@
 /**
- * Wat pas aan het eind van een componentimport kan: absolute lagen vastpinnen,
- * effect styles leggen, de icoonkleuren als laatste zetten en controleren, en
- * de bindingen rapporteren.
+ * What can only happen at the end of a component import: pinning absolute layers,
+ * applying effect styles, setting and checking the icon colors last, and
+ * reporting the bindings.
  */
 
 import { paintedNode } from './nodes.js';
 import { recolorVectors } from './svg.js';
 
 /**
- * Zet de constraints van absolute lagen, als alle maten vastliggen.
+ * Sets the constraints of absolute layers, once all sizes are fixed.
  *
- * Een frame krijgt zijn gemeten maat pas ná zijn kinderen (`applySizing`). Een
- * kind dat dan al aan de rechterrand hangt, schuift bij die resize mee: de knop
- * van DateInput kwam zo buiten het veld te staan, precies het verschil tussen
- * de breedte waarmee het frame begon en de gemeten breedte. Bij een tweede
- * import draagt een hergebruikte laag zijn constraints al, dus de plek gaat
- * hier ook opnieuw mee.
+ * A frame only gets its measured size after its children (`applySizing`). A
+ * child that already hangs on the right edge then moves along with that resize: the button
+ * of DateInput ended up outside the field that way, exactly the difference between
+ * the width the frame started with and the measured width. On a second
+ * import a reused layer already carries its constraints, so the position is
+ * redone here too.
  */
 export function pinAbsolute(context) {
   for (const { node, spec } of context.pinned) {
@@ -32,21 +32,21 @@ export function pinAbsolute(context) {
 }
 
 /**
- * Zet de icoonkleuren nog een keer, als allerlaatste stap van de import.
+ * Sets the icon colors once more, as the very last step of the import.
  *
- * Een icoon is een instance van het icooncomponent, en zijn kleur is een
- * override op de geneste `Group > Shape`. Alles wat Figma daarna met die
- * instance doet kan die override wegvagen: een instance swap property zet het
- * `mainComponent` van de laag, en bij zo'n verwisseling gooit Figma de
- * overrides weg. Het icoon valt dan terug op de neutrale kleur van het
- * icooncomponent, en dat is precies wat er in Figma gebeurde.
+ * An icon is an instance of the icon component, and its color is an
+ * override on the nested `Group > Shape`. Anything Figma does with that
+ * instance afterwards can wipe that override: an instance swap property sets the
+ * `mainComponent` of the layer, and on such a swap Figma discards the
+ * overrides. The icon then falls back to the neutral color of the
+ * icon component, and that is exactly what happened in Figma.
  *
- * Wie het laatst schrijft wint, dus schrijft de kleur het laatst. Dat scheelt
- * ook het uitzoeken wélke stap ertussen de override precies opruimt: de
- * volgorde doet er daarna niet meer toe.
+ * Whoever writes last wins, so the color is written last. That also saves
+ * figuring out which step in between exactly clears the override: the
+ * order no longer matters after that.
  *
- * `node.children` wordt hier opnieuw gelezen en niet hergebruikt: na een
- * verwisseling zijn het andere lagen dan tijdens de bouw.
+ * `node.children` is read again here and not reused: after a
+ * swap they are different layers than during the build.
  */
 export function recolorIcons(context) {
   for (const job of context.recolors) {
@@ -56,18 +56,18 @@ export function recolorIcons(context) {
 }
 
 /**
- * Leest terug of de iconen hun variable daadwerkelijk dragen.
+ * Reads back whether the icons actually carry their variable.
  *
- * Een icoon dat zijn binding kwijt is ziet er in Figma uit als een icoon dat
- * het gewoon doet, tot iemand naar dark mode schakelt. Stil laten gebeuren is
- * daarom geen optie; zie ook `reportBindings`.
+ * An icon that has lost its binding looks in Figma like an icon that
+ * works fine, until someone switches to dark mode. Letting that happen silently is
+ * therefore not an option; see also `reportBindings`.
  *
- * **Wat deze controle niet ziet.** Hij kijkt naar de laag ín de variant, en die
- * klopte bij issue #388 altijd al: de kleur ging pas verloren op een geplaatste
- * instance ervan. Een blijvend groene uitkomst hier is dus geen bewijs dat een
- * designer de goede kleur ziet. Die kant meet de smoke test, met
- * `scripts/diagnose.js`. Om die reden blijft dit ook een waarschuwing en geen
- * harde fout: hij meet niet de plek waar het misging.
+ * **What this check does not see.** It looks at the layer inside the variant, and that
+ * was always correct for issue #388: the color was only lost on a placed
+ * instance of it. A consistently green result here is therefore no proof that a
+ * designer sees the right color. The smoke test measures that side, with
+ * `scripts/diagnose.js`. For that reason this stays a warning and not a
+ * hard error: it does not measure the place where it went wrong.
  */
 export function verifyIconColors(context) {
   const lost = [];
@@ -93,14 +93,14 @@ export function verifyIconColors(context) {
 }
 
 /**
- * Hangt de lagen met een schaduw aan hun effect style.
+ * Attaches the layers with a shadow to their effect style.
  *
- * Aan het eind en niet tijdens de bouw: `setEffectStyleIdAsync` is asynchroon
- * (onder `documentAccess: dynamic-page` bestaat de synchrone setter niet
- * meer), en de bouw is synchroon. Tot dit moment staan de gemeten effects op
- * de laag, en die zijn gelijk aan de style; ontbreekt de style, dan blijven
- * ze staan. Dan ziet de laag er goed uit maar volgt hij een wijziging van de
- * style niet, en dat wordt gemeld.
+ * At the end and not during the build: `setEffectStyleIdAsync` is asynchronous
+ * (under `documentAccess: dynamic-page` the synchronous setter no longer
+ * exists), and the build is synchronous. Until this moment the measured effects are on
+ * the layer, and they are equal to the style; if the style is missing, they
+ * stay. Then the layer looks right but does not follow a change to the
+ * style, and that is reported.
  */
 export async function applyEffectStyles(context) {
   const queue = context.effectStyleQueue;
@@ -117,8 +117,8 @@ export async function applyEffectStyles(context) {
 
   for (const { node, name, spec } of queue) {
     if (!name) {
-      // Een override die de style van het component eraf haalt. Opnieuw
-      // toewijzen koppelt los en houdt de effects die er staan.
+      // An override that removes the component's style. Assigning
+      // again detaches and keeps the effects that are there.
       node.effects = [...node.effects];
       continue;
     }
@@ -146,9 +146,9 @@ export async function applyEffectStyles(context) {
 }
 
 /**
- * Meldt hoeveel lagen aan een variable hangen, en wat er niet gelukt is.
- * Een ontbrekende variable is geen fout maar wel iets om te zien: die laag
- * houdt een vaste waarde en volgt de theme-schakelaar niet.
+ * Reports how many layers hang on a variable, and what did not succeed.
+ * A missing variable is not an error but is something to see: that layer
+ * keeps a fixed value and does not follow the theme switch.
  */
 export function reportBindings(payload, stats, log) {
   const expected = payload.bindings?.bound;

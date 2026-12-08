@@ -1,18 +1,19 @@
 /**
- * Kleurwaarden omzetten naar Figma's RGBA-object (sRGB, kanalen 0..1).
+ * Converting colour values to Figma's RGBA object (sRGB, channels 0..1).
  *
- * De tokens leggen kleuren vast in OKLCH. CSS begrijpt dat rechtstreeks, Figma
- * niet: een variable is daar altijd sRGB. Deze module is de enige plek waar die
- * vertaling gebeurt, voor zowel de variables-build (`figma.js`) als de gemeten
- * component-specs in `figma-sync`. Twee conversies die elk net anders afronden
- * zouden de verificatie in `figma-sync/src/bindings.js` laten omvallen.
+ * The tokens store colours in OKLCH. CSS understands that directly, Figma
+ * does not: a variable there is always sRGB. This module is the only place
+ * where that conversion happens, for both the variables build (`figma.js`)
+ * and the measured component specs in `figma-sync`. Two conversions that
+ * each round slightly differently would break the verification in
+ * `figma-sync/src/bindings.js`.
  *
- * Bewust zonder dependency: de wiskunde is klein en staat vast (CSS Color 4).
+ * Deliberately without a dependency: the maths is small and fixed (CSS Color 4).
  */
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 
-/** Marge waarbinnen een kanaal nog als "in gamut" telt (afrondingsruis). */
+/** Margin within which a channel still counts as "in gamut" (rounding noise). */
 const GAMUT_EPSILON = 1e-4;
 
 /** Lineair-licht sRGB -> gamma-gecodeerd sRGB. */
@@ -23,7 +24,7 @@ function gammaEncode(channel) {
   return Math.sign(channel) * encoded;
 }
 
-/** OKLCH -> sRGB zonder gamut-correctie; kanalen kunnen buiten 0..1 vallen. */
+/** OKLCH -> sRGB without gamut correction; channels can fall outside 0..1. */
 function oklchToSrgbUnclamped(l, c, h) {
   const hue = (h * Math.PI) / 180;
   const a = c * Math.cos(hue);
@@ -50,13 +51,12 @@ const inGamut = (channels) =>
   );
 
 /**
- * OKLCH -> sRGB (kanalen 0..1).
+ * OKLCH -> sRGB (channels 0..1).
  *
- * Valt de kleur buiten sRGB, dan wordt de chroma teruggebracht tot hij past,
- * bij gelijke lichtheid en tint. Dat is dezelfde keuze die de
- * theme configurator maakt voor zijn hex-voorvertoning (`clampChroma`),
- * zodat Figma toont wat de generator liet zien. Kanalen los afkappen zou de
- * tint verschuiven.
+ * If the colour falls outside sRGB, the chroma is reduced until it fits, at
+ * equal lightness and hue. That is the same choice the theme configurator
+ * makes for its hex preview (`clampChroma`), so Figma shows what the
+ * generator showed. Clipping channels separately would shift the hue.
  */
 export function oklchToSrgb(l, c, h) {
   let channels = oklchToSrgbUnclamped(l, c, h);
@@ -105,7 +105,7 @@ function parseHex(value) {
   };
 }
 
-/** `oklch(L C H)` of `oklch(L C H / A)`; L en C mogen een percentage zijn. */
+/** `oklch(L C H)` or `oklch(L C H / A)`; L and C may be a percentage. */
 function parseOklch(value) {
   const match = value.match(
     /^oklch\(\s*([^\s/]+)\s+([^\s/]+)\s+([^\s/]+?)(?:deg)?\s*(?:\/\s*([^\s/]+)\s*)?\)$/i
@@ -113,7 +113,7 @@ function parseOklch(value) {
   if (!match) return null;
 
   const l = clamp01(component(match[1]));
-  // 100% chroma is in CSS gedefinieerd als 0.4.
+  // 100% chroma is defined in CSS as 0.4.
   const c = Math.max(0, component(match[2], 0.4));
   const h = component(match[3]);
   const a = match[4] === undefined ? 1 : clamp01(component(match[4]));
@@ -123,9 +123,10 @@ function parseOklch(value) {
 }
 
 /**
- * De kleurwoorden die in de tokens voorkomen, als argument van `color-mix()`.
- * Bewust geen volledige lijst van CSS-namen: een onbekend woord moet `null`
- * opleveren en in het report belanden, niet stil een verkeerde kleur worden.
+ * The colour keywords that occur in the tokens, as an argument of
+ * `color-mix()`. Deliberately not a full list of CSS names: an unknown word
+ * must produce `null` and end up in the report, not silently become a wrong
+ * colour.
  */
 const KEYWORDS = {
   transparent: { r: 0, g: 0, b: 0, a: 0 },
@@ -134,10 +135,10 @@ const KEYWORDS = {
 };
 
 /**
- * `color(srgb R G B)` of `color(srgb R G B / A)`, kanalen 0..1.
+ * `color(srgb R G B)` or `color(srgb R G B / A)`, channels 0..1.
  *
- * Zo serialiseert Chrome de uitkomst van `color-mix(in srgb, ...)` in
- * `getComputedStyle`. De gemeten schaduwkleur komt dus in deze vorm binnen.
+ * This is how Chrome serialises the result of `color-mix(in srgb, ...)` in
+ * `getComputedStyle`. The measured shadow colour therefore comes in this form.
  */
 function parseColorFunction(value) {
   const match = value.match(
@@ -152,7 +153,7 @@ function parseColorFunction(value) {
   return { r, g, b, a };
 }
 
-/** Splitst op komma's buiten haakjes. */
+/** Splits on commas outside parentheses. */
 function splitTopLevel(input) {
   const parts = [];
   let depth = 0;
@@ -171,7 +172,7 @@ function splitTopLevel(input) {
   return parts;
 }
 
-/** `black 12%` of `12% black` -> kleur en (optioneel) percentage. */
+/** `black 12%` or `12% black` -> colour and (optional) percentage. */
 function parseMixArgument(raw) {
   const percentage = raw.match(/(?:^|\s)(-?[\d.]+)%(?=\s|$)/);
   const color = parseColor(
@@ -185,17 +186,17 @@ function parseMixArgument(raw) {
 }
 
 /**
- * `color-mix(in srgb, A p%, B q%)` volgens CSS Color 5.
+ * `color-mix(in srgb, A p%, B q%)` according to CSS Color 5.
  *
- * De schaduwkleuren mengen zwart met `transparent`
- * (`color-mix(in srgb, black 12%, transparent)`), en dat is zwart met alpha
- * 0.12. Dat klopt alleen omdat CSS met *voorvermenigvuldigde* alpha mengt:
- * `transparent` is zwart met alpha 0 en trekt de kleur dus niet naar zijn
- * kanalen toe. Naïef kanaal voor kanaal mengen geeft bij `white 8%,
- * transparent` een grijs in plaats van wit.
+ * The shadow colours mix black with `transparent`
+ * (`color-mix(in srgb, black 12%, transparent)`), and that is black with
+ * alpha 0.12. That only holds because CSS mixes with *premultiplied* alpha:
+ * `transparent` is black with alpha 0 and therefore does not pull the colour
+ * towards its channels. Naively mixing channel by channel gives a grey
+ * instead of white for `white 8%, transparent`.
  *
- * Alleen `in srgb`: een andere interpolatieruimte (oklab, oklch) vraagt andere
- * wiskunde, en die levert hier `null` op in plaats van een benadering.
+ * Only `in srgb`: a different interpolation space (oklab, oklch) needs
+ * different maths, and that produces `null` here instead of an approximation.
  */
 function parseColorMix(value) {
   const match = value.match(/^color-mix\(\s*in\s+srgb\s*,([\s\S]*)\)$/i);
@@ -206,7 +207,7 @@ function parseColorMix(value) {
   const [first, second] = args.map(parseMixArgument);
   if (!first || !second) return null;
 
-  // Ontbrekende percentages vullen elkaar aan tot 100%; beide weg is 50/50.
+  // Missing percentages complement each other to 100%; both missing is 50/50.
   let p1 = first.weight;
   let p2 = second.weight;
   if (p1 === undefined && p2 === undefined) p1 = p2 = 0.5;
@@ -216,7 +217,7 @@ function parseColorMix(value) {
 
   const sum = p1 + p2;
   if (sum === 0) return null;
-  // Samen minder dan 100% maakt het resultaat doorzichtiger.
+  // Together less than 100% makes the result more transparent.
   const alphaMultiplier = Math.min(sum, 1);
   const w1 = p1 / sum;
   const w2 = p2 / sum;
@@ -239,10 +240,10 @@ function parseColorMix(value) {
 }
 
 /**
- * Zet een tokenwaarde om naar Figma's RGBA-object.
- * Ondersteunt hex, `oklch()`, `color(srgb ...)`, `color-mix(in srgb, ...)` en
- * de woorden `transparent`, `black` en `white`. Al het andere geeft `null`:
- * dat is niet statisch naar één kleur te herleiden.
+ * Converts a token value to Figma's RGBA object.
+ * Supports hex, `oklch()`, `color(srgb ...)`, `color-mix(in srgb, ...)` and
+ * the words `transparent`, `black` and `white`. Everything else returns
+ * `null`: it cannot be statically reduced to a single colour.
  */
 export function parseColor(input) {
   const value = String(input).trim();

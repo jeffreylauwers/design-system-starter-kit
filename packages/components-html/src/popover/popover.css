@@ -1,24 +1,25 @@
 /* ===== Popover ===== */
 
 /*
- * dsn-popover — Contextgebonden overlay verankerd aan een triggerelement
+ * dsn-popover — Contextual overlay anchored to a trigger element
  *
- * Gebruik de HTML Popover API (popover="auto") voor light-dismiss en top-layer gedrag.
- * Plaatsing bij de trigger met CSS Anchor Positioning: een popover die opent
- * via popovertarget heeft zijn trigger als anker, zonder JavaScript. Zie
- * "Plaatsing bij de trigger" hieronder.
+ * Use the HTML Popover API (popover="auto") for light-dismiss and top-layer behaviour.
+ * Placement at the trigger with CSS Anchor Positioning: a popover that opens
+ * through popovertarget has its trigger as anchor, without JavaScript. See
+ * "Placement at the trigger" below.
  *
- * Toegankelijkheid:
- * - role="dialog" aria-modal="false" — niet-modaal: achtergrond blijft interactief
- * - aria-labelledby → .dsn-popover-heading id (via PopoverHeading + context)
- * - aria-label → via `label` prop (popovers zonder heading)
- * - Uitgevouwen-status op het triggerelement: met popovertarget leidt de
- *   browser die zelf af, zet dan geen vaste aria-expanded. De React-laag
- *   zet aria-expanded zelf, omdat die geen popovertarget gebruikt.
- * - Focus bij openen op de heading via autofocus (tabindex="-1"), sluiten
- *   via popovertargetaction="hide" op de sluitknop. Geen JavaScript nodig.
+ * Accessibility:
+ * - role="dialog" aria-modal="false" — non-modal: the background stays interactive
+ * - aria-labelledby → .dsn-popover-heading id (through PopoverHeading + context)
+ * - aria-label → through the `label` prop (popovers without a heading)
+ * - Expanded state on the trigger element: with popovertarget the browser
+ *   derives it itself, so do not set a fixed aria-expanded. The React layer
+ *   sets aria-expanded itself, because it does not use popovertarget.
+ * - Focus on opening goes to the heading through autofocus (tabindex="-1"),
+ *   closing through popovertargetaction="hide" on the close button. No
+ *   JavaScript needed.
  *
- * HTML-structuur (volledig — met header en footer):
+ * HTML structure (full — with header and footer):
  *
  * <button
  *   type="button"
@@ -48,17 +49,17 @@
  *     <!-- slot content -->
  *   </div>
  *   <div class="dsn-popover__footer">
- *     <!-- acties -->
+ *     <!-- actions -->
  *   </div>
  * </div>
  *
- * HTML-structuur (minimaal — alleen body):
+ * HTML structure (minimal — body only):
  *
  * <button popovertarget="popover-id" ...>...</button>
  * <div id="popover-id" popover="auto" class="dsn-popover dsn-popover--placement-bottom"
  *      role="dialog" aria-modal="false" aria-label="Info">
  *   <div class="dsn-popover__body">
- *     <!-- inhoud -->
+ *     <!-- content -->
  *   </div>
  * </div>
  */
@@ -66,11 +67,11 @@
 /* ===== Wrapper (verouderd) ===== */
 
 /*
- * Verouderd, verdwijnt in de volgende major. Relatief gepositioneerde
- * container voor een paneel zónder popover-attribuut, dat er absoluut aan
- * hangt (zie de placement modifiers onderaan). Een popover met het
- * popover-attribuut heeft hem niet nodig: die staat in de top layer en
- * plaatst zich met Anchor Positioning bij zijn trigger.
+ * Deprecated, will be removed in the next major. Relatively positioned
+ * container for a panel without the popover attribute, which hangs absolutely
+ * on it (see the placement modifiers at the bottom). A popover with the
+ * popover attribute does not need it: it is in the top layer and positions
+ * itself at its trigger with Anchor Positioning.
  */
 .dsn-popover-wrapper {
   position: relative;
@@ -97,20 +98,20 @@
   inline-size: max-content;
 
   /*
-   * flex-direction altijd op de base class — ook tijdens de sluitanimatie.
-   * allow-discrete houdt display:flex vast, maar flex-direction valt anders
-   * terug naar de default 'row', wat het zichtbare verspringen veroorzaakt.
+   * flex-direction always on the base class — also during the close animation.
+   * allow-discrete holds display:flex, but flex-direction would otherwise fall
+   * back to the default 'row', which causes the visible jump.
    */
   flex-direction: column;
 
   /*
-   * Animatietransitie (openen én sluiten).
+   * Animation transition (opening and closing).
    *
-   * De basis-selector houdt de *gesloten* waarden. Bij het sluiten valt
-   * `:popover-open` weg en animeert de popover dus terug naar deze waarden,
-   * terwijl `display`/`overlay` via allow-discrete tot het einde van de
-   * transitie blijven staan. Zonder deze gesloten waarden op de basis-selector
-   * verdwijnt de popover abrupt.
+   * The base selector holds the *closed* values. On closing, `:popover-open`
+   * drops away and the popover animates back to these values, while
+   * `display`/`overlay` stay until the end of the transition through
+   * allow-discrete. Without these closed values on the base selector the
+   * popover disappears abruptly.
    */
   opacity: 0;
   transform: scale(0.97) translateY(-0.25rem);
@@ -126,9 +127,9 @@
 }
 
 /*
- * CSS-only fallback (zonder het popover-attribuut).
- * Er is dan geen :popover-open staat die de zichtbare waarden zet, dus zonder
- * deze regel zou de gesloten staat van de basis-selector blijven staan.
+ * CSS-only fallback (without the popover attribute).
+ * There is then no :popover-open state that sets the visible values, so
+ * without this rule the closed state of the base selector would remain.
  */
 .dsn-popover:not([popover]) {
   opacity: 1;
@@ -136,15 +137,17 @@
 }
 
 /*
- * Layout en positionering uitsluitend op :popover-open.
+ * Layout and positioning only on :popover-open.
  *
- * - display: flex — UA-stylesheet's display:none geldt wanneer de selector wegvalt.
- *   De `display allow-discrete` transitie houdt display:flex tijdens de sluitanimatie,
- *   zodat de layout niet instort vóór opacity/transform klaar zijn.
- * - position: fixed — géén position in de base class. De `overlay allow-discrete`
- *   transitie houdt het element in de top-layer (en daarmee position:fixed) tijdens
- *   de sluitanimatie. Zo verspringt de positie niet halverwege de animatie.
- * - z-index — geëxpliciteerd zodat gestapelde popovers correct geordend zijn.
+ * - display: flex — the UA stylesheet's display:none applies when the selector
+ *   drops away. The `display allow-discrete` transition holds display:flex
+ *   during the close animation, so the layout does not collapse before
+ *   opacity/transform are done.
+ * - position: fixed — no position in the base class. The
+ *   `overlay allow-discrete` transition keeps the element in the top layer
+ *   (and with it position:fixed) during the close animation. That way the
+ *   position does not jump halfway through the animation.
+ * - z-index — made explicit so stacked popovers are ordered correctly.
  */
 .dsn-popover:popover-open {
   display: flex;
@@ -152,12 +155,12 @@
   position: fixed;
   z-index: var(--dsn-popover-z-index);
 
-  /* Zichtbare eindwaarden van de openingsanimatie */
+  /* Visible end values of the opening animation */
   opacity: 1;
   transform: scale(1) translateY(0);
 }
 
-/* Openingsanimatie: startwaarden voor de :popover-open staat */
+/* Opening animation: start values for the :popover-open state */
 @starting-style {
   .dsn-popover:popover-open {
     opacity: 0;
@@ -165,39 +168,40 @@
   }
 }
 
-/* Animatie uitschakelen bij prefers-reduced-motion */
+/* Disable the animation with prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .dsn-popover {
     transition: none;
   }
 }
 
-/* ===== Plaatsing bij de trigger: CSS Anchor Positioning ===== */
+/* ===== Placement at the trigger: CSS Anchor Positioning ===== */
 
 /*
- * Een popover die opent via popovertarget, commandfor of
- * showPopover({ source }) heeft zijn trigger als impliciet anker.
- * position-area zet hem in een vak naast dat anker, zonder JavaScript.
+ * A popover that opens through popovertarget, commandfor or
+ * showPopover({ source }) has its trigger as an implicit anchor.
+ * position-area puts it in a cell next to that anchor, without JavaScript.
  *
- * - self-waarden: start en end volgen de schrijfrichting van de popover
- *   zelf, dus ook in een RTL-deel van een LTR-pagina. De gewone logische
- *   waarden (block-end, inline-end) volgen die van het containing block, en
- *   dat is voor een popover in de top layer altijd de richting van <html>.
- * - span-self-inline-end en span-self-block-end lijnen de popover uit met de
- *   beginrand van de trigger.
- * - position-try-fallbacks: past de popover niet, dan probeert de browser
- *   de andere kant (flip-block), de andere uitlijning (flip-inline), of
- *   beide. De marge klapt mee om.
- * - De afstand tot de trigger is een marge aan de kant van de trigger.
- * - Alleen met het popover-attribuut. Een paneel zonder dat attribuut heeft
- *   geen anker; het hangt aan de verouderde wrapper.
+ * - self values: start and end follow the writing direction of the popover
+ *   itself, so also in an RTL part of an LTR page. The plain logical values
+ *   (block-end, inline-end) follow those of the containing block, and for a
+ *   popover in the top layer that is always the direction of <html>.
+ * - span-self-inline-end and span-self-block-end align the popover with the
+ *   start edge of the trigger.
+ * - position-try-fallbacks: if the popover does not fit, the browser tries
+ *   the other side (flip-block), the other alignment (flip-inline), or both.
+ *   The margin flips along.
+ * - The distance to the trigger is a margin on the trigger side.
+ * - Only with the popover attribute. A panel without that attribute has no
+ *   anchor; it hangs on the deprecated wrapper.
  *
- * Zonder anker, bijvoorbeeld na showPopover() zonder source, heeft
- * position-area geen effect en staat de popover linksboven in beeld.
+ * Without an anchor, for example after showPopover() without source,
+ * position-area has no effect and the popover sits at the top left of the
+ * screen.
  *
- * Bekend probleem: Firefox (gemeten in 161) zet de popover verkeerd neer als
- * zijn schrijfrichting afwijkt van die van <html>, zoals een RTL-blok op een
- * LTR-pagina. Op een pagina die helemaal LTR of helemaal RTL is, klopt het.
+ * Known issue: Firefox (measured in 161) places the popover wrongly if its
+ * writing direction differs from that of <html>, such as an RTL block on an
+ * LTR page. On a page that is fully LTR or fully RTL, it is correct.
  */
 @supports (position-area: self-block-end span-self-inline-end) {
   .dsn-popover[popover] {
@@ -228,10 +232,10 @@
 }
 
 /*
- * Browsers zonder Anchor Positioning (Safari vóór 26, Firefox vóór 147):
- * de popover staat midden in beeld, zoals de UA-stylesheet hem neerzet.
- * De React-laag zet hem daar met JavaScript bij de trigger; met een inline
- * top en left worden de automatische marges weer 0.
+ * Browsers without Anchor Positioning (Safari before 26, Firefox before 147):
+ * the popover sits in the middle of the screen, where the UA stylesheet puts
+ * it. The React layer moves it to the trigger with JavaScript; with an inline
+ * top and left the automatic margins become 0 again.
  */
 @supports not (position-area: self-block-end span-self-inline-end) {
   .dsn-popover:popover-open {
@@ -239,12 +243,12 @@
   }
 }
 
-/* ===== Placement modifiers zonder popover-attribuut (verouderd) ===== */
+/* ===== Placement modifiers without the popover attribute (deprecated) ===== */
 
 /*
- * Verouderd, net als de wrapper. Voor een paneel zónder het
- * popover-attribuut, binnen .dsn-popover-wrapper: het paneel hangt absoluut
- * aan de wrapper. Met het popover-attribuut doet Anchor Positioning dit.
+ * Deprecated, like the wrapper. For a panel without the popover attribute,
+ * inside .dsn-popover-wrapper: the panel hangs absolutely on the wrapper.
+ * With the popover attribute Anchor Positioning does this.
  */
 .dsn-popover-wrapper .dsn-popover--placement-bottom:not([popover]) {
   position: absolute;
@@ -282,7 +286,7 @@
   padding-block-end: var(--dsn-popover-header-padding-block-end);
   padding-inline: var(--dsn-popover-header-padding-inline);
 
-  /* Scheidingslijn onder de header */
+  /* Divider below the header */
   border-block-end: var(--dsn-popover-border-width) solid
     var(--dsn-popover-border-color);
 }
@@ -301,9 +305,9 @@
 }
 
 /*
- * De heading krijgt tabindex="-1" zodat hij bij openen de focus kan krijgen.
- * Bij muisgebruik hoort daar geen focusomtrek bij, bij toetsenbordgebruik wel:
- * :focus-visible laat de browser dat onderscheid maken.
+ * The heading gets tabindex="-1" so it can receive focus on opening. With
+ * mouse use no focus outline belongs there, with keyboard use it does:
+ * :focus-visible lets the browser make that distinction.
  */
 .dsn-popover-heading:focus {
   outline: none;
@@ -331,7 +335,7 @@
   padding-block-end: var(--dsn-popover-footer-padding-block-end);
   padding-inline: var(--dsn-popover-footer-padding-inline);
 
-  /* Scheidingslijn boven de footer */
+  /* Divider above the footer */
   border-block-start: var(--dsn-popover-border-width) solid
     var(--dsn-popover-border-color);
 }

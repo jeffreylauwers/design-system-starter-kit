@@ -1,10 +1,10 @@
 /**
- * Variant-matrix voor PreHeading.
+ * Variant matrix for PreHeading.
  *
- * Eén variant, en dat is geen reden om hem over te slaan: PreHeading heeft
- * eigen kleur- en typografietokens, en juist die worden in een inverse
- * context vergeten (zie de regel over inverse containers in CLAUDE.md). Als
- * hij als component in Figma staat, is te zien wat er hoort te veranderen.
+ * One variant, and that is no reason to skip it: PreHeading has
+ * its own color and typography tokens, and exactly those are forgotten in an inverse
+ * context (see the rule about inverse containers in CLAUDE.md). When
+ * it is a component in Figma, it can be seen what should change.
  */
 
 import { TEKST } from '../text.js';
@@ -21,9 +21,9 @@ export default {
     '@dsn-starter-kit/components-html/src/pre-heading/pre-heading.css',
   ],
 
-  // Geen assen: dit component heeft niets dat per variant verschilt. Een
-  // component set in Figma moet een as hebben, dus dit wordt geen set maar een
-  // los component. Zie "Een matrix zonder assen" in de README.
+  // No axes: this component has nothing that differs per variant. A
+  // component set in Figma must have an axis, so this becomes not a set but a
+  // standalone component. See "Een matrix zonder assen" in the README.
   componentProperties: [{ name: 'label', type: 'TEXT', slot: 'label' }],
 
   render() {

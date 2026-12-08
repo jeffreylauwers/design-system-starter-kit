@@ -1,13 +1,13 @@
 /**
- * Variant-matrix voor OptionLabel.
+ * Variant matrix for OptionLabel.
  *
- * Het label naast een Checkbox of Radio. Eén laag met eigen typografie- en
- * kleurtokens, plus een uitgeschakelde stand met een eigen kleur.
+ * The label next to a Checkbox or Radio. One layer with its own typography and
+ * color tokens, plus a disabled state with its own color.
  *
- * De uitgeschakelde stand komt hier van de klasse `dsn-option-label--disabled`
- * en niet van een pseudo-klasse: het label is een `<span>` en kent zelf geen
- * `:disabled`. In de React-laag zet CheckboxOption die klasse zodra de input
- * uitgeschakeld is.
+ * The disabled state here comes from the class `dsn-option-label--disabled`
+ * and not from a pseudo-class: the label is a `<span>` and has no
+ * `:disabled` of its own. In the React layer CheckboxOption sets that class as soon as the input
+ * is disabled.
  */
 
 import { TEKST } from '../text.js';

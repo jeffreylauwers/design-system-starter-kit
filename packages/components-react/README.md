@@ -1,18 +1,18 @@
 # @dsn-starter-kit/components-react
 
-React components for the Design System Starter Kit.
+React-componenten voor de Design System Starter Kit.
 
-## Installation
+## Installatie
 
 ```bash
 pnpm add @dsn-starter-kit/components-react
 ```
 
-## Usage
+## Gebruik
 
-### Importing Components
+### Componenten importeren
 
-The package provides a convenient barrel export for importing multiple components:
+Het package heeft een barrel export, zodat je makkelijk meerdere componenten importeert:
 
 ```tsx
 // ✅ Recommended: Import multiple components at once
@@ -25,22 +25,22 @@ import {
 } from '@dsn-starter-kit/components-react';
 ```
 
-Per-component subpaths are not exported; import everything from the package root.
-The ESM build ships one module per component and the package declares
-`"sideEffects": false`, so your bundler drops what you do not use. Measured with
-Vite 6, minified: React on its own is 194.47 kB, React plus a single `Heading` is
-195.02 kB, and React plus every export is 263.24 kB.
+Er zijn geen subpaden per component; importeer alles uit de root van het package.
+De ESM-build levert één module per component en het package declareert
+`"sideEffects": false`, dus je bundler laat weg wat je niet gebruikt. Gemeten met
+Vite 6, geminificeerd: React alleen is 194.47 kB, React plus één `Heading` is
+195.02 kB, en React plus alle exports is 263.24 kB.
 
-A component costs what it actually pulls in. `Button` adds 19.6 kB rather than
-`Heading`'s 0.55 kB because it imports `Icon`, and `Icon` carries the full icon
-registry.
+Een component kost wat het werkelijk meeneemt. `Button` voegt 19.6 kB toe in plaats
+van de 0.55 kB van `Heading`, omdat hij `Icon` importeert, en `Icon` draagt de hele
+icon-registry mee.
 
-The CommonJS build is a single bundled file and does not tree-shake. That is
-deliberate: in unbundled mode tsdown leaves a `require()` behind per component
-pointing at the stripped CSS module, which does not exist. ESM consumers get the
-smaller bundle; CommonJS consumers are no worse off than before.
+De CommonJS-build is één gebundeld bestand en doet niet aan tree-shaking. Dat is
+bewust: ongebundeld laat tsdown per component een `require()` achter die wijst naar
+de weggehaalde CSS-module, en die bestaat niet. Gebruikers van ESM krijgen de
+kleinere bundel; gebruikers van CommonJS zijn niet slechter af dan voorheen.
 
-### Example
+### Voorbeeld
 
 ```tsx
 import { Button, Icon } from '@dsn-starter-kit/components-react';
@@ -49,75 +49,75 @@ function App() {
   return (
     <Button variant="strong" size="default">
       <Icon name="check" size="sm" />
-      Save Changes
+      Wijzigingen opslaan
     </Button>
   );
 }
 ```
 
-## Available Components
+## Beschikbare componenten
 
-### Layout Components
+### Layoutcomponenten
 
-- **Container** - Visueel kader voor het groeperen van gerelateerde content (achtergrond, border, padding, optionele schaduw)
-- **Grid** - 12-koloms CSS Grid container met gutter, outer margin en optionele max-width
-- **GridItem** - Grid child met colSpan (1–12), responsive varianten en fullBleed prop
-- **Stack** - Verticale stapeling met consistente ruimte via flexbox + gap (9 space-varianten)
+- **Container**: visueel kader voor het groeperen van gerelateerde content (achtergrond, border, padding, optionele schaduw)
+- **Grid**: 12-koloms CSS Grid container met gutter, outer margin en optionele max-width
+- **GridItem**: grid child met colSpan (1–12), responsive varianten en fullBleed prop
+- **Stack**: verticale stapeling met consistente ruimte via flexbox + gap (9 space-varianten)
 
-### Content Components
+### Contentcomponenten
 
-- **Button** - Primary action component with variants and sizes
-- **ButtonLink** - Semantisch `<a>`, visueel als Button (navigatie met hoge attentiewaarde)
-- **Heading** - Semantic heading component (h1-h6)
-- **Icon** - SVG icon component with 45+ icons
-- **Link** - Anchor element with external link support
-- **LinkButton** - Semantisch `<button>`, visueel als Link (JS-acties met lage attentiewaarde)
-- **OrderedList** - Numbered list component
-- **Paragraph** - Text paragraph component
-- **UnorderedList** - Bulleted list component
+- **Button**: het component voor de belangrijkste actie, met varianten en maten
+- **ButtonLink**: semantisch `<a>`, visueel als Button (navigatie met hoge attentiewaarde)
+- **Heading**: semantische kop (h1-h6)
+- **Icon**: SVG-icoon, met 45+ iconen
+- **Link**: anchor-element, met ondersteuning voor externe links
+- **LinkButton**: semantisch `<button>`, visueel als Link (JS-acties met lage attentiewaarde)
+- **OrderedList**: genummerde lijst
+- **Paragraph**: alinea
+- **UnorderedList**: lijst met bullets
 
-### Display & Feedback Components
+### Weergave- en feedbackcomponenten
 
-- **Alert** - Belangrijk bericht met `role="alert"` (4 varianten: info, positive, negative, warning)
-- **Note** - Passieve notitie zonder live region (5 varianten incl. neutral)
-- **StatusBadge** - Compact inline label met signaalkleur (5 varianten)
+- **Alert**: belangrijk bericht met `role="alert"` (4 varianten: info, positive, negative, warning)
+- **Note**: passieve notitie zonder live region (5 varianten incl. neutral)
+- **StatusBadge**: compact inline label met signaalkleur (5 varianten)
 
-### Form Components
+### Formuliercomponenten
 
-- **TextInput** - Single-line text input
-- **EmailInput** - Email input with validation
-- **PasswordInput** - Password input with toggle visibility
-- **NumberInput** - Numeric input
-- **TelephoneInput** - Phone number input
-- **SearchInput** - Search field
-- **TimeInput** - Time picker
-- **TextArea** - Multi-line text input
-- **Checkbox** - Checkbox input
-- **CheckboxGroup** - Group of checkboxes with fieldset
-- **CheckboxOption** - Checkbox with label (convenience component)
-- **Radio** - Radio button input
-- **RadioGroup** - Group of radio buttons with fieldset
-- **RadioOption** - Radio button with label (convenience component)
-- **OptionLabel** - Label for checkboxes and radio buttons
+- **TextInput**: tekstveld van één regel
+- **EmailInput**: veld voor een e-mailadres, met validatie
+- **PasswordInput**: veld voor een wachtwoord, dat je zichtbaar kunt maken
+- **NumberInput**: veld voor een getal
+- **TelephoneInput**: veld voor een telefoonnummer
+- **SearchInput**: zoekveld
+- **TimeInput**: tijdkiezer
+- **TextArea**: tekstveld van meerdere regels
+- **Checkbox**: checkbox
+- **CheckboxGroup**: groep checkboxes met fieldset
+- **CheckboxOption**: checkbox met label (voor het gemak)
+- **Radio**: radiobutton
+- **RadioGroup**: groep radiobuttons met fieldset
+- **RadioOption**: radiobutton met label (voor het gemak)
+- **OptionLabel**: label voor checkboxes en radiobuttons
 
-### Form Field Components
+### Formulierveldcomponenten
 
-- **FormField** - Complete form field wrapper (label + description + input + error)
-- **FormFieldLabel** - Label for form fields
-- **FormFieldDescription** - Help text for form fields
-- **FormFieldErrorMessage** - Error message display
-- **FormFieldStatus** - Status indicator for form fields
+- **FormField**: volledige wrapper voor een formulierveld (label + beschrijving + invoer + foutmelding)
+- **FormFieldLabel**: label voor formuliervelden
+- **FormFieldDescription**: hulptekst voor formuliervelden
+- **FormFieldErrorMessage**: toont een foutmelding
+- **FormFieldStatus**: statusindicator voor formuliervelden
 
-## Features
+## Kenmerken
 
-- **TypeScript Support** - All components are fully typed
-- **JSDoc Documentation** - Comprehensive documentation with usage examples
-- **ForwardRef** - All components support ref forwarding
-- **Accessibility** - WCAG 2.2 Level AA compliant
-- **Composable** - Components are designed to work together
-- **Themeable** - Uses design tokens for easy customization
+- **TypeScript**: alle componenten zijn volledig getypeerd
+- **JSDoc-documentatie**: uitgebreide documentatie met voorbeelden
+- **ForwardRef**: alle componenten geven een ref door
+- **Toegankelijkheid**: voldoet aan WCAG 2.2 niveau AA
+- **Combineerbaar**: componenten zijn ontworpen om samen te werken
+- **Themeerbaar**: gebruikt design tokens, zodat aanpassen eenvoudig is
 
-## Component Composition
+## Componenten combineren
 
 ```tsx
 import {
@@ -134,9 +134,9 @@ function LoginForm() {
   return (
     <form>
       <FormField
-        label="Email address"
+        label="E-mailadres"
         htmlFor="email"
-        description="We'll never share your email"
+        description="We delen je e-mailadres nooit"
         error={error}
       >
         <EmailInput
@@ -149,7 +149,7 @@ function LoginForm() {
 
       <Button variant="strong" type="submit">
         <Icon name="login" size="sm" />
-        Sign In
+        Inloggen
       </Button>
     </form>
   );
@@ -158,10 +158,10 @@ function LoginForm() {
 
 ## Build
 
-The package build includes:
+De build van het package bestaat uit:
 
-1. **Icon Generation** - Automatically generates icon registry from SVG files
-2. **TypeScript Compilation** - Compiles to JavaScript with type declarations
+1. **Iconen genereren**: maakt automatisch de icon-registry uit de SVG-bestanden
+2. **TypeScript compileren**: compileert naar JavaScript met typedeclaraties
 
 ```bash
 # Build the package
@@ -179,31 +179,31 @@ pnpm watch
 
 ## CSS
 
-The JavaScript contains no CSS imports. That is what makes this package loadable by
-Node itself, and therefore usable in server-side rendering. The flip side is that the
-styles never arrive on their own — import them once in your application entry point:
+Het JavaScript bevat geen CSS-imports. Daardoor kan Node dit package zelf laden, en
+werkt het bij server-side rendering. De keerzijde is dat de stijlen nooit vanzelf
+meekomen; importeer ze één keer in het startpunt van je applicatie:
 
 ```tsx
 import '@dsn-starter-kit/core/css'; // tokens + reset, first
 import '@dsn-starter-kit/components-react/css'; // all component styles
 ```
 
-`dist/index.css` holds every component style, with the `@import` chains to
-`@dsn-starter-kit/components-html` already resolved.
+`dist/index.css` bevat alle componentstijlen, met de `@import`-ketens naar
+`@dsn-starter-kit/components-html` al opgelost.
 
-## Module formats
+## Moduleformaten
 
-The package ships both ESM (`dist/index.mjs`) and CommonJS (`dist/index.cjs`), each
-with its own type declarations. Your bundler or Node picks the right one through the
-`exports` field, so `import` and `require` both work.
+Het package levert zowel ESM (`dist/index.mjs`) als CommonJS (`dist/index.cjs`), elk
+met eigen typedeclaraties. Je bundler of Node kiest de juiste via het
+`exports`-veld, dus `import` en `require` werken allebei.
 
-## Dependencies
+## Afhankelijkheden
 
-- `@dsn-starter-kit/core` - Core utilities and styles
-- `@dsn-starter-kit/design-tokens` - Design tokens
-- `react` (peer dependency) - React 18+
-- `react-dom` (peer dependency) - React DOM 18+
+- `@dsn-starter-kit/core`: basisutilities en -stijlen
+- `@dsn-starter-kit/design-tokens`: design tokens
+- `react` (peer dependency): React 18+
+- `react-dom` (peer dependency): React DOM 18+
 
-## License
+## Licentie
 
 MIT - Jeffrey Lauwers

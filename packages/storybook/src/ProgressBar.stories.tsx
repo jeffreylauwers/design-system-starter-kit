@@ -53,7 +53,7 @@ type Story = StoryObj<typeof ProgressBar>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithDescription: Story = {
@@ -90,7 +90,7 @@ export const CustomMax: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

@@ -4,22 +4,22 @@ import './DocsMarkdown.css';
 import tokenDocs from '@dsn-starter-kit/design-tokens/token-docs.json';
 
 /**
- * Markdown van een `.docs.md`, met de token-tabellen gegenereerd uit de
+ * Markdown from a `.docs.md`, with the token tables generated from the
  * design tokens.
  *
- * Een token-tabel schrijf je niet met de hand, maar als marker:
+ * You do not write a token table by hand, but as a marker:
  *
  *   <!-- tokens: checkbox-group -->
  *   <!-- tokens: --dsn-icon-size-sm --dsn-icon-size-md -->
  *
- * Een woord zonder `--` is een component: alle tokens uit
- * `design-tokens/src/tokens/components/{naam}.json`. Een woord met `--` is één
- * token, voor basistokens die een component gebruikt. Namen en descriptions
- * komen uit `token-docs.json`, dat de token-build schrijft. Zo bestaat elke
- * naam en beschrijving maar op één plek: in de JSON.
+ * A word without `--` is a component: all tokens from
+ * `design-tokens/src/tokens/components/{name}.json`. A word with `--` is a
+ * single token, for base tokens a component uses. Names and descriptions come
+ * from `token-docs.json`, which the token build writes. That way every name
+ * and description exists in only one place: in the JSON.
  *
- * `scripts/check-token-docs.mjs` controleert in CI dat elke marker naar
- * bestaande tokens wijst.
+ * `scripts/check-token-docs.mjs` checks in CI that every marker points to
+ * existing tokens.
  */
 
 interface TokenDoc {
@@ -72,10 +72,10 @@ export function tokenTable(spec: string): string {
 }
 
 /**
- * Brede tabellen (lange token-namen) scrollen horizontaal binnen hun eigen
- * wrapper, net als de tabellen van `TokenTable`: inline code (token-namen)
- * breekt niet af, en de tabel scrolt in plaats van samen te knijpen. De
- * wrapper is focusbaar, zodat ook toetsenbordgebruikers kunnen scrollen.
+ * Wide tables (long token names) scroll horizontally inside their own
+ * wrapper, like the tables of `TokenTable`: inline code (token names) does
+ * not wrap, and the table scrolls instead of squeezing. The wrapper is
+ * focusable, so keyboard users can scroll too.
  */
 function ScrollableTable(props: ComponentProps<'table'>) {
   return (
@@ -105,9 +105,9 @@ function sourceLanguage(className: unknown): SourceLanguage {
 }
 
 /**
- * Een codeblok in dezelfde donkere stijl als `CodeTabs` onder de
- * componentpreview: Storybooks `Source`-block met syntax highlighting,
- * scrollen en een kopieerknop. Ook los te gebruiken in MDX.
+ * A code block in the same dark style as `CodeTabs` below the component
+ * preview: Storybook's `Source` block with syntax highlighting, scrolling and
+ * a copy button. Can also be used on its own in MDX.
  */
 export function DocsCode({
   code,

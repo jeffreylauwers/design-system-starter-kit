@@ -56,7 +56,7 @@ type Story = StoryObj<typeof HeadingGroup>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithStep: Story = {
@@ -99,7 +99,7 @@ export const DifferentAppearance: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllLevels: Story = {
@@ -122,7 +122,7 @@ export const AllLevels: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const LongText: Story = {

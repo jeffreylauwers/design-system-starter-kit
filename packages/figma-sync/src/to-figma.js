@@ -1,20 +1,20 @@
 /**
- * Bouwt een complete component set-spec uit de gemeten varianten.
+ * Builds a complete component set spec from the measured variants.
  *
- * Dit bestand regelt de volgorde per variant en stelt de JSON voor de plugin
- * samen; het eigenlijke omzetten staat in de modules ernaast:
+ * This file handles the order per variant and assembles the JSON for the plugin;
+ * the actual conversion is in the modules next to it:
  *
- * - `convert.js`: een gemeten DOM-boom, element voor element, naar een node
+ * - `convert.js`: a measured DOM tree, element by element, to a node
  *   spec
- * - `layout-from-css.js`: flexbox, grid en block layout naar auto layout
- * - `styles-from-css.js`: randen, hoekradius, tekststijl en rotatie
- * - `values.js`: pixels, afronden, kleuren en SVG-kleuren
- * - `post-process.js`: bewerkingen op de boom van een hele variant
+ * - `layout-from-css.js`: flexbox, grid and block layout to auto layout
+ * - `styles-from-css.js`: borders, corner radius, text style and rotation
+ * - `values.js`: pixels, rounding, colors and SVG colors
+ * - `post-process.js`: operations on the tree of a whole variant
  *
- * De kern van de vertaling is flexbox -> auto layout. Dat is de reden dat deze
- * route werkt waar CSS-parsing faalt: `display:flex` met gap, padding en
- * alignment bevat exact de informatie die Figma nodig heeft om een frame te
- * laten meeschalen in plaats van een dood, absoluut gepositioneerd blok.
+ * The core of the translation is flexbox -> auto layout. That is the reason this
+ * route works where CSS parsing fails: `display:flex` with gap, padding and
+ * alignment contains exactly the information Figma needs to let a frame
+ * scale along instead of a dead, absolutely positioned block.
  */
 
 import { createBindingReport, dropUnfixedSizeBindings } from './bindings.js';
@@ -33,7 +33,7 @@ import {
 } from './post-process.js';
 import { pageNameFor, SCHEMAS } from '../../figma-plugin/src/contract.js';
 
-/** De naam van het slot op de root van een doelset, of `null`. */
+/** The name of the slot on the root of a target set, or `null`. */
 function targetRootSlot(target) {
   const children = target.components?.[0]?.node?.children ?? [];
   return children.length === 1 && children[0].type === 'SLOT'
@@ -42,11 +42,11 @@ function targetRootSlot(target) {
 }
 
 /**
- * Verzamelt de slots die daadwerkelijk in de gebouwde boom zitten.
+ * Collects the slots that are actually in the built tree.
  *
- * Een gedeclareerde property die nergens landt is de stille mislukking die dit
- * onderdeel juist moet uitsluiten, dus dat wordt hier al zichtbaar in plaats
- * van pas in Figma.
+ * A declared property that lands nowhere is the silent failure this
+ * part is meant to rule out, so that becomes visible here instead
+ * of only in Figma.
  */
 function collectSlots(node, into = new Set()) {
   if (node.componentSlot) into.add(node.componentSlot);
@@ -55,11 +55,11 @@ function collectSlots(node, into = new Set()) {
 }
 
 /**
- * Controleert de gedeclareerde component properties tegen de gebouwde boom.
+ * Checks the declared component properties against the built tree.
  *
- * Een property moet in **elke** variant een laag hebben. Figma definieert de
- * properties op de component set, en een variant zonder de bijbehorende laag
- * levert daar een property op die de helft van de tijd niets doet.
+ * A property must have a layer in **every** variant. Figma defines the
+ * properties on the component set, and a variant without the corresponding layer
+ * yields a property there that does nothing half of the time.
  */
 function checkComponentProperties(declared, components, warnings) {
   if (!declared?.length) return [];
@@ -75,9 +75,9 @@ function checkComponentProperties(declared, components, warnings) {
     );
     if (!missing.length) return true;
 
-    // Een optionele property hoort maar bij een deel van de varianten: de
-    // tekst van een TextInput bestaat alleen waar Show Value aan staat. Figma
-    // koppelt hem aan de lagen die er zijn. Nergens een laag blijft een fout.
+    // An optional property only belongs to some of the variants: the
+    // text of a TextInput only exists where Show Value is on. Figma
+    // links it to the layers that exist. No layer anywhere is still an error.
     if (property.optional && missing.length < perVariant.length) return true;
 
     warnings.push(
@@ -90,31 +90,31 @@ function checkComponentProperties(declared, components, warnings) {
 }
 
 // =============================================================================
-// HET CANVAS ROND EEN COMPONENT SET
+// THE CANVAS AROUND A COMPONENT SET
 // =============================================================================
 
 /**
- * De ruimte rond en tussen de varianten op het canvas.
+ * The space around and between the variants on the canvas.
  *
- * Bewust een vast getal en geen token: dit is de presentatie van de
- * bibliotheekpagina, geen eigenschap van het component. Een spacing-token
- * hieraan hangen zou betekenen dat de afstand tussen twee varianten meebeweegt
- * met een densitywissel, en dat zegt over het component niets.
+ * Deliberately a fixed number and not a token: this is the presentation of the
+ * library page, not a property of the component. Binding a spacing token
+ * to it would mean the distance between two variants moves along
+ * with a density switch, and that says nothing about the component.
  */
 const CANVAS_SPACING = 48;
 
 /**
- * De achtergrond van het canvas is de documentachtergrond van het design
- * system, gebonden aan zijn variable.
+ * The background of the canvas is the document background of the design
+ * system, bound to its variable.
  *
- * Zonder dit staat de set op het grijs van Figma zelf. Dat is niet alleen
- * lelijk: schakelt een designer de `dsn/Primitives`-mode naar `start-dark`, dan
- * worden de componenten donker op een lichte plaat en is er geen enkele variant
- * meer te lezen. Gebonden aan de variable schakelt de plaat mee.
+ * Without this the set sits on Figma's own grey. That is not only
+ * ugly: if a designer switches the `dsn/Primitives` mode to `start-dark`,
+ * the components become dark on a light plate and not a single variant
+ * can be read anymore. Bound to the variable the plate switches along.
  *
- * Net als de kleur van de iconset is dit een gekozen standaard en geen gemeten
- * binding: er is geen element op het canvas om tegen af te zetten. De
- * verificatie uit DR-2026-06 geldt hier dus niet.
+ * Like the color of the icon set this is a chosen default and not a measured
+ * binding: there is no element on the canvas to compare against. The
+ * verification from DR-2026-06 therefore does not apply here.
  */
 const CANVAS_BACKGROUND = 'dsn-color-neutral-bg-document';
 
@@ -129,31 +129,31 @@ function canvasFor(variableIndex, report) {
   canvas.boundVariables = {
     fills: { collection: variable.collection, name: variable.name },
   };
-  // Meetellen in hetzelfde rapport als de rest: de plugin legt deze binding via
-  // dezelfde route, en de smoke test vergelijkt beide aantallen.
+  // Counted in the same report as the rest: the plugin sets this binding via
+  // the same route, and the smoke test compares both counts.
   report.bind(variable.collection);
 
   return canvas;
 }
 
 /**
- * Vat waarschuwingen samen die alleen in hun variant verschillen.
+ * Summarises warnings that only differ in their variant.
  *
- * Elke waarschuwing draagt het pad waar hij vandaan komt, en dat begint met de
- * variant: `TextInput[state=focus, width=md] > dsn-text-input: ...`. Ontdubbelen
- * op de hele tekst helpt dan niets, en TextInput leverde 21 keer dezelfde regel
- * over box-shadow op. Met acht formuliervelden verdrinkt daar een échte melding
- * in, en dan is een waarschuwing die niemand meer leest net zo goed geen
- * waarschuwing.
+ * Every warning carries the path it comes from, and that starts with the
+ * variant: `TextInput[state=focus, width=md] > dsn-text-input: ...`. Deduplicating
+ * on the whole text does not help then, and TextInput produced the same line
+ * about box-shadow 21 times. With eight form fields a real warning drowns
+ * in that, and a warning nobody reads anymore might as well be no
+ * warning.
  *
- * De variant gaat er daarom af en het aantal komt erbij. Wat overblijft is per
- * knelpunt één regel, met de eerste variant erbij om het terug te vinden.
+ * The variant is therefore removed and the count added. What remains is one line per
+ * issue, with the first variant included to find it back.
  */
 function summariseWarnings(warnings) {
   const groups = new Map();
 
   for (const warning of warnings) {
-    // `Component[as=waarde, as=waarde]` aan het begin; de rest is het knelpunt.
+    // `Component[axis=value, axis=value]` at the start; the rest is the issue.
     const match = warning.match(/^([A-Za-z]+)\[([^\]]*)\](.*)$/s);
     if (!match) {
       groups.set(warning, { text: warning, variants: [] });
@@ -179,17 +179,17 @@ function summariseWarnings(warnings) {
 }
 
 /**
- * De naam van de set zoals een designer hem in Figma ziet.
+ * The name of the set as a designer sees it in Figma.
  *
- * Meestal de setnaam zelf. Een onderdeel dat alleen binnen zijn component
- * gebruikt wordt (het item van een lijst) is de uitzondering: dat draagt
- * `partOf`, en heet in Figma naar zijn BEM-element met `__` ervoor. Figma
- * publiceert een component waarvan de naam met `_` begint niet naar de
- * bibliotheek, dus afnemers zien alleen het hele component.
+ * Usually the set name itself. A part that is only used within its component
+ * (the item of a list) is the exception: it carries
+ * `partOf`, and in Figma is named after its BEM element with `__` in front. Figma
+ * does not publish a component whose name starts with `_` to the
+ * library, so consumers only see the whole component.
  *
- * `dsn-unordered-list__item` wordt zo `__item`. Op de pagina van de lijst is
- * dat genoeg; de setnaam blijft intern de sleutel, want `__item` komt op meer
- * pagina's voor.
+ * `dsn-unordered-list__item` thus becomes `__item`. On the page of the list that is
+ * enough; the set name stays the key internally, because `__item` appears on more
+ * pages.
  */
 export function figmaNameFor(matrix, setName) {
   if (!matrix.partOf) return setName;
@@ -203,9 +203,9 @@ export function figmaNameFor(matrix, setName) {
 }
 
 /**
- * Een `variantFromTag` moet een bestaande as aanwijzen, met alleen waarden die
- * op die as bestaan. Anders kiest een instance straks een variant die er niet
- * is, en dat valt pas op in de host.
+ * A `variantFromTag` must point to an existing axis, with only values that
+ * exist on that axis. Otherwise an instance will later choose a variant that does not
+ * exist, and that only shows up in the host.
  */
 function checkVariantFromTag(matrix) {
   const { axis, tags } = matrix.variantFromTag;
@@ -227,21 +227,21 @@ function checkVariantFromTag(matrix) {
 }
 
 /**
- * De naam van de component set.
+ * The name of the component set.
  *
- * De naam die een designer in Figma terugvindt is de CSS-klasse, niet de
- * matrixnaam: `dsn-button` is waar hij in de code op zoekt. Klapt de root om
- * welke reden dan ook niet naar een `dsn-`-element, dan blijft de matrixnaam
- * over.
+ * The name a designer finds back in Figma is the CSS class, not the
+ * matrix name: `dsn-button` is what they search for in the code. If for whatever reason the root
+ * does not collapse to a `dsn-` element, the matrix name
+ * remains.
  *
- * `setName` overschrijft dat. Nodig zodra de root meerdere blokklassen
- * draagt: HeadingGroup is `class="dsn-heading dsn-heading--2
- * dsn-heading-group"`, en de eerste klasse wint, dus zonder override zouden
- * Heading en HeadingGroup allebei `dsn-heading` heten. Twee sets met dezelfde
- * naam is voor een designer die op de klasse zoekt geen keuze maar een gok.
+ * `setName` overrides that. Needed as soon as the root carries multiple block classes:
+ * HeadingGroup is `class="dsn-heading dsn-heading--2
+ * dsn-heading-group"`, and the first class wins, so without an override
+ * Heading and HeadingGroup would both be called `dsn-heading`. Two sets with the same
+ * name is not a choice but a guess for a designer searching by class.
  *
- * De klasse komt uit de DOM en niet uit de laagnaam van de root: een root die
- * tot tekst inklapt (Heading, Paragraph) heet als laag "Tekst".
+ * The class comes from the DOM and not from the layer name of the root: a root that
+ * collapses to text (Heading, Paragraph) is called "Tekst" as a layer.
  */
 export function setNameFor(matrix, extracted) {
   const rootClass = extracted[0]?.tree.classes?.[0];
@@ -252,14 +252,14 @@ export function setNameFor(matrix, extracted) {
 }
 
 /**
- * Bouwt een complete Figma component set uit de geëxtraheerde varianten.
+ * Builds a complete Figma component set from the extracted variants.
  *
- * @param {object} matrix de matrixdefinitie
+ * @param {object} matrix the matrix definition
  * @param {Array<{variant: object, tree: object}>} extracted
- * @param {Map<number, object>|object} [variableIndexes] een index per gemeten
- *   breedte, uit variable-index.js, of één index die voor elke variant geldt.
- *   Ontbreken ze, dan worden er geen variables gebonden en houdt alles zijn
- *   vaste waarde.
+ * @param {Map<number, object>|object} [variableIndexes] one index per measured
+ *   width, from variable-index.js, or a single index that applies to every variant.
+ *   If they are missing, no variables are bound and everything keeps its
+ *   fixed value.
  */
 export function toComponentSet(
   matrix,
@@ -270,14 +270,14 @@ export function toComponentSet(
   const warnings = [];
   const report = createBindingReport();
 
-  // De blokken die als instance in aanmerking komen maar het (nog) niet
-  // worden. Zie instances.js.
+  // The blocks that qualify as an instance but do not (yet) become one.
+  // See instances.js.
   const candidates = new Set();
   const resolveInstance = (block, converted, node, label) => {
     candidates.add(block);
-    // Tot een matrix op instances staat blijft alles gemeten. Zo kan het
-    // patroon per component aan, en is in Figma te bevestigen dat het werkt
-    // voordat de hele bibliotheek omgaat.
+    // Until a matrix is on instances everything stays measured. That way the
+    // pattern can be enabled per component, and it can be confirmed in Figma that it works
+    // before the whole library switches.
     if (!matrix.instances) return converted;
 
     const target = targets.get(block);
@@ -293,20 +293,20 @@ export function toComponentSet(
       return converted;
     }
 
-    // Een doelset met een slot op de root (ActionGroup) heeft in Figma een
-    // laag `slot` tussen de root en zijn inhoud. De markup in de host heeft
-    // die niet, dus de gemeten subboom krijgt eerst dezelfde vorm; anders
-    // lijkt geen enkele variant op de meting.
+    // A target set with a slot on the root (ActionGroup) has a
+    // `slot` layer between the root and its content in Figma. The markup in the host does not
+    // have it, so the measured subtree first gets the same shape; otherwise
+    // no variant resembles the measurement.
     const rootSlot = targetRootSlot(target);
     let comparable =
       rootSlot && !converted.children?.some((child) => child.type === 'SLOT')
         ? withContentSlot(converted, rootSlot, true, label)
         : converted;
 
-    // Een doelset die zijn veld en versiering tot één frame samenvoegt
-    // (SearchInput) heeft die vorm ook als instance nodig. De plek in de host
-    // blijft die van de wrapper: een zoekveld dat in de balk de ruimte vult,
-    // vult die ook als instance.
+    // A target set that merges its field and adornment into one frame
+    // (SearchInput) needs that shape as an instance too. The place in the host
+    // stays that of the wrapper: a search field that fills the space in the bar
+    // fills it as an instance too.
     if (target.mergeAdornments) {
       const merged = mergeAdornments(
         comparable,
@@ -321,8 +321,8 @@ export function toComponentSet(
     return toInstance(comparable, node, target, label);
   };
 
-  // Een index per gemeten breedte; zie `build-components.js`. Eén index blijft
-  // werken, en dan geldt die voor elke variant.
+  // One index per measured width; see `build-components.js`. A single index still
+  // works, and then applies to every variant.
   const indexes =
     variableIndexes instanceof Map
       ? variableIndexes
@@ -335,10 +335,10 @@ export function toComponentSet(
 
   const components = extracted.map(
     ({ variant, tree, wideTree, viewportWidth }) => {
-      // De bindingen van deze variant gaan tegen de index van zijn eigen
-      // breedte: een variant die op 1440 gemeten is hoort tegen de
-      // `vp-large`-modes van `dsn/Density` geverifieerd te worden, niet
-      // tegen de `vp-small`-modes.
+      // The bindings of this variant are checked against the index of its own
+      // width: a variant measured at 1440 should be verified against the
+      // `vp-large` modes of `dsn/Density`, not
+      // against the `vp-small` modes.
       const index = indexes?.get(viewportWidth) ?? defaultIndex;
       const bindings = {
         index,
@@ -352,9 +352,9 @@ export function toComponentSet(
       const axisLabel = Object.entries(variant)
         .map(([axis, value]) => `${axis}=${value}`)
         .join(', ');
-      // Een matrix zonder assen levert één component op. Dat is in Figma geen
-      // set maar een los component, en het heet naar het component zelf: bij
-      // een onderdeel dus `__item`, anders publiceert Figma het toch.
+      // A matrix without axes yields one component. In Figma that is not a
+      // set but a standalone component, and it is named after the component itself: for
+      // a part that means `__item`, otherwise Figma publishes it anyway.
       const label = axisLabel || figmaNameFor(matrix, setName);
       const pathLabel = axisLabel
         ? `${matrix.component}[${axisLabel}]`
@@ -363,7 +363,7 @@ export function toComponentSet(
         root: true,
       });
 
-      // Een veld met een icoon of knop ernaast wordt één frame, zie
+      // A field with an icon or button next to it becomes one frame, see
       // `mergeAdornments`.
       if (matrix.mergeAdornments) {
         node = mergeAdornments(
@@ -374,23 +374,23 @@ export function toComponentSet(
           matrix.absoluteAdornments
         );
       }
-      // Absolute lagen die aan een rand van hun ouder blijven hangen, zie
+      // Absolute layers that stay attached to an edge of their parent, see
       // `pinAbsoluteSlots`.
       if (matrix.absoluteConstraints) {
         pinAbsoluteSlots(node, matrix.absoluteConstraints, pathLabel);
       }
-      // Een blok dat in Figma met zijn eigen inhoud moet meegroeien, zie
+      // A block that must grow with its own content in Figma, see
       // `hugRootWidth`.
       if (matrix.hugRoot) {
         hugRootWidth(node, warnings, pathLabel);
       }
-      // Kinderen die met de breedte van het component mee moeten rekken, zie
+      // Children that must stretch with the width of the component, see
       // `fillRootChildren`.
       if (matrix.fillRootChildren) {
         fillRootChildren(node, warnings, pathLabel);
       }
-      // Een component dat in zijn geheel tot tekst inklapt heeft geen ouder die
-      // de binding voor hem kan leggen.
+      // A component that collapses entirely to text has no parent that
+      // can set the binding for it.
       if (node.type === 'TEXT') {
         node.boundVariables = bindVariables(node, tree.tokens, bindings);
       }
@@ -403,13 +403,13 @@ export function toComponentSet(
     }
   );
 
-  // Wat er werkelijk in de boom staat. Het rapport telt tijdens het omzetten,
-  // en `mergeAdornments` gooit daarna een laag weg (de wrapper) en laat een
-  // padding-binding los. De plugin controleert zijn eigen aantal tegen dit
-  // getal, dus het hoort over de opgeleverde boom te gaan.
-  // De bindingen in de overrides van een instance tellen mee: de plugin legt
-  // ze via dezelfde route.
-  // Een binding op een schaduwveld zit in het effect zelf, niet op de laag.
+  // What is actually in the tree. The report counts during conversion,
+  // and `mergeAdornments` then throws away a layer (the wrapper) and drops a
+  // padding binding. The plugin checks its own count against this
+  // number, so it should be about the finished tree.
+  // The bindings in the overrides of an instance count: the plugin sets
+  // them via the same route.
+  // A binding on a shadow field sits in the effect itself, not on the layer.
   const ownBindings = (layer) =>
     Object.keys(layer.boundVariables ?? {}).length +
     (layer.effects ?? []).reduce(
@@ -431,9 +431,9 @@ export function toComponentSet(
       (total, child) => total + countBindings(child),
       0
     );
-  // Lagen die een effect style krijgen, op dezelfde manier verzameld. De
-  // plugin legt ze aan het eind en telt ze na; ontbreekt een style in het
-  // bestand, dan meldt hij dat.
+  // Layers that get an effect style, collected the same way. The
+  // plugin applies them at the end and counts them; if a style is missing in the
+  // file, it reports that.
   const styledLayers = [];
   const collectStyled = (node) => {
     if (node.effectStyle) styledLayers.push(node.effectStyle);
@@ -444,14 +444,14 @@ export function toComponentSet(
   };
   for (const component of components) collectStyled(component.node);
 
-  // De sets waar deze set instances van bevat. Alleen wat er werkelijk in de
-  // boom staat: de Checkbox in een CheckboxGroup zit binnen de
-  // CheckboxOption-instance en is een afhankelijkheid van díe set, niet van de
-  // groep. De volgorde klopt daarna vanzelf via de keten.
+  // The sets this set contains instances of. Only what is actually in the
+  // tree: the Checkbox in a CheckboxGroup sits inside the
+  // CheckboxOption instance and is a dependency of that set, not of the
+  // group. The order then follows by itself via the chain.
   const dependsOn = new Map();
   const collectTargets = (node) => {
     if (node.type === 'INSTANCE') {
-      // Op pagina én naam: `__item` staat op meer pagina's.
+      // By page and name: `__item` appears on more pages.
       dependsOn.set(`${node.page}|${node.component}`, {
         name: node.component,
         page: node.page,
@@ -462,29 +462,29 @@ export function toComponentSet(
   };
   for (const component of components) collectTargets(component.node);
 
-  // Vóór report.summary(): de achtergrondbinding telt mee in hetzelfde rapport.
+  // Before report.summary(): the background binding counts in the same report.
   const canvas = canvasFor(defaultIndex, report);
 
   return {
     $schema: SCHEMAS.components,
     generatedAt: new Date().toISOString(),
     componentSet: {
-      // Eén pagina per component; de plugin maakt hem aan en zet de
-      // `dsn/`-pagina's daarna alfabetisch. Een onderdeel met `partOf` (het
-      // item van een lijst) staat op de pagina van het component waar het bij
-      // hoort.
+      // One page per component; the plugin creates it and then sorts the
+      // `dsn/` pages alphabetically. A part with `partOf` (the
+      // item of a list) is on the page of the component it belongs
+      // to.
       page: pageNameFor(matrix.partOf ?? matrix.component),
       canvas,
       name: figmaNameFor(matrix, setName),
-      // De sleutel waarop andere matrices deze set aanwijzen, als die afwijkt
-      // van de naam in Figma.
+      // The key by which other matrices point to this set, if it differs
+      // from the name in Figma.
       ...(figmaNameFor(matrix, setName) !== setName ? { key: setName } : {}),
-      // De sets die er al moeten staan voordat deze geïmporteerd kan worden:
-      // de doelen van zijn instances. De plugin weigert zonder.
+      // The sets that must already exist before this one can be imported:
+      // the targets of its instances. The plugin refuses without them.
       ...(dependsOn.size ? { dependsOn: [...dependsOn.values()] } : {}),
       variantAxes: matrix.axes ?? {},
-      // Voor een instance van deze set in een andere: de host voegt het veld
-      // en zijn versiering op dezelfde manier samen. Zie `mergeAdornments`.
+      // For an instance of this set in another one: the host merges the field
+      // and its adornment the same way. See `mergeAdornments`.
       ...(matrix.mergeAdornments
         ? {
             mergeAdornments: true,
@@ -493,8 +493,8 @@ export function toComponentSet(
               : {}),
           }
         : {}),
-      // Voor een instance van deze set in een andere: welke as uit de tag van
-      // het element volgt. Zie `variantFromTag` in de README.
+      // For an instance of this set in another one: which axis follows from the tag of
+      // the element. See `variantFromTag` in the README.
       ...(matrix.variantFromTag
         ? { variantFromTag: checkVariantFromTag(matrix) }
         : {}),
@@ -505,13 +505,13 @@ export function toComponentSet(
       ),
       components,
     },
-    // Samengevat: dezelfde waarschuwing komt per variant terug, en dat zijn er
-    // bij een grote set tientallen. De matrix mag er zelf ook een meegeven,
-    // voor een beperking die de generator niet kán zien: `::marker` is geen
-    // DOM-element, dus een lijst komt zonder bolletjes in Figma en niets in de
-    // meting valt daarover op te merken.
-    // Blokken die als instance in aanmerking komen maar het nog niet zijn,
-    // omdat de matrix niet op `instances: true` staat.
+    // Summarised: the same warning comes back per variant, and with a large set
+    // that is dozens of them. The matrix may also pass one itself,
+    // for a limitation the generator cannot see: `::marker` is not a
+    // DOM element, so a list arrives in Figma without bullets and nothing in the
+    // measurement can notice that.
+    // Blocks that qualify as an instance but are not one yet,
+    // because the matrix is not set to `instances: true`.
     ...(!matrix.instances && candidates.size
       ? { instanceCandidates: [...candidates].sort() }
       : {}),
@@ -519,7 +519,7 @@ export function toComponentSet(
       ...(matrix.warnings ?? []),
       ...summariseWarnings([...new Set(warnings)]),
     ],
-    // Wat er aan variables gebonden is, en wat een vaste waarde hield.
+    // What was bound to variables, and what kept a fixed value.
     bindings: {
       ...report.summary(),
       bound:
@@ -529,8 +529,8 @@ export function toComponentSet(
         ) + countBindings(canvas),
       styled: styledLayers.length,
       effectStyles: [...new Set(styledLayers)].sort(),
-      // Welke modes de verificatie gebruikt heeft. Bij een matrix met varianten
-      // op verschillende viewports is dat er één set per gemeten breedte.
+      // Which modes the verification used. For a matrix with variants
+      // at different viewports that is one set per measured width.
       modes:
         indexes && indexes.size > 1
           ? Object.fromEntries(

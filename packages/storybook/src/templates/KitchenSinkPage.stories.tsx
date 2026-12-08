@@ -105,7 +105,7 @@ import {
 } from './templateSharedContent';
 
 // =============================================================================
-// NAVIGATIE
+// NAVIGATION
 // =============================================================================
 
 function PrimaryNavigation() {
@@ -367,7 +367,7 @@ function Section({
 }
 
 // =============================================================================
-// STIJLEN
+// STYLES
 // =============================================================================
 
 const mainStyle: React.CSSProperties = {
@@ -389,17 +389,18 @@ const meta: Meta = {
   title: 'Templates/KitchenSinkPage',
   parameters: {
     layout: 'fullscreen',
-    // Chromatic maakt van deze pagina geen snapshot. Zijn limiet is 25.000.000
-    // pixels oppervlak, en deze story meet 1.200 x 25.335 = 30.400.200. Bij
-    // 1.200px breed is 20.833px de maximale hoogte, en daar zit een pagina die
-    // bewust élk component toont ruim overheen.
+    // Chromatic does not snapshot this page. Its limit is 25,000,000 pixels
+    // of area, and this story measures 1,200 x 25,335 = 30,400,200. At
+    // 1,200px wide the maximum height is 20,833px, and a page that
+    // deliberately shows every component is well over that.
     //
-    // Dat kost geen dekking: elk component dat hier staat heeft zijn eigen
-    // stories, en die worden wél gesnapshot. Wat deze pagina uniek toont is de
-    // compositie, en dat is precies het stuk dat niet in één beeld past.
+    // That costs no coverage: every component shown here has its own
+    // stories, and those are snapshotted. What this page uniquely shows is
+    // the composition, and that is exactly the part that does not fit in one
+    // image.
     //
-    // Knip de pagina niet op om Chromatic te plezieren. Hij is bedoeld om in
-    // één keer doorheen te scrollen.
+    // Do not cut the page up to please Chromatic. It is meant to be scrolled
+    // through in one go.
     chromatic: { disableSnapshot: true },
   },
 };

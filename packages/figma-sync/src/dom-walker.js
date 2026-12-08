@@ -1,16 +1,16 @@
 /**
- * Het deel van de meting dat in de browser draait.
+ * The part of the measurement that runs in the browser.
  *
- * `domWalker` gaat met `page.evaluate` naar de meetpagina, en Playwright
- * stuurt daarvoor alleen de broncode van de functie mee. Hij mag dus niets
- * van buiten gebruiken: geen imports, geen andere functies uit dit bestand.
- * Wat hij nodig heeft (`CAPTURED_PROPERTIES`, `VISUALLY_HIDDEN_CLASS`) krijgt
- * hij als argument.
+ * `domWalker` goes to the measurement page with `page.evaluate`, and Playwright
+ * only sends the source code of the function along for that. So it may not
+ * use anything from outside: no imports, no other functions from this file.
+ * What it needs (`CAPTURED_PROPERTIES`, `VISUALLY_HIDDEN_CLASS`) it gets
+ * as an argument.
  */
 
 /**
- * Eigenschappen die we uitlezen. Alles wat hier niet in staat bestaat voor de
- * generator niet, dus deze lijst is de feitelijke scope van de conversie.
+ * Properties we read. Anything not listed here does not exist for the
+ * generator, so this list is the actual scope of the conversion.
  */
 export const CAPTURED_PROPERTIES = [
   'display',
@@ -22,8 +22,8 @@ export const CAPTURED_PROPERTIES = [
   'alignItems',
   'justifyContent',
   'alignSelf',
-  // Alleen gelezen om FILL te herkennen: een kind met `flex: 1` in een rij
-  // vult de rest van die rij, zoals de kop in de header van ModalDialog.
+  // Only read to recognise FILL: a child with `flex: 1` in a row
+  // fills the rest of that row, like the heading in the header of ModalDialog.
   'flexGrow',
   'gridTemplateColumns',
   'gridTemplateRows',
@@ -41,8 +41,8 @@ export const CAPTURED_PROPERTIES = [
   'paddingLeft',
   'minWidth',
   'minHeight',
-  // Een blok dat met een maximale breedte in het midden staat (de inner van
-  // PageHeader en PageFooter); zie `maxWidthFrom` in to-figma.js.
+  // A block centred with a maximum width (the inner of
+  // PageHeader and PageFooter); see `maxWidthFrom` in to-figma.js.
   'maxWidth',
   'backgroundColor',
   'borderTopWidth',
@@ -53,8 +53,8 @@ export const CAPTURED_PROPERTIES = [
   'borderRightColor',
   'borderBottomColor',
   'borderLeftColor',
-  // Per zijde, niet de shorthand: bij verschillende randen geeft de browser
-  // daar "none none none solid" terug en is er niets uit af te leiden.
+  // Per side, not the shorthand: with different borders the browser returns
+  // "none none none solid" there and nothing can be derived from it.
   'borderTopStyle',
   'borderRightStyle',
   'borderBottomStyle',
@@ -77,38 +77,38 @@ export const CAPTURED_PROPERTIES = [
   'boxShadow',
   'position',
   'overflow',
-  // Alleen gelezen om de visually-hidden techniek te herkennen, zoals het
-  // label van een icon-only Button. Zie `isVisuallyHidden` in to-figma.js.
+  // Only read to recognise the visually-hidden technique, like the
+  // label of an icon-only Button. See `isVisuallyHidden` in to-figma.js.
   'clipPath',
-  // `transform` wordt alleen gelezen om er een rotatie uit te halen, zoals de
-  // chevron van Details die omklapt zodra het paneel open staat. Zie
+  // `transform` is only read to extract a rotation from it, like the
+  // chevron of Details that flips as soon as the panel is open. See
   // `rotationFrom` in to-figma.js.
   'transform',
 ];
 
 /**
- * Klasse die een element alleen voor screenreaders bedoeld maakt. Zulke
- * elementen staan buiten beeld geklemd op 1x1px en hebben in Figma geen
- * tegenhanger; ze zouden alleen maar een onzichtbare 1px-node opleveren.
+ * Class that makes an element meant for screen readers only. Such
+ * elements are clipped off screen at 1x1px and have no counterpart
+ * in Figma; they would only yield an invisible 1px node.
  */
 export const VISUALLY_HIDDEN_CLASS = 'dsn-visually-hidden';
 
 /**
- * Loopt de DOM af binnen de browser en geeft een boom terug met per element
- * de computed styles en de positie ten opzichte van de root.
+ * Walks the DOM inside the browser and returns a tree with, per element,
+ * the computed styles and the position relative to the root.
  */
-/* c8 ignore start - draait in de browsercontext, niet in Node */
+/* c8 ignore start - runs in the browser context, not in Node */
 export function domWalker([properties, hiddenClass]) {
   const root = document.querySelector('[data-figma-root]');
   if (!root) throw new Error('geen [data-figma-root] gevonden');
 
-  // `text-decoration` erft niet, maar de browser tekent een onderstreping wel
-  // door over de tekst in een element: de `<span>` met het label van Link
-  // heeft zelf `none`, en staat toch onderstreept omdat de `<a>` eromheen dat
-  // is. Dit zoekt de voorouder waar de lijn vandaan komt. Een absoluut,
-  // zwevend of atomair inline element (inline-block, inline-flex) krijgt
-  // geen lijn van buiten, dus daar stopt het zoeken; ook bij de root, zodat
-  // de wrapper van de matrix niet meetelt.
+  // `text-decoration` does not inherit, but the browser does draw an underline
+  // across the text in an element: the `<span>` with the label of Link
+  // itself has `none`, and is still underlined because the `<a>` around it
+  // is. This finds the ancestor the line comes from. An absolute,
+  // floating or atomic inline element (inline-block, inline-flex) gets
+  // no line from outside, so the search stops there; also at the root, so
+  // the wrapper of the matrix does not count.
   const blocksDecoration = (style) =>
     style.position === 'absolute' ||
     style.position === 'fixed' ||
@@ -131,8 +131,8 @@ export function domWalker([properties, hiddenClass]) {
     return 'none';
   };
 
-  // Een SVG-vorm die zijn stijl uit de CSS krijgt. Wat er per vorm meegaat:
-  // de presentatie-eigenschappen die de vorm tekenen.
+  // An SVG shape that gets its style from the CSS. What goes along per shape:
+  // the presentation properties that draw the shape.
   const SHAPE_SELECTOR = 'circle, ellipse, line, path, polygon, polyline, rect';
   const SHAPE_STYLES = [
     ['fill', 'fill'],
@@ -145,33 +145,33 @@ export function domWalker([properties, hiddenClass]) {
     ['strokeLinecap', 'stroke-linecap'],
     ['strokeLinejoin', 'stroke-linejoin'],
   ];
-  // Lengtes staan in de computed style in px, en in een SVG-attribuut zijn
-  // dat gebruikerseenheden van de viewBox: `2px` wordt `2`.
+  // Lengths are in px in the computed style, and in an SVG attribute they are
+  // user units of the viewBox: `2px` becomes `2`.
   const userUnits = (value) =>
     String(value).replace(/px/g, '').replace(/,\s*/g, ' ');
 
   /**
-   * De vormen van een SVG die geen icoon is, met hun stijl uit de CSS.
+   * The shapes of an SVG that is not an icon, with their style from the CSS.
    *
-   * Een icoon draagt zijn tekening in de markup en neemt zijn kleur van
-   * `currentColor`. De cirkels van Spinner niet: kleur, lijndikte en streepjes
-   * staan in `spinner.css`, en `outerHTML` heeft daar niets van. Dit schrijft
-   * die stijl als attributen in een kopie van de SVG, met de gemeten maat als
-   * `width` en `height`, zodat Figma de lijnen meeschaalt zoals de browser.
+   * An icon carries its drawing in the markup and takes its color from
+   * `currentColor`. The circles of Spinner do not: color, stroke width and dashes
+   * are in `spinner.css`, and `outerHTML` has none of that. This writes
+   * that style as attributes into a copy of the SVG, with the measured size as
+   * `width` and `height`, so Figma scales the strokes along like the browser.
    *
-   * Per vorm gaan ook de kleuren en de lijndikte mee, met hun tokens, zodat de
-   * generator de strokes per vorm kan binden. De lijndikte is wat er in beeld
-   * staat: de waarde uit de CSS keer de schaal van de viewBox.
+   * Per shape the colors and the stroke width go along too, with their tokens, so the
+   * generator can bind the strokes per shape. The stroke width is what is on
+   * screen: the value from the CSS times the scale of the viewBox.
    */
   /**
-   * Een cirkel met één streep (de boog van Spinner) als boogpad.
+   * A circle with a single dash (the arc of Spinner) as an arc path.
    *
-   * Figma legt een streepjespatroon per bochtsegment van de vector, en een
-   * cirkel bestaat daar uit vier segmenten: `47 16` werden vier korte
-   * streepjes in plaats van één boog. Past er maar één streep op de omtrek,
-   * dan is het een boog, en die tekent een pad zonder streepjes in elk
-   * programma hetzelfde. Hij begint waar de browser een cirkel begint (rechts,
-   * op drie uur) en loopt met de klok mee.
+   * Figma applies a dash pattern per curve segment of the vector, and a
+   * circle consists of four segments there: `47 16` became four short
+   * dashes instead of one arc. If only one dash fits on the circumference,
+   * it is an arc, and that draws a path without dashes the same in every
+   * program. It starts where the browser starts a circle (right,
+   * at three o'clock) and runs clockwise.
    */
   const singleDashArc = (shape, computed) => {
     if (shape.tagName.toLowerCase() !== 'circle') return null;
@@ -233,7 +233,7 @@ export function domWalker([properties, hiddenClass]) {
       };
     });
 
-    // Pas na het meten: de attributen staan dan op de kopie.
+    // Only after measuring: the attributes are then on the copy.
     return { svg: copy.outerHTML, shapes: measured };
   };
 
@@ -251,18 +251,18 @@ export function domWalker([properties, hiddenClass]) {
   const round = (value) => Math.round(value * 100) / 100;
 
   // ---------------------------------------------------------------------------
-  // Markers van lijsten
+  // List markers
   //
-  // `::marker` is een pseudo-element en dus geen DOM-node, maar wel een stuk
-  // van wat de gebruiker ziet. Hier wordt het een laag: het list item wordt een
-  // rij met een markerkolom en de tekst ernaast. Die kolom staat in de browser
-  // in de `padding-inline-start` van de lijst, dus die padding verhuist naar
-  // het item, als `minWidth` van de kolom en met hetzelfde token.
+  // `::marker` is a pseudo-element and so not a DOM node, but it is part
+  // of what the user sees. Here it becomes a layer: the list item becomes a
+  // row with a marker column and the text next to it. In the browser that column sits
+  // in the `padding-inline-start` of the list, so that padding moves to
+  // the item, as `minWidth` of the column and with the same token.
   // ---------------------------------------------------------------------------
 
-  // `list-style-type` -> het teken dat de browser zet. Alleen wat het design
-  // system gebruikt plus de gangbare buren; iets anders levert een melding op
-  // in plaats van een verzonnen teken.
+  // `list-style-type` -> the character the browser renders. Only what the design
+  // system uses plus the common neighbours; anything else produces a warning
+  // instead of an invented character.
   const SYMBOLS = { disc: '•', circle: '◦', square: '▪' };
   const roman = (value) => {
     const table = [
@@ -315,9 +315,9 @@ export function domWalker([properties, hiddenClass]) {
     element?.nodeType === Node.ELEMENT_NODE &&
     getComputedStyle(element).display === 'list-item';
 
-  // Een marker die we tekenen: een list item met een teken buiten de tekst.
-  // `inside` en `list-style-image` horen bij de tekst zelf en blijven buiten
-  // beschouwing; die zijn in dit design system ook niet in gebruik.
+  // A marker we draw: a list item with a character outside the text.
+  // `inside` and `list-style-image` belong to the text itself and are left out
+  // of consideration; they are not used in this design system either.
   const hasOutsideMarker = (element) => {
     if (!isListItem(element)) return false;
     const computed = getComputedStyle(element);
@@ -328,8 +328,8 @@ export function domWalker([properties, hiddenClass]) {
     );
   };
 
-  // Het rangnummer zoals de browser het telt: `start` en `reversed` op de
-  // lijst, `value` op een item. De computed style geeft de teller niet prijs.
+  // The ordinal as the browser counts it: `start` and `reversed` on the
+  // list, `value` on an item. The computed style does not expose the counter.
   const ordinalOf = (element) => {
     const list = element.parentElement;
     const items = Array.from(list?.children ?? []).filter(isListItem);
@@ -357,8 +357,8 @@ export function domWalker([properties, hiddenClass]) {
     return format ? `${format(ordinalOf(element))}.` : null;
   };
 
-  // Breedte van een stuk tekst in de stijl van de marker. Een spatie telt
-  // alleen mee met `white-space: pre`.
+  // Width of a piece of text in the style of the marker. A space only
+  // counts with `white-space: pre`.
   const textWidth = (element, text) => {
     const probe = document.createElement('span');
     const marker = getComputedStyle(element, '::marker');
@@ -370,14 +370,14 @@ export function domWalker([properties, hiddenClass]) {
     return width;
   };
 
-  // De inspringing waar de marker van een item in staat: de padding aan de
-  // inline-start van zijn lijst.
+  // The indentation the marker of an item sits in: the padding at the
+  // inline-start of its list.
   const indentOf = (element) =>
     px(getComputedStyle(element.parentElement).paddingLeft);
 
-  // De lijsten waar de root van de matrix in genest staat. Een item op het
-  // tweede niveau staat in de markerkolom van het item erboven; dat is de
-  // inspringing die het geneste item in Figma zelf moet dragen.
+  // The lists the root of the matrix is nested in. An item on the
+  // second level sits in the marker column of the item above it; that is the
+  // indentation the nested item must carry itself in Figma.
   const ancestorItems = (element) => {
     const found = [];
     for (
@@ -395,16 +395,16 @@ export function domWalker([properties, hiddenClass]) {
       ? [...ancestorItems(root), root].map(indentOf)
       : [];
 
-  // De root begint in Figma waar zijn markerkolom begint, dus de oorsprong
-  // schuift mee naar links.
+  // In Figma the root starts where its marker column starts, so the origin
+  // shifts left along with it.
   const rootRect = root.getBoundingClientRect();
   const origin = {
     x: rootRect.x - rootIndents.reduce((sum, value) => sum + value, 0),
     y: rootRect.y,
   };
 
-  // Stijlen voor een laag die de walker zelf maakt: alles neutraal, behalve
-  // wat de laag moet doen.
+  // Styles for a layer the walker creates itself: everything neutral, except
+  // what the layer has to do.
   const neutralStyles = (base, overrides) => ({
     ...base,
     display: 'block',
@@ -445,12 +445,12 @@ export function domWalker([properties, hiddenClass]) {
   });
 
   /**
-   * Maakt van een list item een rij: [inspringing...] [marker] [inhoud].
+   * Turns a list item into a row: [indentation...] [marker] [content].
    *
-   * Werkt op de al gemeten node. De markerkolom is precies de inspringing van
-   * de lijst breed (een `minWidth` met het token van die padding), de marker
-   * staat er rechts in, met de ruimte van een spatie tot de tekst. Zo zet de
-   * browser hem ook: het teken plus een spatie, tegen de tekst aan.
+   * Works on the already measured node. The marker column is exactly as wide as
+   * the indentation of the list (a `minWidth` with the token of that padding), the marker
+   * is right-aligned in it, with the space of one space character to the text. That is how the
+   * browser places it too: the character plus a space, against the text.
    */
   const withMarker = (element, node, indents) => {
     const text = markerTextOf(element);
@@ -474,9 +474,9 @@ export function domWalker([properties, hiddenClass]) {
     const total = indents.reduce((sum, value) => sum + value, 0);
     const lineHeight =
       px(node.styles.lineHeight) || px(node.styles.fontSize) * 1.2;
-    // Los gemeten en niet als verschil tussen "1. " en "1.": dat verschil
-    // hangt van de kerning met het teken ervoor af, en dan zou elk item een
-    // net iets andere padding krijgen en elke instance een override.
+    // Measured separately and not as the difference between "1. " and "1.": that difference
+    // depends on the kerning with the preceding character, and then each item would get
+    // a slightly different padding and each instance an override.
     const space = round(textWidth(element, ' '));
 
     const markerStyles = readStyles(element, '::marker');
@@ -484,7 +484,7 @@ export function domWalker([properties, hiddenClass]) {
 
     const x = node.rect.x - total;
     const ancestors = ancestorItems(element);
-    // Het padding-token van de lijst waar het item op niveau `index` in staat.
+    // The padding token of the list the item sits in at level `index`.
     const indentToken = (index) =>
       window.__dsnReadTokenSources(ancestors[index].parentElement)[
         'padding-left'
@@ -532,9 +532,9 @@ export function domWalker([properties, hiddenClass]) {
       ],
     };
 
-    // Meer dan één kind (tekst met een link erin, een geneste lijst) gaat in
-    // een eigen blok naast de marker, zodat het samen afbreekt en de marker bij
-    // de eerste regel blijft.
+    // More than one child (text with a link in it, a nested list) goes into
+    // a block of its own next to the marker, so it wraps together and the marker
+    // stays with the first line.
     const content =
       node.children.length > 1
         ? [
@@ -553,8 +553,8 @@ export function domWalker([properties, hiddenClass]) {
           ]
         : node.children;
 
-    // Een rij: marker en inhoud naast elkaar, bovenaan uitgelijnd zodat de
-    // marker bij de eerste regel blijft.
+    // A row: marker and content side by side, aligned to the top so the
+    // marker stays with the first line.
     const row = {
       display: 'flex',
       flexDirection: 'row',
@@ -566,11 +566,11 @@ export function domWalker([properties, hiddenClass]) {
       columnGap: '0px',
     };
 
-    // De inspringing van de lijsten erboven. De eerste is de padding van het
-    // item zelf; elk volgend niveau is een frame om marker en inhoud heen, met
-    // de padding van zijn lijst. Zo staat elk niveau aan zijn eigen token, en
-    // heeft elke laag inhoud om om te huggen: een lege laag die alleen uit
-    // padding bestaat hugt in Figma niet, en bleef daar 100 bij 100.
+    // The indentation of the lists above. The first is the padding of the
+    // item itself; each following level is a frame around marker and content, with
+    // the padding of its list. That way each level uses its own token, and
+    // every layer has content to hug: an empty layer consisting only of
+    // padding does not hug in Figma, and stayed at 100 by 100 there.
     let children = [marker, ...content];
     for (let index = before.length - 1; index >= 1; index -= 1) {
       const start = x + before.slice(0, index).reduce((s, v) => s + v, 0);
@@ -617,9 +617,9 @@ export function domWalker([properties, hiddenClass]) {
     node.drawsMarker = true;
   };
 
-  // Alleen deze velden tekenen een `::placeholder`. Een `type="date"` of
-  // `type="time"` toont zijn formaathint (`dd-mm-jjjj`) in de tekstkleur van
-  // het veld zelf, dus daar gelden de stijl en tokens van het element.
+  // Only these fields render a `::placeholder`. A `type="date"` or
+  // `type="time"` shows its format hint (`dd-mm-jjjj`) in the text color of
+  // the field itself, so there the style and tokens of the element apply.
   const PLACEHOLDER_TYPES = new Set([
     'text',
     'search',
@@ -633,9 +633,9 @@ export function domWalker([properties, hiddenClass]) {
     element.tagName === 'TEXTAREA' ||
     (element.tagName === 'INPUT' && PLACEHOLDER_TYPES.has(element.type));
 
-  // De stijl van `::placeholder`, op de stijl van het veld. Chromium geeft
-  // voor een pseudo-element soms `line-height: normal` terug terwijl de tekst
-  // de regelhoogte van het veld gebruikt; die komt dan van het veld.
+  // The style of `::placeholder`, on top of the style of the field. For a
+  // pseudo-element Chromium sometimes returns `line-height: normal` while the text
+  // uses the line height of the field; that then comes from the field.
   const placeholderStyles = (element) => {
     const own = readStyles(element);
     const pseudo = readStyles(element, '::placeholder');
@@ -659,36 +659,36 @@ export function domWalker([properties, hiddenClass]) {
         height: Math.round(rect.height * 100) / 100,
       },
       styles: readStyles(element),
-      // Welk token elke gemeten eigenschap leverde; de basis voor de
-      // variable-bindingen in Figma.
+      // Which token supplied each measured property; the basis for the
+      // variable bindings in Figma.
       tokens: window.__dsnReadTokenSources(element),
-      // De laag waar straks een component property aan hangt. De matrix zet
-      // dit attribuut; zonder markering in de markup zou de plugin de laag op
-      // klassenaam moeten raden, en dat breekt zodra de markup verandert.
+      // The layer a component property will be attached to. The matrix sets
+      // this attribute; without a marker in the markup the plugin would have to guess the layer
+      // by class name, and that breaks as soon as the markup changes.
       slot: element.dataset.figmaSlot || null,
-      // Een subboom die een ander component ís. Normaal herkent de generator
-      // dat zelf aan de blokklasse (`dsn-checkbox` in een CheckboxOption);
-      // deze twee attributen zijn er voor wat daar niet uit te lezen is. Zie
-      // "Geneste componenten" in de README.
+      // A subtree that is another component. Normally the generator recognises
+      // that itself by the block class (`dsn-checkbox` in a CheckboxOption);
+      // these two attributes are for what cannot be read from that. See
+      // "Geneste componenten" in the README.
       instance: element.dataset.figmaInstance || null,
       instanceVariant: element.dataset.figmaVariant || null,
       instanceProperties: element.dataset.figmaProperties || null,
-      // De kinderen van dit element komen in een Figma-slot, zodat een
-      // designer er zelf items of opties bij zet of uit haalt. De waarde is de
-      // naam van het slot. Zie "Slots" in de README.
+      // The children of this element go into a Figma slot, so a
+      // designer can add or remove items or options themselves. The value is the
+      // name of the slot. See "Slots" in the README.
       contentSlot: element.dataset.figmaChildren || null,
       children: [],
     };
 
-    // Een tekstveld heeft geen tekst in de DOM: een ingevulde waarde is een
-    // eigenschap van het element, en een placeholder een pseudo-element. Er
-    // valt dus niets af te lopen. De matrix zegt met `data-figma-value` of
-    // `data-figma-placeholder` welke tekst er staat, en die wordt hier een
-    // tekstlaag in het contentvlak van het veld.
+    // A text field has no text in the DOM: an entered value is a
+    // property of the element, and a placeholder a pseudo-element. So there
+    // is nothing to walk. The matrix uses `data-figma-value` or
+    // `data-figma-placeholder` to say which text is there, and here it becomes a
+    // text layer in the content box of the field.
     //
-    // Een waarde wint van een placeholder, net als in de browser. De
-    // placeholder krijgt de stijl en de tokens van `::placeholder`; een waarde
-    // die van het veld zelf, en die erft de tekstlaag al van zijn ouder.
+    // A value wins over a placeholder, just like in the browser. The
+    // placeholder gets the style and tokens of `::placeholder`; a value
+    // those of the field itself, and the text layer already inherits those from its parent.
     const fieldText =
       element.dataset.figmaValue ?? element.dataset.figmaPlaceholder;
     if (fieldText !== undefined) {
@@ -727,15 +727,15 @@ export function domWalker([properties, hiddenClass]) {
       return node;
     }
 
-    // SVG wordt niet uitgelopen: dat wordt in Figma één vector-node.
+    // SVG is not walked: it becomes a single vector node in Figma.
     if (node.tag === 'svg') {
       node.kind = 'vector';
       node.svg = element.outerHTML;
-      // Zonder naam heet elke icoonlaag in Figma "icon" en is een designer de
-      // rest van het bestand aan het opentrekken om te zien wélk icoon het is.
+      // Without a name every icon layer in Figma is called "icon" and a designer spends
+      // the rest of the file opening them up to see which icon it is.
       node.iconName = element.dataset.icon || null;
-      // Een SVG die geen icoon is (de cirkels van Spinner) krijgt zijn stijl
-      // uit de CSS, en die gaat niet mee in `outerHTML`. Zie `readShapes`.
+      // An SVG that is not an icon (the circles of Spinner) gets its style
+      // from the CSS, and that does not go along in `outerHTML`. See `readShapes`.
       if (!node.iconName) {
         const shapes = readShapes(element);
         if (shapes) {
@@ -746,11 +746,11 @@ export function domWalker([properties, hiddenClass]) {
       return node;
     }
 
-    // Figma zet kinderen in auto layout neer in de volgorde van de array, dus
-    // die moet de visuele volgorde zijn en niet de DOM-volgorde. In een flex-
-    // of grid-container verschuift `order` die, zoals bij de pre-header van
-    // Card (DR-2026-11). De sortering is stabiel: gelijke `order` houdt de
-    // DOM-volgorde, en tekstnodes tellen als `order: 0`, net als in de browser.
+    // Figma places children in auto layout in the order of the array, so
+    // that must be the visual order and not the DOM order. In a flex
+    // or grid container `order` changes it, as with the pre-header of
+    // Card (DR-2026-11). The sort is stable: equal `order` keeps the
+    // DOM order, and text nodes count as `order: 0`, just like in the browser.
     const display = getComputedStyle(element).display;
     const ordersChildren = /flex|grid/.test(display);
     const orderOf = (child) =>
@@ -766,9 +766,9 @@ export function domWalker([properties, hiddenClass]) {
       if (child.nodeType === Node.TEXT_NODE) {
         const text = child.textContent.trim();
         if (text) {
-          // De breedte van de tekst zelf, zodat de generator kan nagaan of
-          // een flex-item precies om zijn inhoud past (`shrinksInRow`). Bewust
-          // niet `rect`: daaraan herkent de plaatsing een element.
+          // The width of the text itself, so the generator can check whether
+          // a flex item fits exactly around its content (`shrinksInRow`). Deliberately
+          // not `rect`: that is how the placement recognises an element.
           const range = document.createRange();
           range.selectNodeContents(child);
           const bounds = range.getBoundingClientRect();
@@ -784,27 +784,27 @@ export function domWalker([properties, hiddenClass]) {
       if (child.classList.contains(hiddenClass)) continue;
 
       const childStyles = getComputedStyle(child);
-      // Volledig doorzichtige elementen (zoals de native input onder een
-      // custom control) leveren in Figma alleen een onzichtbare node op.
+      // Fully transparent elements (like the native input under a
+      // custom control) only yield an invisible node in Figma.
       if (childStyles.opacity === '0') continue;
-      // `display: none` rendert niet, dus er is niets te meten: zonder deze
-      // regel komt zo'n element als 0x0-laag in Figma terecht, mét zijn
-      // kinderen eronder. Zichtbaar bij de compacte BreadcrumbNavigation, waar
-      // een container query alle items op één na verbergt.
+      // `display: none` does not render, so there is nothing to measure: without this
+      // rule such an element ends up in Figma as a 0x0 layer, with its
+      // children below it. Visible in the compact BreadcrumbNavigation, where
+      // a container query hides all items but one.
       if (childStyles.display === 'none') continue;
-      // `visibility: hidden` neemt wél ruimte in maar tekent niets. Een laag
-      // die alleen ruimte bezet is in Figma geen laag maar padding.
+      // `visibility: hidden` does take up space but draws nothing. A layer
+      // that only takes up space is not a layer in Figma but padding.
       if (childStyles.visibility === 'hidden') continue;
-      // Een dichte `<details>` verbergt zijn inhoud niet met `display: none`
-      // maar in een slot die de browser niet rendert: de computed display
-      // blijft `block` en de drie regels hierboven vangen hem dus niet. Zonder
-      // deze regel komt die inhoud als 0x0-frame in Figma terecht, en omdat
-      // zo'n frame op HUG om zijn tekst heen groeit, ziet de dichte stand er
-      // in Figma open uit.
+      // A closed `<details>` does not hide its content with `display: none`
+      // but in a slot the browser does not render: the computed display
+      // stays `block` and the three rules above therefore do not catch it. Without
+      // this rule that content ends up in Figma as a 0x0 frame, and because
+      // such a frame grows around its text on HUG, the closed state looks
+      // open in Figma.
       //
-      // Dit staat met opzet op de tag en niet op "rect is 0x0": een `<option>`
-      // in een `<select>` heeft ook geen box, en díe draagt wel de tekst en de
-      // slot-markering van Select.
+      // This is deliberately based on the tag and not on "rect is 0x0": an `<option>`
+      // in a `<select>` has no box either, and that one does carry the text and the
+      // slot marker of Select.
       if (
         element.tagName === 'DETAILS' &&
         !element.open &&
@@ -812,12 +812,12 @@ export function domWalker([properties, hiddenClass]) {
       ) {
         continue;
       }
-      // `data-figma-unwrap`: dit element komt niet als laag in Figma, zijn
-      // kinderen schuiven een niveau op. Voor een wrapper die alleen voor de
-      // semantiek bestaat, zoals de `<li>` om een knop in ActionGroup: in een
-      // slot sleept een designer een Button, geen `<li>` met een Button erin.
-      // Alleen als het element zelf niets tekent of ruimte inneemt, anders
-      // verdwijnt er iets zichtbaars.
+      // `data-figma-unwrap`: this element does not become a layer in Figma, its
+      // children move up one level. For a wrapper that only exists for the
+      // semantics, like the `<li>` around a button in ActionGroup: in a
+      // slot a designer drags a Button, not an `<li>` with a Button in it.
+      // Only if the element itself draws nothing or takes up no space, otherwise
+      // something visible disappears.
       if (child.dataset.figmaUnwrap !== undefined) {
         const drawn = [
           'paddingTop',
@@ -846,10 +846,10 @@ export function domWalker([properties, hiddenClass]) {
           );
         }
         const unwrapped = visit(child);
-        // Een blok met één inline kind, zoals de kop van Card met de
-        // stretched link erin: het kind neemt de plek van het blok over. Een
-        // inline element is zo breed als zijn tekst, dus zonder dit verloor de
-        // kop zijn FILL en brak lange tekst in Figma niet meer af.
+        // A block with one inline child, like the heading of Card with the
+        // stretched link in it: the child takes the place of the block. An
+        // inline element is as wide as its text, so without this the heading lost
+        // its FILL and long text no longer wrapped in Figma.
         const [only] = unwrapped.children;
         if (
           unwrapped.children.length === 1 &&
@@ -873,8 +873,8 @@ export function domWalker([properties, hiddenClass]) {
       );
     }
 
-    // De inspringing van deze lijst staat nu in de markerkolom van zijn items.
-    // Liet de lijst hem ook staan, dan sprong alles twee keer in.
+    // The indentation of this list now sits in the marker column of its items.
+    // If the list kept it too, everything would be indented twice.
     if (node.children.some((child) => child.drawsMarker)) {
       node.styles = { ...node.styles, paddingLeft: '0px' };
       if (node.tokens) delete node.tokens['padding-left'];

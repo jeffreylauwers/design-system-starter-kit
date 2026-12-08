@@ -18,31 +18,31 @@ import {
 } from '../packages/theme-engine/src/index.ts';
 
 /**
- * Runtime omschakelen met klassen, gemeten in een echte browser.
+ * Switching at runtime with classes, measured in a real browser.
  *
- * jsdom rekent geen custom properties uit stylesheets uit, dus deze test
- * draait Chromium via Playwright. Per scenario bouwt hij twee schone
- * documenten:
+ * jsdom does not compute custom properties from stylesheets, so this test
+ * runs Chromium through Playwright. Per scenario it builds two clean
+ * documents:
  *
- * - de referentie: de volledige config van die combinatie op `:root`, zoals
- *   `css/dark` dat doet;
- * - de klassenroute uit docs/00-getting-started.md: `css` (Start light op
- *   `:root`) plus alle scoped bestanden, met de klassen op een container.
+ * - the reference: the full config of that combination on `:root`, as
+ *   `css/dark` does;
+ * - the class route from docs/00-getting-started.md: `css` (Start light on
+ *   `:root`) plus all scoped files, with the classes on a container.
  *
- * Op een element binnen de container moet elke custom property dezelfde
- * berekende waarde hebben als in de referentie, en een echte knop en een echt
- * tekstveld moeten er hetzelfde uitzien.
+ * On an element inside the container every custom property must have the
+ * same computed value as in the reference, and a real button and a real
+ * text field must look the same.
  *
- * Waarom dat niet vanzelf goed gaat: een custom property wordt opgelost op het
- * element waar hij gedeclareerd staat. Een componenttoken zoals
- * `--dsn-button-default-color: var(--dsn-color-action-1-color-default)` dat
- * alleen op `:root` staat, erft binnen een dark container als de al opgeloste
- * light-waarde. Zie DR-2026-18.
+ * Why that does not just work: a custom property is resolved on the element
+ * where it is declared. A component token such as
+ * `--dsn-button-default-color: var(--dsn-color-action-1-color-default)` that
+ * is only set on `:root` is inherited inside a dark container as the already
+ * resolved light value. See DR-2026-18.
  *
- * Elk scenario draait op twee sets tokens: de build uit dist, en een
- * tijdelijke build waarin Start een eigen fluid schaal heeft. Daarin verschilt
- * een lettergrootte op beide assen: per thema een andere clamp() in default,
- * en een var() naar de min-waarde in information-dense.
+ * Every scenario runs on two sets of tokens: the build from dist, and a
+ * temporary build in which Start has its own fluid scale. In it, a font size
+ * differs on both axes: a different clamp() per theme in default, and a
+ * var() to the min value in information-dense.
  */
 
 const TOKENS = path.resolve(__dirname, '..', 'packages', 'design-tokens');
@@ -76,13 +76,13 @@ const PROBE = `
     <input type="text" class="dsn-text-input" />
   </div>`;
 
-/** Alle custom properties die een volledige config op :root zet. */
+/** All custom properties a full config sets on :root. */
 function declaredNames(css: string): string[] {
   const root = css.slice(0, css.indexOf('@media'));
   return [...root.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]);
 }
 
-/** Een document met de gegeven CSS en de probe binnen geneste containers. */
+/** A document with the given CSS and the probe inside nested containers. */
 function htmlDocument(css: string[], containers: string[]): string {
   const body = containers.reduceRight(
     (inner, className) => `<div class="${className}">${inner}</div>`,
@@ -131,13 +131,13 @@ async function measure(
 
 interface Scenario {
   name: string;
-  /** Klassen per container, van buiten naar binnen. */
+  /** Classes per container, from outside to inside. */
   containers: string[];
-  /** De volledige config die hetzelfde resultaat geeft op :root. */
+  /** The full config that gives the same result on :root. */
   reference: string;
 }
 
-/** Een volledige config of scoped bestand uit de dist-map van een set tokens. */
+/** A full config or scoped file from the dist folder of a set of tokens. */
 interface Dist {
   fullConfig: (name: string) => string;
   scoped: (name: string) => string;
@@ -149,13 +149,14 @@ const distAt = (dist: string): Dist => ({
 });
 
 /**
- * Bouwt de tokens opnieuw in een tijdelijke map, met een eigen fluid schaal in
- * Start: een modulaire typografie, een andere groeifactor voor de ruimte en
- * een ander viewport-bereik. Wireframe houdt de schaal uit git. Zo ziet een
- * export uit de theme configurator met eigen lettergroottes of ruimte eruit.
+ * Builds the tokens again in a temporary folder, with Start having its own
+ * fluid scale: a modular typography, a different growth factor for space and
+ * a different viewport range. Wireframe keeps the scale from git. That is
+ * what an export from the theme configurator with its own font sizes or
+ * space looks like.
  *
- * node_modules is een symlink naar die van design-tokens, zodat de
- * pnpm-links blijven kloppen.
+ * node_modules is a symlink to the one of design-tokens, so the pnpm links
+ * keep working.
  */
 function buildWithOwnScale(dir: string): string {
   cpSync(path.join(TOKENS, 'src'), path.join(dir, 'src'), { recursive: true });
@@ -300,8 +301,8 @@ const SCENARIOS: Scenario[] = [
   },
 ];
 
-// De importvolgorde mag niet uitmaken: bij gelijke specificiteit wint de
-// laatste regel, dus beide volgordes moeten hetzelfde resultaat geven.
+// The import order must not matter: with equal specificity the last rule
+// wins, so both orders must give the same result.
 const ORDERS = {
   'thema eerst': [...THEME_FILES, ...DENSITY_FILES],
   'dichtheid eerst': [...DENSITY_FILES, ...THEME_FILES],
@@ -309,7 +310,7 @@ const ORDERS = {
 
 interface TokenSet {
   name: string;
-  /** Geeft de dist-map, en wat er daarna opgeruimd moet worden. */
+  /** Returns the dist folder, and what needs to be cleaned up afterwards. */
   prepare: () => { dist: string; cleanup?: () => void };
   ownScale?: boolean;
 }
@@ -335,7 +336,7 @@ const TOKEN_SETS: TokenSet[] = [
   },
 ];
 
-/** De declaratie van een token in een volledige config. */
+/** The declaration of a token in a full config. */
 function declaration(css: string, name: string): string | undefined {
   return css.match(new RegExp(`^\\s*${name}:\\s*(.*?);`, 'm'))?.[1];
 }
@@ -367,7 +368,7 @@ describe('scoped tokens: klassen geven dezelfde waarden als de volledige config'
       afterAll(() => cleanup?.());
 
       if (set.ownScale) {
-        // Zonder dit verschil test deze set niets nieuws.
+        // Without this difference this set tests nothing new.
         it('verschilt de declaratie van een lettergrootte op beide assen', () => {
           const md = (config: string) =>
             declaration(dist.fullConfig(config), '--dsn-text-font-size-md');

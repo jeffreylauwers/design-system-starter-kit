@@ -1,17 +1,17 @@
 /**
  * Menu Component
- * Containercomponent voor MenuLink- en MenuButton-items.
- * Rendert een <ul> met verticale (standaard) of horizontale oriëntatie.
+ * Container component for MenuLink and MenuButton items.
+ * Renders a <ul> with vertical (default) or horizontal orientation.
  *
- * Altijd gewrapped in een semantisch element (<nav>) — verantwoordelijkheid van de ouder.
+ * Always wrapped in a semantic element (<nav>) — the parent's responsibility.
  *
- * Structuur:
+ * Structure:
  * <ul class="dsn-menu">
  *   <li class="dsn-menu-link dsn-menu-link--level-1">...</li>
  *   <li class="dsn-menu-button">...</li>
  * </ul>
  *
- * Horizontaal:
+ * Horizontal:
  * <ul class="dsn-menu dsn-menu--horizontal">
  *   ...
  * </ul>
@@ -27,7 +27,7 @@
   margin: 0;
   padding: 0;
 
-  /* Layout — verticaal (standaard) */
+  /* Layout — vertical (default) */
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -35,8 +35,8 @@
 }
 
 /* =============================================================================
-   Icon-start uitlijning — level 2+ indent gelijk aan icon-breedte + gap
-   Gebruik wanneer level-1 items een iconStart hebben.
+   Icon-start alignment — level 2+ indent equal to icon width + gap
+   Use when level-1 items have an iconStart.
    ============================================================================= */
 
 .dsn-menu--icon-start {

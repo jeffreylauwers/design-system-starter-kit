@@ -32,8 +32,8 @@ const meta: Meta<typeof FormField> = {
         const suffix = args.labelSuffix
           ? `<span class="dsn-form-field-label-suffix">${args.labelSuffix}</span>`
           : '';
-        // De extra teksten krijgen een id en worden via aria-describedby aan de
-        // control gekoppeld, in dezelfde volgorde als ze visueel staan.
+        // The extra texts get an id and are linked to the control through
+        // aria-describedby, in the same order as they appear visually.
         const describedBy = [
           args.description && `${id}-description`,
           args.error && `${id}-error`,
@@ -99,7 +99,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithDescription: Story = {
@@ -135,7 +135,7 @@ export const WithStatus: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {
@@ -239,7 +239,7 @@ export const LiveStatus: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

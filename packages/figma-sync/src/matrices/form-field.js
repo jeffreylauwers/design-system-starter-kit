@@ -1,15 +1,15 @@
 /**
- * Variant-matrix voor FormField.
+ * Variant matrix for FormField.
  *
- * De omhulling die label, beschrijving, foutmelding, control en status bij
- * elkaar houdt. De `invalid`-stand is geen kleurtje maar een echte
- * layoutwijziging: een dikke rand aan de inline-start plus extra
- * `padding-inline-start`, dus dat hoort op een as.
+ * The wrapper that keeps label, description, error message, control and status
+ * together. The `invalid` state is not a bit of color but a real
+ * layout change: a thick border on the inline-start plus extra
+ * `padding-inline-start`, so it belongs on an axis.
  *
- * Let op: de tekstvelden en labels hierin zijn gemeten lagen en geen instances
- * van de FormFieldLabel- en TextInput-sets. Dat is de kern van issue #369; tot
- * dat opgelost is levert een wijziging aan FormFieldLabel geen wijziging op in
- * de FormField-set, en moet die opnieuw gegenereerd worden.
+ * Note: the text fields and labels in here are measured layers and not instances
+ * of the FormFieldLabel and TextInput sets. That is the core of issue #369; until
+ * that is resolved a change to FormFieldLabel yields no change in
+ * the FormField set, and it must be regenerated.
  */
 
 import { icon } from '../icons.js';
@@ -20,16 +20,16 @@ import { FLAG } from '../flags.js';
 export default {
   component: 'FormField',
 
-  // Het label, de beschrijving, de foutmelding en het veld zijn instances van
-  // hun eigen sets. Het label rendert daarom dezelfde opbouw als
-  // FormFieldLabel, mét de suffix: die staat in de instance uit via
-  // `showSuffix`, net als in de losse set. Zonder die laag verschilt de opbouw
-  // en is er niets om een override op te leggen.
+  // The label, the description, the error message and the field are instances of
+  // their own sets. The label therefore renders the same structure as
+  // FormFieldLabel, including the suffix: that is off in the instance via
+  // `showSuffix`, just as in the standalone set. Without that layer the structure differs
+  // and there is nothing to apply an override to.
   //
-  // De breedte van het veld staat er expliciet bij. De varianten van
-  // `inlineSize` verschillen alleen in breedte, en breedte vergelijkt de
-  // generator bewust niet (die hoort bij de plek in de host), dus de meting
-  // kan er niet tussen kiezen.
+  // The width of the field is given explicitly. The variants of
+  // `inlineSize` only differ in width, and the generator deliberately does not compare
+  // width (it belongs to the place in the host), so the measurement
+  // cannot choose between them.
   instances: true,
 
   fonts: [
@@ -52,16 +52,16 @@ export default {
   axes: {
     invalid: FLAG,
     description: ['with-description', 'no-description'],
-    // `no-status` eerst: bij een herimport gaat een bestaande variant over in
-    // de eerste waarde van een nieuwe as, en die had geen status.
+    // `no-status` first: on a re-import an existing variant maps to
+    // the first value of a new axis, and that one had no status.
     status: ['no-status', 'with-status'],
   },
 
-  // De statusregel onder het veld is een FormFieldStatus-instance. Een as en
-  // geen boolean: de varianten met een beschrijving hebben geen auto layout
-  // (de ruimte komt uit ongelijke marges), en daar liet een verborgen laag 32px
-  // lege ruimte onder het veld staan. De variant (`statusVariant` in code)
-  // kiest een designer op de instance; die is exposed.
+  // The status line below the field is a FormFieldStatus instance. An axis and
+  // not a boolean: the variants with a description have no auto layout
+  // (the space comes from unequal margins), and there a hidden layer left 32px
+  // of empty space below the field. The variant (`statusVariant` in code)
+  // a designer chooses on the instance; it is exposed.
   render({ invalid: isInvalid, description, status }) {
     const invalid = isInvalid === 'true';
 

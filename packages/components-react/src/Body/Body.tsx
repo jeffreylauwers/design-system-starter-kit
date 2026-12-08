@@ -11,18 +11,18 @@ export interface BodyProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Body component
- * Stelt document-level CSS stijlen in via CSS inheritance zodat alle child-elementen
- * automatisch de juiste typografie, kleur en achtergrond erven.
+ * Sets document-level CSS styles through CSS inheritance so all child elements
+ * automatically inherit the right typography, color and background.
  *
  * @example
  * ```tsx
- * // In een applicatie: wrap de root-content
+ * // In an application: wrap the root content
  * <Body>
  *   <h1>Mijn pagina</h1>
  *   <p>Inhoud met geërfde stijlen</p>
  * </Body>
  *
- * // Of pas de CSS class direct toe op het <body> element
+ * // Or apply the CSS class directly to the <body> element
  * // <body class="dsn-body">
  * ```
  */

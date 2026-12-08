@@ -1,47 +1,47 @@
 /**
- * Minimale nabootsing van de Figma Plugin API, genoeg om de import-logica
- * buiten Figma te kunnen draaien.
+ * Minimal imitation of the Figma Plugin API, enough to run the import logic
+ * outside Figma.
  *
- * De mock is bewust streng op de drie volgorde-eisen die in Figma echt fouten
- * geven, want dat zijn precies de bugs die je anders pas in de app ontdekt:
+ * The mock is deliberately strict on the ordering requirements that cause real errors
+ * in Figma, because those are exactly the bugs you otherwise only discover in the app:
  *
- * 1. `characters` zetten voordat het font geladen is
- * 2. `layoutSizing*` op FILL terwijl de ouder geen auto layout heeft
- * 3. `layoutSizing*` op HUG terwijl de node zelf geen layoutMode heeft (een
- *    tekstlaag is de uitzondering: HUG is daar auto-width)
- * 4. `gridColumnAnchorIndex` en `gridRowAnchorIndex` zijn read-only; plaatsen
- *    in een grid gaat via setGridChildPosition(rowIndex, columnIndex)
- * 5. `gridAutoTracks` gaat over automatisch rijen toevoegen; de maten van de
- *    tracks horen in `gridColumnSizes` en `gridRowSizes`
- * 6. `setBoundVariable` accepteert alleen bestaande velden, en het type van de
- *    variable moet bij het veld passen (een kleur is geen padding)
- * 7. padding, itemSpacing en de minimum-maten bestaan alleen op een frame met
+ * 1. setting `characters` before the font is loaded
+ * 2. `layoutSizing*` on FILL while the parent has no auto layout
+ * 3. `layoutSizing*` on HUG while the node itself has no layoutMode (a
+ *    text layer is the exception: HUG means auto-width there)
+ * 4. `gridColumnAnchorIndex` and `gridRowAnchorIndex` are read-only; placing
+ *    in a grid goes via setGridChildPosition(rowIndex, columnIndex)
+ * 5. `gridAutoTracks` is about adding rows automatically; the sizes of the
+ *    tracks belong in `gridColumnSizes` and `gridRowSizes`
+ * 6. `setBoundVariable` only accepts existing fields, and the type of the
+ *    variable must fit the field (a color is not a padding)
+ * 7. padding, itemSpacing and the minimum sizes only exist on a frame with
  *    auto layout
- * 8. `componentPropertyDefinitions` is gesleuteld op `naam#id` en de definitie
- *    eronder heeft geen `name`; een botsende naam wordt hernoemd, niet
- *    geweigerd
- * 9. een kind van een component set draagt een geldige, unieke variantnaam
- * 10. slots zoals gemeten in Figma bij issue #450: alleen via `createSlot()`
- *     op een component, met een SLOT-property die naar het slot heet; geen
- *     grid; geen exposed instance erin; weghalen laat de property staan
- * 11. een kind dat in een grid komt (erin gehangen, of de ouder wordt een
- *     grid) krijgt meteen de eerste vrije cel, en een cel die al bezet is kan
- *     een ander kind niet krijgen. Zo ging de tweede import van Note en Alert
- *     mis: de hergebruikte Heading en Paragraph hielden cellen bezet
- * 12. een effect is compleet (type, kleur met alpha, offset, radius, visible,
- *     blendMode) en immutable: binden gaat via
- *     `setBoundVariableForEffect`, dat een nieuw effect oplevert. Een effect
- *     style zet je onder `documentAccess: dynamic-page` alleen met
- *     `setEffectStyleIdAsync`; de synchrone setter gooit. `effects` toewijzen
- *     koppelt een style los
- * 13. de spread van een schaduw telt op een frame alleen met clip content;
- *     zonder valt hij naar 0 (gezien in Figma bij een leeg tekstveld)
+ * 8. `componentPropertyDefinitions` is keyed on `name#id` and the definition
+ *    under it has no `name`; a clashing name is renamed, not
+ *    refused
+ * 9. a child of a component set carries a valid, unique variant name
+ * 10. slots as measured in Figma for issue #450: only via `createSlot()`
+ *     on a component, with a SLOT property named after the slot; no
+ *     grid; no exposed instance inside; removing it leaves the property
+ * 11. a child that enters a grid (appended to it, or the parent becomes a
+ *     grid) immediately gets the first free cell, and a cell that is already taken
+ *     cannot go to another child. That is how the second import of Note and Alert
+ *     went wrong: the reused Heading and Paragraph kept cells occupied
+ * 12. an effect is complete (type, color with alpha, offset, radius, visible,
+ *     blendMode) and immutable: binding goes via
+ *     `setBoundVariableForEffect`, which returns a new effect. An effect
+ *     style can only be set under `documentAccess: dynamic-page` with
+ *     `setEffectStyleIdAsync`; the synchronous setter throws. Assigning `effects`
+ *     detaches a style
+ * 13. the spread of a shadow only counts on a frame with clip content;
+ *     without it, it drops to 0 (seen in Figma on an empty text field)
  */
 
 /**
- * Velden die Figma aan een variable laat binden, met het variable-type dat
- * erbij hoort. Alles wat hier niet in staat geeft in Figma
- * "cannot bind variable to field".
+ * Fields Figma lets you bind to a variable, with the matching variable
+ * type. Anything not listed here gives
+ * "cannot bind variable to field" in Figma.
  */
 const BINDABLE_FIELDS = {
   width: 'FLOAT',
@@ -79,7 +79,7 @@ const BINDABLE_FIELDS = {
   textDecoration: 'STRING',
 };
 
-/** Velden die pas bestaan zodra de node auto layout heeft. */
+/** Fields that only exist once the node has auto layout. */
 const AUTO_LAYOUT_FIELDS = new Set([
   'itemSpacing',
   'counterAxisSpacing',
@@ -93,7 +93,7 @@ const AUTO_LAYOUT_FIELDS = new Set([
   'maxHeight',
 ]);
 
-/** De pagina waar een node op staat, of undefined als hij los hangt. */
+/** The page a node is on, or undefined if it is detached. */
 function pageOf(node) {
   let current = node;
   while (current && current.type !== 'PAGE') current = current.parent;
@@ -101,10 +101,10 @@ function pageOf(node) {
 }
 
 /**
- * Figma weigert lagen te groeperen of plat te slaan die op een andere pagina
- * staan dan de ouder: "Grouped nodes must be in the same page as the parent".
- * createNodeFromSvg zet zijn frame op de huidige pagina, dus dat gebeurt zodra
- * er op een andere pagina gebouwd wordt.
+ * Figma refuses to group or flatten layers that are on a different page
+ * than the parent: "Grouped nodes must be in the same page as the parent".
+ * createNodeFromSvg puts its frame on the current page, so that happens as soon as
+ * building happens on another page.
  */
 function assertSamePage(nodes, parent) {
   const target = pageOf(parent);
@@ -116,7 +116,7 @@ function assertSamePage(nodes, parent) {
 let nextId = 1;
 const id = (prefix) => `${prefix}:${nextId++}`;
 
-/** Velden waar een component property aan gekoppeld kan worden. */
+/** Fields a component property can be linked to. */
 const FIELD_FOR_PROPERTY_TYPE = {
   TEXT: 'characters',
   BOOLEAN: 'visible',
@@ -127,8 +127,8 @@ const COMPONENT_PROPERTY_FIELDS = new Set(
 );
 
 /**
- * De naam van een property uit zijn sleutel, net als in de Plugin API:
- * `componentPropertyDefinitions` is gesleuteld op `naam#nodeId:sessionId`.
+ * The name of a property from its key, just like in the Plugin API:
+ * `componentPropertyDefinitions` is keyed on `name#nodeId:sessionId`.
  */
 function propertyNameOf(key) {
   const suffix = key.lastIndexOf('#');
@@ -136,19 +136,19 @@ function propertyNameOf(key) {
 }
 
 /**
- * Een variant heet `as=waarde, as=waarde`. Een component set leidt zijn
- * variant-assen uit die namen af, dus een kind dat er niet aan voldoet, of
- * twee kinderen met dezelfde naam, maakt de set stuk. Figma herstelt dat zelf
- * door te hernoemen; de mock weigert het, zodat het hier opvalt in plaats van
- * pas in Figma.
+ * A variant is named `axis=value, axis=value`. A component set derives its
+ * variant axes from those names, so a child that does not comply, or
+ * two children with the same name, breaks the set. Figma fixes that itself
+ * by renaming; the mock refuses it, so it stands out here instead of
+ * only in Figma.
  */
 const VARIANT_NAME = /^[^=,]+=[^=,]*(, [^=,]+=[^=,]*)*$/;
 
 const loadedFonts = new Set();
-// Alleen fonts die Figma standaard heeft plus de fonts van dit systeem.
+// Only fonts Figma has by default plus the fonts of this system.
 const KNOWN_FONT_FAMILIES = ['Inter', 'Fira Sans', 'Fira Mono', 'Roboto'];
 
-/** Elke node op id, zoals `figma.getNodeById`. Voor `setProperties`. */
+/** Every node by id, like `figma.getNodeById`. For `setProperties`. */
 const nodesById = new Map();
 
 class Node {
@@ -166,12 +166,12 @@ class Node {
     this.layoutMode = 'NONE';
     this.fills = [];
     this._pluginData = new Map();
-    // Zoals in Figma: een nieuw grid heeft FLEX-tracks, dus wie ze niet zet
-    // krijgt gelijke kolommen.
+    // As in Figma: a new grid has FLEX tracks, so whoever does not set them
+    // gets equal columns.
     this.gridColumnSizes = [];
     this.gridRowSizes = [];
   }
-  // Zoals in Figma: tekst die een plugin op een laag bewaart, per sleutel.
+  // As in Figma: text a plugin stores on a layer, per key.
   setPluginData(key, value) {
     this._pluginData.set(key, String(value));
   }
@@ -191,11 +191,11 @@ class Node {
   }
 
   /**
-   * Een kind van een component set moet een geldige, unieke variantnaam
-   * hebben. Zonder deze controle blijft het onzichtbaar dat de bouw een
-   * variant tijdelijk naar de naam van zijn root-element hernoemt terwijl hij
-   * al in de set hangt: in de mock is dat een naam als elke andere, in Figma
-   * gaan de variant-assen eraan.
+   * A child of a component set must have a valid, unique variant
+   * name. Without this check it stays invisible that the build temporarily
+   * renames a variant to the name of its root element while it is
+   * already in the set: in the mock that is a name like any other, in Figma
+   * the variant axes break.
    */
   #assertVariantName() {
     if (this.parent?.type !== 'COMPONENT_SET') return;
@@ -220,9 +220,9 @@ class Node {
       );
     }
     const becomesGrid = value === 'GRID' && this._layoutMode !== 'GRID';
-    // Gemeten in Figma: een grid verlaten met kinderen in zijn cellen gaat
-    // niet. Zo brak de tweede import van Note en Alert af, midden in het
-    // terugzetten van de variant.
+    // Measured in Figma: leaving a grid with children in its cells is
+    // not possible. That is how the second import of Note and Alert broke off, in the middle of
+    // resetting the variant.
     if (this._layoutMode === 'GRID' && value !== 'GRID') {
       const inCells = this.occupiedCells(null);
       if (inCells.size) {
@@ -232,7 +232,7 @@ class Node {
       }
     }
     this._layoutMode = value;
-    // Zoals in Figma: de kinderen die er al in hangen krijgen elk een cel.
+    // As in Figma: the children already inside each get a cell.
     if (becomesGrid) {
       for (const child of this.children ?? []) {
         child._gridRowAnchorIndex = undefined;
@@ -242,7 +242,7 @@ class Node {
     }
   }
 
-  // Een rij of kolom met een kind erin kan niet weg.
+  // A row or column with a child in it cannot be removed.
   set gridRowCount(value) {
     for (const key of this.occupiedCells?.(null)?.keys() ?? []) {
       if (Number(key.split(',')[0]) >= value) {
@@ -270,7 +270,7 @@ class Node {
     return this._gridColumnCount;
   }
 
-  /** De cellen die de andere kinderen in dit grid bezet houden. */
+  /** The cells the other children in this grid keep occupied. */
   occupiedCells(except) {
     const cells = new Map();
     for (const child of this.children ?? []) {
@@ -285,9 +285,9 @@ class Node {
   }
 
   /**
-   * Zoals in Figma: een kind dat in de stroom van een grid komt, krijgt de
-   * eerste vrije cel, rij voor rij. Is er geen vrije cel, dan komt er een rij
-   * bij.
+   * As in Figma: a child that enters the flow of a grid gets the
+   * first free cell, row by row. If there is no free cell, a row is
+   * added.
    */
   placeInFreeCell(child) {
     if (this.layoutMode !== 'GRID' || child.layoutPositioning === 'ABSOLUTE') {
@@ -315,7 +315,7 @@ class Node {
     }
     child.parent = this;
     this.children.push(child);
-    // Een plek in een vorig grid geldt hier niet; in een grid komt een nieuwe.
+    // A position in a previous grid does not apply here; a new grid gives a new one.
     child._gridRowAnchorIndex = undefined;
     child._gridColumnAnchorIndex = undefined;
     this.placeInFreeCell(child);
@@ -324,17 +324,17 @@ class Node {
   }
 
   /**
-   * Zoals in Figma: een auto-layout frame rekent op een HUG-as zijn maat
-   * opnieuw uit de inhoud, en gooit daarmee weg wat `resize()` er eerder op
-   * zette. Een vers auto-layout frame hugt standaard, dus een as waarvan de
-   * sizing nog niet expliciet gezet is telt ook als HUG.
+   * As in Figma: an auto-layout frame recalculates its size on a HUG axis
+   * from its content, and thereby discards what `resize()` set on it
+   * earlier. A fresh auto-layout frame hugs by default, so an axis whose
+   * sizing has not been set explicitly yet also counts as HUG.
    *
-   * Zonder deze nabootsing was een hele klasse fouten hier onzichtbaar. De
-   * Checkbox kwam in Figma uit op 20.08 breed terwijl de spec 24 zei, en de
-   * smoke test zag alleen de 24 die hij zelf had gezet.
+   * Without this imitation a whole class of errors was invisible here. The
+   * Checkbox came out 20.08 wide in Figma while the spec said 24, and the
+   * smoke test only saw the 24 it had set itself.
    *
-   * Absoluut gepositioneerde kinderen tellen niet mee, precies zoals in Figma:
-   * daarom klapte de root van de Checkbox helemaal in.
+   * Absolutely positioned children do not count, exactly as in Figma:
+   * that is why the root of the Checkbox collapsed completely.
    */
   recomputeFromChildren() {
     const horizontal = this.layoutMode === 'HORIZONTAL';
@@ -377,8 +377,8 @@ class Node {
   }
 
   /**
-   * Zoals in Figma: een node die al een ouder heeft wordt verplaatst, niet
-   * gekopieerd. De paginasortering leunt daarop.
+   * As in Figma: a node that already has a parent is moved, not
+   * copied. Page sorting relies on that.
    */
   insertChild(index, child) {
     if (index < 0 || index > this.children.length) {
@@ -392,14 +392,14 @@ class Node {
   }
 
   /**
-   * Zoals in Figma: een kind dat ABSOLUTE wordt, telt niet meer mee voor de
-   * maat van een ouder die hugt, en die rekent zich meteen opnieuw uit.
+   * As in Figma: a child that becomes ABSOLUTE no longer counts toward the
+   * size of a parent that hugs, and the parent recalculates right away.
    */
   set layoutPositioning(value) {
     const rejoins =
       value !== 'ABSOLUTE' && this._layoutPositioning === 'ABSOLUTE';
     this._layoutPositioning = value;
-    // Terug in de stroom van een grid: dan heeft het kind weer een cel nodig.
+    // Back in the flow of a grid: then the child needs a cell again.
     if (rejoins) this.parent?.placeInFreeCell?.(this);
     this.parent?.recomputeFromChildren?.();
   }
@@ -411,9 +411,9 @@ class Node {
     const before = { width: this.width, height: this.height };
     this.width = width;
     this.height = height;
-    // Een vaste maat zetten maakt een binding op die maat los, net als een
-    // designer die een gebonden breedte met de hand overschrijft. Zo is te
-    // zien of de plugin de maatbinding ná zijn laatste resize opnieuw legt.
+    // Setting a fixed size detaches a binding on that size, just like a
+    // designer who overrides a bound width by hand. That shows
+    // whether the plugin re-applies the size binding after its last resize.
     if (this.boundVariables) {
       delete this.boundVariables.width;
       delete this.boundVariables.height;
@@ -422,11 +422,11 @@ class Node {
   }
 
   /**
-   * Zoals in Figma: verandert een frame van maat, dan schuift een absoluut
-   * kind mee volgens zijn constraints. MAX houdt de afstand tot de rechter- of
-   * onderrand vast, CENTER schuift de helft mee. Zo kwam de knop van DateInput
-   * buiten het veld te staan, toen zijn constraint gezet werd vóór het veld
-   * zijn gemeten breedte kreeg.
+   * As in Figma: when a frame changes size, an absolute
+   * child moves along according to its constraints. MAX keeps the distance to the right or
+   * bottom edge, CENTER moves half as far. That is how the DateInput button ended up
+   * outside the field, when its constraint was set before the field
+   * got its measured width.
    */
   shiftPinned(before) {
     const dx = this.width - before.width;
@@ -441,7 +441,7 @@ class Node {
     }
   }
 
-  // Read-only in de echte API: eraan toewijzen geeft "no setter for property".
+  // Read-only in the real API: assigning to it gives "no setter for property".
   get gridColumnAnchorIndex() {
     return this._gridColumnAnchorIndex;
   }
@@ -467,10 +467,10 @@ class Node {
     return this._gridAutoTracks;
   }
 
-  // Figma kent twee standen en weigert al het andere. Gemodelleerd omdat een
-  // verzonnen waarde ('AUTO') de echte import liet afbreken na de eerste
-  // variant, terwijl de mock hem zonder setter stilzwijgend aannam en de smoke
-  // test groen bleef.
+  // Figma knows two settings and refuses everything else. Modeled because an
+  // invented value ('AUTO') made the real import break off after the first
+  // variant, while the mock without a setter silently accepted it and the smoke
+  // test stayed green.
   set gridItemsPositioning(value) {
     if (this.layoutMode !== 'GRID') {
       throw new Error('gridItemsPositioning bestaat alleen op een GRID-frame');
@@ -486,9 +486,9 @@ class Node {
     return this._gridItemsPositioning ?? 'MANUAL';
   }
 
-  // Een span bestaat alleen in een grid en past binnen het aantal kolommen.
-  // Gemodelleerd omdat een span die stil niet aankomt buiten Figma onzichtbaar
-  // is: de vier slots van PageFooter zouden dan elk één kolom breed worden.
+  // A span only exists in a grid and fits within the number of columns.
+  // Modeled because a span that silently does not arrive is invisible outside Figma:
+  // the four slots of PageFooter would then each become one column wide.
   set gridColumnSpan(value) {
     if (!this.parent || this.parent.layoutMode !== 'GRID') {
       throw new Error('gridColumnSpan bestaat alleen in een GRID-ouder');
@@ -537,22 +537,22 @@ class Node {
     if (this.parent) {
       this.parent.children = this.parent.children.filter((c) => c !== this);
     }
-    // Zoals in Figma: een verwijderde node hangt nergens meer in. Zonder dit
-    // zou een controle op `node.parent` na een remove nog de oude ouder zien
-    // en blind zijn voor het verschil tussen weggegooid en behouden.
+    // As in Figma: a removed node no longer hangs anywhere. Without this
+    // a check on `node.parent` after a remove would still see the old parent
+    // and be blind to the difference between discarded and kept.
     this.parent = null;
   }
 
   /**
-   * Zet de stroke om naar een vulling; het origineel blijft staan. Zonder
-   * stroke is er niets om om te zetten en komt er null terug.
+   * Converts the stroke to a fill; the original stays. Without
+   * a stroke there is nothing to convert and null comes back.
    *
-   * De nieuwe node landt hier op de **huidige pagina**, niet in de ouder van
-   * het origineel. Dat is wat Figma in de praktijk doet, en de reden dat een
-   * import die op een andere pagina bouwt afbreekt met "Grouped nodes must be
-   * in the same page as the parent". De documentatie is er niet eenduidig
-   * over, dus de mock kiest de ongunstige uitleg: wie daartegen bestand is, is
-   * tegen beide bestand.
+   * The new node lands on the **current page** here, not in the parent of
+   * the original. That is what Figma does in practice, and the reason an
+   * import that builds on another page breaks off with "Grouped nodes must be
+   * in the same page as the parent". The documentation is not unambiguous
+   * about it, so the mock picks the unfavorable reading: whatever withstands that
+   * withstands both.
    */
   outlineStroke() {
     if (!Array.isArray(this.strokes) || !this.strokes.length) return null;
@@ -570,11 +570,11 @@ class Node {
     return outlined;
   }
 
-  // minWidth en maxWidth bestaan in Figma alleen op een auto-layout frame of
-  // een direct kind daarvan; eraan toewijzen geeft anders een fout.
+  // minWidth and maxWidth only exist in Figma on an auto-layout frame or
+  // a direct child of one; assigning to them otherwise throws.
   set minWidth(value) {
     this.#assertAutoLayoutField('minWidth');
-    // Zoals in de echte API: null haalt de minimum-maat weg.
+    // As in the real API: null removes the minimum size.
     this._minWidth = value === null ? undefined : value;
   }
   get minWidth() {
@@ -605,15 +605,15 @@ class Node {
   }
 
   /**
-   * Figma weigert een reference naar een property die niet op de omvattende
-   * component set staat, en naar een veld dat deze node niet heeft: een
-   * `mainComponent` bestaat alleen op een instance, `characters` alleen op
-   * tekst.
+   * Figma refuses a reference to a property that is not on the enclosing
+   * component set, and to a field this node does not have: a
+   * `mainComponent` only exists on an instance, `characters` only on
+   * text.
    */
   /**
-   * Zet de geneste lagen terug op wat het component voorschrijft. Dat is wat
-   * Figma bij een instance swap doet: de overrides op de oude lagen gelden
-   * niet meer voor de nieuwe.
+   * Resets the nested layers to what the component prescribes. That is what
+   * Figma does on an instance swap: the overrides on the old layers no longer
+   * apply to the new ones.
    */
   resetOverrides() {
     if (this.type !== 'INSTANCE') {
@@ -625,9 +625,9 @@ class Node {
   }
 
   /**
-   * Zoals in Figma: alleen een instance die direct in een component staat kan
-   * "exposed" worden, niet een instance binnen een andere instance. De
-   * properties ervan verschijnen dan in het paneel van dat component.
+   * As in Figma: only an instance directly inside a component can be
+   * "exposed", not an instance inside another instance. Its
+   * properties then appear in the panel of that component.
    */
   set isExposedInstance(value) {
     if (this.type !== 'INSTANCE') {
@@ -635,7 +635,7 @@ class Node {
     }
     let ancestor = this.parent;
     while (ancestor && ancestor.type !== 'COMPONENT') {
-      // Gemeten in Figma bij issue #450.
+      // Measured in Figma for issue #450.
       if (ancestor.type === 'SLOT') {
         throw new Error(
           'in set_isExposedInstance: Cannot expose instances within slots.'
@@ -670,15 +670,15 @@ class Node {
     }
   }
 
-  /** De set of het losse component waar de properties van een instance op staan. */
+  /** The set or standalone component the properties of an instance live on. */
   #propertyOwner() {
     const main = this.mainComponent;
     return main?.parent?.type === 'COMPONENT_SET' ? main.parent : main;
   }
 
   /**
-   * Zoals in Figma: per property het type en de waarde in deze instance. Een
-   * property die niet gezet is, heeft de standaardwaarde.
+   * As in Figma: per property the type and the value in this instance. A
+   * property that is not set has the default value.
    */
   get componentProperties() {
     if (this.type !== 'INSTANCE') return undefined;
@@ -695,9 +695,9 @@ class Node {
   }
 
   /**
-   * Zoals in Figma: alleen bestaande properties, en bij een instance swap het
-   * id van een component. De laag die aan die property hangt krijgt dat
-   * component als mainComponent.
+   * As in Figma: only existing properties, and for an instance swap the
+   * id of a component. The layer bound to that property gets that
+   * component as its mainComponent.
    */
   setProperties(values) {
     if (this.type !== 'INSTANCE') {
@@ -745,10 +745,10 @@ class Node {
         );
       }
 
-      // De properties horen bij de naaste component set, of, als deze laag in
-      // een los component hangt, bij dat component zelf. Dat tweede geval is
-      // een matrix zonder assen: een set in Figma moet een as hebben, dus zo'n
-      // component staat er los, met zijn properties op zichzelf.
+      // The properties belong to the nearest component set, or, if this layer
+      // hangs in a standalone component, to that component itself. That second case is
+      // a matrix without axes: a set in Figma must have an axis, so such a
+      // component stands alone, with its properties on itself.
       let ancestor = this.parent;
       while (
         ancestor &&
@@ -771,12 +771,12 @@ class Node {
         );
       }
       if (field === 'mainComponent') {
-        // Zoals in Figma: het mainComponent van deze laag komt vanaf nu uit de
-        // property, en Figma past die standaardwaarde meteen toe. Dat is een
-        // verwisseling, en een verwisseling gooit de overrides op de geneste
-        // lagen weg: het icoon valt terug op de kleur van zijn eigen
-        // component. Waargenomen in Figma Desktop, waar de icoonkleur na een
-        // tweede import terugsprong naar color/neutral/color-default.
+        // As in Figma: from now on the mainComponent of this layer comes from the
+        // property, and Figma applies that default value right away. That is a
+        // swap, and a swap discards the overrides on the nested
+        // layers: the icon falls back to the color of its own
+        // component. Observed in Figma Desktop, where the icon color jumped back
+        // to color/neutral/color-default after a second import.
         this.#resetOverrides();
       }
       const expected =
@@ -796,8 +796,8 @@ class Node {
   }
 
   /**
-   * Properties horen op een component of een component set. De naam moet uniek
-   * zijn, en het type van de standaardwaarde moet bij het propertytype passen.
+   * Properties belong on a component or a component set. The name must be unique,
+   * and the type of the default value must fit the property type.
    */
   addComponentProperty(name, type, defaultValue, options) {
     if (this.type !== 'COMPONENT_SET' && this.type !== 'COMPONENT') {
@@ -809,11 +809,11 @@ class Node {
 
     this.componentPropertyDefinitions = this.componentPropertyDefinitions ?? {};
 
-    // Zoals in Figma, en dit is bewust geen fout: een naam die al bezet is
-    // wordt hernoemd naar "label 2", bij de volgende keer naar "label 3".
-    // Waargenomen in Figma Desktop toen de plugin een bestaande property
-    // opnieuw aanmaakte in plaats van bij te werken. De mock wierp daar eerst
-    // een fout op, en juist daardoor bleef die bug hier onzichtbaar.
+    // As in Figma, and this is deliberately not an error: a name that is already taken
+    // is renamed to "label 2", the next time to "label 3".
+    // Observed in Figma Desktop when the plugin recreated an existing property
+    // instead of updating it. The mock threw an error there at first, and that
+    // is exactly why the bug stayed invisible here.
     const names = new Set(
       Object.keys(this.componentPropertyDefinitions).map(propertyNameOf)
     );
@@ -829,8 +829,8 @@ class Node {
       );
     }
     if (type === 'INSTANCE_SWAP') {
-      // De echte API accepteert hier een verwijzing naar een component; wat
-      // de plugin aanlevert moet in elk geval een niet-lege string zijn.
+      // The real API accepts a reference to a component here; whatever
+      // the plugin supplies must at least be a non-empty string.
       if (typeof defaultValue !== 'string' || !defaultValue) {
         throw new Error(
           'INSTANCE_SWAP verwacht een verwijzing naar een component als standaardwaarde'
@@ -838,9 +838,9 @@ class Node {
       }
     }
 
-    // Zoals in Figma: de sleutel draagt de naam plus een achtervoegsel, en de
-    // definitie eronder heeft géén `name`-veld. Wie de naam uit de definitie
-    // probeert te lezen krijgt overal undefined.
+    // As in Figma: the key carries the name plus a suffix, and the
+    // definition under it has no `name` field. Whoever tries to read the name from the
+    // definition gets undefined everywhere.
     const propertyId = `${unique}#${id('PROP')}`;
     this.componentPropertyDefinitions[propertyId] = {
       type,
@@ -851,15 +851,15 @@ class Node {
   }
 
   /**
-   * Werkt een bestaande property bij. De echte API levert de (mogelijk
-   * gewijzigde) property-id terug; die blijft gelijk zolang de naam gelijk
-   * blijft, en dat is precies waar een instance zijn waarde onder bewaart.
+   * Updates an existing property. The real API returns the (possibly
+   * changed) property id; it stays the same as long as the name stays
+   * the same, and that is exactly what an instance stores its value under.
    */
   editComponentProperty(propertyId, changes) {
-    // Meegeteld zodat de smoke test kan zien dát er geschreven wordt. Een
-    // INSTANCE_SWAP-default opnieuw zetten laat Figma de geneste instance
-    // opnieuw verwisselen en wist de overrides erop, dus een import die niets
-    // verandert hoort hier niet langs te komen.
+    // Counted so the smoke test can see that something is written. Setting an
+    // INSTANCE_SWAP default again makes Figma swap the nested instance
+    // again and wipes the overrides on it, so an import that changes nothing
+    // should not come through here.
     state.propertyEdits += 1;
     const definition = this.componentPropertyDefinitions?.[propertyId];
     if (!definition) {
@@ -911,13 +911,13 @@ class Node {
     if (!Array.isArray(value)) throw new Error('effects verwacht een lijst');
     value.forEach(assertEffect);
     this._effects = value.map((effect) => ({ ...effect }));
-    // Zoals in Figma: eigen effects betekent geen style meer.
+    // As in Figma: own effects mean no style anymore.
     this._effectStyleId = '';
     this.#dropSpreadWithoutClip();
   }
 
-  // Gezien in Figma (#326): op een frame zonder clip content staat de spread
-  // van een schaduw grijs op 0. Zo verdween de rand van een leeg tekstveld.
+  // Seen in Figma (#326): on a frame without clip content the spread
+  // of a shadow is grayed out at 0. That is how the border of an empty text field disappeared.
   set clipsContent(value) {
     this._clipsContent = value;
     this.#dropSpreadWithoutClip();
@@ -937,8 +937,8 @@ class Node {
     return this._effects ?? [];
   }
 
-  // Onder `documentAccess: dynamic-page` (zie manifest.json) is de synchrone
-  // setter vervangen door `setEffectStyleIdAsync`.
+  // Under `documentAccess: dynamic-page` (see manifest.json) the synchronous
+  // setter is replaced by `setEffectStyleIdAsync`.
   set effectStyleId(_value) {
     throw new Error(
       'in set_effectStyleId: Cannot call with documentAccess: dynamic-page. Use node.setEffectStyleIdAsync instead.'
@@ -966,7 +966,7 @@ class Node {
     if (!expected) {
       throw new Error(`cannot bind variable to field ${field}`);
     }
-    // Zoals in de echte API: null maakt de binding los.
+    // As in the real API: null detaches the binding.
     if (variable === null) {
       if (this.boundVariables) delete this.boundVariables[field];
       return;
@@ -985,10 +985,10 @@ class Node {
     };
   }
 
-  // Figma draait om het midden van de node en weigert alles wat geen getal is.
-  // Gemodelleerd omdat een rotatie die stil niet aankomt buiten Figma
-  // onzichtbaar is: de chevron van Details wijst dan in beide varianten
-  // dezelfde kant op.
+  // Figma rotates around the center of the node and refuses anything that is not a number.
+  // Modeled because a rotation that silently does not arrive is invisible outside Figma:
+  // the chevron of Details then points the same way in both
+  // variants.
   set rotation(value) {
     if (typeof value !== 'number' || !Number.isFinite(value)) {
       throw new Error(`rotation verwacht een getal, kreeg ${value}`);
@@ -1016,10 +1016,10 @@ class Node {
   }
 
   #assertSizing(axis, value) {
-    // Een tekstlaag heeft geen layoutMode maar kan wél huggen: dat is
-    // auto-width, en Figma zet daarvoor `textAutoResize`. Zo hugt de waarde in
-    // een TextInput en loopt te lange tekst het veld uit in plaats van af te
-    // breken.
+    // A text layer has no layoutMode but can hug: that is
+    // auto-width, and Figma sets `textAutoResize` for it. That way the value in
+    // a TextInput hugs and text that is too long runs out of the field instead of
+    // wrapping.
     if (value === 'HUG' && this.type === 'TEXT') return;
     if (value === 'HUG' && this.layoutMode === 'NONE') {
       throw new Error(`${axis}=HUG vereist een layoutMode op de node zelf`);
@@ -1034,10 +1034,10 @@ class Node {
 }
 
 /**
- * Een component heeft een `key` (de verwijzing die een instance swap gebruikt)
- * en kan instances maken. Een instance is een eigen node met een kopie van de
- * lagen van het component; overrides op die lagen zijn wat de plugin gebruikt
- * om een icoon de tekstkleur te geven.
+ * A component has a `key` (the reference an instance swap uses)
+ * and can create instances. An instance is a node of its own with a copy of the
+ * component's layers; overrides on those layers are what the plugin uses
+ * to give an icon the text color.
  */
 class ComponentNode extends Node {
   constructor() {
@@ -1047,15 +1047,15 @@ class ComponentNode extends Node {
   }
 
   /**
-   * Zoals `ComponentNode.instances` in de Plugin API: de geplaatste instances,
-   * bijgewerkt naar wat het component nú is.
+   * Like `ComponentNode.instances` in the Plugin API: the placed instances,
+   * updated to what the component is now.
    *
-   * Het bijwerken gebeurt hier en niet bij elke wijziging aan de lagen, omdat
-   * een instance in Figma een levende spiegel is en geen kopie die bij een
-   * gebeurtenis wordt bijgesteld. Wie kijkt, ziet de huidige stand. Dat is ook
-   * praktisch: tijdens de bouw hangt een laag al aan zijn ouder voordat zijn
-   * vulling gezet is, en een spiegel die op dát moment ontstaat zou een kleur
-   * missen die er even later wel is.
+   * The update happens here and not on every change to the layers, because
+   * an instance in Figma is a living mirror and not a copy that is adjusted on
+   * an event. Whoever looks sees the current state. That is also
+   * practical: during the build a layer already hangs in its parent before its
+   * fill is set, and a mirror created at that moment would miss a color
+   * that is there a moment later.
    */
   get instances() {
     for (const instance of this._instances) syncInstance(this, instance);
@@ -1067,15 +1067,15 @@ class ComponentNode extends Node {
     instance.mainComponent = this;
     instance.width = this.width;
     instance.height = this.height;
-    // Een instance draagt de auto layout van zijn component. Zonder dit kan er
-    // in de mock niets op FILL binnen een instance, terwijl dat in Figma de
-    // gewone stand is voor een Heading in een HeadingGroup.
+    // An instance carries the auto layout of its component. Without this nothing
+    // inside an instance can be FILL in the mock, while in Figma that is the
+    // normal setting for a Heading in a HeadingGroup.
     copyLayout(this, instance);
 
-    // Een verse instance is een kopie van wat het component nú is, overrides op
-    // geneste lagen incluis. Dat is waarom een eerste import wél een goed
-    // gekleurd icoon oplevert. Het misgaan begint pas bij het opnieuw afleiden;
-    // zie `deriveMirror`.
+    // A fresh instance is a copy of what the component is now, including overrides on
+    // nested layers. That is why a first import does yield a correctly
+    // colored icon. Things only go wrong when re-deriving;
+    // see `deriveMirror`.
     for (const child of this.children) {
       const mirror = cloneNode(child);
       mirror._source = child;
@@ -1087,9 +1087,9 @@ class ComponentNode extends Node {
   }
 
   /**
-   * Zoals gemeten in Figma: een SLOT-kind met de naam "Slot" en een
-   * SLOT-property die naar het slot heet. De property staat op de set als het
-   * component in een set hangt, anders op het component zelf.
+   * As measured in Figma: a SLOT child named "Slot" and a
+   * SLOT property named after the slot. The property lives on the set if the
+   * component hangs in a set, otherwise on the component itself.
    */
   createSlot() {
     const slot = new Node('SLOT');
@@ -1100,7 +1100,7 @@ class ComponentNode extends Node {
   }
 }
 
-/** Waar de SLOT-property van een component hoort: de set, of het component. */
+/** Where the SLOT property of a component belongs: the set, or the component. */
 function slotOwnerOf(component) {
   return component.parent?.type === 'COMPONENT_SET'
     ? component.parent
@@ -1108,9 +1108,9 @@ function slotOwnerOf(component) {
 }
 
 /**
- * Een SLOT-property met deze naam op `owner`. Bestaat er al een, dan delen ze
- * hem: zo levert een set met een slot "slot" in elke variant één property op
- * (gemeten in Figma bij issue #450).
+ * A SLOT property with this name on `owner`. If one exists already, they share
+ * it: that way a set with a slot "slot" in every variant yields one property
+ * (measured in Figma for issue #450).
  */
 function attachSlotProperty(owner, name) {
   owner.componentPropertyDefinitions = owner.componentPropertyDefinitions ?? {};
@@ -1130,7 +1130,7 @@ function attachSlotProperty(owner, name) {
   return key;
 }
 
-/** Een slot hernoemen hernoemt zijn property, zoals in Figma. */
+/** Renaming a slot renames its property, as in Figma. */
 function renameSlotProperty(slot) {
   let component = slot.parent;
   while (component && component.type !== 'COMPONENT') {
@@ -1154,30 +1154,30 @@ function renameSlotProperty(slot) {
 }
 
 /**
- * Leidt de laag van een geplaatste instance opnieuw af uit het component.
+ * Re-derives the layer of a placed instance from the component.
  *
- * Hier zit het gedrag dat de mock vier bugs lang niet had. Voor een gewone laag
- * is dit een kopie en klaar: een tekstlaag draagt zijn vulling zelf, dus die
- * spiegelt gewoon mee. Een **geneste instance** is anders. Zijn kleur is geen
- * eigenschap van de laag maar een override erop, en Figma zoekt die terug via
- * het laagpad. Is dat pad opnieuw opgebouwd, dan komt de override nergens meer
- * terecht en valt de laag terug op wat zijn eigen component voorschrijft.
+ * This holds the behavior the mock lacked for four bugs. For an ordinary layer
+ * this is a copy and done: a text layer carries its own fill, so it
+ * simply mirrors along. A **nested instance** is different. Its color is not a
+ * property of the layer but an override on it, and Figma finds that back via
+ * the layer path. If that path has been rebuilt, the override no longer lands
+ * anywhere and the layer falls back to what its own component prescribes.
  *
- * Vandaar dat een geneste instance hier niet gekopieerd wordt maar opnieuw
- * opgebouwd uit `mainComponent`. Het icoon krijgt dan de neutrale tekstkleur
- * van het icooncomponent in plaats van de kleur uit de spec.
+ * That is why a nested instance is not copied here but rebuilt
+ * from `mainComponent`. The icon then gets the neutral text color
+ * of the icon component instead of the color from the spec.
  *
- * Gemeten in Figma Desktop bij issue #388: na een tweede import van link.json
- * droegen alle 27 gebonden lagen ín de varianten de kleur uit de spec, en op
- * een geplaatste instance waren precies de twee icoonlagen fout terwijl de
- * tekstlaag aan diezelfde variable goed bleef.
+ * Measured in Figma Desktop for issue #388: after a second import of link.json
+ * all 27 bound layers inside the variants carried the color from the spec, and on
+ * a placed instance exactly the two icon layers were wrong while the
+ * text layer on that same variable stayed correct.
  */
 function deriveMirror(source) {
   const copy = cloneNode(source);
-  // Een afgeleide spiegel draagt niets eigens en wordt bij elke volgende blik
-  // opnieuw afgeleid, zodat hij de laag volgt waar hij vanaf hangt. Alleen een
-  // spiegel uit `createInstance` blijft staan zoals hij is: dáár zit wat een
-  // designer of de plugin erop heeft gelegd.
+  // A derived mirror carries nothing of its own and is re-derived on every next
+  // look, so it follows the layer it hangs from. Only a
+  // mirror from `createInstance` stays as it is: that is where whatever a
+  // designer or the plugin put on it lives.
   const markDerived = (node) => {
     node._derived = true;
     for (const child of node.children ?? []) markDerived(child);
@@ -1196,25 +1196,25 @@ function deriveMirror(source) {
 }
 
 /**
- * Zet de lagen van `instance` weer gelijk aan die van `component`.
+ * Makes the layers of `instance` match those of `component` again.
  *
- * Een laag die dezelfde bron houdt blijft staan zoals hij is, met alles wat
- * erop ligt. Een bron die verdwenen is neemt zijn spiegel mee, en een nieuwe
- * bron krijgt een verse spiegel. Precies dáár gaat de kleur van een icoon
- * verloren, en precies daarom hergebruikt `resetVariant` de icoon-instances in
- * plaats van ze weg te gooien.
+ * A layer that keeps the same source stays as it is, with everything
+ * on it. A source that has disappeared takes its mirror with it, and a new
+ * source gets a fresh mirror. That is exactly where the color of an icon
+ * is lost, and exactly why `resetVariant` reuses the icon instances
+ * instead of discarding them.
  *
- * De lijst wordt rechtstreeks gezet en niet via `appendChild`, anders roept elke
- * stap deze functie opnieuw aan.
+ * The list is set directly and not via `appendChild`, otherwise every
+ * step would call this function again.
  */
 function syncInstance(component, instance) {
-  // Op elke diepte, op de laag zelf en niet op het pad ernaartoe: een laag die
-  // in het component naar een andere ouder verhuist, houdt in de instance wat
-  // erop lag. Zo bleek het in Figma bij #388: een hergebruikte icoon-instance
-  // die `resetVariant` verhangt, houdt zijn kleuroverride. Een slot dat de
-  // plugin zo verhangt (de navigatie van PageHeader) houdt dus ook wat een
-  // designer erin zette. Binnen een geneste instance wordt niet gezocht: die
-  // lagen zijn van zijn eigen component.
+  // At every depth, on the layer itself and not on the path to it: a layer that
+  // moves to another parent in the component keeps what was on it in the instance.
+  // That is how it turned out in Figma for #388: a reused icon instance
+  // that `resetVariant` re-parents keeps its color override. A slot that the
+  // plugin re-parents this way (the navigation of PageHeader) therefore also keeps what a
+  // designer put in it. Nothing is searched inside a nested instance: those
+  // layers belong to its own component.
   const kept = new Map();
   const collect = (node) => {
     for (const mirror of node.children ?? []) {
@@ -1225,9 +1225,9 @@ function syncInstance(component, instance) {
   };
   collect(instance);
 
-  // Een bewaarde laag houdt wat erop ligt. Een slot houdt ook zijn inhoud:
-  // die is van de designer. Een frame krijgt zijn lagen opnieuw uit het
-  // component, met de bewaarde lagen op hun nieuwe plek.
+  // A kept layer keeps what is on it. A slot also keeps its content:
+  // that belongs to the designer. A frame gets its layers again from the
+  // component, with the kept layers in their new place.
   const build = (source, parent) => {
     let mirror = kept.get(source);
     if (!mirror) {
@@ -1252,7 +1252,7 @@ function syncInstance(component, instance) {
   );
 }
 
-/** De auto layout van een laag, zoals een instance die van zijn component erft. */
+/** The auto layout of a layer, as an instance inherits it from its component. */
 function copyLayout(source, target) {
   target.layoutMode = source.layoutMode;
   for (const field of [
@@ -1268,14 +1268,14 @@ function copyLayout(source, target) {
   }
 }
 
-/** Diepe kopie van een laag, genoeg om overrides op te kunnen leggen. */
+/** Deep copy of a layer, enough to put overrides on. */
 function cloneNode(node) {
   const copy = node.type === 'TEXT' ? new TextNode() : new Node(node.type);
   copyLayout(node, copy);
   if (node.type === 'TEXT') {
-    // Rechtstreeks, niet via de setter: een spiegel neemt de tekst over van
-    // zijn bron, en daar was het font al voor geladen. Wie daarna `characters`
-    // op de spiegel zet, moet het font wél geladen hebben, net als in Figma.
+    // Directly, not via the setter: a mirror takes over the text from
+    // its source, and the font was already loaded for that. Whoever then sets `characters`
+    // on the mirror must have loaded the font, just like in Figma.
     copy.fontName = node.fontName;
     copy._characters = node._characters;
     if (node.fontSize !== undefined) copy.fontSize = node.fontSize;
@@ -1293,10 +1293,10 @@ function cloneNode(node) {
     copy._effects = node._effects.map((effect) => ({ ...effect }));
   if (node._effectStyleId) copy._effectStyleId = node._effectStyleId;
   if (node.strokes) copy.strokes = node.strokes.map((paint) => ({ ...paint }));
-  // Een gespiegelde instance blijft aan hetzelfde component hangen; zonder dit
-  // is een geneste instance in een kopie niet meer als instance te herkennen.
+  // A mirrored instance stays attached to the same component; without this
+  // a nested instance in a copy can no longer be recognized as an instance.
   if (node.mainComponent) copy.mainComponent = node.mainComponent;
-  // Van welke laag deze kopie een spiegel is, op elke diepte; zie
+  // Which layer this copy is a mirror of, at every depth; see
   // `syncInstance`.
   copy._source = node;
   for (const child of node.children) copy.appendChild(cloneNode(child));
@@ -1323,7 +1323,7 @@ class TextNode extends Node {
   }
 }
 
-/** Velden van een effect die aan een variable kunnen, met het type. */
+/** Fields of an effect that can be bound to a variable, with the type. */
 const EFFECT_BINDABLE_FIELDS = {
   color: 'COLOR',
   radius: 'FLOAT',
@@ -1332,10 +1332,10 @@ const EFFECT_BINDABLE_FIELDS = {
   offsetY: 'FLOAT',
 };
 
-/** Weigert een effect dat Figma ook zou weigeren. */
+/** Refuses an effect Figma would refuse too. */
 function assertEffect(effect) {
   if (!['DROP_SHADOW', 'INNER_SHADOW'].includes(effect?.type)) {
-    // De plugin maakt alleen schaduwen; een blur zou hier iets nieuws zijn.
+    // The plugin only creates shadows; a blur would be something new here.
     throw new Error(`onverwacht effecttype ${effect?.type}`);
   }
   const { color, offset } = effect;
@@ -1385,8 +1385,8 @@ class Variable {
 
   setValueForMode(modeId, value) {
     if (!modeId) throw new Error(`onbekende modeId voor ${this.name}`);
-    // Figma zet tekstlagen die aan een font-family-variable hangen direct om,
-    // en weigert dat met "unloaded font" zolang het lettertype niet geladen is.
+    // Figma converts text layers bound to a font-family variable right away,
+    // and refuses that with "unloaded font" as long as the typeface is not loaded.
     if (
       this.resolvedType === 'STRING' &&
       /(^|\/)font-family(\/|$)/.test(this.name) &&
@@ -1406,9 +1406,9 @@ class Variable {
 }
 
 /**
- * Figma weigert een mode-naam van meer dan 40 tekens, bij toevoegen én bij
- * hernoemen. Vastgesteld in Figma zelf (#328): zonder deze controle bleef de
- * smoke test groen terwijl de import daar afbrak.
+ * Figma refuses a mode name longer than 40 characters, both when adding and when
+ * renaming. Established in Figma itself (#328): without this check the
+ * smoke test stayed green while the import broke off there.
  */
 function assertModeName(name) {
   if (name.length > 40) {
@@ -1425,7 +1425,7 @@ class VariableCollection {
 
   addMode(name) {
     assertModeName(name);
-    // Figma begrenst het aantal modes per plan; Professional staat er 10 toe.
+    // Figma limits the number of modes per plan; Professional allows 10.
     if (this.modes.length >= 10) {
       throw new Error('Limiet van 10 modes per collection bereikt');
     }
@@ -1494,7 +1494,7 @@ export const figma = {
           `een paint verwacht een COLOR-variable, kreeg ${variable.resolvedType}`
         );
       }
-      // Paints zijn immutable in de Plugin API: er komt een nieuwe uit.
+      // Paints are immutable in the Plugin API: a new one comes out.
       return {
         ...paint,
         boundVariables: {
@@ -1570,13 +1570,13 @@ export const figma = {
     const node = new Node('FRAME');
     node.isSvg = true;
     node.svg = svg;
-    // Zoals in Figma: het frame wordt op de huidige pagina gezet, niet los
-    // opgeleverd. Zonder dit blijft een cross-page fout hier onzichtbaar.
+    // As in Figma: the frame is put on the current page, not returned
+    // detached. Without this a cross-page error stays invisible here.
     figma.currentPage.appendChild(node);
-    // De echte API levert vector-kinderen op. Die zijn nodig om te kunnen
-    // controleren of de icoonkleur daadwerkelijk wordt doorgezet: in de
-    // browser erft een icoon `currentColor`, in Figma wordt het zwart.
-    // Eén laag per vorm, zoals in Figma; een icoon met één pad levert er één.
+    // The real API returns vector children. They are needed to
+    // check whether the icon color is actually passed on: in the
+    // browser an icon inherits `currentColor`, in Figma it turns black.
+    // One layer per shape, as in Figma; an icon with one path yields one.
     const shapes =
       svg.match(/<(circle|ellipse|line|path|polygon|polyline|rect)\b/g) ?? [];
     for (let index = 0; index < Math.max(shapes.length, 1); index += 1) {
@@ -1588,8 +1588,8 @@ export const figma = {
     return node;
   },
   /**
-   * Slaat een aantal lagen plat tot één vector. De echte API eist dat de
-   * lagen in het document staan, en levert een nieuwe node in `parent`.
+   * Flattens a number of layers into one vector. The real API requires the
+   * layers to be in the document, and returns a new node in `parent`.
    */
   flatten(nodes, parent) {
     if (!nodes.length) throw new Error('flatten verwacht minstens één node');
@@ -1604,7 +1604,7 @@ export const figma = {
     flattened.y = Math.min(...nodes.map((node) => node.y));
     flattened.width = Math.max(...nodes.map((node) => node.width));
     flattened.height = Math.max(...nodes.map((node) => node.height));
-    // Het resultaat neemt de stijl van de onderste laag over.
+    // The result takes over the style of the bottom layer.
     const source = nodes.find(
       (node) => Array.isArray(node.fills) && node.fills.length
     );
@@ -1615,7 +1615,7 @@ export const figma = {
     return flattened;
   },
 
-  /** Groepeert lagen die dezelfde ouder hebben. */
+  /** Groups layers that have the same parent. */
   group(nodes, parent) {
     if (!nodes.length) throw new Error('group verwacht minstens één node');
     assertSamePage(nodes, parent);
@@ -1629,8 +1629,8 @@ export const figma = {
     const set = new Node('COMPONENT_SET');
     parent.appendChild(set);
     for (const component of components) set.appendChild(component);
-    // De SLOT-properties van de varianten gaan naar de set, en varianten met
-    // een slot van dezelfde naam delen er één (gemeten bij #450).
+    // The SLOT properties of the variants move to the set, and variants with
+    // a slot of the same name share one (measured for #450).
     for (const component of components) {
       for (const [key, definition] of Object.entries(
         component.componentPropertyDefinitions ?? {}

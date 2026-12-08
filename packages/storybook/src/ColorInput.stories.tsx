@@ -90,7 +90,7 @@ type Story = StoryObj<typeof ColorInput>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Oklch: Story = {
@@ -167,7 +167,7 @@ export const InFormField: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

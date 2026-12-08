@@ -1,17 +1,17 @@
 /**
- * Variant-matrix voor Radio.
+ * Variant matrix for Radio.
  *
- * Zelfde opbouw als Checkbox: een doorzichtige native input met daarover een
- * absoluut gepositioneerde control. Het verschil is dat de gevulde staat hier
- * een geneste `<span>` is (`__inner-circle`) in plaats van een icoon, dus dit
- * toetst of een element dat alleen via border-radius rond is correct
- * doorkomt.
+ * The same structure as Checkbox: a transparent native input with an
+ * absolutely positioned control over it. The difference is that the filled state here
+ * is a nested `<span>` (`__inner-circle`) instead of an icon, so this
+ * tests whether an element that is only round via border-radius comes through
+ * correctly.
  *
- * Radio kent geen indeterminate-toestand.
+ * Radio has no indeterminate state.
  *
- * Zelfde valkuil als bij Checkbox: deze matrix wees naar de re-export in
- * components-react, en die is nog maar een `@import`. Een `@import` lost in een
- * inline `<style>` niet op, dus de Radio werd ongestyled gemeten.
+ * The same pitfall as with Checkbox: this matrix pointed to the re-export in
+ * components-react, and that is only an `@import`. An `@import` does not resolve in an
+ * inline `<style>`, so the Radio was measured unstyled.
  */
 
 import { FLAG, skipFlagCombinations } from '../flags.js';
@@ -35,8 +35,8 @@ export default {
     invalid: FLAG,
   },
 
-  // `invalid` staat net als `disabled` alleen op de rustende stand: de CSS
-  // heeft geen eigen stijl voor invalid én hover.
+  // `invalid`, like `disabled`, only applies to the resting state: the CSS
+  // has no style of its own for invalid and hover.
   skipVariant: skipFlagCombinations({
     flags: ['disabled', 'invalid'],
     base: { interaction: 'default' },

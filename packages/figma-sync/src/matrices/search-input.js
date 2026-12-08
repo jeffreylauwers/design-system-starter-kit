@@ -1,8 +1,8 @@
 /**
- * Variant-matrix voor SearchInput.
+ * Variant matrix for SearchInput.
  *
- * Een tekstveld met een zoekicoon aan de inline-start. Anders dan bij Select
- * staat het icoon vóór het veld in de DOM, en schuift de tekst opzij met extra
+ * A text field with a search icon on the inline-start. Unlike Select
+ * the icon comes before the field in the DOM, and the text shifts aside with extra
  * `padding-inline-start`.
  */
 
@@ -34,9 +34,9 @@ export default {
 
   wrapperStyle: 'width: 328px;',
 
-  // De root is een wrapper-div om het veld en zijn icoon heen; die naam zegt
-  // een designer niets. De set heet naar het component zelf.
-  // Het veld en zijn icoon worden in Figma één frame, zie `mergeAdornments`.
+  // The root is a wrapper div around the field and its icon; that name means
+  // nothing to a designer. The set is named after the component itself.
+  // The field and its icon become one frame in Figma, see `mergeAdornments`.
   mergeAdornments: true,
 
   setName: 'dsn-search-input',
@@ -46,7 +46,7 @@ export default {
     disabled: FLAG,
     invalid: FLAG,
     ...FIELD_TEXT_AXES,
-    // Uit de manifest: `auto` (niet gezet) en daarna de maten uit React.
+    // From the manifest: `auto` (not set) followed by the sizes from React.
     inlineSize: axisValues('SearchInput', 'inlineSize'),
   },
 

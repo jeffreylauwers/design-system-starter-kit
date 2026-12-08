@@ -1,17 +1,17 @@
 /**
- * Variant-matrix voor Spinner.
+ * Variant matrix for Spinner.
  *
- * De enige component in deze reeks met een eigen SVG die geen icoon uit de
- * assets-map is: twee cirkels waarvan de ene een `stroke-dasharray` heeft.
- * Dat is precies wat de spinner zijn vorm geeft, dus hij gaat als markup mee
- * in plaats van via de icoonhelper. De extractor neemt de stijl uit
- * `spinner.css` per cirkel mee, en de plugin bindt de lijnkleuren aan hun
- * tokens; zie "Een SVG die geen icoon is" in de README.
+ * The only component in this series with its own SVG that is not an icon from the
+ * assets folder: two circles, one of which has a `stroke-dasharray`.
+ * That is exactly what gives the spinner its shape, so it goes along as markup
+ * instead of via the icon helper. The extractor takes the style from
+ * `spinner.css` per circle, and the plugin binds the stroke colors to their
+ * tokens; see "Een SVG die geen icoon is" in the README.
  *
- * De rotatie zelf komt niet mee. De meetpagina zet animaties uit, want
- * `getComputedStyle` leest tijdens een animatie de tussenwaarde; in Figma
- * staat de boog dus stil op zijn beginstand. Dat is de juiste weergave voor
- * een statisch ontwerp.
+ * The rotation itself does not come along. The measurement page disables animations, because
+ * `getComputedStyle` reads the intermediate value during an animation; in Figma
+ * the arc therefore stands still in its initial position. That is the right representation for
+ * a static design.
  */
 
 import { axisValues } from '../manifest.js';
@@ -34,11 +34,11 @@ export default {
   ],
 
   /**
-   * Geen as voor het verborgen label. `hideLabel` maakt het label
-   * `dsn-visually-hidden`, en die elementen slaat de extractor over: in Figma
-   * zou dat een variant zonder labellaag opleveren, en dan heeft de
-   * `label`-property daar niets om aan te hangen. Wie in Figma een spinner
-   * zonder label wil, zet de tekstlaag uit.
+   * No axis for the hidden label. `hideLabel` makes the label
+   * `dsn-visually-hidden`, and the extractor skips those elements: in Figma
+   * that would yield a variant without a label layer, and then the
+   * `label` property has nothing to attach to there. Whoever wants a spinner
+   * without a label in Figma turns the text layer off.
    */
   axes: {
     size: axisValues('Spinner', 'size'),

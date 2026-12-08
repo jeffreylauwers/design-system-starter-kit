@@ -3,10 +3,10 @@ import themeList from '@dsn-starter-kit/design-tokens/themes.json';
 import { getTokenLoader, toConfigName } from '../src/token-loader';
 
 // NOTE: We do NOT import the token CSS statically here anymore.
-// De tokens worden dynamisch geladen door de loader in preview-head.html,
-// zodat theme/mode/density tijdens runtime kunnen wisselen. Die loader kent
-// als enige het pad naar de token-CSS; de decorator hieronder vertelt hem
-// alleen welke configuratie de toolbar-globals vragen.
+// The tokens are loaded dynamically by the loader in preview-head.html, so
+// theme/mode/density can switch at runtime. That loader is the only one that
+// knows the path to the token CSS; the decorator below only tells it which
+// configuration the toolbar globals ask for.
 
 // Core styles (layout, resets, etc. - NOT tokens)
 import '../../core/dist/core.css';
@@ -24,7 +24,7 @@ const preview: Preview = {
     options: {
       // @ts-expect-error storySort is serialized to manager, avoid TS annotations
       storySort: (story1, story2) => {
-        // @ts-expect-error: storybook-multilevel-sort registreert zichzelf op globalThis, buiten TS-controle
+        // @ts-expect-error: storybook-multilevel-sort registers itself on globalThis, outside TS checks
         return globalThis['storybook-multilevel-sort:storySort'](
           story1,
           story2
@@ -34,8 +34,8 @@ const preview: Preview = {
   },
   globalTypes: {
     // Theme selector (affects all tokens except colors and font-sizes).
-    // De thema's komen uit de token-build: elke map in
-    // design-tokens/src/tokens/themes/, met Start voorop.
+    // The themes come from the token build: every folder in
+    // design-tokens/src/tokens/themes/, with Start first.
     theme: {
       name: 'Theme',
       description: 'Design system theme (branding/visual identity)',
@@ -63,7 +63,7 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    // Project type selector (welke schalen fluid meegroeien met de viewport)
+    // Project type selector (which scales grow fluidly with the viewport)
     projectType: {
       name: 'Density',
       description: 'Density (fluid or fixed font-sizes and spacing)',
@@ -92,12 +92,12 @@ const preview: Preview = {
 
       const loader = getTokenLoader();
       if (loader) {
-        // De loader dedupliceert zelf; opnieuw dezelfde config vragen is gratis.
+        // The loader deduplicates itself; asking for the same config again is free.
         void loader.load(toConfigName(theme, mode, projectType));
         loader.applyBodyClasses(theme, mode, projectType);
 
-        // Stories renderen op een body die zich als dsn-body gedraagt.
-        // Docs-pagina's bewust niet: die houden de Storybook-typografie.
+        // Stories render on a body that behaves like dsn-body.
+        // Docs pages deliberately do not: they keep the Storybook typography.
         document.body.classList.add('dsn-body');
       }
 

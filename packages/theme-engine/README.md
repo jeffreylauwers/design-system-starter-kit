@@ -1,78 +1,78 @@
 # @dsn-starter-kit/theme-engine
 
-The calculations behind the themes: color groups in OKLCH with WCAG 2 contrast rules, generating a theme's color tokens from its `theme.config.json`, and the fonts, type scale and space scale of a theme's `base.json`.
+De berekeningen achter de thema's: kleurgroepen in OKLCH met de contrastregels van WCAG 2, het genereren van de kleur-tokens van een thema uit zijn `theme.config.json`, en de fonts, typeschaal en ruimteschaal van de `base.json` van een thema.
 
-Private package. It is not published; it is used by:
+Privé package. Het wordt niet gepubliceerd; het wordt gebruikt door:
 
-- `@dsn-starter-kit/design-tokens`: `generate:colors` writes `colors-light.json` and `colors-dark.json` of every theme that has a `theme.config.json`
-- `@dsn-starter-kit/theme-configurator`: the interactive configurator, also for its zip and CSS export
+- `@dsn-starter-kit/design-tokens`: `generate:colors` schrijft `colors-light.json` en `colors-dark.json` van elk thema dat een `theme.config.json` heeft
+- `@dsn-starter-kit/theme-configurator`: de interactieve configurator, ook voor de export als zip en CSS
 
-## No build step
+## Geen build-stap
 
-The package ships its TypeScript source (`exports` points at `src/index.ts`). Vite and Vitest read it as is, and Node runs it directly through type stripping. Two rules keep that working:
+Het package levert zijn TypeScript-broncode (`exports` wijst naar `src/index.ts`). Vite en Vitest lezen die zoals hij is, en Node draait hem direct via type stripping. Twee regels houden dat werkend:
 
-- Relative imports carry the `.ts` extension
-- Only syntax that type stripping can erase: no `enum`, `namespace` or parameter properties. `erasableSyntaxOnly` in `tsconfig.json` enforces this
+- Relatieve imports hebben de extensie `.ts`
+- Alleen syntax die type stripping kan weghalen: geen `enum`, `namespace` of parameter properties. `erasableSyntaxOnly` in `tsconfig.json` dwingt dat af
 
-## Color groups
+## Kleurgroepen
 
-`buildColorGroup()` turns one base color into 15 tokens plus 15 inverse tokens, for light or dark mode, along three tracks:
+`buildColorGroup()` maakt van één basiskleur 15 tokens plus 15 inverse tokens, voor de lichte of de donkere modus, langs drie sporen:
 
-| Track       | Tokens                                            | Rule                                                 |
-| ----------- | ------------------------------------------------- | ---------------------------------------------------- |
-| Backgrounds | `bg-document` … `bg-active`                       | Fixed lightness per step, barely tinted              |
-| Borders     | `border-subtle` … `border-active`                 | `border-default`, `-hover`, `-active` reach 3:1      |
-| Text        | `color-subtle` … `color-document`                 | Every text color reaches 4.5:1 on its own background |
-| Inverse     | the same steps, dark in light mode and vice versa | Text reaches 4.5:1 on all six inverse backgrounds    |
+| Spoor         | Tokens                                                  | Regel                                                 |
+| ------------- | ------------------------------------------------------- | ----------------------------------------------------- |
+| Achtergronden | `bg-document` … `bg-active`                             | Vaste lichtheid per stap, nauwelijks getint           |
+| Randen        | `border-subtle` … `border-active`                       | `border-default`, `-hover`, `-active` halen 3:1       |
+| Tekst         | `color-subtle` … `color-document`                       | Elke tekstkleur haalt 4.5:1 op zijn eigen achtergrond |
+| Inverse       | dezelfde stappen, donker in de lichte modus en andersom | Tekst haalt 4.5:1 op alle zes inverse achtergronden   |
 
-Lightness is adjusted until a rule is met, on the value as generated and on the value rounded to the precision of the `oklch()` export. `src/palette.test.ts` checks every rule on 30 base colors, both modes and three intensities.
+De lichtheid wordt bijgesteld tot aan een regel is voldaan, op de waarde zoals gegenereerd en op de waarde afgerond op de precisie van de `oklch()`-export. `src/palette.test.ts` controleert elke regel op 30 basiskleuren, beide modi en drie intensiteiten.
 
-## Fluid scale
+## Fluid-schaal
 
-`fluid.ts` holds the calculation behind `fluid({min}, {max})` (DR-2026-13): `toPx`, `splitTopLevel`, `fluidClamp` and `readFluidViewport`. The `dsn/fluid` transform in design-tokens' `config.js` and the theme configurator both use it, so a preview shows exactly the clamp() the build writes.
+`fluid.ts` bevat de berekening achter `fluid({min}, {max})` (DR-2026-13): `toPx`, `splitTopLevel`, `fluidClamp` en `readFluidViewport`. De transform `dsn/fluid` in `config.js` van design-tokens en de themaconfigurator gebruiken hem allebei, zodat een preview precies de clamp() toont die de build schrijft.
 
 ## Fonts
 
-`fonts.ts` lists the fonts a theme can choose from: 19 open source fonts (all SIL Open Font License 1.1), in three categories (`sans-serif`, `serif`, `monospace`). Per font: the Fontsource id (`@fontsource/{id}`), the family name, the weights it really has, whether it has italics, and the pinned version of the Fontsource package. Fira Sans and Fira Mono, Start's fonts, are in it.
+`fonts.ts` somt de fonts op waaruit een thema kan kiezen: 19 open source fonts (allemaal SIL Open Font License 1.1), in drie categorieën (`sans-serif`, `serif`, `monospace`). Per font: de Fontsource-id (`@fontsource/{id}`), de familienaam, de gewichten die het echt heeft, of het cursief heeft, en de vastgezette versie van het Fontsource-package. Fira Sans en Fira Mono, de fonts van Start, staan erin.
 
-- `fontFamilyValue(font)` writes the font stack for a token: `Fira Sans, sans-serif`, or `'Source Sans 3', sans-serif` for a name that is not a valid CSS identifier without quotes
-- `nearestWeight(font, weight)` gives the closest weight the font has
-- `fontsourceUrl(font, weight)` gives the style sheet on jsDelivr, at the pinned version
+- `fontFamilyValue(font)` schrijft de font stack voor een token: `Fira Sans, sans-serif`, of `'Source Sans 3', sans-serif` voor een naam die zonder aanhalingstekens geen geldige CSS-identifier is
+- `nearestWeight(font, weight)` geeft het dichtstbijzijnde gewicht dat het font heeft
+- `fontsourceUrl(font, weight)` geeft het stylesheet op jsDelivr, in de vastgezette versie
 
-To add a font: check its license and weights on Fontsource (`https://api.fontsource.org/v1/fonts/{id}`) and pin the latest version of `@fontsource/{id}`.
+Een font toevoegen: controleer de licentie en gewichten op Fontsource (`https://api.fontsource.org/v1/fonts/{id}`) en zet de nieuwste versie van `@fontsource/{id}` vast.
 
-## Typography and space
+## Typografie en ruimte
 
-`typography.ts` and `space.ts` describe the fluid scale of a theme (DR-2026-13) in px, as people think of it; `base.ts` turns it into the rem values of `base.json`.
+`typography.ts` en `space.ts` beschrijven de fluid-schaal van een thema (DR-2026-13) in px, zoals mensen erover denken; `base.ts` maakt daar de rem-waarden van `base.json` van.
 
-- **Type scale:** `manual` (min and max per size, `sm` to `4xl`) or `modular` (base and ratio at the smallest and at the largest viewport; md is the base, each step is the previous one times the ratio). `fontSizes(scale)` gives the px per size, rounded to what `base.json` gets. `SCALE_RATIOS` has the common ratios.
-- **Line heights** per size. `BODY_FONT_SIZES` (`sm`, `md`) are running text.
-- **Space:** a base unit in px, a multiplier per concept and size, and one growth factor: min is base × multiplier, max is min × growth. Sizes up to 2px do not grow. `spaceSizes(space, concept)` gives the px.
-- **Viewport:** the smallest and the largest viewport of the fluid scale, whole px, min smaller than max.
+- **Typeschaal:** `manual` (min en max per maat, `sm` tot `4xl`) of `modular` (basis en ratio bij de kleinste en bij de grootste viewport; md is de basis, elke stap is de vorige keer de ratio). `fontSizes(scale)` geeft de px per maat, afgerond op wat `base.json` krijgt. `SCALE_RATIOS` bevat de gangbare ratio's.
+- **Regelhoogtes** per maat. `BODY_FONT_SIZES` (`sm`, `md`) zijn lopende tekst.
+- **Ruimte:** een basiseenheid in px, een factor per soort en maat, en één groeifactor: min is basis × factor, max is min × groei. Maten tot en met 2px groeien niet. `spaceSizes(space, concept)` geeft de px.
+- **Viewport:** de kleinste en de grootste viewport van de fluid-schaal, hele px, min kleiner dan max.
 
-`readBaseSettings(base)` reads all of it from a `base.json`. `applyBaseSettings(template, settings)` writes the given parts back, changing only `$value`: font sizes in rem, and in a manual scale max as `calc(min * factor)` where that is exact, the way Start writes it. Reading Start and writing it back gives Start's `base.json` byte for byte.
+`readBaseSettings(base)` leest dat allemaal uit een `base.json`. `applyBaseSettings(template, settings)` schrijft de gegeven delen terug en verandert alleen `$value`: lettergroottes in rem, en bij een handmatige schaal max als `calc(min * factor)` waar dat exact is, zoals Start het schrijft. Start inlezen en terugschrijven geeft byte voor byte de `base.json` van Start.
 
-## Shape, shadow, focus and motion
+## Vorm, schaduw, focus en beweging
 
-`shape.ts` and `interaction.ts` describe the rest of a theme outside its color groups, in px and ms.
+`shape.ts` en `interaction.ts` beschrijven de rest van een thema buiten de kleurgroepen, in px en ms.
 
-- **Shape:** radius `sm`, `md` and `lg` (`radiiFromBase` gives half, the base and twice; `RADIUS_PRESETS` has Hoekig 0, Subtiel 4, Zacht 8 (Start) and Rond 16), the radius token form controls point at, and the border widths thin ≤ medium ≤ thick. `square`, `round` and `none` are fixed.
-- **Shadow:** intensity, distance and blur for sm, md and lg at once, plus an optional tint group. `shadowValue` keeps Start's three layers (direct, ambient, highlight) and scales offset and blur; `shadowColors` mixes the tint with transparent (`color-mix(in srgb, …)`), 12/6% in light and 60/40% with an 8% white highlight in dark at intensity 1. Intensity 0 gives transparent colors, as Wireframe has. `shadowTintColor` takes the light color-document of the tint group.
-- **Focus:** background, text, outline and inverse ring per mode, style, width (at least 2px) and offset. `checkFocus` checks text 4.5:1 on the background, the outline 3:1 on the page (neutral bg-document) and the ring 3:1 on an inverse surface (neutral-inverse bg-document); `focusSurfaces` gives those surfaces from the config.
-- **Motion:** durations fast, normal, slow and slower in ms, and easings default, enter, exit and move as `cubic-bezier()` (x1 and x2 from 0 to 1) or `linear`. `instant` and `linear` are fixed.
-- **Pointer target:** 48px (3rem) or more.
+- **Vorm:** afronding `sm`, `md` en `lg` (`radiiFromBase` geeft de helft, de basis en het dubbele; `RADIUS_PRESETS` heeft Hoekig 0, Subtiel 4, Zacht 8 (Start) en Rond 16), het afrondingstoken waar formuliercontrols naar wijzen, en de randdiktes thin ≤ medium ≤ thick. `square`, `round` en `none` liggen vast.
+- **Schaduw:** intensiteit, afstand en vervaging voor sm, md en lg tegelijk, plus een optionele tintgroep. `shadowValue` houdt de drie lagen van Start (direct, ambient, highlight) en schaalt offset en vervaging; `shadowColors` mengt de tint met transparent (`color-mix(in srgb, …)`), 12/6% in licht en 60/40% met een witte highlight van 8% in donker, bij intensiteit 1. Intensiteit 0 geeft transparante kleuren, zoals Wireframe heeft. `shadowTintColor` neemt de lichte color-document van de tintgroep.
+- **Focus:** achtergrond, tekst, outline en inverse ring per modus, stijl, breedte (minstens 2px) en offset. `checkFocus` controleert tekst 4.5:1 op de achtergrond, de outline 3:1 op de pagina (neutral bg-document) en de ring 3:1 op een inverse ondergrond (neutral-inverse bg-document); `focusSurfaces` geeft die ondergronden uit de config.
+- **Beweging:** de duren fast, normal, slow en slower in ms, en de easings default, enter, exit en move als `cubic-bezier()` (x1 en x2 van 0 tot 1) of `linear`. `instant` en `linear` liggen vast.
+- **Pointer target:** 48px (3rem) of meer.
 
-`readThemeSettings(base, { light, dark })` reads all of it, plus typography and space, from a theme's files. `applyBaseSettings` writes the base.json part, `applyColorSettings` the shadow and focus colors of one mode. Reading Start and writing it back gives Start's files exactly.
+`readThemeSettings(base, { light, dark })` leest dat allemaal, plus typografie en ruimte, uit de bestanden van een thema. `applyBaseSettings` schrijft het deel van base.json, `applyColorSettings` de schaduw- en focuskleuren van één modus. Start inlezen en terugschrijven geeft precies de bestanden van Start.
 
-## Token trees to CSS
+## Van token-bomen naar CSS
 
-`mergeTokenTrees()` merges token JSON the way Style Dictionary merges source files: a later tree wins per token. `flattenTokens()` turns the result into CSS custom properties as the build writes them with `outputReferences`: a reference stays a `var()`, a fluid token becomes a clamp(), and literal values get the build's CSS transforms: `transparent` becomes `rgba(0, 0, 0, 0)`, a hex color lowercase with six digits, a `duration` or `time` token seconds (`1500ms` becomes `1.5s`). Each token carries its `$type` as `type`. With the component tokens and a project type merged in, every theme in the repository matches `dist/css` token for token, 1487 per configuration (tested in the theme configurator); only the order differs.
+`mergeTokenTrees()` voegt token-JSON samen zoals Style Dictionary bronbestanden samenvoegt: per token wint een latere boom. `flattenTokens()` maakt van het resultaat CSS custom properties zoals de build ze met `outputReferences` schrijft: een verwijzing blijft een `var()`, een fluid token wordt een clamp(), en letterlijke waarden krijgen de CSS-transforms van de build: `transparent` wordt `rgba(0, 0, 0, 0)`, een hex-kleur kleine letters met zes cijfers, een `duration`- of `time`-token seconden (`1500ms` wordt `1.5s`). Elk token draagt zijn `$type` als `type`. Met de component-tokens en een projecttype erbij komt elk thema in de repository token voor token overeen met `dist/css`, 1487 per configuratie (getest in de themaconfigurator); alleen de volgorde verschilt.
 
 ## Scoped CSS
 
-`scoped.ts` holds the rules for the files in `dist/css/scoped/` (DR-2026-18): per theme × mode and per density, the tokens that differ on that axis plus every token that refers to them, with extra rules where a declaration differs on both axes. `scopedFiles({ declarations, themes, modes, projectTypes })` returns the files without a header; `readDeclarations()` reads the `:root` block of a full configuration. The token build (`design-tokens/src/config/scoped.js`) reads `dist/css` and writes the files; the theme configurator feeds it a new theme's declarations next to the repository's themes for its CSS export. `themeModeSelector()` and `densitySelectors` are the classes both use.
+`scoped.ts` bevat de regels voor de bestanden in `dist/css/scoped/` (DR-2026-18): per thema × modus en per density de tokens die op die as verschillen, plus elk token dat daarnaar verwijst, met extra regels waar een declaratie op beide assen verschilt. `scopedFiles({ declarations, themes, modes, projectTypes })` geeft de bestanden zonder kop terug; `readDeclarations()` leest het `:root`-blok van een volledige configuratie. De token-build (`design-tokens/src/config/scoped.js`) leest `dist/css` en schrijft de bestanden; de themaconfigurator geeft hem voor zijn CSS-export de declaraties van een nieuw thema naast de thema's van de repository. `themeModeSelector()` en `densitySelectors` zijn de classes die beide gebruiken.
 
-## Theme config
+## Themaconfig
 
 ```json
 {
@@ -88,14 +88,14 @@ To add a font: check its license and weights on Fontsource (`https://api.fontsou
 }
 ```
 
-- `name` (optional): the display name, for instance in the Storybook theme toolbar. The token build writes it to `dist/json/themes.json`; without it the build takes the folder name
-- `base`: any CSS color. The group and its inverse group are generated from it
-- `alias`: the group refers to another group, token for token, including the inverse group. The target must have its own `base`
-- `intensity`: scales the chroma of every group; 1 is the default curve
-- `lock` (optional, with `base`): roles the base color is put on exactly, in light mode: `color-default` (4.5:1 on bg-default), `border-default` (3:1 on bg-default) and `inverse-bg-default` (inverse text 4.5:1 on all six inverse backgrounds, itself 3:1 on bg-default). Hover and active are derived from it. Dark mode derives as always. `checkLock()` gives the ratios per role, `suggestLockColor()` the nearest darker color that passes
-- `curves` (optional): `lightness` (-0.1 to 0.1, only with `linkedLightness: false`), `chroma` (0.3 to 2, on top of the intensity) and `hueShift` (-60 to 60 degrees at the darkest step)
-- `linkedLightness` (optional, default true): the same token has the same lightness in every group
-- `typography`, `viewport`, `space`, `shape`, `shadow`, `focus`, `motion`, `pointerTarget` (optional): see above. Without them `base.json` and the color files keep their own values: Start's config has only `name` and `colors`. The theme configurator writes them, and the matching `base.json`, when they differ from Start. The token build reads `base.json`; `tests/theme-colors.test.ts` checks that the two agree
+- `name` (optioneel): de weergavenaam, bijvoorbeeld in de themaknop van Storybook. De token-build schrijft hem naar `dist/json/themes.json`; zonder naam neemt de build de mapnaam
+- `base`: elke CSS-kleur. De groep en zijn inverse groep worden daaruit gegenereerd
+- `alias`: de groep verwijst token voor token naar een andere groep, inclusief de inverse groep. Het doel moet een eigen `base` hebben
+- `intensity`: schaalt de chroma van elke groep; 1 is de standaardcurve
+- `lock` (optioneel, met `base`): de rollen waarop de basiskleur in de lichte modus precies wordt gezet: `color-default` (4.5:1 op bg-default), `border-default` (3:1 op bg-default) en `inverse-bg-default` (inverse tekst 4.5:1 op alle zes inverse achtergronden, zelf 3:1 op bg-default). Hover en active worden ervan afgeleid. De donkere modus wordt zoals altijd afgeleid. `checkLock()` geeft de ratio's per rol, `suggestLockColor()` de dichtstbijzijnde donkerdere kleur die wel slaagt
+- `curves` (optioneel): `lightness` (-0.1 tot 0.1, alleen met `linkedLightness: false`), `chroma` (0.3 tot 2, bovenop de intensiteit) en `hueShift` (-60 tot 60 graden bij de donkerste stap)
+- `linkedLightness` (optioneel, standaard true): hetzelfde token heeft in elke groep dezelfde lichtheid
+- `typography`, `viewport`, `space`, `shape`, `shadow`, `focus`, `motion`, `pointerTarget` (optioneel): zie hierboven. Zonder deze velden houden `base.json` en de kleurbestanden hun eigen waarden: de config van Start heeft alleen `name` en `colors`. De themaconfigurator schrijft ze, en de bijpassende `base.json`, als ze van Start afwijken. De token-build leest `base.json`; `tests/theme-colors.test.ts` controleert dat de twee overeenkomen
 
 ```json
 {
@@ -124,11 +124,11 @@ To add a font: check its license and weights on Fontsource (`https://api.fontsou
 }
 ```
 
-A theme with its own type scale, space or viewport builds next to a theme that keeps Start's scale. Its fluid tokens then differ per theme and per density, and the theme files in `css/scoped/` get a rule per density for them (DR-2026-18, rule 4).
+Een thema met een eigen typeschaal, eigen ruimte of eigen viewport bouwt naast een thema dat de schaal van Start houdt. Zijn fluid tokens verschillen dan per thema en per density, en de themabestanden in `css/scoped/` krijgen daarvoor een regel per density (DR-2026-18, regel 4).
 
-`validateThemeConfig()` rejects unknown top-level keys, fonts outside the list, weights a font does not have, sizes, ratios, line heights, multipliers, radii, widths, durations and shadow values outside their range, an unknown tint group, an invalid easing, and focus colors that miss their contrast. It also rejects a lock the color cannot reach, so no config produces a token with a contrast error. `src/options.test.ts` walks through base colors, curves, intensities and every possible lock to prove it.
+`validateThemeConfig()` weigert onbekende keys op het hoogste niveau, fonts buiten de lijst, gewichten die een font niet heeft, maten, ratio's, regelhoogtes, factoren, afrondingen, breedtes, duren en schaduwwaarden buiten hun bereik, een onbekende tintgroep, een ongeldige easing, en focuskleuren die hun contrast niet halen. Hij weigert ook een lock die de kleur niet kan halen, zodat geen enkele config een token met een contrastfout oplevert. `src/options.test.ts` loopt basiskleuren, curves, intensiteiten en elke mogelijke lock door om dat te bewijzen.
 
-Every swatch also carries its APCA value (`apca`, Lc) next to the WCAG 2 ratio, as extra information: `apcaContrast()` follows the APCA-W3 0.0.98G-4g constants.
+Elk kleurvlak heeft naast de ratio van WCAG 2 ook zijn APCA-waarde (`apca`, Lc), als extra informatie: `apcaContrast()` volgt de constanten van APCA-W3 0.0.98G-4g.
 
 ```ts
 import {
@@ -142,4 +142,4 @@ const values = generateColorTokens(config, 'light');
 const json = applyColorTokens(colorsLightJson, values);
 ```
 
-`applyColorTokens()` only changes `$value`. Key order, `$type`, `$description` and every token outside the color groups stay as they are. It throws when the JSON and the config do not describe the same groups.
+`applyColorTokens()` verandert alleen `$value`. De volgorde van de keys, `$type`, `$description` en elk token buiten de kleurgroepen blijven zoals ze zijn. Hij gooit een fout als de JSON en de config niet dezelfde groepen beschrijven.

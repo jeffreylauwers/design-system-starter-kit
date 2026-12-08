@@ -1,7 +1,7 @@
 /**
- * Draait de import-logica tegen de echte gegenereerde JSON, met een mock van
- * de Figma Plugin API. Vangt volgorde- en aliasfouten voordat de plugin in
- * Figma geladen wordt.
+ * Runs the import logic against the real generated JSON, with a mock of
+ * the Figma Plugin API. Catches ordering and alias errors before the plugin is
+ * loaded in Figma.
  *
  *   node scripts/smoke-test.js
  */
@@ -14,7 +14,7 @@ import { figma, state } from './figma-mock.js';
 import { serializeState } from './serialize-mock.js';
 import { dependencyOrder, planImports } from '../src/contract.js';
 
-// De modules praten tegen een globale `figma`, net als in de sandbox.
+// The modules talk to a global `figma`, just like in the sandbox.
 globalThis.figma = figma;
 
 const { importVariables } = await import('../src/variables.js');
@@ -29,8 +29,8 @@ const monorepoRoot = path.resolve(__dirname, '..', '..', '..');
 const problems = [];
 const log = {
   info: () => {},
-  // Bestaat zodat de voortgangsmeldingen in de import hier ook echt langskomen
-  // en een tikfout erin opvalt.
+  // Exists so the progress messages in the import actually come through here
+  // and a typo in them stands out.
   progress: () => {},
   warn: (message) => problems.push({ level: 'warn', message }),
   error: (message) => problems.push({ level: 'error', message }),
@@ -42,7 +42,7 @@ function check(label, condition, detail) {
   if (!condition) process.exitCode = 1;
 }
 
-/** De eerste laag met een vulling, in deze lagen of dieper. */
+/** The first layer with a fill, in these layers or deeper. */
 function firstPainted(nodes) {
   for (const node of nodes) {
     if (node.fills?.length) return node;
@@ -52,7 +52,7 @@ function firstPainted(nodes) {
   return undefined;
 }
 
-/** Alle INSTANCE-specs in een component set, ook genest. */
+/** All INSTANCE specs in a component set, nested ones included. */
 function instanceSpecsOf(value) {
   if (Array.isArray(value)) return value.flatMap(instanceSpecsOf);
   if (!value || typeof value !== 'object') return [];
@@ -65,12 +65,12 @@ function read(relative) {
 }
 
 /**
- * De paint die de kleur van een icoon draagt.
+ * The paint that carries the color of an icon.
  *
- * Niet `children[0]`: een icoon uit de iconset is een instance met `Group >
- * Shape` erin, terwijl een ingebakken icoon een frame met losse vectoren is.
- * De eerste laag mét een paint is in beide gevallen de laag die de kleur
- * bepaalt.
+ * Not `children[0]`: an icon from the icon set is an instance with `Group >
+ * Shape` inside, while a baked-in icon is a frame with separate vectors.
+ * The first layer with a paint is in both cases the layer that determines
+ * the color.
  */
 function iconPaint(node) {
   if (!node) return undefined;
@@ -84,11 +84,11 @@ function iconPaint(node) {
 }
 
 /**
- * De naam van een component property uit zijn sleutel.
+ * The name of a component property from its key.
  *
- * Figma sleutelt `componentPropertyDefinitions` op `naam#nodeId:sessionId` en
- * zet de naam niet op de definitie. De plugin doet dit dus ook, en de test moet
- * langs dezelfde route lezen als wat hij controleert.
+ * Figma keys `componentPropertyDefinitions` on `name#nodeId:sessionId` and
+ * does not put the name on the definition. So the plugin does this too, and the test must
+ * read along the same route as what it checks.
  */
 function propertyNameOf(key) {
   const suffix = key.lastIndexOf('#');
@@ -96,10 +96,10 @@ function propertyNameOf(key) {
 }
 
 /**
- * De componentbestanden, in de volgorde waarin een designer ze moet
- * importeren: een set die instances van een andere bevat komt ná die andere.
- * Andersom weigert de plugin, en dan zou de test een situatie testen die in
- * Figma niet voorkomt. Dezelfde volgorde als de plugin zelf kiest.
+ * The component files, in the order in which a designer must
+ * import them: a set that contains instances of another comes after that other.
+ * The other way round the plugin refuses, and then the test would test a situation that
+ * does not occur in Figma. The same order the plugin itself picks.
  */
 function inDependencyOrder(files) {
   const specs = new Map(
@@ -112,11 +112,11 @@ const componentFiles = inDependencyOrder(
   fs
     .readdirSync(path.join(monorepoRoot, 'packages/figma-sync/dist'))
     .filter((file) => file.endsWith('.json'))
-    // icons.json heeft een eigen schema en een eigen sectie hieronder.
+    // icons.json has its own schema and its own section below.
     .filter((file) => file !== 'icons.json')
 );
 
-/** Alle INSTANCE-specs in een boom, met de gebouwde laag ernaast. */
+/** All INSTANCE specs in a tree, with the built layer alongside. */
 function pairInstances(node, spec, into = []) {
   if (spec?.type === 'INSTANCE') {
     into.push({ node, spec });
@@ -129,11 +129,11 @@ function pairInstances(node, spec, into = []) {
 }
 
 // =============================================================================
-// Volgorde van een selectie
+// Order of a selection
 // =============================================================================
 
-// Wat de plugin doet met alles tegelijk gekozen bestanden: de bestandskiezer
-// levert ze alfabetisch aan, en dan staat button.json vóór variables.json.
+// What the plugin does with files chosen all at once: the file picker
+// delivers them alphabetically, and then button.json comes before variables.json.
 {
   const selection = [
     ...[...componentFiles, 'icons.json'].map((file) => ({
@@ -180,12 +180,12 @@ function pairInstances(node, spec, into = []) {
 }
 
 // =============================================================================
-// Volgorde: componenten zonder variables
+// Order: components without variables
 // =============================================================================
 
-// Dit moet vóór de variables-import, want daarna bestaan ze wel. Een component
-// set die op vaste waarden binnenkomt ziet er goed uit maar volgt de
-// theme-schakelaar niet; dat stil laten gebeuren is erger dan weigeren.
+// This must come before the variables import, because after it they do exist. A component
+// set that comes in with fixed values looks fine but does not follow the
+// theme switch; letting that happen silently is worse than refusing.
 console.log('\n=== import zonder variables ===');
 let refused = false;
 try {
@@ -215,9 +215,9 @@ const variablesPayload = read(
   'packages/design-tokens/dist/figma/variables.json'
 );
 
-// Een bestand van vóór #328: Density had modes zonder theme. Die moeten
-// hernoemd worden en niet blijven staan, anders telt de collection 9 modes
-// en verliest elk frame waar een designer een mode op koos die keuze.
+// A file from before #328: Density had modes without a theme. They must be
+// renamed and not stay, otherwise the collection counts 9 modes
+// and every frame where a designer chose a mode loses that choice.
 const legacyDensity = figma.variables.createVariableCollection('dsn/Density');
 const legacyModeNames = Object.keys(
   variablesPayload.collections.find((c) => c.name === 'dsn/Density')
@@ -251,8 +251,8 @@ check(
 );
 
 const density = state.collections.find((c) => c.name === 'dsn/Density');
-// Per theme: default is fluid (een mode per viewport), information-dense is
-// vast (één mode). Drie per theme, voor elk theme dat de token-build vond.
+// Per theme: default is fluid (one mode per viewport), information-dense is
+// fixed (one mode). Three per theme, for every theme the token build found.
 const themeCount = read('packages/design-tokens/dist/json/themes.json').themes
   .length;
 check(
@@ -275,7 +275,7 @@ check(
   `${keptIds.length}/${legacyModeNames.length}`
 );
 
-// Elke variable moet voor elke mode van zijn collection een waarde hebben.
+// Every variable must have a value for every mode of its collection.
 let missingValues = 0;
 for (const collection of state.collections) {
   const modeIds = collection.modes.map((m) => m.modeId);
@@ -293,7 +293,7 @@ check(
   `${missingValues} gaten`
 );
 
-// Aliassen moeten naar een bestaande variable wijzen.
+// Aliases must point to an existing variable.
 const byId = new Map(state.variables.map((v) => [v.id, v]));
 let brokenAliases = 0;
 let aliasValues = 0;
@@ -316,7 +316,7 @@ check(
   `${result.aliasCount} variables`
 );
 
-// Steekproef: een component-token moet doorverwijzen naar de typografieschaal.
+// Sample: a component token must refer through to the typography scale.
 const paragraph = state.variables.find(
   (v) => v.name === 'paragraph/default/font-size'
 );
@@ -328,9 +328,9 @@ check(
   paragraphTarget ? paragraphTarget.name : 'geen alias'
 );
 
-// Schaduwen: een effect style per schaduwprimitief, met de kleur van elke
-// laag aan een Primitives-variable. Zonder die binding volgt de style de
-// light/dark-schakelaar niet: in start-dark is de schaduw vijf keer zo donker.
+// Shadows: one effect style per shadow primitive, with the color of each
+// layer bound to a Primitives variable. Without that binding the style does not follow the
+// light/dark switch: in start-dark the shadow is five times as dark.
 const expectedStyles = variablesPayload.effectStyles ?? [];
 check(
   'effect styles aangemaakt',
@@ -354,7 +354,7 @@ check(
 );
 const styleIds = state.effectStyles.map((style) => style.id).join('|');
 
-// Idempotent: nog een keer draaien mag niets dupliceren.
+// Idempotent: running again must not duplicate anything.
 const beforeRerun = state.variables.length;
 const variablesRerun = await importVariables(variablesPayload, log);
 check(
@@ -362,7 +362,7 @@ check(
   state.variables.length === beforeRerun,
   `${state.variables.length} variables`
 );
-// Een laag die een designer aan een style hing, hangt aan zijn id.
+// A layer a designer attached to a style is attached to its id.
 check(
   'tweede import werkt de effect styles bij in plaats van ze te vervangen',
   state.effectStyles.map((style) => style.id).join('|') === styleIds &&
@@ -372,13 +372,13 @@ check(
 );
 
 // =============================================================================
-// Volgorde: componenten zonder iconset
+// Order: components without icon set
 // =============================================================================
 
-// Een instance swap property verwisselt het mainComponent van een instance.
-// Zonder iconset zijn de icoonlagen ingebakken SVG's en is er niets te
-// verwisselen. Dat moet gemeld worden, niet stil overgeslagen: stil overslaan
-// is precies het handwerk dat na elke import opnieuw gedaan moet worden.
+// An instance swap property swaps the mainComponent of an instance.
+// Without an icon set the icon layers are baked-in SVGs and there is nothing to
+// swap. That must be reported, not silently skipped: silently skipping
+// is exactly the manual work that has to be redone after every import.
 console.log('\n=== import zonder iconset ===');
 const buttonSpec = read('packages/figma-sync/dist/button.json');
 const declared = buttonSpec.componentSet.componentProperties ?? [];
@@ -422,12 +422,12 @@ check(
 // Iconen
 // =============================================================================
 
-// Vóór de componenten: straks zijn de iconen in een Button instances van deze
-// componenten, en dan moeten ze er al staan.
+// Before the components: soon the icons in a Button are instances of these
+// components, and then they must already exist.
 console.log('\n=== icons.json ===');
 const iconsPayload = read('packages/figma-sync/dist/icons.json');
-// De iconimport opent de iconpagina om te kunnen bouwen en hoort daarna terug
-// te zetten wat de designer openhad.
+// The icon import opens the icon page to be able to build and should afterwards
+// restore what the designer had open.
 const pageBeforeIcons = figma.currentPage;
 const icons = await importIconSet(iconsPayload, log);
 
@@ -447,16 +447,16 @@ check(
   `${iconsPage?.children.length ?? 0}/${iconsPayload.iconSet.icons.length}`
 );
 
-// De iconimport opent zijn eigen pagina om te kunnen bouwen, maar hoort de
-// designer niet te verslepen: bij afloop staat weer open wat er openstond.
+// The icon import opens its own page to be able to build, but should not drag the
+// designer along: when it finishes, whatever was open is open again.
 check(
   'de iconimport laat de open pagina met rust',
   figma.currentPage === pageBeforeIcons,
   figma.currentPage.name
 );
 
-// De namen zijn het koppelstuk tussen code en Figma: een instance swap wijst
-// straks een icoon aan op naam.
+// The names are the link between code and Figma: an instance swap will
+// point to an icon by name.
 const registrySource = fs.readFileSync(
   path.join(
     monorepoRoot,
@@ -477,8 +477,8 @@ check(
   `${figmaNames.length} in Figma, ${registryNames.length} in de registry`
 );
 
-// Zonder wrapper: createNodeFromSvg levert een frame op, en dat frame hoort er
-// niet tussen te blijven staan.
+// Without wrapper: createNodeFromSvg returns a frame, and that frame should not
+// stay in between.
 const wrapped = (iconsPage?.children ?? []).filter((component) =>
   component.children.some((child) => child.isSvg)
 );
@@ -488,9 +488,9 @@ check(
   wrapped.length ? `${wrapped.length} iconen` : ''
 );
 
-// Bouwrommel. `createNodeFromSvg` zet zijn frame op de huidige pagina en
-// `outlineStroke()` kan dat ook doen; blijft daar iets van staan, dan is dat
-// een half opgebouwd icoon dat op de pagina is achtergebleven.
+// Build debris. `createNodeFromSvg` puts its frame on the current page and
+// `outlineStroke()` can do that too; if anything of that remains, it is
+// a half-built icon left behind on the page.
 const leftovers = (iconsPage?.children ?? []).filter(
   (node) => node.type !== 'COMPONENT'
 );
@@ -502,12 +502,12 @@ check(
     : ''
 );
 
-// Dit is de controle die de swap-bug had gevangen. Figma zoekt de overrides op
-// een instance terug via het **laagpad**. Verschilt dat pad per icoon, dan
-// landt de kleuroverride na een swap op een andere laag dan bedoeld: het glyph
-// houdt de standaardkleur en een andere laag krijgt de kleur die voor het glyph
-// bedoeld was. Dat is precies wat er gebeurde toen het aantal vectorlagen per
-// icoon varieerde van 1 tot 4.
+// This is the check that would have caught the swap bug. Figma finds the overrides on
+// an instance back via the **layer path**. If that path differs per icon, then
+// the color override lands on a different layer than intended after a swap: the glyph
+// keeps the default color and another layer gets the color meant for the glyph.
+// That is exactly what happened when the number of vector layers per
+// icon varied from 1 to 4.
 const shapes = [];
 for (const component of iconsPage?.children ?? []) {
   const path = [];
@@ -532,9 +532,9 @@ check(
     : `${shapes.length} iconen`
 );
 
-// Een lijn-icoon en een vlak-icoon moeten hun kleur uit hetzelfde veld halen,
-// anders komt een override op `fills` bij het ene icoon wel en bij het andere
-// niet terecht.
+// A line icon and a filled icon must take their color from the same field,
+// otherwise an override on `fills` lands on one icon and not on the
+// other.
 const withStrokes = (iconsPage?.children ?? []).filter((component) => {
   const walk = (node) =>
     (Array.isArray(node.strokes) && node.strokes.length) ||
@@ -549,8 +549,8 @@ check(
     : 'alles is een vulling'
 );
 
-// Een icoon dat niet aan een variable hangt blijft zwart als het bestand naar
-// dark schakelt.
+// An icon that is not bound to a variable stays black when the file switches to
+// dark.
 check(
   'iconen aan een kleur-variable gebonden',
   icons.bindings.bound === iconsPayload.iconSet.icons.length,
@@ -562,9 +562,9 @@ check(
   icons.bindings.missing.join(', ')
 );
 
-// Idempotent, en strenger dan bij de variables: de node-id moet gelijk blijven.
-// Een nieuw component met dezelfde naam is voor Figma een ander component, en
-// dan raakt elke geplaatste instance los.
+// Idempotent, and stricter than for the variables: the node id must stay the same.
+// A new component with the same name is a different component to Figma, and
+// then every placed instance gets detached.
 const idsBefore = new Map(
   (iconsPage?.children ?? []).map((node) => [node.name, node.id])
 );
@@ -594,18 +594,18 @@ check(
 );
 
 // =============================================================================
-// Volgorde: een samenstelling zonder zijn doelcomponenten
+// Order: a composition without its target components
 // =============================================================================
 
-// Een set met instances van een andere set kan pas als die andere er staat.
-// Doorgaan zou een nagebouwde kopie opleveren die niet meebeweegt, en dat zie
-// je aan de set niet. De plugin moet dus weigeren, met een melding die zegt
-// wat er eerst moet, en vóórdat er iets op de pagina is gezet.
+// A set with instances of another set can only come once that other one exists.
+// Continuing would yield a rebuilt copy that does not move along, and you cannot see
+// that from the set. So the plugin must refuse, with a message that says
+// what has to come first, and before anything is put on the page.
 const allComposed = componentFiles
   .map((file) => ({ file, payload: read(`packages/figma-sync/dist/${file}`) }))
   .filter(({ payload }) => (payload.componentSet.dependsOn ?? []).length);
-// Een set waarvan geen doelset al in het bestand staat. De Button-set is
-// hierboven al geïmporteerd (zonder iconen), dus ActionGroup telt niet.
+// A set none of whose target sets is in the file yet. The Button set was
+// already imported above (without icons), so ActionGroup does not count.
 const present = new Set(
   state.root.children.flatMap((page) =>
     page.children.map((node) => `${page.name}|${node.name}`)
@@ -652,19 +652,19 @@ for (const file of componentFiles) {
   const payload = read(`packages/figma-sync/dist/${file}`);
   const before = problems.length;
 
-  // Elk component wordt twee keer geïmporteerd, en alle controles hieronder
-  // kijken naar het resultaat van de tweede. Een import die alleen op een leeg
-  // bestand klopt is voor een library die al in gebruik is niets waard: de
-  // tweede is de import die een designer in de praktijk draait.
+  // Every component is imported twice, and all checks below
+  // look at the result of the second. An import that is only correct on an empty
+  // file is worthless for a library that is already in use: the
+  // second is the import a designer runs in practice.
   await importComponentSet(payload, log);
 
   const componentPage = state.root.children.find(
     (page) => page.name === payload.componentSet.page
   );
-  // Een matrix zonder assen levert geen component set op maar een los
-  // component in een canvasframe met dezelfde naam. Een set in Figma moet een
-  // as hebben, en een as met één waarde is een property waar een designer
-  // niets aan heeft.
+  // A matrix without axes yields no component set but a standalone
+  // component in a canvas frame with the same name. A set in Figma must have an
+  // axis, and an axis with one value is a property a designer
+  // gets nothing from.
   const single =
     payload.componentSet.components.length === 1 &&
     Object.keys(payload.componentSet.components[0].variantProperties ?? {})
@@ -680,9 +680,9 @@ for (const file of componentFiles) {
   const idsAfterFirst = new Map(
     (firstSet?.children ?? []).map((variant) => [variant.name, variant.id])
   );
-  // De geneste instances van de eerste import. Een tweede import hoort ze te
-  // hergebruiken: daar hangen de overrides aan die een geplaatste instance van
-  // deze set erft (zie issue #388, bij de iconen).
+  // The nested instances of the first import. A second import should
+  // reuse them: they carry the overrides that a placed instance of
+  // this set inherits (see issue #388, for the icons).
   const nestedAfterFirst = (firstSet?.children ?? []).map((variant, index) => {
     const spec = payload.componentSet.components[index]?.node;
     const root = spec?.type === 'FRAME' ? variant : variant?.children?.[0];
@@ -704,8 +704,8 @@ for (const file of componentFiles) {
       : imported.combined === true
   );
 
-  // Elk component krijgt zijn eigen pagina. Zonder die scheiding groeit één
-  // pagina met 73 component sets dicht en is er niets meer terug te vinden.
+  // Every component gets its own page. Without that separation one
+  // page with 73 component sets clogs up and nothing can be found anymore.
   check(
     single
       ? 'er staat precies één canvasframe met deze naam op zijn eigen pagina'
@@ -721,9 +721,9 @@ for (const file of componentFiles) {
 
   const setNode = setsHere()[0];
 
-  // De kern van het bijwerken: een variant die opnieuw wordt aangemaakt heeft
-  // dezelfde naam maar een andere node-id, en dan laat elke geplaatste
-  // instance los.
+  // The core of updating: a variant that is recreated has
+  // the same name but a different node id, and then every placed
+  // instance detaches.
   check(
     'de tweede import werkt de varianten bij in plaats van ze te vervangen',
     imported.created === 0 &&
@@ -735,10 +735,10 @@ for (const file of componentFiles) {
     `${imported.updated} bijgewerkt, ${imported.created} nieuw`
   );
 
-  // Het root-element is het component zelf, dus de gebouwde boom begint bij de
-  // component-node en niet bij een frame daarbinnen. Uitzondering: een root die
-  // in zijn geheel tot tekst of een vector inklapt kán zichzelf niet zijn, dus
-  // daar zet de plugin wél een frame omheen en zit de spec een laag dieper.
+  // The root element is the component itself, so the built tree starts at the
+  // component node and not at a frame inside it. Exception: a root that
+  // collapses entirely into text or a vector cannot be itself, so
+  // there the plugin does put a frame around it and the spec sits one layer deeper.
   const built = (index) => {
     const variant = setNode?.children[index];
     const rootType = payload.componentSet.components[index].node.type;
@@ -773,8 +773,8 @@ for (const file of componentFiles) {
     placementWarnings.length ? placementWarnings[0].message : ''
   );
 
-  // Iconen erven in de browser currentColor; Figma maakt er zwart van als de
-  // kleur niet expliciet wordt doorgezet.
+  // Icons inherit currentColor in the browser; Figma turns them black if the
+  // color is not passed on explicitly.
   const black = [];
   const visit = (node, spec) => {
     if (spec?.type === 'VECTOR' && spec.fills?.length) {
@@ -802,8 +802,8 @@ for (const file of componentFiles) {
     black.length ? `${black.length} zwart gebleven` : ''
   );
 
-  // Zonder gridColumnSizes houdt Figma zijn eigen standaard aan (alle tracks
-  // FLEX) en worden alle kolommen even breed, ongeacht de CSS.
+  // Without gridColumnSizes Figma keeps its own default (all tracks
+  // FLEX) and all columns become equally wide, regardless of the CSS.
   const gridMismatch = [];
   const checkGrid = (node, spec) => {
     if (spec?.layoutMode === 'GRID') {
@@ -822,10 +822,10 @@ for (const file of componentFiles) {
   for (const [index, component] of payload.componentSet.components.entries()) {
     checkGrid(built(index), component.node);
   }
-  // De plaatsingsstand van een grid hoort op de node te landen. Zonder deze
-  // controle zou een waarde die Figma weigert alleen een waarschuwing geven
-  // (de plugin breekt er niet meer op af) en zou de set er in Figma stil
-  // anders uitzien dan de spec vraagt. Zo kwam 'AUTO' door de mock heen.
+  // The placement setting of a grid should land on the node. Without this
+  // check a value Figma refuses would only give a warning
+  // (the plugin no longer breaks off on it) and the set would silently look
+  // different in Figma than the spec asks. That is how 'AUTO' got through the mock.
   const positioningMismatch = [];
   const checkPositioning = (node, spec) => {
     if (
@@ -851,9 +851,9 @@ for (const file of componentFiles) {
       : ''
   );
 
-  // Een span zonder anchor komt van autoplaatsing (`grid-column: span N`). Die
-  // hoort op de laag te landen, anders is een GridItem van twaalf kolommen in
-  // Figma één kolom breed.
+  // A span without an anchor comes from auto-placement (`grid-column: span N`). It
+  // should land on the layer, otherwise a twelve-column GridItem is
+  // one column wide in Figma.
   const spanMismatch = [];
   const checkSpan = (node, spec) => {
     if (spec?.gridColumnSpan && node?.gridColumnSpan !== spec.gridColumnSpan) {
@@ -876,9 +876,9 @@ for (const file of componentFiles) {
       : ''
   );
 
-  // Elk kind op de cel uit de spec, en geen rij erbij. Bij een tweede import
-  // van Note en Alert kwamen het icoon en de Paragraph in een derde rij, omdat
-  // de hergebruikte instances de cellen al bezet hielden.
+  // Every child on the cell from the spec, and no extra row. On a second import
+  // of Note and Alert the icon and the Paragraph ended up in a third row, because
+  // the reused instances still occupied the cells.
   const cellMismatch = [];
   const checkCells = (node, spec) => {
     if (
@@ -940,9 +940,9 @@ for (const file of componentFiles) {
     imported.bindings.missing.join(', ')
   );
 
-  // Het aantal alleen zegt niets over de vraag of de juiste variable op het
-  // juiste veld terecht is gekomen. Daarom de spec en de gebouwde boom naast
-  // elkaar aflopen en per veld de naam van de variable teruglezen.
+  // The count alone says nothing about whether the right variable ended up on the
+  // right field. So walk the spec and the built tree side by side
+  // and read back the name of the variable per field.
   const wrongBindings = [];
   const checkBindings = (node, spec) => {
     for (const [field, reference] of Object.entries(
@@ -950,7 +950,7 @@ for (const file of componentFiles) {
     )) {
       const alias =
         field === 'fills' || field === 'strokes'
-          ? // Bij een icoon zit de kleur op de vectoren, niet op het frame.
+          ? // For an icon the color sits on the vectors, not on the frame.
             (spec.type === 'VECTOR' ? iconPaint(node) : node?.[field]?.[0])
               ?.boundVariables?.color
           : node?.boundVariables?.[field];
@@ -962,8 +962,8 @@ for (const file of componentFiles) {
         );
       }
     }
-    // De spread uit de spec moet er in Figma ook staan; zonder clip content
-    // laat Figma hem vallen (zie de mock).
+    // The spread from the spec must be there in Figma too; without clip content
+    // Figma drops it (see the mock).
     for (const [position, effectSpec] of (spec?.effects ?? []).entries()) {
       if (
         effectSpec.spread &&
@@ -975,7 +975,7 @@ for (const file of componentFiles) {
         );
       }
     }
-    // Een schaduwveld is gebonden op het effect zelf, niet op de laag.
+    // A shadow field is bound on the effect itself, not on the layer.
     for (const [position, effectSpec] of (spec?.effects ?? []).entries()) {
       for (const [field, reference] of Object.entries(
         effectSpec.boundVariables ?? {}
@@ -1036,7 +1036,7 @@ for (const file of componentFiles) {
       : ''
   );
 
-  // Zonder dit zou een spec zonder enkele binding hierboven groen zijn.
+  // Without this a spec without a single binding would be green above.
   check(
     'er is daadwerkelijk gebonden',
     imported.bindings.bound > 0,
@@ -1047,8 +1047,8 @@ for (const file of componentFiles) {
   // Laagstructuur
   // ---------------------------------------------------------------------------
 
-  // Het root-element hoort het component zélf te zijn. Een frame ertussen levert
-  // een lege laag met dezelfde auto layout op, en dus onnodige nesting.
+  // The root element should be the component itself. A frame in between yields
+  // an empty layer with the same auto layout, and so unnecessary nesting.
   const doubleWrapped = payload.componentSet.components.filter(
     (component, index) =>
       component.node.type === 'FRAME' &&
@@ -1061,15 +1061,15 @@ for (const file of componentFiles) {
     doubleWrapped.length ? `${doubleWrapped.length} varianten` : ''
   );
 
-  // Een hergebruikte variant moet leeggemaakt worden voordat hij opnieuw wordt
-  // opgebouwd. Gebeurt dat niet, dan komen de nieuwe lagen bovenop de oude en
-  // is dat structureel niet te zien: de oude lagen zijn identiek. Aan het
-  // aantal wel.
+  // A reused variant must be emptied before it is rebuilt.
+  // If that does not happen, the new layers land on top of the old ones and
+  // that is structurally invisible: the old layers are identical. In the
+  // count it does show.
   const extraLayers = [];
   const checkChildCount = (node, spec) => {
-    // Een VECTOR wordt in Figma een instance met `Group > Shape` erin of een
-    // ingebakken SVG; die kinderen staan niet in de spec. Een INSTANCE heeft
-    // de lagen van zijn eigen component.
+    // A VECTOR becomes in Figma an instance with `Group > Shape` inside or a
+    // baked-in SVG; those children are not in the spec. An INSTANCE has
+    // the layers of its own component.
     if (!spec || spec.type === 'VECTOR' || spec.type === 'INSTANCE') return;
     if (node && node.children.length !== (spec.children ?? []).length) {
       extraLayers.push(
@@ -1089,8 +1089,8 @@ for (const file of componentFiles) {
     extraLayers.length ? `${extraLayers.length}x, o.a. ${extraLayers[0]}` : ''
   );
 
-  // Een HUG-frame rekent zijn maat opnieuw uit, dus een min-maat die niet
-  // aankomt verdwijnt geruisloos: de button wordt dan lager dan zijn aanraakdoel.
+  // A HUG frame recalculates its size, so a min size that does not
+  // arrive disappears silently: the button then becomes lower than its touch target.
   const missingMinimums = [];
   const checkMinimums = (node, spec) => {
     for (const field of ['minWidth', 'minHeight']) {
@@ -1141,8 +1141,8 @@ for (const file of componentFiles) {
         : `${slotSpecs.length} slots`
     );
 
-    // Varianten met een slot van dezelfde naam delen één property, en een
-    // tweede import maakt er geen "slot 2" bij.
+    // Variants with a slot of the same name share one property, and a
+    // second import does not add a "slot 2".
     const owner = single ? built(0) : setNode;
     const slotProperties = Object.entries(
       owner?.componentPropertyDefinitions ?? {}
@@ -1168,8 +1168,8 @@ for (const file of componentFiles) {
     }))
   );
   if (pairs.length) {
-    // Een instance van de juiste variant, in de juiste set. Een gemeten laag
-    // op die plek ziet er hetzelfde uit en beweegt niet mee.
+    // An instance of the right variant, in the right set. A measured layer
+    // in that place looks the same and does not move along.
     const wrongTarget = pairs.filter(
       ({ node, spec }) =>
         node?.type !== 'INSTANCE' ||
@@ -1206,9 +1206,9 @@ for (const file of componentFiles) {
       notExposed.length ? `${notExposed.length} niet` : ''
     );
 
-    // Een override moet op de geneste laag landen, met de juiste variable.
-    // Zonder deze controle telt "alle verwachte bindingen gelegd" ze wel mee,
-    // maar zegt niets over de laag waar ze terechtkwamen.
+    // An override must land on the nested layer, with the right variable.
+    // Without this check "all expected bindings applied" does count them,
+    // but says nothing about the layer they ended up on.
     const wrongOverrides = [];
     for (const { node, spec } of pairs) {
       for (const override of spec.overrides ?? []) {
@@ -1228,8 +1228,8 @@ for (const file of componentFiles) {
             `${spec.name} > ${override.path}: ${layer.layoutSizingHorizontal} i.p.v. ${override.layoutSizingHorizontal}`
           );
         }
-        // Een andere tekst in de instance, zoals het nummer van elk item in
-        // een OrderedList. Die moet op de laag staan, niet alleen in de spec.
+        // A different text in the instance, such as the number of each item in
+        // an OrderedList. It must be on the layer, not only in the spec.
         if (
           override.characters !== undefined &&
           layer.characters !== override.characters
@@ -1241,8 +1241,8 @@ for (const file of componentFiles) {
         for (const [field, reference] of Object.entries(
           override.boundVariables ?? {}
         )) {
-          // Bij een icoon zit de kleur op de vectoren erin, niet op de
-          // instance zelf; die moet leeg blijven.
+          // For an icon the color sits on the vectors inside, not on the
+          // instance itself; that must stay empty.
           const painted =
             override.icon && field === 'fills'
               ? firstPainted(layer.children ?? [])
@@ -1274,8 +1274,8 @@ for (const file of componentFiles) {
     );
   }
 
-  // Een onderdeel dat alleen binnen zijn component bestaat heet naar zijn
-  // BEM-element, met `__` ervoor zodat Figma het niet publiceert.
+  // A part that only exists inside its component is named after its
+  // BEM element, with `__` in front so Figma does not publish it.
   const { name: setName, key: setKey } = payload.componentSet;
   check(
     'de component set heet naar de CSS-klasse',
@@ -1284,10 +1284,10 @@ for (const file of componentFiles) {
     setKey ? `${setName} (${setKey})` : setName
   );
 
-  // Een FIXED as hoort de gemeten maat te houden. Figma rekent een auto-layout
-  // frame op een HUG-as opnieuw uit, en dat gebeurt ná de resize in applyFrame:
-  // zonder herstel bevriest FIXED niet de gemeten waarde maar wat Figma ervan
-  // maakte. Zichtbaar geweest als een Checkbox van 20.08 breed in plaats van 24.
+  // A FIXED axis should keep the measured size. Figma recalculates an auto-layout
+  // frame on a HUG axis, and that happens after the resize in applyFrame:
+  // without restoring, FIXED does not freeze the measured value but what Figma
+  // made of it. Seen as a Checkbox 20.08 wide instead of 24.
   const wrongSizes = [];
   const checkFixedSizes = (node, spec) => {
     if (spec?.layoutSizingHorizontal === 'FIXED' && spec.width) {
@@ -1311,9 +1311,9 @@ for (const file of componentFiles) {
   payload.componentSet.components.forEach((component, index) =>
     checkFixedSizes(built(index), component.node)
   );
-  // Een rotatie uit de CSS (`transform: rotate()`) hoort op de laag te landen.
-  // Zonder deze controle wijst de chevron van Details in de open en de dichte
-  // variant dezelfde kant op, en dat is in de spec niet te zien.
+  // A rotation from the CSS (`transform: rotate()`) should land on the layer.
+  // Without this check the chevron of Details points the same way in the open and the closed
+  // variant, and that cannot be seen in the spec.
   const missingRotations = [];
   const checkRotation = (node, spec) => {
     if (spec?.rotation && node?.rotation !== spec.rotation) {
@@ -1336,9 +1336,9 @@ for (const file of componentFiles) {
       : ''
   );
 
-  // Een frame zonder auto layout plaatst zijn kinderen niet zelf. Zonder een
-  // expliciete x en y komt elk kind op 0,0, en dan liggen het label en de
-  // beschrijving van een FormField over elkaar: dat stond er zo tot #369.
+  // A frame without auto layout does not place its children itself. Without an
+  // explicit x and y every child lands on 0,0, and then the label and the
+  // description of a FormField overlap: that is how it was until #369.
   const misplaced = [];
   const checkPositions = (node, spec) => {
     if (spec && spec.layoutMode === 'NONE' && spec.type === 'FRAME') {
@@ -1374,7 +1374,7 @@ for (const file of componentFiles) {
   );
 
   // ---------------------------------------------------------------------------
-  // Het canvas rond de set
+  // The canvas around the set
   // ---------------------------------------------------------------------------
 
   const canvas = payload.componentSet.canvas;
@@ -1387,8 +1387,8 @@ for (const file of componentFiles) {
     `${setNode?.layoutMode}, gap ${setNode?.itemSpacing}, padding ${setNode?.paddingTop}`
   );
 
-  // Zonder gebonden achtergrond kijkt een designer in dark mode naar donkere
-  // componenten op een lichte plaat, en is geen enkele variant meer te lezen.
+  // Without a bound background a designer in dark mode looks at dark
+  // components on a light plate, and no variant can be read anymore.
   const canvasAlias = setNode?.fills?.[0]?.boundVariables?.color;
   const canvasVariable = canvasAlias && byId.get(canvasAlias.id);
   check(
@@ -1401,8 +1401,8 @@ for (const file of componentFiles) {
   // Component properties
   // ---------------------------------------------------------------------------
 
-  // Bij een los component horen de properties op het component zelf; het
-  // canvasframe eromheen is geen component en kan ze niet dragen.
+  // For a standalone component the properties belong on the component itself; the
+  // canvas frame around it is not a component and cannot carry them.
   const set = single ? setNode.children[0] : setNode;
   const definitions = set.componentPropertyDefinitions ?? {};
   const declaredHere = payload.componentSet.componentProperties ?? [];
@@ -1426,8 +1426,8 @@ for (const file of componentFiles) {
         : declaredHere.map((property) => property.name).join(', ')
     );
 
-    // Een property op de set die in een variant geen laag heeft doet daar de
-    // helft van de tijd niets, en dat zie je aan de set niet.
+    // A property on the set that has no layer in a variant does nothing there
+    // half the time, and you cannot see that from the set.
     const FIELD = {
       TEXT: 'characters',
       BOOLEAN: 'visible',
@@ -1437,8 +1437,8 @@ for (const file of componentFiles) {
     for (const property of declaredHere) {
       const definition = byName.get(property.name);
       if (!definition) continue;
-      // Bij een los component is er één "variant", namelijk het component
-      // zelf; `set.children` zijn daar zijn eigen lagen.
+      // For a standalone component there is one "variant", namely the component
+      // itself; `set.children` are its own layers there.
       const hosts = single ? [set] : set.children;
       const linked = hosts.filter((variant) => {
         const find = (node) =>
@@ -1448,9 +1448,9 @@ for (const file of componentFiles) {
             : node.children.map(find).find(Boolean);
         return find(variant);
       });
-      // Een optionele property hangt alleen in de varianten waar de spec de
-      // laag heeft: de waarde van een tekstveld bestaat waar Show Value aan
-      // staat, niet daarbuiten.
+      // An optional property only hangs in the variants where the spec has the
+      // layer: the value of a text field exists where Show Value is
+      // on, not elsewhere.
       const hasSlot = (node) =>
         node.componentSlot === property.slot ||
         (node.children ?? []).some(hasSlot);
@@ -1471,8 +1471,8 @@ for (const file of componentFiles) {
       unlinked.join(', ')
     );
 
-    // Een instance swap kan alleen op een instance. Was het icoon ingebakken,
-    // dan is er niets te verwisselen.
+    // An instance swap only works on an instance. If the icon was baked in,
+    // there is nothing to swap.
     const swaps = declaredHere.filter(
       (property) => property.type === 'INSTANCE_SWAP'
     );
@@ -1497,8 +1497,8 @@ for (const file of componentFiles) {
       );
     }
 
-    // De standaardstand van een boolean moet ook op de laag staan, anders toont
-    // de set iets anders dan de property zegt.
+    // The default setting of a boolean must also be on the layer, otherwise
+    // the set shows something different from what the property says.
     const booleans = declaredHere.filter(
       (property) => property.type === 'BOOLEAN'
     );
@@ -1527,8 +1527,8 @@ for (const file of componentFiles) {
     );
   }
 
-  // Een laag die "icon" heet dwingt een designer het bestand open te trekken om
-  // te zien wélk icoon het is.
+  // A layer named "icon" forces a designer to dig into the file to
+  // see which icon it is.
   const unnamedIcons = [];
   const findIcons = (spec) => {
     if (spec?.type === 'VECTOR' && spec.name === 'icon')
@@ -1546,14 +1546,14 @@ for (const file of componentFiles) {
 }
 
 // =============================================================================
-// Een doelset opnieuw importeren
+// Re-importing a target set
 // =============================================================================
 
-// Een Heading-set die opnieuw wordt geïmporteerd mag de instances ervan in een
-// HeadingGroup niet loslaten. Dat gaat goed zolang de varianten van de
-// doelset hun node-id houden (zie "Hoe een component set wordt bijgewerkt"),
-// en dat is precies wat hier vastligt: zonder dit zou een import van
-// heading.json elke HeadingGroup stil laten terugvallen op een losse kopie.
+// A Heading set that is re-imported must not detach its instances in a
+// HeadingGroup. That works as long as the variants of the
+// target set keep their node id (see "Hoe een component set wordt bijgewerkt"),
+// and that is exactly what is pinned down here: without this an import of
+// heading.json would silently make every HeadingGroup fall back to a detached copy.
 for (const composed of allComposed) {
   const hostPage = state.root.children.find(
     (page) => page.name === composed.payload.componentSet.page
@@ -1567,7 +1567,7 @@ for (const composed of allComposed) {
     );
 
   for (const target of composed.payload.componentSet.dependsOn) {
-    // Op pagina én naam: `__item` staat op meer pagina's.
+    // By page and name: `__item` exists on several pages.
     const targetFile = componentFiles.find((file) => {
       const { componentSet } = read(`packages/figma-sync/dist/${file}`);
       return (
@@ -1596,11 +1596,11 @@ for (const composed of allComposed) {
       `${after.length} instances`
     );
 
-    // De overrides op de geneste lagen horen dat ook te overleven. Gemeten in
-    // Figma Desktop: na een nieuwe import van heading.json stond de tekst in
-    // de HeadingGroup op HUG in plaats van FILL. De tekstlaag in de Heading-
-    // variant werd vervangen, en de override hing aan de oude. `instances`
-    // lezen laat de mock de spiegels opnieuw afleiden, zoals Figma dat doet.
+    // The overrides on the nested layers should survive that too. Measured in
+    // Figma Desktop: after a new import of heading.json the text in
+    // the HeadingGroup was on HUG instead of FILL. The text layer in the Heading
+    // variant was replaced, and the override hung on the old one. Reading `instances`
+    // makes the mock re-derive the mirrors, like Figma does.
     const lost = [];
     for (const { node, spec } of after) {
       void node?.mainComponent?.instances;
@@ -1615,10 +1615,10 @@ for (const composed of allComposed) {
             `${spec.variant} > ${override.path}: ${layer?.layoutSizingHorizontal} i.p.v. ${override.layoutSizingHorizontal}`
           );
         }
-        // Niet alleen de sizing: elke override op een geneste laag, zoals de
-        // inverse kleur van een label of de rand onderaan van een MenuLink in
-        // PageHeader. Een laag die bij de nieuwe import opnieuw gemaakt is,
-        // heeft ze niet meer.
+        // Not only the sizing: every override on a nested layer, such as the
+        // inverse color of a label or the bottom border of a MenuLink in
+        // PageHeader. A layer that was recreated on the new import
+        // no longer has them.
         if (
           override.characters !== undefined &&
           layer?.characters !== override.characters
@@ -1666,12 +1666,12 @@ for (const composed of allComposed) {
 // =============================================================================
 
 // =============================================================================
-// Slots: wat een designer erin zette, overleeft een tweede import
+// Slots: what a designer put in them survives a second import
 // =============================================================================
 
-// Issue #451: een icon-only Button houdt zijn label als verborgen laag (de
-// toegankelijke naam), en een Button met een ander icoon in een host is een
-// instance met dat icoon via de instance swap.
+// Issue #451: an icon-only Button keeps its label as a hidden layer (the
+// accessible name), and a Button with a different icon in a host is an
+// instance with that icon via the instance swap.
 console.log('\n=== icon-only Button ===');
 {
   const pageOf = (name) =>
@@ -1750,9 +1750,9 @@ console.log('\n=== Spinner: een SVG die geen icoon is ===');
   );
 }
 
-// Gemeten in Figma bij issue #450: zolang het slot zelf blijft staan, houdt een
-// geplaatste instance de items die een designer erin zette. Een slot dat weg
-// en opnieuw gemaakt wordt zet hem terug op de standaardinhoud.
+// Measured in Figma for issue #450: as long as the slot itself stays, a
+// placed instance keeps the items a designer put in it. A slot that is removed
+// and recreated resets it to the default content.
 console.log('\n=== slots bij een tweede import ===');
 {
   const listFile = 'unordered-list.json';
@@ -1776,7 +1776,7 @@ console.log('\n=== slots bij een tweede import ===');
   const slotBefore = slotOf(list);
 
   await importComponentSet(read(`packages/figma-sync/dist/${listFile}`), log);
-  list.instances; // de spiegel bijwerken, zoals Figma dat vanzelf doet
+  list.instances; // update the mirror, as Figma does on its own
 
   check(
     'het slot in het component blijft dezelfde node',
@@ -1789,9 +1789,9 @@ console.log('\n=== slots bij een tweede import ===');
     `${slotOf(placed)?.children.length} items, verwacht ${designerCount}`
   );
 
-  // Een slot dieper in de variant: de navigatie van PageHeader hangt in de
-  // navbar, niet direct onder de root. De plugin verhangt het voor het
-  // herbouwen, zodat het dezelfde node blijft.
+  // A slot deeper in the variant: the navigation of PageHeader hangs in the
+  // navbar, not directly under the root. The plugin re-parents it before
+  // rebuilding, so it stays the same node.
   {
     const headerFile = 'page-header.json';
     const headerPayload = read(`packages/figma-sync/dist/${headerFile}`);
@@ -1820,7 +1820,7 @@ console.log('\n=== slots bij een tweede import ===');
     const headerItems = deepSlot(placedHeader)?.children.length;
 
     await importComponentSet(headerPayload, log);
-    large.instances; // de spiegel bijwerken, zoals Figma dat vanzelf doet
+    large.instances; // update the mirror, as Figma does on its own
 
     check(
       'een dieper slot blijft na een tweede import dezelfde node',
@@ -1834,8 +1834,8 @@ console.log('\n=== slots bij een tweede import ===');
     );
   }
 
-  // Een slot dat uit de spec verdwijnt gaat weg, met zijn property: Figma laat
-  // die zelf als wees staan.
+  // A slot that disappears from the spec goes away, with its property: Figma leaves
+  // that behind as an orphan itself.
   const withoutSlot = read(`packages/figma-sync/dist/${listFile}`);
   for (const component of withoutSlot.componentSet.components) {
     for (const child of component.node.children ?? []) {
@@ -1860,7 +1860,7 @@ console.log('\n=== slots bij een tweede import ===');
     ''
   );
 
-  // En terug, zodat de rest van de test de lijst weer met slot ziet.
+  // And back, so the rest of the test sees the list with a slot again.
   await importComponentSet(read(`packages/figma-sync/dist/${listFile}`), log);
 }
 
@@ -1876,8 +1876,8 @@ check(
   managed.join(', ')
 );
 
-// Een lijst en zijn item delen een pagina. Zonder plaatsing kwamen ze allebei
-// op 0,0 terecht, over elkaar heen.
+// A list and its item share a page. Without placement they both ended up
+// on 0,0, on top of each other.
 const shared = state.root.children.filter(
   (page) => page.name.startsWith('dsn/') && page.children.length > 1
 );
@@ -1910,9 +1910,9 @@ check(
   listPage?.children.map((node) => `${node.name}@${node.x}`).join(', ')
 );
 
-// De pagina's van de designer horen te blijven staan waar ze stonden: een
-// plugin die de hele lijst herschikt gooit een indeling om die met de hand is
-// gemaakt.
+// The designer's pages should stay where they were: a
+// plugin that reorders the whole list throws away an arrangement that was made
+// by hand.
 check(
   'de eigen paginas van de designer blijven staan',
   state.root.children[0] === state.page,
@@ -1920,13 +1920,13 @@ check(
 );
 
 // =============================================================================
-// Een tweede import van een component set
+// A second import of a component set
 // =============================================================================
 
-// Dit is waar het bij een library om draait. Een tweede import moet de
-// bestaande set bijwerken, want elke instance in een designbestand hangt aan de
-// node-id van zijn variant: een nieuwe variant met dezelfde naam is voor Figma
-// een ánder component en laat elke instance los.
+// This is what a library is all about. A second import must update the
+// existing set, because every instance in a design file hangs on the
+// node id of its variant: a new variant with the same name is to Figma
+// a different component and detaches every instance.
 console.log('\n=== tweede import van een component set ===');
 
 const rerunPayload = read('packages/figma-sync/dist/button.json');
@@ -1947,29 +1947,29 @@ const propertyIdsBefore = Object.keys(
   setBefore.componentPropertyDefinitions ?? {}
 ).sort();
 
-// Een geplaatste instance, zoals een designer die in een designbestand zet.
-// Die moet de import overleven.
+// A placed instance, like a designer puts in a design file.
+// It must survive the import.
 const placed = setBefore.children[0].createInstance();
 state.page.appendChild(placed);
 const placedOn = setBefore.children[0];
 
-// Een variant die wel in Figma staat maar niet meer in de spec. Verwijderen
-// zou elke instance ervan detachen, dus die hoort te blijven staan en gemeld te
-// worden.
-// Een variant die uit de spec valt maar wél alle assen draagt, zoals na een
-// wijziging in `skipVariant`. Die hoort te blijven staan.
+// A variant that is in Figma but no longer in the spec. Removing it
+// would detach every instance of it, so it should stay and be
+// reported.
+// A variant that drops out of the spec but does carry all axes, as after a
+// change in `skipVariant`. It should stay.
 const ghost = figma.createComponent();
-// Dezelfde assen als de echte varianten, met een waarde die niet in de spec
-// staat. Zo blijft het een wees en geen variant uit een andere as-indeling.
+// The same axes as the real variants, with a value that is not in the spec.
+// That way it stays an orphan and not a variant from a different axis layout.
 ghost.name = rerunPayload.componentSet.components[0].name.replace(
   /variant=[^,]+/,
   'variant=ghost'
 );
 setBefore.appendChild(ghost);
 
-// Een variant uit een oudere as-indeling. Die kan niet blijven staan: Figma
-// eist dat elk kind dezelfde variant-properties draagt, en anders mislukken de
-// component properties van de hele set.
+// A variant from an older axis layout. It cannot stay: Figma
+// requires every child to carry the same variant properties, and otherwise the
+// component properties of the whole set fail.
 const staleAxisVariant = figma.createComponent();
 staleAxisVariant.name = 'appearance=default';
 setBefore.appendChild(staleAxisVariant);
@@ -2000,8 +2000,8 @@ check(
   `${rerun.updated} bijgewerkt, ${rerun.created} nieuw`
 );
 
-// Strenger dan alleen tellen: een variant die opnieuw aangemaakt wordt heeft
-// dezelfde naam maar een andere node-id, en juist daar hangen de instances aan.
+// Stricter than just counting: a variant that is recreated has
+// the same name but a different node id, and that is exactly what the instances hang on.
 const changedIds = setAfter.children.filter(
   (variant) =>
     variantIdsBefore.has(variant.name) &&
@@ -2021,9 +2021,9 @@ check(
   placed.mainComponent === placedOn ? 'zelfde component' : 'losgeraakt'
 );
 
-// De inhoud wordt wél vervangen: het component blijft, zijn lagen niet. Zonder
-// deze controle zou een import die de variant ongemoeid laat hier net zo groen
-// zijn, en dan komt een CSS-wijziging nooit in Figma aan.
+// The content is replaced: the component stays, its layers do not. Without
+// this check an import that leaves the variant untouched would be just as green
+// here, and then a CSS change never arrives in Figma.
 const rebuilt = setAfter.children.find(
   (variant) => variant.name === rerunPayload.componentSet.components[0].name
 );
@@ -2044,8 +2044,8 @@ check(
   ghost.parent === setAfter ? 'gemeld en behouden' : 'weggegooid'
 );
 
-// Een losse component op de pagina, buiten de set: wat er overblijft als een
-// import halverwege afbreekt. Die hoort gemeld te worden, niet weggegooid.
+// A standalone component on the page, outside the set: what remains when an
+// import breaks off halfway. It should be reported, not discarded.
 const strayBefore = figma.createComponent();
 strayBefore.name = 'dsn-button-restant';
 buttonPage.appendChild(strayBefore);
@@ -2076,8 +2076,8 @@ check(
   staleAxisVariant.parent === null ? 'verwijderd en gemeld' : 'blijft staan'
 );
 
-// Een property opnieuw aanmaken levert een nieuwe property-id op, en Figma
-// bewaart de waarde die een instance aan een property geeft onder díé id.
+// Recreating a property yields a new property id, and Figma
+// stores the value an instance gives a property under that id.
 const propertyIdsAfter = Object.keys(
   setAfter.componentPropertyDefinitions ?? {}
 ).sort();
@@ -2093,18 +2093,18 @@ check(
   propertyIdsAfter.join(', ')
 );
 
-// Figma weigert een dubbele propertynaam niet maar hernoemt hem naar
-// "label 2". Alleen op de id letten zou dat missen: dat is een ander id, en
-// het aantal klopt zolang de oude er ook nog staat.
+// Figma does not refuse a duplicate property name but renames it to
+// "label 2". Only watching the id would miss that: it is a different id, and
+// the count is right as long as the old one is still there too.
 const namesAfter = propertyIdsAfter.map(propertyNameOf).sort();
 const declaredNames = (rerunPayload.componentSet.componentProperties ?? [])
   .map((property) => property.name)
   .sort();
-// Een import die niets aan een property verandert hoort er ook niets aan te
-// schrijven. Figma duwt een opnieuw gezette INSTANCE_SWAP-default door naar
-// elke gekoppelde geneste instance, en die swap wist de kleuroverride die de
-// plugin op het icoon had gelegd: het icoon valt dan terug op de kleur van het
-// icooncomponent zelf.
+// An import that changes nothing about a property should not write anything
+// to it either. Figma pushes a re-set INSTANCE_SWAP default through to
+// every linked nested instance, and that swap wipes the color override the
+// plugin had put on the icon: the icon then falls back to the color of the
+// icon component itself.
 check(
   'een ongewijzigde property wordt niet opnieuw geschreven',
   editsDuringRerun === 0,
@@ -2117,8 +2117,8 @@ check(
   namesAfter.join(', ')
 );
 
-// Een variant die in Figma ontbreekt maar wel in de spec staat hoort erbij te
-// komen, anders mist een nieuwe maat of stand na een import.
+// A variant that is missing in Figma but is in the spec should be
+// added, otherwise a new size or state is missing after an import.
 const dropped = setAfter.children.find(
   (variant) => variant.name === rerunPayload.componentSet.components[1].name
 );
@@ -2135,10 +2135,10 @@ check(
   `${added.created} nieuw, ${added.updated} bijgewerkt`
 );
 
-// Een toegevoegde variant hangt achteraan in de kinderlijst, dus zonder
-// herordenen staat een teruggezette `state=hover` onderaan de plaat in plaats
-// van bij zijn eigen maat. De varianten die niet meer in de spec staan horen
-// juist wél achteraan.
+// An added variant hangs at the end of the child list, so without
+// reordering a restored `state=hover` sits at the bottom of the plate instead
+// of with its own size. The variants no longer in the spec should
+// in fact be at the end.
 const specOrder = rerunPayload.componentSet.components.map(
   (component) => component.name
 );
@@ -2159,10 +2159,10 @@ check(
 // De kleurmeting
 // =============================================================================
 
-// `diagnoseColors` (in `diagnose.js` hiernaast) leest elke gebonden kleurlaag
-// terug op de variant en op elke geplaatste instance ervan. Eerst wordt
-// gecontroleerd dat de meting de goede lagen te pakken heeft, daarna wat hij
-// meet; zie issue #388 hieronder.
+// `diagnoseColors` (in `diagnose.js` next to this file) reads back every bound color layer
+// on the variant and on every placed instance of it. First it is
+// checked that the measurement has hold of the right layers, then what it
+// measures; see issue #388 below.
 console.log('\n=== kleurmeting ===');
 
 const measured = await importComponentSet(rerunPayload, log);
@@ -2172,8 +2172,8 @@ const diagnosis = await diagnoseColors(
   measured.name
 );
 
-// De gebonden kleurlagen: per variant de iconen en de tekst. Een variant met
-// tekst heeft er drie, een icon-only variant twee.
+// The bound color layers: per variant the icons and the text. A variant with
+// text has three, an icon-only variant two.
 const expectedProbes = rerunPayload.componentSet.components.reduce(
   (total, component) =>
     total +
@@ -2195,19 +2195,19 @@ check(
   `${diagnosis?.before.variantOk} zoals gevraagd, ${diagnosis?.before.variantWrong} niet`
 );
 
-// Dit is issue #388, en het is de enige controle hier die op de plek kijkt waar
-// het misging. De kleur op de variant klopte namelijk altijd al; in Figma was
-// hij fout op een geplaatste instance, omdat de override op een geneste
-// instance via het laagpad wordt teruggezocht en `resetVariant` dat pad elke
-// import opnieuw opbouwde.
+// This is issue #388, and it is the only check here that looks at the place where
+// it went wrong. The color on the variant was always correct; in Figma
+// it was wrong on a placed instance, because the override on a nested
+// instance is found back via the layer path and `resetVariant` rebuilt that path on every
+// import.
 //
-// Deze regel wordt rood zodra `resetVariant` de icoon-instances weer weggooit
-// in plaats van ze te hergebruiken. Dat is precies wat de mock hiervoor niet
-// kon zien.
-// Een host mag een icoon in een geplaatste Button bewust een andere kleur
-// geven, zoals de knoppen van een inverse PageHeader. Die lagen tellen in de
-// meting als "anders dan de variant", en horen dat ook te doen: zoveel als er
-// zulke overrides in de specs staan, niet meer.
+// This line turns red as soon as `resetVariant` discards the icon instances again
+// instead of reusing them. That is exactly what the mock could not
+// see before.
+// A host may deliberately give an icon in a placed Button a different color,
+// such as the buttons of an inverse PageHeader. Those layers count in the
+// measurement as "different from the variant", and should do so: as many as there are
+// such overrides in the specs, no more.
 const hostOverrides = fs
   .readdirSync(path.join(monorepoRoot, 'packages/figma-sync/dist'))
   .filter((file) => file.endsWith('.json') && file !== 'icons.json')
@@ -2217,8 +2217,8 @@ const hostOverrides = fs
   .flatMap((instance) => instance.overrides ?? [])
   .filter((override) => override.boundVariables?.fills);
 const hostIconColors = hostOverrides.filter((override) => override.icon).length;
-// Tekst: de labelkleur van een knop in een inverse PageHeader. Die blijft
-// sinds het hergebruik van lagen ook op een geplaatste instance staan.
+// Text: the label color of a button in an inverse PageHeader. Since layers are
+// reused, it also stays on a placed instance.
 const hostTextColors = hostOverrides.filter(
   (override) => !override.icon && override.characters !== undefined
 ).length;
@@ -2231,23 +2231,23 @@ check(
 );
 
 // =============================================================================
-// Volgt een gebonden laag de theme-schakelaar?
+// Does a bound layer follow the theme switch?
 // =============================================================================
 
-// Dit is de hele reden dat er gebonden wordt. Zonder deze controle zou een
-// import die netjes alles aan variables hangt die toevallig in elke mode
-// dezelfde waarde hebben er net zo goed uitzien.
+// This is the whole reason for binding. Without this check an
+// import that neatly binds everything to variables that happen to have the same
+// value in every mode would look just as good.
 console.log('\n=== theme-schakelaar ===');
 
 const collectionOf = (variable) =>
   state.collections.find((c) => c.id === variable.variableCollectionId);
 
-/** Lost een variable op in een mode, door de aliasketen heen. */
+/** Resolves a variable in a mode, through the alias chain. */
 const resolveInMode = (variable, modeName, depth = 0) => {
   if (!variable || depth > 10) return undefined;
   const collection = collectionOf(variable);
-  // Een collection met één mode (dsn/Components) kent `start-light` niet; de
-  // alias die daaruit vertrekt lost verderop wel per mode op.
+  // A collection with one mode (dsn/Components) does not know `start-light`; the
+  // alias that starts there does resolve per mode further down.
   const mode =
     collection.modes.find((m) => m.name === modeName) ?? collection.modes[0];
   const value = variable.valuesByMode[mode.modeId];
@@ -2279,10 +2279,10 @@ check(
   `${fillReference?.name}: light ${channels(inLight)} vs dark ${channels(inDark)}`
 );
 
-// Hetzelfde voor het icoon. Dat het icoon de kleur uit de spec draagt is één
-// ding; de reden dat die kleur aan een variable hangt is dat hij meebeweegt met
-// de mode. Zonder deze controle zou een icoon dat netjes gebonden is aan een
-// variable die in elke mode dezelfde waarde heeft er even goed uitzien.
+// The same for the icon. That the icon carries the color from the spec is one
+// thing; the reason that color is bound to a variable is that it moves along with
+// the mode. Without this check an icon neatly bound to a
+// variable that has the same value in every mode would look just as good.
 const iconNode = withFill?.node.children.find(
   (child) => child.type === 'VECTOR' && child.boundVariables?.fills
 );
@@ -2302,10 +2302,10 @@ check(
   `${iconReference?.name}: light ${channels(iconLight)} vs dark ${channels(iconDark)}`
 );
 
-// Een maat die van theme én viewport afhangt (#328). De padding naast het
-// chevron-icoon van Select is icoongrootte (viewport x line-height van het
-// theme) plus ruimte; hij moet dus per viewport en per theme verschillen. Vóór
-// #328 stond hij vastgeprikt op 1440px en werd de binding geweigerd.
+// A size that depends on theme and viewport (#328). The padding next to the
+// chevron icon of Select is icon size (viewport x line-height of the
+// theme) plus space; so it must differ per viewport and per theme. Before
+// #328 it was pinned to 1440px and the binding was refused.
 const selectPayload = read('packages/figma-sync/dist/select.json');
 const paddingReference = selectPayload.componentSet.components.find(
   (component) => component.node.boundVariables?.paddingRight
@@ -2322,9 +2322,9 @@ const paddings = [
   'wireframe-default-vp-small',
 ].map(paddingIn);
 
-// De maat van een checkbox komt uit `calc(var(--dsn-text-font-size-md) * ...)`.
-// Zonder `width`-binding (of met een binding die `resize()` weer losmaakte)
-// bleef hij in Figma op elk artboard 24px.
+// The size of a checkbox comes from `calc(var(--dsn-text-font-size-md) * ...)`.
+// Without a `width` binding (or with a binding that `resize()` detached again)
+// it stayed 24px on every artboard in Figma.
 const checkboxPayload = read('packages/figma-sync/dist/checkbox.json');
 const findBound = (node, field) =>
   node?.boundVariables?.[field]
@@ -2360,9 +2360,9 @@ check(
   `${paddingReference?.name}: ${paddings.join(' / ')}`
 );
 
-// Lagen binnen een component die met de maat mee moeten. Het icoon in Alert
-// en Note stond op FILL en verloor zo zijn breedtebinding; de control van
-// Checkbox en Radio (`inset: 0`) had geen eigen token en bleef 24 bij 24.
+// Layers inside a component that must follow the size. The icon in Alert
+// and Note was on FILL and so lost its width binding; the control of
+// Checkbox and Radio (`inset: 0`) had no token of its own and stayed 24 by 24.
 {
   const walk = (node) => [node, ...(node?.children ?? []).flatMap(walk)];
   const layersIn = (page, name) =>
@@ -2388,9 +2388,9 @@ check(
     );
   }
 
-  // `border-radius: 50%` moet rond blijven als de maat meeschaalt. Omgerekend
-  // naar de gemeten 12px werd de Radio op `vp-large` (30px) een afgeronde
-  // rechthoek.
+  // `border-radius: 50%` must stay round when the size scales. Converted
+  // to the measured 12px, the Radio became a rounded rectangle on `vp-large`
+  // (30px).
   const radios = layersIn('dsn/Radio', 'dsn-radio__control');
   check(
     'de Radio blijft rond op elke maat',
@@ -2398,9 +2398,9 @@ check(
     `cornerRadius ${[...new Set(radios.map((node) => node.cornerRadius))].join(', ')}`
   );
 
-  // Een flex-item in een rij krimpt om zijn inhoud. Het item van
-  // BreadcrumbNavigation stond op een vaste breedte en groeide dus niet mee
-  // met een langere tekst.
+  // A flex item in a row shrinks to its content. The item of
+  // BreadcrumbNavigation had a fixed width and so did not grow
+  // with a longer text.
   const crumbs = layersIn(
     'dsn/BreadcrumbNavigation',
     'dsn-breadcrumb-navigation__item'
@@ -2414,14 +2414,14 @@ check(
 }
 
 // =============================================================================
-// Een as erbij
+// An added axis
 // =============================================================================
 
-// De tekstvelden kregen `showValue` en `showPlaceholder`. Daarmee heet elke
-// bestaande variant anders, en op naam zouden ze allemaal als wees blijven
-// staan terwijl de instances in ontwerpen er nog aan hangen. De oude variant
-// hoort over te gaan in de nieuwe variant waarin de nieuwe assen op hun eerste
-// waarde staan.
+// The text fields got `showValue` and `showPlaceholder`. With that every
+// existing variant has a different name, and by name they would all stay as orphans
+// while the instances in designs still hang on them. The old variant
+// should turn into the new variant in which the new axes are at their first
+// value.
 console.log('\n=== een as erbij (TextInput) ===');
 {
   const nieuw = read('packages/figma-sync/dist/text-input.json');
@@ -2435,9 +2435,9 @@ console.log('\n=== een as erbij (TextInput) ===');
   test.componentSet.name = 'dsn-text-input-as-erbij';
   test.componentSet.page = 'dsn/TextInputAsErbij';
 
-  // De set zoals hij vóór deze twee stappen in Figma stond: zonder `showValue`
-  // en `showPlaceholder`, en met `disabled` en `invalid` als waarde van de
-  // `state`-as in plaats van als eigen as.
+  // The set as it was in Figma before these two steps: without `showValue`
+  // and `showPlaceholder`, and with `disabled` and `invalid` as a value of the
+  // `state` axis instead of as an axis of their own.
   const vlaggen = ['disabled', 'invalid'];
   const weg = [...nieuweAssen, ...vlaggen];
   const oud = structuredClone(test);
@@ -2552,8 +2552,8 @@ console.log('\n=== een as erbij (TextInput) ===');
 console.log('\n=== absolute knop en vullende body ===');
 {
   const walk = (node) => [node, ...(node?.children ?? []).flatMap(walk)];
-  // Een eigen kopie op een eigen pagina: de echte DateInput is eerder in
-  // deze test al twee keer geïmporteerd, en de fout zat in de eerste.
+  // A copy of its own on a page of its own: the real DateInput was already imported
+  // twice earlier in this test, and the bug was in the first.
   const spec = read('packages/figma-sync/dist/date-input.json');
   spec.componentSet.name = 'dsn-date-input-knop';
   spec.componentSet.page = 'dsn/DateInputKnop';
@@ -2567,9 +2567,9 @@ console.log('\n=== absolute knop en vullende body ===');
         ?.children.find((node) => node.type === 'COMPONENT_SET')?.children[0]
     ).find((node) => node.type === 'INSTANCE' && node.name === 'dsn-button');
 
-  // De constraint mag de knop niet verschuiven. Het veld krijgt zijn maat pas
-  // ná zijn kinderen, en met MAX schoof de knop dan buiten het veld. Bij de
-  // eerste import, want bij een tweede is het veld al breed genoeg.
+  // The constraint must not move the button. The field only gets its size
+  // after its children, and with MAX the button then moved outside the field. On the
+  // first import, because on a second the field is already wide enough.
   await importComponentSet(spec, log);
   const opPlek = (knop) =>
     knop?.x === knopSpec.x &&
@@ -2617,7 +2617,7 @@ console.log('\n=== een as eraf (Drawer) ===');
   test.componentSet.name = 'dsn-drawer-as-eraf';
   test.componentSet.page = 'dsn/DrawerAsEraf';
 
-  // De set zoals hij stond toen de footer nog een as was, en nog geen slot.
+  // The set as it was when the footer was still an axis, and not yet a slot.
   const oud = structuredClone(test);
   oud.componentSet.variantAxes = {
     ...oud.componentSet.variantAxes,
@@ -2665,8 +2665,8 @@ console.log('\n=== een as eraf (Drawer) ===');
   );
 }
 
-// De eindstand van de mock, voor `scripts/figma-snapshot.mjs`: een refactor van
-// de plugin hoort precies dezelfde lagen op te leveren.
+// The final state of the mock, for `scripts/figma-snapshot.mjs`: a refactor of
+// the plugin should yield exactly the same layers.
 if (process.env.FIGMA_SNAPSHOT) {
   fs.writeFileSync(
     process.env.FIGMA_SNAPSHOT,

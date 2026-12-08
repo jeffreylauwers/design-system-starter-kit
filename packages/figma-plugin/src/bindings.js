@@ -1,16 +1,16 @@
 /**
- * Het leggen van variable-bindingen, gedeeld door de component- en de
- * iconimport.
+ * Applying variable bindings, shared by the component and the
+ * icon import.
  *
- * De generator wijst een variable aan met collection + naam, want een
- * variable-naam is alleen binnen zijn eigen collection uniek. Hier wordt die
- * verwijzing opgezocht en op de node gelegd.
+ * The generator points to a variable by collection + name, because a
+ * variable name is only unique within its own collection. Here that
+ * reference is looked up and put on the node.
  */
 
 /**
- * Een kleur die in de gemeten mode transparant is levert geen paint op, maar
- * kan in een andere mode wel zichtbaar zijn. Zonder paint is er niets om aan
- * te binden, dus die maken we alsnog; de variable bepaalt daarna kleur én
+ * A color that is transparent in the measured mode yields no paint, but
+ * can be visible in another mode. Without a paint there is nothing to
+ * bind to, so we create one anyway; the variable then determines color and
  * alpha.
  */
 export const PLACEHOLDER_PAINT = {
@@ -20,7 +20,7 @@ export const PLACEHOLDER_PAINT = {
 };
 
 /**
- * De variables in dit bestand, op collection + naam.
+ * The variables in this file, by collection + name.
  *
  * @returns {Promise<{byName: Map<string, Variable>, collections: Set<string>}>}
  */
@@ -39,12 +39,12 @@ export async function loadVariableIndex() {
   return { byName, collections: new Set(nameById.values()) };
 }
 
-/** Verse tellers voor één import. */
+/** Fresh counters for one import. */
 export function createStats() {
   return { bound: 0, failed: 0, missing: new Set() };
 }
 
-/** Zoekt de variable die de generator heeft aangewezen. */
+/** Looks up the variable the generator pointed to. */
 export function variableFor(reference, context) {
   const variable = context.variables.byName.get(
     `${reference.collection}|${reference.name}`
@@ -57,8 +57,8 @@ export function variableFor(reference, context) {
 }
 
 /**
- * Paints zijn immutable: binden levert een nieuwe paint op, en die moet als
- * nieuwe lijst terug op de node.
+ * Paints are immutable: binding yields a new paint, and it must go back
+ * on the node as a new list.
  */
 export function paintsBoundTo(paints, variable) {
   const rest = paints && paints.length ? paints.slice(1) : [];
@@ -70,10 +70,10 @@ export function paintsBoundTo(paints, variable) {
 }
 
 /**
- * Bindt de velden die de generator heeft aangewezen.
+ * Binds the fields the generator pointed to.
  *
- * `fills` en `strokes` zijn geen node-velden in de Plugin API maar paints; die
- * krijgen hun eigen route. De rest gaat via `setBoundVariable`.
+ * `fills` and `strokes` are not node fields in the Plugin API but paints; they
+ * get their own route. The rest goes via `setBoundVariable`.
  */
 export function applyBindings(node, spec, context) {
   for (const [field, reference] of Object.entries(spec.boundVariables ?? {})) {
@@ -96,17 +96,17 @@ export function applyBindings(node, spec, context) {
   }
 }
 
-/** De velden die een maat binden; zie `applySizeBindings`. */
+/** The fields that bind a size; see `applySizeBindings`. */
 const SIZE_FIELDS = ['width', 'height'];
 
 /**
- * Legt de bindingen op `width` en `height` (opnieuw).
+ * (Re)applies the bindings on `width` and `height`.
  *
- * `resize()` zet een vaste waarde op de node, en daarmee raakt een binding op
- * diezelfde maat los. De plugin zet de gemeten maat in `applySizing` als
- * laatste terug, dus de maatbindingen moeten daarna nog een keer gelegd
- * worden. Bij een herhaling telt de binding niet opnieuw mee
- * (`count: false`); bij een icoon, waar `applyBindings` niet langskomt, wel.
+ * `resize()` sets a fixed value on the node, and that detaches a binding on
+ * that same size. The plugin sets the measured size back in `applySizing` as
+ * the last step, so the size bindings must be applied once more after that.
+ * On a repeat the binding does not count again
+ * (`count: false`); for an icon, which `applyBindings` does not pass, it does.
  */
 export function applySizeBindings(node, spec, context, { count = false } = {}) {
   for (const field of SIZE_FIELDS) {
@@ -127,9 +127,9 @@ export function applySizeBindings(node, spec, context, { count = false } = {}) {
 }
 
 /**
- * De paints voor een icoon, met de kleur-variable eraan gebonden.
- * Een icoon is in Figma een frame met vectoren erin; de kleur hoort op die
- * vectoren, dus de binding gaat niet via het frame maar via de paints zelf.
+ * The paints for an icon, with the color variable bound to them.
+ * An icon in Figma is a frame with vectors inside; the color belongs on those
+ * vectors, so the binding does not go via the frame but via the paints themselves.
  */
 export function paintsForVector(spec, context) {
   const reference = spec.boundVariables?.fills;
@@ -152,11 +152,11 @@ export function paintsForVector(spec, context) {
 }
 
 /**
- * Weigert de import als de variables er nog niet zijn.
+ * Refuses the import if the variables are not there yet.
  *
- * Doorgaan levert een library op die er goed uitziet maar de theme-schakelaar
- * niet volgt: precies het probleem dat deze import moet oplossen. Dan liever
- * weigeren dan stil een halfbakken library neerzetten.
+ * Continuing yields a library that looks fine but does not follow the theme switch:
+ * exactly the problem this import is meant to solve. Better to
+ * refuse than to silently put down a half-baked library.
  */
 export function requireCollections(required, variables) {
   if (!required.length) return;
@@ -167,9 +167,9 @@ export function requireCollections(required, variables) {
 }
 
 /**
- * Velden van een effect die Figma aan een variable laat binden. Net als bij
- * paints gaat dat niet via `setBoundVariable` op de node maar via een eigen
- * functie, en is het effect immutable: er komt een nieuw effect uit.
+ * Fields of an effect that Figma lets you bind to a variable. Just like with
+ * paints that does not go via `setBoundVariable` on the node but via a function of its own,
+ * and the effect is immutable: a new effect comes out.
  */
 const EFFECT_FIELDS = new Set([
   'color',
@@ -180,14 +180,14 @@ const EFFECT_FIELDS = new Set([
 ]);
 
 /**
- * Een effect uit de spec (generator of effect style) als Figma-effect, met de
- * bindingen erop.
+ * An effect from the spec (generator or effect style) as a Figma effect, with the
+ * bindings on it.
  *
- * `showShadowBehindNode: false` is wat CSS doet: een `box-shadow` wordt nooit
- * onder het element zelf getekend, ook niet waar dat doorzichtig is.
+ * `showShadowBehindNode: false` is what CSS does: a `box-shadow` is never
+ * drawn under the element itself, not even where it is transparent.
  *
  * @param {object} spec `{type, offset, radius, spread, color, boundVariables}`
- * @param {(reference: object) => Variable|null} resolve zoekt de variable op
+ * @param {(reference: object) => Variable|null} resolve looks up the variable
  * @param {(field: string, reference: object, error: Error) => void} onError
  * @returns {{effect: Effect, bound: number}}
  */
@@ -223,12 +223,12 @@ export function effectFromSpec(spec, resolve, onError) {
 }
 
 /**
- * Zet de effects uit de spec op een laag, met hun bindingen.
+ * Sets the effects from the spec on a layer, with their bindings.
  *
- * Een effect style komt hier níet: `setEffectStyleIdAsync` is asynchroon en
- * de bouw is dat niet. De style wordt aan het eind van de import gelegd (zie
- * `applyEffectStyles` in finalize.js); tot die tijd staan de gemeten
- * effects erop, en die zijn gelijk aan de style.
+ * An effect style does not come here: `setEffectStyleIdAsync` is asynchronous and
+ * the build is not. The style is applied at the end of the import (see
+ * `applyEffectStyles` in finalize.js); until then the measured
+ * effects are on it, and they are equal to the style.
  */
 export function applyEffects(node, spec, context) {
   if (spec.effectStyle !== undefined) {

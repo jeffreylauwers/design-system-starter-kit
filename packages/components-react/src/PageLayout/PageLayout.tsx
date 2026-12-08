@@ -16,13 +16,13 @@ export interface PageLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * PageLayout component
- * Structurele wrapper die `PageHeader`, `PageBody` en `PageFooter` verticaal
- * stapelt via flexbox. Garandeert dat de pagina altijd de volledige viewport
- * vult (`min-block-size: 100dvh`) en dat `PageFooter` altijd onderaan staat
- * zodra `PageBody` `flex: 1` heeft.
+ * Structural wrapper that stacks `PageHeader`, `PageBody` and `PageFooter`
+ * vertically via flexbox. Guarantees that the page always fills the full viewport
+ * (`min-block-size: 100dvh`) and that `PageFooter` always sits at the bottom
+ * once `PageBody` has `flex: 1`.
  *
- * `PageLayout` is een neutrale `<div>` zonder semantische rol. De semantische
- * landmarks komen van de children (`<header>`, `<main>`, `<footer>`).
+ * `PageLayout` is a neutral `<div>` without a semantic role. The semantic
+ * landmarks come from the children (`<header>`, `<main>`, `<footer>`).
  *
  * @example
  * ```tsx

@@ -1,14 +1,14 @@
 /**
- * Variant-matrix voor IconList.
+ * Variant matrix for IconList.
  *
- * Een slot met 3 instances van `__item` (`dsn-icon-list__item`) als
- * standaardinhoud. Het icoon is in het item een instance swap, dus kiest een
- * designer het per item; de set zelf heeft geen assen.
+ * A slot with 3 instances of `__item` (`dsn-icon-list__item`) as
+ * default content. The icon is an instance swap in the item, so a
+ * designer chooses it per item; the set itself has no axes.
  *
- * IconList tekent zijn markering met een echt `<svg>` in plaats van met
- * `::marker`, en springt niet in. Het item is het BEM-element
- * `dsn-icon-list__item` en geen `cssBlock`, dus `data-figma-instance` wijst
- * het aan.
+ * IconList draws its marker with a real `<svg>` instead of with
+ * `::marker`, and does not indent. The item is the BEM element
+ * `dsn-icon-list__item` and not a `cssBlock`, so `data-figma-instance` points
+ * it out.
  */
 
 import { icon } from '../icons.js';

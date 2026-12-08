@@ -1,11 +1,11 @@
 /**
- * ColorSwatch: één kleur met naam, waarde en eventueel contrast. Het is een
- * knop: activeren kopieert de waarde.
- * Kandidaat-component (zie README.md): de lokale tokens staan hier op het
- * block en verwijzen naar semantische tokens.
+ * ColorSwatch: one colour with name, value and optionally contrast. It is a
+ * button: activating it copies the value.
+ * Candidate component (see README.md): the local tokens are set here on the
+ * block and refer to semantic tokens.
  *
- * De kleur zelf komt binnen via de custom property --dsn-color-swatch-color
- * op het element: dat is data, geen stijlkeuze.
+ * The colour itself comes in through the custom property
+ * --dsn-color-swatch-color on the element: that is data, not a style choice.
  */
 
 /* ===========================
@@ -73,7 +73,7 @@
     var(--dsn-color-swatch-border-radius) - var(--dsn-color-swatch-padding)
   );
   background-color: var(--dsn-color-swatch-color);
-  /* Houdt de kleur zichtbaar in forced colors. */
+  /* Keeps the colour visible in forced colors. */
   forced-color-adjust: none;
 }
 

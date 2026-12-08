@@ -29,9 +29,9 @@ const logoSlot = (
 );
 
 /**
- * Primaire navigatie met alle niveaus (1–4) uitklapbaar.
+ * Primary navigation with all levels (1–4) expandable.
  *
- * Structuur:
+ * Structure:
  * - Homepage
  * - Level 1a (current)
  * - Level 1b
@@ -149,7 +149,7 @@ const secondaryNavigation = (
   </Menu>
 );
 
-/** Large viewport: horizontale servicemenu zonder verticale hiërarchie */
+/** Large viewport: horizontal service menu without vertical hierarchy */
 const secondaryNavigationLarge = (
   <Menu orientation="horizontal">
     <MenuLink href="/english" level={1}>
@@ -161,7 +161,7 @@ const secondaryNavigationLarge = (
   </Menu>
 );
 
-/** Large viewport: alleen Level 1 items horizontaal, geen sub-items toggle */
+/** Large viewport: only Level 1 items horizontally, no sub-items toggle */
 const primaryNavigationLarge = (
   <Menu orientation="horizontal">
     <MenuLink href="/" level={1}>
@@ -182,7 +182,7 @@ const primaryNavigationLarge = (
   </Menu>
 );
 
-/** Large viewport compact: zonder Level 1d */
+/** Large viewport compact: without Level 1d */
 const primaryNavigationLargeCompact = (
   <Menu orientation="horizontal">
     <MenuLink href="/" level={1}>
@@ -297,7 +297,7 @@ const searchSlot = (
 );
 
 // =============================================================================
-// ARABISCHE CONTENT (voor RTL stories)
+// ARABIC CONTENT (for RTL stories)
 // =============================================================================
 
 const logoSlotAR = (
@@ -373,7 +373,7 @@ const searchSlotAR = (
 );
 
 // =============================================================================
-// INGELOGDE GEBRUIKER — helper-componenten
+// LOGGED-IN USER — helper components
 // =============================================================================
 
 function LoggedInServiceMenuLarge() {
@@ -689,7 +689,7 @@ ${menuItems(secondaryItems, '          ')}
     },
   },
   argTypes: {
-    // ── Gedrag ──────────────────────────────────────────────────────────────
+    // ── Behaviour ───────────────────────────────────────────────────────────
     sticky: {
       control: 'select',
       options: ['none', 'sticky', 'auto-hide'],
@@ -709,7 +709,7 @@ ${menuItems(secondaryItems, '          ')}
       control: 'boolean',
       table: { category: 'Gedrag' },
     },
-    // ── Slots — ReactNode, niet bewerkbaar via controls ──────────────────────
+    // ── Slots — ReactNode, not editable through controls ─────────────────────
     logoSlot: {
       control: false,
       table: { category: 'Slots' },
@@ -766,7 +766,7 @@ ${menuItems(secondaryItems, '          ')}
 export default meta;
 type Story = StoryObj<typeof PageHeader>;
 
-// Helper: wat paginacontent zodat scroll-gedrag testbaar is
+// Helper: some page content so scroll behaviour can be tested
 function PageContent() {
   return (
     <main style={{ padding: '2rem', maxWidth: '60rem', margin: '0 auto' }}>

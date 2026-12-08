@@ -54,7 +54,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const AllVariants: Story = {
@@ -104,8 +104,9 @@ export const AllVariants: Story = {
 };
 
 /**
- * De pulse loopt 3 × 1500ms = 4500ms en stopt daarna vanzelf, binnen de 5 seconden
- * van WCAG 2.2.2. De knop remount de dots zodat de animatie opnieuw te zien is.
+ * The pulse runs 3 × 1500ms = 4500ms and then stops by itself, within the 5
+ * seconds of WCAG 2.2.2. The button remounts the dots so the animation can be
+ * seen again.
  */
 const PulseShowcase = () => {
   const [run, setRun] = useState(0);
@@ -171,7 +172,7 @@ export const WithPulse: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const WithButton: Story = {
@@ -184,7 +185,7 @@ export const WithButton: Story = {
         alignItems: 'flex-start',
       }}
     >
-      {/* Icon-only button met dot */}
+      {/* Icon-only button with dot */}
       <div style={{ position: 'relative', display: 'inline-flex' }}>
         <Button
           variant="subtle"
@@ -197,7 +198,7 @@ export const WithButton: Story = {
         <DotBadge variant="negative" />
       </div>
 
-      {/* Icon-only button met pulserende dot */}
+      {/* Icon-only button with pulsing dot */}
       <div style={{ position: 'relative', display: 'inline-flex' }}>
         <Button
           variant="subtle"
@@ -210,7 +211,7 @@ export const WithButton: Story = {
         <DotBadge variant="negative" pulse />
       </div>
 
-      {/* Icon-only button met positieve dot */}
+      {/* Icon-only button with positive dot */}
       <div style={{ position: 'relative', display: 'inline-flex' }}>
         <Button
           variant="subtle"

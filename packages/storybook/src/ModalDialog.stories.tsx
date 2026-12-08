@@ -80,7 +80,7 @@ function DialogWithTrigger({
   children: (close: () => void) => React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
-  // Via triggerRef houdt het ModalDialog aria-expanded op de knop synchroon
+  // Through triggerRef the ModalDialog keeps aria-expanded on the button in sync
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   return (
     <>
@@ -139,9 +139,9 @@ export const Default: Story = {
 // =============================================================================
 
 /**
- * Alertdialog: een dringende melding die een reactie vraagt. `role="alertdialog"`
- * plus `aria-describedby` naar de body, zodat de boodschap bij openen wordt
- * voorgelezen. De focus komt net als anders op de heading.
+ * Alertdialog: an urgent message that asks for a response. `role="alertdialog"`
+ * plus `aria-describedby` to the body, so the message is read out on opening.
+ * Focus goes to the heading, as usual.
  */
 export const Alert: Story = {
   parameters: {

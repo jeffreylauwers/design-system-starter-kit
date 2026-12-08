@@ -1,14 +1,14 @@
 /**
- * Hoeveel de waarde van een token van de gemeten waarde mag afwijken om nog
- * als dezelfde waarde te gelden.
+ * How much the value of a token may deviate from the measured value and still
+ * count as the same value.
  *
- * Gedeeld door de bindingen op lagen (`bindings.js`) en op schaduwen
- * (`effects.js`). Twee losse kopieën kunnen uit elkaar lopen, en dan bindt
- * hetzelfde token wel op een rand en niet in een schaduw.
+ * Shared by the bindings on layers (`bindings.js`) and on shadows
+ * (`effects.js`). Two separate copies can drift apart, and then
+ * the same token binds on a border and not in a shadow.
  */
 
-/** Voor maten en andere getallen, in px. */
+/** For sizes and other numbers, in px. */
 export const NUMBER_TOLERANCE = 0.05;
 
-/** Voor een kleurkanaal, op de schaal 0..1. */
+/** For a color channel, on the 0..1 scale. */
 export const CHANNEL_TOLERANCE = 0.005;

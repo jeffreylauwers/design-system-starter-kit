@@ -1,13 +1,13 @@
 /**
- * Variant-matrix voor StatusBadge.
+ * Variant matrix for StatusBadge.
  *
- * Een inline-flex met een optioneel icoon ervoor. Het icoon staat op een as en
- * niet op een boolean: `gap` telt alleen mee als er iets naast de tekst staat,
- * dus de gemeten breedte verschilt per stand.
+ * An inline-flex with an optional icon in front. The icon is on an axis and
+ * not on a boolean: `gap` only counts if there is something next to the text,
+ * so the measured width differs per state.
  *
- * Het icoon verschilt per variant, zoals in de gebruiksvoorbeelden in
- * `status-badge.css`. Daarom géén instance swap property: die zou de designer
- * een icoon laten kiezen dat niet bij de variant hoort.
+ * The icon differs per variant, as in the usage examples in
+ * `status-badge.css`. That is why there is no instance swap property: it would let the designer
+ * choose an icon that does not belong to the variant.
  */
 
 import { icon } from '../icons.js';

@@ -1,24 +1,24 @@
 /**
  * PageHeader Component
- * Primaire navigatieheader voor een pagina. Mobile-first: menuknop (inline-start),
- * gecentreerd logo, zoekknop (inline-end). Navigatie via Drawer; zoekpaneel inline.
+ * Primary navigation header for a page. Mobile-first: menu button (inline-start),
+ * centred logo, search button (inline-end). Navigation through Drawer; search panel inline.
  *
- * Structuur:
+ * Structure:
  * <header class="dsn-page-header">
  *   <div class="dsn-page-header__inner">
  *     <div class="dsn-page-header__start">
- *       <!-- Menuknop -->
+ *       <!-- Menu button -->
  *     </div>
  *     <div class="dsn-page-header__logo">
- *       <!-- Logo (svg, img, of <a> wrapper) -->
+ *       <!-- Logo (svg, img, or <a> wrapper) -->
  *     </div>
  *     <div class="dsn-page-header__end">
- *       <!-- Zoekknop -->
+ *       <!-- Search button -->
  *     </div>
  *   </div>
  *   <div class="dsn-page-header__search-panel" id="..." hidden>
  *     <div class="dsn-page-header__search-inner">
- *       <!-- SearchInput + zoekknop -->
+ *       <!-- SearchInput + search button -->
  *     </div>
  *   </div>
  * </header>
@@ -35,10 +35,10 @@
 }
 
 /* =============================================================================
-   Responsive layout-switcher
-   Small viewport (< 64em): mobile bar zichtbaar, large layout verborgen
-   Large viewport (≥ 64em): large layout zichtbaar, mobile bar verborgen
-   display: none verwijdert de sectie uit de accessibility tree.
+   Responsive layout switcher
+   Small viewport (< 64em): mobile bar visible, large layout hidden
+   Large viewport (≥ 64em): large layout visible, mobile bar hidden
+   display: none removes the section from the accessibility tree.
    ============================================================================= */
 
 .dsn-page-header__large-layout,
@@ -55,8 +55,8 @@
     display: block;
   }
 
-  /* border-block-end onderdrukt op large viewport — de navbar heeft zelf al
-     een accent-1 achtergrond die het visuele scheidingswerk overneemt */
+  /* border-block-end suppressed on a large viewport — the navbar itself already
+     has an accent-1 background that takes over the visual separation */
   .dsn-page-header {
     border-block-end: none;
   }
@@ -70,8 +70,8 @@
     display: block;
   }
 
-  /* Compact: border-block-end herstellen — geen accent-1 navbar als visueel
-     scheidingsmiddel, dus dezelfde border als op small viewport */
+  /* Compact: restore border-block-end — no accent-1 navbar as a visual
+     separator, so the same border as on a small viewport */
   .dsn-page-header--compact {
     border-block-end: var(--dsn-page-header-border-block-end-width) solid
       var(--dsn-page-header-border-block-end-color);
@@ -80,9 +80,9 @@
 
 /* =============================================================================
    Forced colors (High Contrast mode)
-   Default variant mist op large viewport een border-block-end (navbar neemt de
-   visuele scheiding over). In forced-colors mode is die achtergrondkleur niet
-   zichtbaar, dus de border herstellen voor sectieafbakening.
+   The default variant has no border-block-end on a large viewport (the navbar
+   takes over the visual separation). In forced-colors mode that background
+   colour is not visible, so restore the border to delimit the section.
    ============================================================================= */
 
 @media (forced-colors: active) and (min-width: 64em) {
@@ -129,8 +129,8 @@
   gap: var(--dsn-space-inline-md);
 }
 
-/* SearchInput wrapper vult beschikbare ruimte — button behoudt zijn natuurlijke
-   breedte en padding. Zelfde patroon als dsn-page-header__search-inner. */
+/* The SearchInput wrapper fills the available space — the button keeps its natural
+   width and padding. Same pattern as dsn-page-header__search-inner. */
 .dsn-page-header__searchbox .dsn-search-input-wrapper {
   flex: 1;
   min-inline-size: 0;
@@ -143,9 +143,9 @@
 }
 
 /* =============================================================================
-   Compact layout (large viewport) — één rij: logo | primaire nav | servicemenu
-   CSS-grid 1fr auto 1fr centreert de primaire navigatie optisch tussen
-   logo (inline-start) en servicemenu + zoekknop (inline-end).
+   Compact layout (large viewport) — one row: logo | primary nav | service menu
+   CSS grid 1fr auto 1fr optically centres the primary navigation between
+   the logo (inline-start) and service menu + search button (inline-end).
    ============================================================================= */
 
 .dsn-page-header__compact-layout {
@@ -163,19 +163,19 @@
   margin-inline: auto;
 }
 
-/* Logo in compact context links uitlijnen — niet centreren zoals in de mobile bar.
-   Scoped op de compact-inner zodat geen media query override nodig is. */
+/* Align the logo to the start in the compact context — do not centre it as in the mobile bar.
+   Scoped to the compact inner so no media query override is needed. */
 .dsn-page-header__compact-inner .dsn-page-header__logo {
   justify-content: flex-start;
 }
 
-/* Primaire navigatie links uitlijnen na het logo */
+/* Align the primary navigation to the start, after the logo */
 .dsn-page-header__compact-primary-nav {
   display: flex;
   justify-content: flex-start;
 }
 
-/* Servicemenu + zoekknop uitgelijnd naar inline-end */
+/* Service menu + search button aligned to inline-end */
 .dsn-page-header__compact-secondary {
   display: flex;
   justify-content: flex-end;
@@ -190,9 +190,9 @@
 .dsn-page-header__navbar {
   background-color: var(--dsn-page-header-navbar-background-color);
 
-  /* MenuLink-items in de navbar krijgen een grotere min-block-size en ruimere
-     padding-inline. Door de tokens te overschrijven op de container werkt de
-     calc()-compensatie voor de current-indicator automatisch mee. */
+  /* MenuLink items in the navbar get a larger min-block-size and more
+     padding-inline. Because the tokens are overridden on the container, the
+     calc() compensation for the current indicator works along automatically. */
   --dsn-menu-item-min-block-size: 4rem;
   --dsn-menu-item-padding-inline: var(--dsn-space-inline-xl);
 }
@@ -216,9 +216,9 @@
 }
 
 /* =============================================================================
-   Auto-hide (sticky + CSS-transitie)
-   JS toggle via data-hidden attribuut: scroll-down → "true", scroll-up → "false"
-   (pas na een minimale afstand omhoog, zie AUTO_HIDE_REVEAL_DISTANCE in React)
+   Auto-hide (sticky + CSS transition)
+   JS toggles through the data-hidden attribute: scroll down → "true", scroll up → "false"
+   (only after a minimal distance up, see AUTO_HIDE_REVEAL_DISTANCE in React)
    ============================================================================= */
 
 .dsn-page-header--auto-hide {
@@ -236,8 +236,8 @@
   transform: translateY(-100%);
 }
 
-/* Drop-shadow zodra content onder de sticky/auto-hide header schuift.
-   JS zet data-scrolled="true" bij scrollY > 0, "false" aan de bovenkant. */
+/* Drop shadow as soon as content slides under the sticky/auto-hide header.
+   JS sets data-scrolled="true" when scrollY > 0, "false" at the top. */
 .dsn-page-header--sticky[data-scrolled='true'],
 .dsn-page-header--auto-hide[data-scrolled='true'] {
   box-shadow: var(--dsn-box-shadow-sm);
@@ -267,9 +267,9 @@
 }
 
 /* =============================================================================
-   Logo-slot (gecentreerd via middelste grid-kolom)
-   De SVG/img zelf krijgt de max-block-size — niet de wrapper.
-   SVG-attributen width/height worden overschreven door CSS block-size + inline-size: auto.
+   Logo slot (centred through the middle grid column)
+   The SVG/img itself gets the max-block-size — not the wrapper.
+   SVG width/height attributes are overridden by CSS block-size + inline-size: auto.
    ============================================================================= */
 
 .dsn-page-header__logo {
@@ -304,36 +304,36 @@
 }
 
 /* =============================================================================
-   Zoekpaneel (standaard verborgen via [hidden])
+   Search panel (hidden by default through [hidden])
    ============================================================================= */
 
 /*
- * Uitklapanimatie — zelfde patroon als Drawer, ModalDialog en Popover:
- * de basis-selector houdt de *gesloten* waarden, `:not([hidden])` de zichtbare,
- * en `display` transitioneert met allow-discrete zodat het paneel zichtbaar
- * blijft terwijl het dichtklapt.
+ * Expand animation — same pattern as Drawer, ModalDialog and Popover:
+ * the base selector holds the *closed* values, `:not([hidden])` the visible
+ * ones, and `display` transitions with allow-discrete so the panel stays
+ * visible while it collapses.
  *
- * `display` staat uitsluitend op de open-staat. Zou het op de basis-selector
- * staan, dan wint die van de UA-regel `[hidden] { display: none }` (auteurs-
- * origin verslaat UA-origin) en zou het paneel altijd zichtbaar zijn.
+ * `display` is only set on the open state. If it were on the base selector,
+ * it would win over the UA rule `[hidden] { display: none }` (author origin
+ * beats UA origin) and the panel would always be visible.
  *
- * De hoogte animeert via grid-template-rows van `0fr` naar `1fr`. Bij `0fr` is
- * de rij nul hoog en steekt het item erbuiten; `overflow: hidden` klipt dat weg,
- * waardoor het paneel zelf geen ruimte meer inneemt en de pagina-inhoud mee
- * omhoog schuift.
+ * The height animates through grid-template-rows from `0fr` to `1fr`. At
+ * `0fr` the row is zero high and the item sticks out of it; `overflow: hidden`
+ * clips that away, so the panel itself no longer takes up space and the page
+ * content moves up along with it.
  *
- * De padding-block animeert mee van `0` naar zijn token-waarde. Padding krimpt
- * namelijk niet onder zijn eigen hoogte, dus zonder die transitie blijft er bij
- * `0fr` een strook ter hoogte van de padding staan. Het paneel klipt op zijn
- * padding-box, dus de focus-ring van het zoekveld valt binnen die padding en
- * wordt niet afgesneden.
+ * The padding-block animates along from `0` to its token value. Padding does
+ * not shrink below its own height, so without that transition a strip the
+ * height of the padding stays at `0fr`. The panel clips at its padding box,
+ * so the focus ring of the search field falls inside that padding and is not
+ * cut off.
  */
 
 .dsn-page-header__search-panel {
   background-color: var(--dsn-page-header-search-panel-background-color);
   overflow: hidden;
 
-  /* Gesloten waarden */
+  /* Closed values */
   grid-template-rows: 0fr;
   padding-block: 0;
   opacity: 0;
@@ -349,7 +349,7 @@
       var(--dsn-transition-easing-default) allow-discrete;
 }
 
-/* Zichtbare eindwaarden van de uitklapanimatie */
+/* Visible end values of the expand animation */
 .dsn-page-header__search-panel:not([hidden]) {
   display: grid;
   grid-template-rows: 1fr;
@@ -357,7 +357,7 @@
   opacity: 1;
 }
 
-/* Openingsanimatie: startwaarden voor de zichtbare staat */
+/* Opening animation: start values for the visible state */
 @starting-style {
   .dsn-page-header__search-panel:not([hidden]) {
     grid-template-rows: 0fr;
@@ -366,7 +366,7 @@
   }
 }
 
-/* Animatie uitschakelen bij prefers-reduced-motion */
+/* Disable the animation with prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .dsn-page-header__search-panel {
     transition: none;
@@ -378,34 +378,34 @@
   gap: var(--dsn-space-inline-md);
   align-items: flex-start;
 
-  /* Nodig om onder de contenthoogte te kunnen krimpen bij grid-template-rows: 0fr */
+  /* Needed to be able to shrink below the content height with grid-template-rows: 0fr */
   min-block-size: 0;
 
   padding-inline: var(--dsn-page-header-search-panel-padding-inline);
 
   /*
-   * inline-size: 100% is nodig omdat het paneel een grid-container is: een
-   * grid-item met `margin-inline: auto` krijgt fit-content-breedte in plaats van
-   * de volle breedte, waardoor het zoekveld smaller zou worden. Met een
-   * expliciete breedte vullen we de rij en centreren de auto-marges pas zodra
-   * max-inline-size begrenst — hetzelfde gedrag als in de block-layout.
+   * inline-size: 100% is needed because the panel is a grid container: a grid
+   * item with `margin-inline: auto` gets fit-content width instead of the full
+   * width, which would make the search field narrower. With an explicit width
+   * we fill the row, and the auto margins only centre once max-inline-size
+   * limits it — the same behaviour as in block layout.
    */
   inline-size: 100%;
   max-inline-size: var(--dsn-page-max-inline-size);
   margin-inline: auto;
 }
 
-/* SearchInput wrapper vult beschikbare ruimte volledig — overschrijft de standaard
-   form-control max-inline-size zodat het veld de volledige breedte pakt */
+/* The SearchInput wrapper fills the available space completely — overrides the default
+   form-control max-inline-size so the field takes the full width */
 .dsn-page-header__search-inner .dsn-search-input-wrapper {
   flex: 1;
   min-inline-size: 0;
   max-inline-size: none;
 }
 
-/* Input op gelijke hoogte als de Zoeken-knop: padding-block terugbrengen naar
-   8px zodat padding + line-height < min-block-size (48px) — en min-block-size
-   de hoogte bepaalt, net als bij de button */
+/* Input at the same height as the Search button: bring padding-block back to
+   8px so padding + line-height < min-block-size (48px) — and min-block-size
+   determines the height, just like for the button */
 .dsn-page-header__search-inner .dsn-text-input {
   max-inline-size: none;
   inline-size: 100%;
@@ -414,15 +414,15 @@
 }
 
 /* =============================================================================
-   Inverse kleurvariant — accent-1-inverse achtergrond voor prominente branding
+   Inverse colour variant — accent-1-inverse background for prominent branding
    Navbar + compact bar: accent-1-inverse.bg-default
-   Zoekpaneel: accent-1-inverse.bg-document (iets donkerder voor visuele scheiding)
-   Masthead: ongewijzigd (neutral.bg-document)
-   Logo-kleuren passen zich automatisch aan via CSS custom property overrides.
+   Search panel: accent-1-inverse.bg-document (slightly darker for visual separation)
+   Masthead: unchanged (neutral.bg-document)
+   Logo colours adapt automatically through CSS custom property overrides.
    ============================================================================= */
 
 .dsn-page-header--inverse {
-  /* Small viewport: header-balk en border krijgen de inverse achtergrondkleur */
+  /* Small viewport: the header bar and border get the inverse background colour */
   --dsn-page-header-background-color: var(
     --dsn-color-accent-1-inverse-bg-default
   );
@@ -433,7 +433,7 @@
   --dsn-page-header-navbar-background-color: var(
     --dsn-color-accent-1-inverse-bg-default
   );
-  /* Zoekpaneel: bg-document is donkerder dan bg-default — visuele scheiding */
+  /* Search panel: bg-document is darker than bg-default — visual separation */
   --dsn-page-header-search-panel-background-color: var(
     --dsn-color-accent-1-inverse-bg-document
   );
@@ -441,15 +441,15 @@
   --dsn-page-header-compact-background-color: var(
     --dsn-color-accent-1-inverse-bg-default
   );
-  /* Logo: primaire kleur en label omdraaien voor donkere achtergrond */
+  /* Logo: swap the primary colour and label for a dark background */
   --dsn-logo-color-primary: var(--dsn-color-accent-1-inverse-color-default);
   --dsn-logo-color-label: var(--dsn-color-accent-1-inverse-bg-default);
 }
 
-/* DotBadge op een inverse achtergrond: omschakelen naar lichte bg-default kleuren
-   voor hoog contrast op de donkere achtergrond.
-   Scoped op de donkere vlakken (small-layout, navbar, compact-inner) — de masthead
-   blijft op neutrale achtergrond en heeft de standaard inverse-bg-default kleuren. */
+/* DotBadge on an inverse background: switch to light bg-default colours
+   for high contrast on the dark background.
+   Scoped to the dark areas (small layout, navbar, compact inner) — the masthead
+   stays on a neutral background and keeps the default inverse-bg-default colours. */
 .dsn-page-header--inverse
   .dsn-page-header__small-layout
   .dsn-dot-badge--negative,
@@ -496,13 +496,13 @@
   --dsn-dot-badge-color: var(--dsn-color-neutral-bg-default);
 }
 
-/* Masthead blijft op neutrale achtergrond — logo kleuren resetten naar standaard */
+/* The masthead stays on a neutral background — reset the logo colours to default */
 .dsn-page-header--inverse .dsn-page-header__masthead {
   --dsn-logo-color-primary: var(--dsn-color-accent-1-inverse-bg-default);
   --dsn-logo-color-label: var(--dsn-color-neutral-bg-document);
 }
 
-/* Buttons in de header-balk (small viewport: menu + zoekknop) op inverse achtergrond */
+/* Buttons in the header bar (small viewport: menu + search button) on an inverse background */
 .dsn-page-header--inverse .dsn-page-header__small-layout {
   --dsn-button-subtle-color: var(--dsn-color-accent-1-inverse-color-default);
   --dsn-button-subtle-hover-background-color: var(
@@ -519,9 +519,9 @@
   );
 }
 
-/* Menu-items en knoppen in een Popover of PopoverMenu erven de inverse kleuren via
-   CSS-cascading. Beide panelen hebben altijd een lichte achtergrond: reset naar
-   standaard component-kleuren. */
+/* Menu items and buttons in a Popover or PopoverMenu inherit the inverse colours
+   through the CSS cascade. Both panels always have a light background: reset to
+   the default component colours. */
 .dsn-page-header--inverse .dsn-popover,
 .dsn-page-header--inverse .dsn-popover-menu {
   --dsn-menu-item-color: var(--dsn-color-action-2-color-default);
@@ -557,11 +557,11 @@
   );
 }
 
-/* Menu-items + expand-buttons + zoekknop in de inverse navbar en compacte navigatie */
+/* Menu items + expand buttons + search button in the inverse navbar and compact navigation */
 .dsn-page-header--inverse .dsn-page-header__navbar,
 .dsn-page-header--inverse .dsn-page-header__compact-primary-nav,
 .dsn-page-header--inverse .dsn-page-header__compact-secondary {
-  /* Menu-item kleuren: tekst en interactiestaten */
+  /* Menu item colours: text and interaction states */
   --dsn-menu-item-color: var(--dsn-color-accent-1-inverse-color-default);
   --dsn-menu-item-hover-color: var(--dsn-color-accent-1-inverse-color-hover);
   --dsn-menu-item-hover-background-color: var(
@@ -577,7 +577,7 @@
   --dsn-menu-item-active-indicator-color: var(
     --dsn-color-accent-1-inverse-color-active
   );
-  /* MenuLink current (actieve pagina) */
+  /* MenuLink current (active page) */
   --dsn-menu-link-current-color: var(
     --dsn-color-accent-1-inverse-color-default
   );

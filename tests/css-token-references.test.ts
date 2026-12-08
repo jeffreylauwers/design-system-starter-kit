@@ -3,30 +3,30 @@ import { readFileSync, readdirSync } from 'fs';
 import path from 'path';
 
 /**
- * Elke `var(--dsn-...)` in de component-CSS wijst naar iets dat bestaat.
+ * Every `var(--dsn-...)` in the component CSS points to something that exists.
  *
- * Wat hier misging: de `::backdrop` van ModalDialog en Drawer las
- * `var(--dsn-backdrop-background, rgba(0, 0, 0, 0.5))`. Die token bestaat niet
- * (hij heet `--dsn-backdrop-background-color`), dus in elk thema en elke mode
- * gold de hardgecodeerde fallback, en geen enkele check zag het. Een
- * `var()` naar een onbekende naam faalt in de browser stil: met een fallback
- * wint die, zonder fallback is de declaratie ongeldig en valt de eigenschap
- * terug op zijn beginwaarde.
+ * What went wrong here: the `::backdrop` of ModalDialog and Drawer read
+ * `var(--dsn-backdrop-background, rgba(0, 0, 0, 0.5))`. That token does not
+ * exist (it is called `--dsn-backdrop-background-color`), so the hardcoded
+ * fallback applied in every theme and every mode, and no check noticed. A
+ * `var()` to an unknown name fails silently in the browser: with a fallback,
+ * the fallback wins; without one, the declaration is invalid and the
+ * property falls back to its initial value.
  *
- * `component-tokens-used.test.ts` bewaakt de andere richting (elk
- * component-token wordt gelezen). Deze test bewaakt:
+ * `component-tokens-used.test.ts` guards the other direction (every
+ * component token is read). This test guards:
  *
- * 1. Elke `var(--dsn-...)` in components-html en in de shadow-CSS van
- *    components-web is een token, een custom property die de component-CSS
- *    zelf zet (zoals `--dsn-stack-space` of `--dsn-alert-color`), of staat in
- *    `NOT_A_TOKEN` met een reden.
- * 2. Elke custom property die de component-CSS zet en die geen token is, wordt
- *    ook ergens gelezen. Een tikfout in een override-lijst (zie regel 8 in
- *    CLAUDE.md, inverse context) doet anders stil niets.
+ * 1. Every `var(--dsn-...)` in components-html and in the shadow CSS of
+ *    components-web is a token, a custom property the component CSS sets
+ *    itself (such as `--dsn-stack-space` or `--dsn-alert-color`), or is in
+ *    `NOT_A_TOKEN` with a reason.
+ * 2. Every custom property the component CSS sets that is not a token is
+ *    also read somewhere. Otherwise a typo in an override list (see rule 8
+ *    in CLAUDE.md, inverse context) silently does nothing.
  *
- * Tokens komen uit de bron-JSON, niet uit de build: deze test hoeft niet na
- * `pnpm build` te draaien. Prettier zet `var(` en de naam soms op aparte
- * regels; daarom staat er `\s*` tussen.
+ * Tokens come from the source JSON, not from the build: this test does not
+ * need to run after `pnpm build`. Prettier sometimes puts `var(` and the name
+ * on separate lines; that is why there is `\s*` in between.
  */
 
 const ROOT = path.resolve(__dirname, '..');
@@ -37,8 +37,8 @@ const CSS_DIRS = [
 ].map((dir) => path.join(ROOT, dir));
 
 /**
- * Custom properties die bewust geen token zijn: je zet ze per instantie, in
- * een `style`-attribuut of via een React-prop.
+ * Custom properties that are deliberately not a token: you set them per
+ * instance, in a `style` attribute or through a React prop.
  */
 const NOT_A_TOKEN: Record<string, string> = {
   '--dsn-hero-bg-image':
@@ -55,7 +55,7 @@ function files(dir: string, pattern: RegExp): string[] {
   });
 }
 
-/** Alle tokens als CSS-naam: `dsn.backdrop.blur` → `--dsn-backdrop-blur`. */
+/** All tokens as CSS name: `dsn.backdrop.blur` → `--dsn-backdrop-blur`. */
 function tokenNames(): Set<string> {
   const names = new Set<string>();
   const walk = (node: TokenTree, trail: string[]) => {
@@ -75,7 +75,7 @@ function tokenNames(): Set<string> {
 
 const tokens = tokenNames();
 
-/** Naam → de bestanden waarin hij gelezen (`var()`) of gezet (`--naam:`) wordt. */
+/** Name → the files in which it is read (`var()`) or set (`--name:`). */
 const read = new Map<string, Set<string>>();
 const declared = new Map<string, Set<string>>();
 

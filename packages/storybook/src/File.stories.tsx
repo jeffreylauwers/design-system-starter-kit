@@ -92,7 +92,7 @@ const meta: Meta<typeof File> = {
 
         const actionsContent = spinnerEl || checkEl || deleteEl || ctaEl || '';
 
-        // aria-live regio: alleen gevuld bij een eindstatus van de upload
+        // aria-live region: only filled on a final upload status
         let liveText = '';
         if (isUploaded) {
           liveText = args.uploadedLabel ?? `${fileName} succesvol geüpload`;
@@ -164,7 +164,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Loading: Story = {
@@ -237,7 +237,7 @@ export const ImageType: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {
@@ -286,7 +286,7 @@ export const AllStates: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortFileName: Story = {
@@ -309,8 +309,8 @@ export const LongFileName: Story = {
   },
 };
 
-// Bestandsnamen zonder spaties (camera, screenshots) hebben geen natuurlijke
-// afbreekpunten en moeten toch binnen de content-kolom blijven.
+// File names without spaces (camera, screenshots) have no natural break
+// points and must still stay inside the content column.
 export const LongFileNameWithoutSpaces: Story = {
   args: {
     fileName: `${VEEL_TEKST.replace(/\s+/g, '_')}.jpg`,

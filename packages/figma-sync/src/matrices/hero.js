@@ -1,15 +1,15 @@
 /**
- * Variant-matrix voor Hero.
+ * Variant matrix for Hero.
  *
- * Een sectie over de volle breedte met een begrensde binnenkant. De varianten
- * verschillen structureel: `inverse` en `image` overschrijven de kleurtokens
- * van elk tekstcomponent erin, en `align-center` verandert de uitlijning van
- * de hele inhoud.
+ * A full-width section with a constrained inner part. The variants
+ * differ structurally: `inverse` and `image` override the color tokens
+ * of every text component in it, and `align-center` changes the alignment of
+ * the whole content.
  *
- * `hero.css` importeert zelf een gescoopt token-bestand via de
- * package-exports van design-tokens (`css/scoped/hero-image`, de light-kleuren
- * van alle thema's). De extractor lost dat op zoals Node het doet, via de
- * `exports`-map.
+ * `hero.css` itself imports a scoped token file via the
+ * package exports of design-tokens (`css/scoped/hero-image`, the light colors
+ * of all themes). The extractor resolves that the way Node does, via the
+ * `exports` map.
  */
 
 import { HEADING, TEKST } from '../text.js';

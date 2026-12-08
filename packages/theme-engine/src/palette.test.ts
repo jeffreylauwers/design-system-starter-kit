@@ -10,18 +10,18 @@ import {
 import type { ColorGroup, ColorMode, OklchColor } from './types.ts';
 
 /**
- * De contrastregels van de kleurengroepen. Elke regel wordt gecontroleerd
- * op twee manieren: op de hex-waarde die de generator toont, en op de
- * `oklch()`-waarde zoals de export hem afrondt en in de token-JSON zet.
+ * The contrast rules of the colour groups. Every rule is checked in two
+ * ways: on the hex value the generator shows, and on the `oklch()` value
+ * as the export rounds it and writes it to the token JSON.
  */
 
 const MODES: ColorMode[] = ['light', 'dark'];
 const INTENSITIES = [0.3, 1, 2];
 
 /**
- * Basiskleuren: de oude standaardkleuren van de theme configurator, de basiskleuren
- * waarmee Start benaderd wordt, en randgevallen (wit, zwart, heel licht,
- * heel donker, en verzadigde kleuren op allerlei tinten).
+ * Base colours: the old default colours of the theme configurator, the base
+ * colours that approximate Start, and edge cases (white, black, very light,
+ * very dark, and saturated colours across many hues).
  */
 const BASE_COLORS = [
   '#868686',
@@ -92,7 +92,7 @@ const CASES: Case[] = MODES.flatMap((mode) =>
   )
 );
 
-/** WCAG 2 relatieve luminantie van `#rrggbb`, los van de engine berekend. */
+/** WCAG 2 relative luminance of `#rrggbb`, computed independently of the engine. */
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((start) => {
     const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
@@ -110,7 +110,7 @@ function contrast(hexA: string, hexB: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** De `oklch()`-waarde uit de export, terug naar sRGB-hex na gamut-mapping. */
+/** The `oklch()` value from the export, back to sRGB hex after gamut mapping. */
 function exportedHex(color: OklchColor): string {
   const parsed = parseToOklch(oklchToCss(color));
   if (!parsed) throw new Error(`Geen leesbare kleur: ${oklchToCss(color)}`);
@@ -129,7 +129,7 @@ function swatchOf(group: ColorGroup, step: AnyStep) {
   return swatch;
 }
 
-/** Contrast zoals getoond (hex) en zoals geëxporteerd (afgeronde oklch). */
+/** Contrast as shown (hex) and as exported (rounded oklch). */
 function contrasts(group: ColorGroup, fg: AnyStep, bg: AnyStep) {
   const a = swatchOf(group, fg);
   const b = swatchOf(group, bg);
@@ -265,7 +265,7 @@ describe('kleurengenerator: inverse', () => {
     '$label: inverse hover en active lopen weg van default (donkerder in light, lichter in dark)',
     ({ mode, group }) => {
       const l = (step: AnyStep) => lightness(group, step);
-      // Zwart in light en wit in dark staan al op de rand: verder kan niet.
+      // Black in light and white in dark are already at the edge: no further is possible.
       const edge = mode === 'dark' ? 1 : 0;
       if (l('inverse-bg-default') === edge) {
         expect(l('inverse-bg-hover')).toBe(edge);
@@ -307,7 +307,7 @@ describe('kleurengenerator: fallback van color-subtle', () => {
 describe('meetsContrast', () => {
   it('telt een paar dat pas na afronden onder de grens zakt als onvoldoende', () => {
     const bg = makeOklch(0.99, 0, 0);
-    // Zoek de lichtste grijswaarde die ongerond nog 4,5:1 haalt.
+    // Find the lightest grey that still reaches 4.5:1 unrounded.
     let l = 0.3;
     while (meetsContrastRaw(makeOklch(l + 0.0001, 0, 0), bg)) l += 0.0001;
     const atThreshold = makeOklch(l, 0, 0);

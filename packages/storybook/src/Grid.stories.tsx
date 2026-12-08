@@ -49,7 +49,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Contained: Story = {
@@ -82,9 +82,9 @@ export const Responsive: Story = {
 export const FullBleed: Story = {
   name: 'Full-bleed',
   render: () => (
-    // --dsn-grid-padding-inline expliciet gezet voor de demo zodat de full-bleed
-    // uitbraak zichtbaar is. In productie staat de default op 0 omdat de padding
-    // al door dsn-page-body__inner wordt geleverd.
+    // --dsn-grid-padding-inline set explicitly for the demo so the full-bleed
+    // breakout is visible. In production the default is 0 because the padding
+    // is already provided by dsn-page-body__inner.
     <Grid
       contained
       style={
@@ -146,7 +146,7 @@ export const ColStartEnd: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllColumns: Story = {

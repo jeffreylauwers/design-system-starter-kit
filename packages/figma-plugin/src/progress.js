@@ -1,17 +1,17 @@
 /**
- * Geeft de sandbox even lucht zodat een voortgangsmelding de UI kan bereiken.
+ * Gives the sandbox a moment of air so a progress message can reach the UI.
  *
- * Een verse import heeft in zijn lus geen enkel await-punt: alles wordt dan
- * pas bezorgd als de hele set al klaar is, en dan staat de indicator de hele
- * tijd stil op het eerste item. Bij een tweede import is er wél een await,
- * maar daarop leunen zou betekenen dat de voortgang alleen werkt in het geval
- * waar je hem het minst nodig hebt.
+ * A fresh import has no await point at all in its loop: everything is then
+ * only delivered when the whole set is done, and the indicator stands still on the
+ * first item the whole time. A second import does have an await,
+ * but relying on that would mean progress only works in the case
+ * where you need it least.
  *
- * Gedeeld door de variantlus van een component set en de lus van de iconset.
+ * Shared by the variant loop of a component set and the loop of the icon set.
  */
 
-/** Om de hoeveel items de lus de UI even aan de beurt laat. */
+/** Every how many items the loop gives the UI a turn. */
 export const YIELD_EVERY = 8;
 
-/** Eén tick wachten, zodat wachtende berichten de UI bereiken. */
+/** Waits one tick, so pending messages reach the UI. */
 export const yieldToUi = () => new Promise((resolve) => setTimeout(resolve, 0));

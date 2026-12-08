@@ -3,11 +3,11 @@ import { readFileSync, readdirSync } from 'fs';
 import path from 'path';
 
 /**
- * Tokens hebben in elk thema, elke mode en elk project-type
- * dezelfde $description. De tekst beschrijft de rol (en bij kleur de
- * contrasteis), niet de waarde, dus hoort hij niet per bestand te
- * verschillen. Komt een token in meerdere bestanden van een groep voor,
- * dan moet de description overal gelijk zijn.
+ * Tokens have the same $description in every theme, every mode and every
+ * project type. The text describes the role (and for colour the contrast
+ * requirement), not the value, so it should not differ per file. If a token
+ * occurs in several files of a group, the description must be the same
+ * everywhere.
  */
 
 const TOKENS_DIR = path.resolve(
@@ -15,7 +15,7 @@ const TOKENS_DIR = path.resolve(
   '../packages/design-tokens/src/tokens'
 );
 
-// Elke map in themes/ is een thema; de token-build vindt ze net zo.
+// Every folder in themes/ is a theme; the token build finds them the same way.
 const THEMES = readdirSync(path.join(TOKENS_DIR, 'themes'), {
   withFileTypes: true,
 })
@@ -42,8 +42,8 @@ const GROUPS: Record<string, string[]> = {
   ],
 };
 
-// Een concrete maat of duur in een description veroudert zodra een project
-// de waarde aanpast.
+// A concrete size or duration in a description goes stale as soon as a
+// project changes the value.
 const CONCRETE_VALUE = /\d+(\.\d+)?\s?(px|rem|em|ms|s|%)(?![a-z])/i;
 
 type TokenNode = { $value?: unknown; $description?: string } & {

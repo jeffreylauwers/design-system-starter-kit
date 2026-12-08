@@ -1,10 +1,10 @@
 /**
- * Tabs: wisselen tussen panelen die dezelfde plek delen.
- * Kandidaat-component (zie README.md): de lokale tokens staan hier op het
- * block en verwijzen naar semantische tokens.
+ * Tabs: switching between panels that share the same place.
+ * Candidate component (see README.md): the local tokens are set here on the
+ * block and refer to semantic tokens.
  *
- * Opbouw volgens het WAI-ARIA-patroon: role="tablist", "tab" en "tabpanel".
- * Het gedrag (pijltjestoetsen, Home, End) zit in de React-laag.
+ * Structure follows the WAI-ARIA pattern: role="tablist", "tab" and "tabpanel".
+ * The behaviour (arrow keys, Home, End) lives in the React layer.
  */
 
 /* ===========================
@@ -36,7 +36,7 @@
    List
    =========================== */
 
-/* Past de rij niet, dan scrolt alleen de rij, niet de pagina. */
+/* If the row does not fit, only the row scrolls, not the page. */
 .dsn-tabs__list {
   display: flex;
   overflow-x: auto;

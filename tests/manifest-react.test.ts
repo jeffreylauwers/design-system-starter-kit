@@ -6,20 +6,20 @@ import { readReactApi } from './helpers/react-api';
 import type { Described } from './helpers/react-api';
 
 /**
- * De `api` in de manifest komt overeen met het props-type in React.
+ * The `api` in the manifest matches the props type in React.
  *
- * De manifest beschrijft de API één keer, voor elk platform. Het interface
- * `{Name}Props` in `{Name}.tsx` beschrijft hem nog een keer, voor React. Deze
- * test maakt een verschil tussen de twee een rode test in plaats van stille
+ * The manifest describes the API once, for every platform. The interface
+ * `{Name}Props` in `{Name}.tsx` describes it once more, for React. This test
+ * turns a difference between the two into a red test instead of silent
  * drift.
  *
- * `helpers/react-api.ts` leest de bron met de TypeScript-parser.
+ * `helpers/react-api.ts` reads the source with the TypeScript parser.
  */
 
-/** Elk component heeft className; die in elke manifest opnemen zegt niets. */
+/** Every component has className; listing it in every manifest says nothing. */
 const UNIVERSAL_PROPS = new Set(['className']);
 
-/** Wat de manifest over het type zegt, in de vorm van readReactApi. */
+/** What the manifest says about the type, in the shape of readReactApi. */
 function manifestType(prop: ApiProp): Described {
   return prop.values ? { values: prop.values } : { type: String(prop.type) };
 }
@@ -76,9 +76,9 @@ describe('manifest-api versus React', () => {
         'prop %s: default komt overeen met de destructuring',
         (propName, prop) => {
           const expected = react.defaults.get(propName);
-          // Een optionele boolean zonder default in de destructuring
-          // (disabled, invalid) is undefined, en dat werkt als false. Dat mag
-          // de manifest zo noemen.
+          // An optional boolean without a default in the destructuring
+          // (disabled, invalid) is undefined, and that works as false. The
+          // manifest may call it that.
           if (
             expected === undefined &&
             prop.type === 'boolean' &&

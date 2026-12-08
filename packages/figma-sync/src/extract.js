@@ -1,10 +1,10 @@
 /**
- * Leest de *computed* layout van een component uit een echte browser.
+ * Reads the *computed* layout of a component from a real browser.
  *
- * De CSS parsen zou onbetrouwbaar zijn: cascade, custom properties, clamp() en
- * media queries bepalen samen pas de eindwaarde. Door de component te renderen
- * en getComputedStyle te lezen krijgen we exact wat de gebruiker ziet, en
- * bovendien flexbox-informatie die vrijwel 1-op-1 op Figma auto layout past.
+ * Parsing the CSS would be unreliable: cascade, custom properties, clamp() and
+ * media queries together determine the final value. By rendering the component
+ * and reading getComputedStyle we get exactly what the user sees, and
+ * moreover flexbox information that maps almost 1-to-1 onto Figma auto layout.
  */
 
 import fs from 'fs';
@@ -24,19 +24,19 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const monorepoRoot = path.resolve(__dirname, '..', '..', '..');
 
 /**
- * `@dsn-starter-kit/x/y/z.css` -> absoluut pad binnen de monorepo.
+ * `@dsn-starter-kit/x/y/z.css` -> absolute path within the monorepo.
  *
- * Eerst het letterlijke pad: de matrices schrijven
- * `@dsn-starter-kit/components-html/src/button/button.css`, en dat staat niet
- * in de exports-map. Anders lost Node het op zoals een bundler dat bij een
- * consument doet, via de `exports`-map van het package, wildcards inbegrepen.
- * De component-CSS declareert haar afhankelijkheden zo: `hero.css` doet
- * `@import '@dsn-starter-kit/design-tokens/css/scoped/hero-image'`, en dat
- * wijst via `./css/scoped/*` naar `dist/css/scoped/hero-image.css`.
+ * First the literal path: the matrices write
+ * `@dsn-starter-kit/components-html/src/button/button.css`, and that is not
+ * in the exports map. Otherwise Node resolves it the way a bundler does for a
+ * consumer, via the `exports` map of the package, wildcards included.
+ * The component CSS declares its dependencies that way: `hero.css` does
+ * `@import '@dsn-starter-kit/design-tokens/css/scoped/hero-image'`, and that
+ * points via `./css/scoped/*` to `dist/css/scoped/hero-image.css`.
  *
  * @param {string} specifier
- * @param {string} from het bestand dat importeert; Node zoekt het package
- *   vanaf daar, net als bij een gewone import
+ * @param {string} from the importing file; Node searches for the package
+ *   from there, just like with a normal import
  */
 function resolveCssPath(specifier, from = fileURLToPath(import.meta.url)) {
   const match = specifier.match(/^@dsn-starter-kit\/([^/]+)\/(.+)$/);
@@ -49,26 +49,26 @@ function resolveCssPath(specifier, from = fileURLToPath(import.meta.url)) {
   try {
     return createRequire(from).resolve(specifier);
   } catch {
-    // readStylesheet meldt een pad dat niet bestaat met een duidelijke fout.
+    // readStylesheet reports a path that does not exist with a clear error.
     return direct;
   }
 }
 
 /**
- * Leest een stylesheet en vervangt zijn `@import`-regels door de inhoud waar ze
- * naar wijzen.
+ * Reads a stylesheet and replaces its `@import` rules with the content they
+ * point to.
  *
- * De stylesheets gaan als tekst in een `<style>`-blok, en daarin lost een
- * relatief `@import` nooit op: er is geen basis-URL om hem tegen af te zetten.
- * Dat ging stil mis. `components-react/src/Checkbox/Checkbox.css` is sinds de
- * verhuizing van de formuliercontrols nog maar één regel, namelijk een
- * `@import` van de echte CSS in `components-html`, en de Checkbox werd daardoor
- * volledig ongestyled gemeten: geen kleuren, geen randen, geen enkele binding.
- * De build was groen, want een component zonder tokens levert ook geen
- * misgelopen bindingen op.
+ * The stylesheets go as text into a `<style>` block, and there a
+ * relative `@import` never resolves: there is no base URL to resolve it against.
+ * That failed silently. Since the form controls moved,
+ * `components-react/src/Checkbox/Checkbox.css` is only a single line, namely an
+ * `@import` of the real CSS in `components-html`, and the Checkbox was therefore
+ * measured completely unstyled: no colors, no borders, not a single binding.
+ * The build was green, because a component without tokens also yields no
+ * missed bindings.
  *
- * Een import die niet te vinden is gooit daarom, in plaats van te verdwijnen.
- * Beter een build die stukloopt dan een Figma-component dat er is maar leeg.
+ * An import that cannot be found therefore throws, instead of disappearing.
+ * Better a build that breaks than a Figma component that exists but is empty.
  */
 function readStylesheet(file, seen = new Set()) {
   if (seen.has(file)) return '';
@@ -95,53 +95,53 @@ function readStylesheet(file, seen = new Set()) {
 }
 
 /**
- * Documentstijlen die altijd meegeladen worden.
+ * Document styles that are always loaded.
  *
- * body.css zet de basis-font-family. Zonder dit erft elk element dat zelf geen
- * font-family declareert (een <div>, een <p> zonder eigen token) het
- * browser-standaardlettertype, en meet de generator Times in plaats van het
- * lettertype van het design system.
+ * body.css sets the base font-family. Without it every element that does not
+ * declare a font-family itself (a <div>, a <p> without its own token) inherits the
+ * browser default font, and the generator measures Times instead of the
+ * font of the design system.
  */
 const BASE_CSS = ['@dsn-starter-kit/components-html/src/body/body.css'];
 
 /**
- * body.css hangt aan de klasse `.dsn-body`, niet aan het element. Een consument
- * zet die klasse zelf op zijn body, dus de meetpagina doet dat ook.
+ * body.css hangs on the class `.dsn-body`, not on the element. A consumer
+ * puts that class on their body themselves, so the measurement page does too.
  */
 const BODY_CLASS = 'dsn-body';
 
 /**
- * Meetviewport. Mobile-first: een small-viewport ontwerp is 360px breed, en
- * daar lossen de fluid clamps op hun ondergrens op. De gemeten typografie komt
- * daarmee overeen met de `start-default-vp-small` mode van de Density-collection.
+ * Measurement viewport. Mobile-first: a small-viewport design is 360px wide, and
+ * there the fluid clamps resolve to their lower bound. The measured typography thus
+ * matches the `start-default-vp-small` mode of the Density collection.
  */
 const DEFAULT_VIEWPORT = { width: 360, height: 900 };
 
 /**
- * Extra breedte voor de tweede meting waarmee flexibele grid-tracks worden
- * herkend. De browser lost `1fr` op naar pixels voordat wij kunnen meten, dus
- * de enige manier om `fr` van een vaste maat te onderscheiden is kijken welke
- * track meegroeit als de container breder wordt.
+ * Extra width for the second measurement used to recognise flexible grid tracks.
+ * The browser resolves `1fr` to pixels before we can measure, so
+ * the only way to tell `fr` from a fixed size is to see which
+ * track grows when the container gets wider.
  */
 const GRID_PROBE_DELTA = 240;
 
 /**
- * Controleert of de matrix elke `@dsn-depends-on` van zijn componenten laadt.
+ * Checks whether the matrix loads every `@dsn-depends-on` of its components.
  *
- * Sinds DR-2026-09 declareert elke component-CSS bovenaan van welke andere
- * lagen hij afhangt. Een matrix die zo'n laag niet meelaadt meet een component
- * dat er half uitziet, en dat valt niet op: de meting slaagt gewoon, alleen met
- * de verkeerde waarden.
+ * Since DR-2026-09 every component CSS declares at the top which other
+ * layers it depends on. A matrix that does not load such a layer measures a component
+ * that looks half finished, and that goes unnoticed: the measurement simply succeeds, only with
+ * the wrong values.
  *
- * Dat is precies wat er bij Table gebeurde. `table.css` hangt van `button` af,
- * de matrix laadde die niet, en de sorteerknop werd gemeten met de knop-chrome
- * van de browser: 13,33px Arial en een `outset` rand. Drie waarschuwingen die
- * er als een generatorfout uitzagen, terwijl de matrix simpelweg te weinig CSS
- * laadde. Na het toevoegen van button.css ging Table van 97 naar 181
- * bindingen.
+ * That is exactly what happened with Table. `table.css` depends on `button`,
+ * the matrix did not load it, and the sort button was measured with the browser's
+ * button chrome: 13.33px Arial and an `outset` border. Three warnings that
+ * looked like a generator error, while the matrix simply loaded too little CSS.
+ * After adding button.css Table went from 97 to 181
+ * bindings.
  *
- * Een waarschuwing en geen fout: een matrix mag bewust een afhankelijkheid
- * weglaten, bijvoorbeeld omdat die laag in die variant niet gerenderd wordt.
+ * A warning and not an error: a matrix may deliberately leave out a dependency,
+ * for example because that layer is not rendered in that variant.
  */
 function checkDeclaredDependencies(files, warnings) {
   const loaded = new Set(files.map((file) => path.basename(file, '.css')));
@@ -165,9 +165,9 @@ function checkDeclaredDependencies(files, warnings) {
 }
 
 /**
- * Rendert elke cel van de matrix en levert de computed boom per variant.
+ * Renders each cell of the matrix and returns the computed tree per variant.
  *
- * @param {object} matrix Een matrixdefinitie uit src/matrices/
+ * @param {object} matrix A matrix definition from src/matrices/
  * @returns {Promise<Array<{variant: object, tree: object}>>}
  */
 export async function extractMatrix(matrix) {
@@ -185,14 +185,14 @@ export async function extractMatrix(matrix) {
   const viewport = matrix.viewport ?? DEFAULT_VIEWPORT;
 
   /**
-   * De meetviewport van één variant.
+   * The measurement viewport of one variant.
    *
-   * Normaal geldt `matrix.viewport` voor de hele matrix. Een component met
-   * layouts die elkaar per viewport aflossen heeft dat niet genoeg: de
-   * large-layout van PageHeader is onder 64em `display: none` en levert op 360
-   * niets op om te meten. Zo'n matrix zet `viewports` neer en wijst met
-   * `viewportAxis` de as aan die ertussen kiest, en dan meet elke variant op
-   * zijn eigen breedte.
+   * Normally `matrix.viewport` applies to the whole matrix. A component with
+   * layouts that take over from each other per viewport needs more: the
+   * large layout of PageHeader is `display: none` below 64em and yields
+   * nothing to measure at 360. Such a matrix sets `viewports` and uses
+   * `viewportAxis` to point at the axis that chooses between them, and then each variant is
+   * measured at its own width.
    */
   const viewportFor = (combination) => {
     if (!matrix.viewports) {
@@ -217,13 +217,13 @@ export async function extractMatrix(matrix) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport });
 
-  // De tokenlezer gaat als tekst de pagina in. Hij wordt per variant opnieuw
-  // geïnstalleerd: `setContent` vervangt de stylesheets, en de lezer bouwt
-  // daar bij het eerste gebruik een cascade-index van.
+  // The token reader goes into the page as text. It is reinstalled per
+  // variant: `setContent` replaces the stylesheets, and the reader builds
+  // a cascade index from them on first use.
   const installTokenReader = `window.__dsnReadTokenSources = (${createTokenReader.toString()})(${JSON.stringify(TRACKED_PROPERTIES)});`;
 
-  // `skipVariant` laat combinaties weg die niets betekenen: een uitgeschakelde
-  // knop heeft geen hover. Zie `flags.js`.
+  // `skipVariant` leaves out combinations that mean nothing: a disabled
+  // button has no hover. See `flags.js`.
   const combinations = cartesian(matrix.axes ?? {}).filter(
     (combination) => !matrix.skipVariant?.(combination)
   );
@@ -231,34 +231,34 @@ export async function extractMatrix(matrix) {
 
   const documentFor = (combination, wrapperStyle) =>
     `<!doctype html><html><head><meta charset="utf-8"><style>
-       /* Neutrale ondergrond zodat de component zelf de enige bron van
-          layout is en er geen body-marges meelekken. */
+       /* Neutral background so the component itself is the only source of
+          layout and no body margins leak in. */
        *, *::before, *::after { box-sizing: border-box; }
 
-       /* Transitions en animaties uitzetten. getComputedStyle leest tijdens
-          een transition de tussenwaarde, niet de eindwaarde, en dan meten we
-          halverwege een hover-kleur of een icoon dat nog aan het infaden is. */
+       /* Disable transitions and animations. During a transition
+          getComputedStyle reads the intermediate value, not the final value, and then we measure
+          halfway through a hover color or an icon that is still fading in. */
        *, *::before, *::after {
          transition: none !important;
          animation: none !important;
        }
 
-       /* Bij de brede tweede meting steekt de wrapper buiten de viewport;
-          zonder dit verschuift een scrollbalk de layout. */
+       /* With the wide second measurement the wrapper sticks out of the viewport;
+          without this a scrollbar shifts the layout. */
        body { margin: 0; padding: 40px; background: #fff; overflow: hidden; }
      </style>${fontLinks}<style>${stylesheets}</style></head>
      <body class="${BODY_CLASS}"><div style="${wrapperStyle}">${matrix.render(combination)}</div></body></html>`;
 
   /**
-   * Zet één variant in de pagina en meet hem.
-   * `extraWidth` verbreedt alleen de wrapper, niet de viewport, zodat de
-   * fluid typografie op de meetviewport vastgeprikt blijft.
+   * Puts one variant in the page and measures it.
+   * `extraWidth` only widens the wrapper, not the viewport, so the
+   * fluid typography stays pinned to the measurement viewport.
    */
   const render = async (combination, extraWidth) => {
     const variantViewport = viewportFor(combination);
 
-    // Alleen zetten als hij verandert: elke setViewportSize dwingt een
-    // herberekening van de layout af.
+    // Only set it if it changes: every setViewportSize forces a
+    // layout recalculation.
     const current = page.viewportSize();
     if (
       current.width !== variantViewport.width ||
@@ -278,48 +278,48 @@ export async function extractMatrix(matrix) {
       waitUntil: 'load',
     });
 
-    // Toestanden die niet in markup uit te drukken zijn (zoals de
-    // indeterminate-property van een checkbox) worden hier gezet.
+    // States that cannot be expressed in markup (like the
+    // indeterminate property of a checkbox) are set here.
     if (matrix.domSetup) {
       await page.evaluate(`(() => { ${matrix.domSetup} })()`);
     }
 
-    // Zonder document.fonts.ready meet de eerste variant nog met een
-    // fallback-font en wijken de breedtes af van de rest.
+    // Without document.fonts.ready the first variant still measures with a
+    // fallback font and the widths differ from the rest.
     await page.evaluate(() => document.fonts.ready);
 
-    // De cursor blijft tussen varianten staan waar hij stond. Zonder hem eerst
-    // weg te zetten meet elke variant na een hover-variant óók als hover,
-    // want het element staat op dezelfde plek.
+    // The cursor stays where it was between variants. Without moving it
+    // away first, every variant after a hover variant also measures as hover,
+    // because the element is in the same spot.
     await page.mouse.move(0, 0);
 
-    // De pseudo-toestand kan op elke as staan, niet per se op een as die
-    // toevallig 'state' heet.
+    // The pseudo state can be on any axis, not necessarily on an axis that
+    // happens to be called 'state'.
     const pseudo = Object.values(combination)
       .map((value) => matrix.pseudoStates?.[value])
       .find(Boolean);
 
-    // Waar de muis heen moet. Standaard het midden van de root, en dat werkt
-    // zolang de root zelf de stijl draagt. Bij CheckboxOption niet: de
-    // hover-stijl hangt aan het `<input>`, dat over de control heen ligt,
-    // terwijl het midden van de root in de labeltekst valt. Een input is een
-    // sibling van de control en geen ancestor, dus hoveren op de tekst levert
-    // daar helemaal geen toestand op. `pseudoTarget` richt de muis dan op de
-    // laag die de toestand wél heeft.
+    // Where the mouse must go. By default the centre of the root, and that works
+    // as long as the root itself carries the style. Not with CheckboxOption: the
+    // hover style hangs on the `<input>`, which lies over the control,
+    // while the centre of the root falls in the label text. An input is a
+    // sibling of the control and not an ancestor, so hovering over the text yields
+    // no state there at all. `pseudoTarget` then aims the mouse at the
+    // layer that does have the state.
     const target = matrix.pseudoTarget
       ? `[data-figma-root] ${matrix.pseudoTarget}`
       : '[data-figma-root]';
 
     if (pseudo === 'hover') await page.hover(target);
-    // `:focus-visible` ontstaat alleen bij toetsenbordfocus; een
-    // programmatische `.focus()` zet hem in Chromium niet. Tab landt op het
-    // eerste focusbare element, dus een matrix met een focus-as hoort er maar
-    // één te renderen.
+    // `:focus-visible` only arises with keyboard focus; a
+    // programmatic `.focus()` does not set it in Chromium. Tab lands on the
+    // first focusable element, so a matrix with a focus axis should render only
+    // one.
     if (pseudo === 'focus') await page.keyboard.press('Tab');
-    // `:active` is geen toestand die je kunt zetten: er moet een muisknop
-    // ingedrukt staan boven het element. In de browser geldt dan ook `:hover`,
-    // en de CSS rekent daarop (`:hover` eerst, `:active` erna), dus dit is
-    // precies wat een gebruiker ziet tijdens het klikken.
+    // `:active` is not a state you can set: a mouse button must be
+    // pressed over the element. In the browser `:hover` then applies too,
+    // and the CSS relies on that (`:hover` first, `:active` after), so this is
+    // exactly what a user sees while clicking.
     if (pseudo === 'active') {
       await page.hover(target);
       await page.mouse.down();
@@ -332,9 +332,9 @@ export async function extractMatrix(matrix) {
       VISUALLY_HIDDEN_CLASS,
     ]);
 
-    // De knop weer los. Een ingedrukte muisknop blijft tussen varianten staan,
-    // net als de cursorpositie, en dan meet alles na een active-variant ook
-    // als active.
+    // Release the button again. A pressed mouse button persists between variants,
+    // just like the cursor position, and then everything after an active variant also measures
+    // as active.
     if (pseudo === 'active') await page.mouse.up();
 
     return tree;
@@ -348,8 +348,8 @@ export async function extractMatrix(matrix) {
     for (const combination of combinations) {
       const tree = await render(combination);
 
-      // De tweede meting kost een extra render, dus alleen doen als er
-      // daadwerkelijk een grid in zit waarvan de tracks te duiden zijn.
+      // The second measurement costs an extra render, so only do it if there
+      // actually is a grid in it whose tracks can be interpreted.
       const wideTree = hasGrid(tree)
         ? await render(combination, GRID_PROBE_DELTA)
         : undefined;
@@ -358,8 +358,8 @@ export async function extractMatrix(matrix) {
         variant: combination,
         tree,
         wideTree,
-        // Welke index de bindingen van deze variant moeten gebruiken: de modes
-        // van `dsn/Density` hangen aan de gemeten breedte.
+        // Which index the bindings of this variant must use: the modes
+        // of `dsn/Density` depend on the measured width.
         viewportWidth: viewportFor(combination).width,
       });
     }
@@ -370,7 +370,7 @@ export async function extractMatrix(matrix) {
   return results;
 }
 
-/** Alle combinaties van de assen, in stabiele volgorde. */
+/** All combinations of the axes, in stable order. */
 export function cartesian(axes) {
   return Object.entries(axes).reduce(
     (accumulator, [name, values]) =>

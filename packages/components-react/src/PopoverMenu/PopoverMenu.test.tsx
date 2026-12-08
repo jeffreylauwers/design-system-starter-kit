@@ -7,14 +7,14 @@ import { MenuButton } from '../MenuButton';
 import { MenuLink } from '../MenuLink';
 import { mockPopoverApi } from '../test-utils/dialogMocks';
 
-// jsdom heeft geen volledige Popover API implementatie.
-// Mock showPopover en hidePopover voor alle tests.
+// jsdom has no full Popover API implementation.
+// Mock showPopover and hidePopover for all tests.
 beforeEach(() => {
   mockPopoverApi();
 });
 
-// Simuleer het sluiten door de Popover API: beforetoggle vuurt synchroon
-// vóór het verbergen, toggle erna.
+// Simulate closing by the Popover API: beforetoggle fires synchronously
+// before hiding, toggle after.
 function closeNatively(popover: Element) {
   for (const type of ['beforetoggle', 'toggle']) {
     const event = Object.assign(new Event(type), { newState: 'closed' });

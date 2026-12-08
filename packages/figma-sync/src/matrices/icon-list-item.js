@@ -1,38 +1,38 @@
 /**
- * Variant-matrix voor het list item van IconList.
+ * Variant matrix for the list item of IconList.
  *
- * In code het BEM-element `dsn-icon-list__item`, geen eigen component. In Figma
- * een eigen set, zodat de IconList uit instances van één item bestaat.
+ * In code the BEM element `dsn-icon-list__item`, not a component of its own. In Figma
+ * a set of its own, so the IconList consists of instances of one item.
  *
- * Het icoon is hier een instance swap en geen as. Welk icoon er staat
- * verandert geen gemeten token, alleen welke laag er staat; dat is de regel
- * uit "Wat wordt een as en wat wordt een property?". Daarmee heeft het item
- * geen assen, en kiest een designer per item een icoon.
+ * The icon is an instance swap here and not an axis. Which icon is shown
+ * changes no measured token, only which layer is there; that is the rule
+ * from "Wat wordt een as en wat wordt een property?". With that the item has
+ * no axes, and a designer chooses an icon per item.
  *
- * `iconColor` staat hier als as, en niet op de lijst. In code geldt de kleur
- * voor de hele lijst, maar in Figma staan de items in een slot, en wisselt een
- * designer de kleur per item.
+ * `iconColor` is an axis here, and not on the list. In code the color applies
+ * to the whole list, but in Figma the items sit in a slot, and a
+ * designer switches the color per item.
  *
- * Geen geneste weergave: een IconList springt niet in (`padding-inline-start:
- * 0`) en tekent geen `::marker`.
+ * No nested view: an IconList does not indent (`padding-inline-start:
+ * 0`) and draws no `::marker`.
  *
- * Elk item is een flexrij met het icoon op `align-items: flex-start`, zodat het
- * icoon bij de eerste tekstregel blijft staan als de tekst afbreekt.
+ * Every item is a flex row with the icon on `align-items: flex-start`, so the
+ * icon stays with the first line of text when the text wraps.
  */
 
 import { icon } from '../icons.js';
 import { TEKST } from '../text.js';
 
 /**
- * De statuskleuren uit de docs van IconList. `iconColor` is in code een vrije
- * CSS-kleur en geen enum, dus de lijst staat hier en niet in de manifest;
- * `default` is de accentkleur (geen override). `info` staat er niet bij: in de
- * tokens is `info` een alias van `accent-1`, en dat is ook de standaardkleur
- * van IconList, dus in elk thema hetzelfde als `default`.
+ * The status colors from the IconList docs. `iconColor` is a free
+ * CSS color in code and not an enum, so the list is here and not in the manifest;
+ * `default` is the accent color (no override). `info` is not included: in the
+ * tokens `info` is an alias of `accent-1`, and that is also the default color
+ * of IconList, so the same as `default` in every theme.
  */
 const ICON_COLORS = ['default', 'positive', 'negative', 'warning'];
 
-/** De statuskleur als inline custom property, zoals de `iconColor`-prop doet. */
+/** The status color as an inline custom property, as the `iconColor` prop does. */
 function iconColorStyle(iconColor) {
   return iconColor === 'default'
     ? ''
@@ -43,9 +43,9 @@ export default {
   component: 'IconListItem',
   setName: 'dsn-icon-list__item',
 
-  // Hoort bij de lijst en wordt nooit los geplaatst. Daarom staat het op de
-  // pagina van de lijst, links ervan, en heet het in Figma `__item`: met de
-  // underscore ervoor publiceert Figma het niet naar de bibliotheek.
+  // Belongs to the list and is never placed on its own. That is why it is on the
+  // page of the list, to the left of it, and is called `__item` in Figma: with the
+  // underscore in front Figma does not publish it to the library.
   partOf: 'IconList',
 
   fonts: [

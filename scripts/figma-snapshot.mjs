@@ -1,22 +1,21 @@
 /**
- * Vangnet voor een refactor van de Figma-generator en -plugin.
+ * Safety net for a refactor of the Figma generator and plugin.
  *
- *   pnpm figma:snapshot           # bouwt alles en legt de baseline vast
- *   pnpm figma:snapshot:compare   # bouwt opnieuw en vergelijkt met de baseline
+ *   pnpm figma:snapshot           # builds everything and records the baseline
+ *   pnpm figma:snapshot:compare   # builds again and compares with the baseline
  *
- * Twee dingen worden vastgelegd, allebei als tekst:
+ * Two things are recorded, both as text:
  *
- * 1. Wat de generator schrijft: `design-tokens/dist/figma/variables.json` en
- *    elke `figma-sync/dist/*.json`. Zonder `generatedAt`, want dat verschilt
- *    bij elke build en zegt niets over de inhoud.
- * 2. Wat de plugin daarvan maakt: de eindstand van de mock na de smoke test,
- *    met elke laag, variable en property (zie `serialize-mock.js`).
+ * 1. What the generator writes: `design-tokens/dist/figma/variables.json` and
+ *    every `figma-sync/dist/*.json`. Without `generatedAt`, because that
+ *    differs on every build and says nothing about the content.
+ * 2. What the plugin makes of it: the final state of the mock after the smoke
+ *    test, with every layer, variable and property (see `serialize-mock.js`).
  *
- * Een refactor die niets aan het gedrag verandert, laat beide byte voor byte
- * gelijk. Verschilt er iets, dan noemt de vergelijking het bestand en de
- * eerste regel die afwijkt. De baseline staat in `.figma-snapshot/` en hoort
- * niet in git: hij is een momentopname van jouw werkkopie, geen referentie
- * voor iedereen.
+ * A refactor that changes no behaviour leaves both identical byte for byte.
+ * If anything differs, the comparison names the file and the first line that
+ * deviates. The baseline lives in `.figma-snapshot/` and does not belong in
+ * git: it is a snapshot of your working copy, not a reference for everyone.
  */
 
 import fs from 'fs';
@@ -29,7 +28,7 @@ const baselineDir = path.join(root, '.figma-snapshot');
 const SMOKE_TEST = 'packages/figma-plugin/scripts/smoke-test.js';
 const PLUGIN_STATE = 'plugin-state.json';
 
-/** De generator-output, zonder tijdstempel, op bestandsnaam. */
+/** The generator output, without timestamp, by file name. */
 function generatorOutput() {
   const files = new Map();
   const add = (name, file) => {
@@ -55,7 +54,7 @@ function generatorOutput() {
   return files;
 }
 
-/** De eindstand van de mock na de smoke test. */
+/** The final state of the mock after the smoke test. */
 function pluginState() {
   const file = path.join(baselineDir, '.current-plugin-state.json');
   fs.mkdirSync(baselineDir, { recursive: true });
@@ -111,7 +110,7 @@ function save() {
   );
 }
 
-/** De eerste regel die verschilt, met het regelnummer. */
+/** The first line that differs, with its line number. */
 function firstDifference(before, after) {
   const a = before.split('\n');
   const b = after.split('\n');

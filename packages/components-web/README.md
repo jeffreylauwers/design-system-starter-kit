@@ -1,29 +1,29 @@
 # @dsn-starter-kit/components-web
 
-Web Components for the design system: framework-agnostic custom elements using Shadow DOM.
+Web Components voor het design system: custom elements met Shadow DOM, los van een framework.
 
-## Features
+## Kenmerken
 
-- Standard Web Components (Custom Elements v1)
-- Shadow DOM encapsulation
-- Shares CSS with HTML/CSS components (via build script)
-- Works in any framework or vanilla HTML
-- TypeScript typed
-- Tree-shakeable: only register the components you need
+- Standaard Web Components (Custom Elements v1)
+- Afgeschermd met Shadow DOM
+- Deelt de CSS met de HTML/CSS-componenten (via een build-script)
+- Werkt in elk framework en in gewone HTML
+- Getypeerd met TypeScript
+- Tree-shakeable: registreer alleen de componenten die je nodig hebt
 
-## Installation
+## Installatie
 
 ```bash
 pnpm add @dsn-starter-kit/components-web
 ```
 
-## Usage
+## Gebruik
 
-Components must be explicitly registered before use. This gives you control over bundle size and tag names.
+Je registreert de componenten zelf voordat je ze gebruikt. Zo bepaal je zelf de grootte van de bundel en de tagnamen.
 
-### Register all components
+### Alle componenten registreren
 
-For quick setup, register all components at once:
+Voor een snelle start registreer je alle componenten in één keer:
 
 ```ts
 import { defineAllComponents } from '@dsn-starter-kit/components-web';
@@ -31,17 +31,17 @@ import { defineAllComponents } from '@dsn-starter-kit/components-web';
 defineAllComponents();
 ```
 
-Then use in HTML:
+Gebruik ze daarna in HTML:
 
 ```html
-<dsn-button variant="strong">Save</dsn-button>
+<dsn-button variant="strong">Opslaan</dsn-button>
 <dsn-icon name="check" size="lg"></dsn-icon>
-<dsn-heading level="1">Welcome</dsn-heading>
+<dsn-heading level="1">Welkom</dsn-heading>
 ```
 
-### Register specific components (recommended)
+### Losse componenten registreren (aanbevolen)
 
-For optimal bundle size, register only the components you need:
+Voor de kleinste bundel registreer je alleen de componenten die je nodig hebt:
 
 ```ts
 import { defineButton, defineIcon } from '@dsn-starter-kit/components-web';
@@ -50,9 +50,9 @@ defineButton();
 defineIcon();
 ```
 
-### Custom tag names
+### Eigen tagnamen
 
-Register components with your own tag names to avoid conflicts:
+Registreer componenten met je eigen tagnamen om conflicten te voorkomen:
 
 ```ts
 import { defineButton } from '@dsn-starter-kit/components-web';
@@ -61,12 +61,12 @@ defineButton('my-button');
 ```
 
 ```html
-<my-button variant="strong">Save</my-button>
+<my-button variant="strong">Opslaan</my-button>
 ```
 
-### JavaScript API
+### JavaScript-API
 
-Access component properties programmatically:
+De eigenschappen van een component zijn ook vanuit code te bereiken:
 
 ```ts
 const button = document.querySelector('dsn-button');
@@ -80,9 +80,9 @@ button.fullWidth = true;
 button.iconOnly = true;
 ```
 
-## Available Components
+## Beschikbare componenten
 
-| Component | Default Tag       | Define Function     | Key Attributes                                                              |
+| Component | Standaard tag     | Define-functie      | Belangrijkste attributen                                                    |
 | --------- | ----------------- | ------------------- | --------------------------------------------------------------------------- |
 | Button    | `<dsn-button>`    | `defineButton()`    | `variant`, `size`, `disabled`, `loading`, `full-width`, `icon-only`, `type` |
 | Icon      | `<dsn-icon>`      | `defineIcon()`      | `name`, `size`, `aria-label`                                                |
@@ -90,9 +90,9 @@ button.iconOnly = true;
 | Paragraph | `<dsn-paragraph>` | `defineParagraph()` | `variant`                                                                   |
 | Link      | `<dsn-link>`      | `defineLink()`      | `href`, `disabled`, `current`                                               |
 
-## TypeScript Support
+## TypeScript
 
-All components are fully typed. Import types for use in your code:
+Alle componenten zijn volledig getypeerd. Importeer de types voor gebruik in je code:
 
 ```ts
 import type {
@@ -107,14 +107,14 @@ import type {
 import type { ParagraphVariant } from '@dsn-starter-kit/components-web';
 ```
 
-## Building
+## Bouwen
 
-The build generates Shadow DOM CSS from shared sources, then compiles TypeScript:
+De build genereert de Shadow DOM-CSS uit de gedeelde bronnen en compileert daarna de TypeScript:
 
 ```bash
 pnpm --filter @dsn-starter-kit/components-web build
 ```
 
-## License
+## Licentie
 
 MIT

@@ -16,9 +16,9 @@ export interface PageBodyProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * PageBody component
- * Structurele wrapper voor de hoofdinhoud van een pagina. Vult de beschikbare
- * verticale ruimte op binnen `PageLayout` zodat `PageFooter` altijd onderaan
- * de viewport staat (sticky footer patroon via `flex: 1`).
+ * Structural wrapper for the main content of a page. Fills the available
+ * vertical space inside `PageLayout` so `PageFooter` always sits at the bottom
+ * of the viewport (sticky footer pattern via `flex: 1`).
  *
  * @example
  * ```tsx

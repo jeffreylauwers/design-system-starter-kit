@@ -29,10 +29,10 @@ export interface BreadcrumbNavigationItemProps extends React.AnchorHTMLAttribute
 
 /**
  * BreadcrumbNavigationItem component
- * Enkel item in een BreadcrumbNavigation. Gebruik altijd binnen een `<BreadcrumbNavigation>`.
+ * A single item in a BreadcrumbNavigation. Always use it inside a `<BreadcrumbNavigation>`.
  *
- * Het huidige pagina-item is bewust géén link: een link naar de pagina waar je
- * al bent doet niets, terwijl hij er wel uitziet als de andere items. Zie
+ * The current page item is deliberately not a link: a link to the page you
+ * are already on does nothing, while it looks just like the other items. See
  * WCAG 3.2.4 Consistent Identification.
  *
  * @example
@@ -62,7 +62,7 @@ export const BreadcrumbNavigationItem = React.forwardRef<
       className
     );
 
-    // Het huidige item krijgt geen link; zonder href valt een item daar ook op terug
+    // The current item gets no link; an item without href falls back to that too
     const renderAsLink = !current && href !== undefined;
 
     return (

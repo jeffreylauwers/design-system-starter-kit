@@ -9,7 +9,7 @@ import {
 import { defaultConfig, themeSettings } from './theme';
 import type { ThemeConfig } from './theme';
 
-/** Start met een andere accentkleur, eigen fonts en een eigen schaal. */
+/** Start with a different accent colour, its own fonts and its own scale. */
 function changed(): ThemeConfig {
   const config = defaultConfig();
   config.name = 'Gemeente';
@@ -36,7 +36,7 @@ describe('de link', () => {
     expect(configFromHash('')).toBeNull();
     expect(configFromHash('#iets=anders')).toBeNull();
     expect(configFromHash('#thema=kapot')).toBe('invalid');
-    // Geldige JSON, maar zonder de groepen van Start.
+    // Valid JSON, but without Start's groups.
     expect(
       decodeConfig(encodeConfig({ colors: { intensity: 1, groups: {} } }))
     ).toBeNull();

@@ -43,7 +43,7 @@ type Story = StoryObj<typeof FormFieldDescription>;
 export const Default: Story = {};
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

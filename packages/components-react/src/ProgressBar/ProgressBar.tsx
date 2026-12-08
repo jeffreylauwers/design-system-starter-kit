@@ -40,25 +40,25 @@ export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * ProgressBar component
- * Horizontale voortgangsbalk voor bepaalde wachttijden.
+ * Horizontal progress bar for determinate waiting times.
  *
- * Het native <progress>-element biedt impliciete role="progressbar" met
- * aria-valuenow, aria-valuemin en aria-valuemax. Een visueel verborgen
- * <label> koppelt de toegankelijke naam via for/id.
+ * The native <progress> element provides an implicit role="progressbar" with
+ * aria-valuenow, aria-valuemin and aria-valuemax. A visually hidden
+ * <label> links the accessible name via for/id.
  *
  * @example
  * ```tsx
- * // Basis
+ * // Basic
  * <ProgressBar label="Bestand uploaden" value={35} />
  *
- * // Met beschrijving
+ * // With description
  * <ProgressBar
  *   label="Bestand uploaden"
  *   value={35}
  *   description="Bestand wordt geüpload, even geduld..."
  * />
  *
- * // Stappen (stap 3 van 7)
+ * // Steps (step 3 of 7)
  * <ProgressBar label="Stap voortgang" value={3} max={7} />
  * ```
  */

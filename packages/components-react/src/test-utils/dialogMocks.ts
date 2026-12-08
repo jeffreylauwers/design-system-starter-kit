@@ -1,12 +1,12 @@
 import { vi } from 'vitest';
 
 /*
- * jsdom implementeert de dialog-methodes en de Popover API niet, maar
- * behandelt de inhoud van een gesloten <dialog> of [popover] wel als niet
- * zichtbaar en dus niet focusbaar, net als een browser. Een lege mock laat de
- * dialog daardoor dicht, en dan kan geen enkel element erin de focus krijgen.
+ * jsdom does not implement the dialog methods or the Popover API, but it
+ * does treat the content of a closed <dialog> or [popover] as not
+ * visible and therefore not focusable, just like a browser. An empty mock therefore
+ * leaves the dialog closed, and then no element inside it can receive focus.
  *
- * Deze mocks doen daarom wat de browser doet: ze zetten de open-toestand.
+ * So these mocks do what the browser does: they set the open state.
  */
 
 const POPOVER_OPEN_ATTRIBUTE = 'data-test-popover-open';
@@ -27,11 +27,11 @@ export function mockDialogApi(): void {
 
 export function mockPopoverApi(): void {
   /*
-   * jsdom kent `:popover-open` niet (jsdom/jsdom#3721), dus zijn eigen
-   * stylesheet verbergt elke [popover]. Een open popover krijgt hier een
-   * attribuut, en deze stylesheet maakt hem dan weer zichtbaar. De
-   * `!important` is nodig omdat jsdom zijn eigen regel op specificiteit laat
-   * winnen in plaats van op herkomst.
+   * jsdom does not know `:popover-open` (jsdom/jsdom#3721), so its own
+   * stylesheet hides every [popover]. An open popover gets an
+   * attribute here, and this stylesheet makes it visible again. The
+   * `!important` is needed because jsdom lets its own rule win on specificity
+   * instead of on origin.
    */
   if (!document.getElementById(POPOVER_OPEN_ATTRIBUTE)) {
     const style = document.createElement('style');

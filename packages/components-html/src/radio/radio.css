@@ -158,8 +158,8 @@
 }
 
 /* Forced colors (High Contrast mode)
-   background-color wordt genegeerd — inner circle verdwijnt tegen de control achtergrond.
-   Highlight/HighlightText zijn de system colors voor geselecteerde form controls. */
+   background-color is ignored — the inner circle disappears against the control background.
+   Highlight/HighlightText are the system colors for selected form controls. */
 @media (forced-colors: active) {
   .dsn-radio__control {
     forced-color-adjust: none;

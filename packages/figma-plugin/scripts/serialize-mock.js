@@ -1,18 +1,18 @@
 /**
- * Legt de stand van de mock vast als gewone JSON.
+ * Captures the state of the mock as plain JSON.
  *
- * Bedoeld als vangnet bij een refactor: na een herschikking van de plugin
- * hoort elke laag, elke variable en elke property er precies zo bij te staan
- * als ervoor. Zie `scripts/figma-snapshot.mjs` in de root.
+ * Meant as a safety net for a refactor: after a reshuffle of the plugin
+ * every layer, every variable and every property should be there exactly as
+ * before. See `scripts/figma-snapshot.mjs` in the root.
  *
- * Alles wat de plugin op een node zet komt mee, ook de velden achter een
- * getter (`_layoutMode`, `_name`): de mock bewaart ze als eigen veld, en een
- * refactor die er één vergeet te zetten moet hier opvallen. Een verwijzing
- * naar een andere node of variable wordt zijn id; anders zou de boom in
- * zichzelf rondlopen.
+ * Everything the plugin sets on a node is included, also the fields behind a
+ * getter (`_layoutMode`, `_name`): the mock stores them as its own field, and a
+ * refactor that forgets to set one must stand out here. A reference
+ * to another node or variable becomes its id; otherwise the tree would loop
+ * into itself.
  */
 
-/** Een object dat uit een klasse van de mock komt, geen los JSON-object. */
+/** An object that comes from a mock class, not a plain JSON object. */
 function isEntity(value) {
   const prototype = Object.getPrototypeOf(value);
   return prototype !== Object.prototype && prototype !== null;
@@ -38,7 +38,7 @@ function plain(value) {
   return result;
 }
 
-/** Eén node, variable of style met al zijn eigen velden, en zijn kinderen. */
+/** One node, variable or style with all its own fields, and its children. */
 function serializeEntity(entity) {
   const result = {};
   for (const key of Object.keys(entity).sort()) {
@@ -53,7 +53,7 @@ function serializeEntity(entity) {
   return result;
 }
 
-/** De hele stand: het document met zijn pagina's, de variables en de styles. */
+/** The whole state: the document with its pages, the variables and the styles. */
 export function serializeState(state) {
   return {
     document: serializeEntity(state.root),

@@ -3,14 +3,14 @@ import { readFileSync, readdirSync } from 'fs';
 import path from 'path';
 
 /**
- * Elk thema definieert dezelfde tokens als Start, en light en dark van een
- * thema definiëren dezelfde tokens.
+ * Every theme defines the same tokens as Start, and light and dark of a
+ * theme define the same tokens.
  *
- * Ontbreekt een token in een thema, dan bestaat de custom property in de
- * volledige config van dat thema niet. Een `var()` zonder fallback wordt dan
- * ongeldig en de eigenschap valt terug op haar beginwaarde. Zo was de
- * backdrop in Wireframe transparant omdat `dsn.backdrop.background-color`
- * alleen in Start stond. Niemand zag het, want er faalde niets.
+ * If a token is missing in a theme, the custom property does not exist in
+ * that theme's full config. A `var()` without fallback then becomes invalid
+ * and the property falls back to its initial value. That is how the backdrop
+ * in Wireframe was transparent, because `dsn.backdrop.background-color` was
+ * only in Start. Nobody noticed, because nothing failed.
  */
 
 const THEMES_DIR = path.resolve(

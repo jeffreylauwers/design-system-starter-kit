@@ -73,8 +73,8 @@
   cursor: default;
 }
 
-/* Disabled state: na read-only, want een uitgeschakeld veld matcht ook
-   :read-only. Met dezelfde specificiteit wint zo de disabled-stijl. */
+/* Disabled state: after read-only, because a disabled field also matches
+   :read-only. With the same specificity the disabled style wins this way. */
 .dsn-text-input:disabled {
   color: var(--dsn-text-input-disabled-color);
   background-color: var(--dsn-text-input-disabled-background-color);

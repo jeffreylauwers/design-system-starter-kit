@@ -1,26 +1,26 @@
 /**
- * Een gemeten CSS-kleur omzetten naar Figma's RGBA-object.
+ * Converts a measured CSS color to Figma's RGBA object.
  *
- * Los van to-figma.js, omdat ook de schaduwen (effects.js) gemeten kleuren
- * lezen.
+ * Separate from to-figma.js, because the shadows (effects.js) also read measured
+ * colors.
  */
 
 import { parseColor } from '../../design-tokens/src/config/color.js';
 
 /**
- * Computed kleur -> Figma RGBA (kanalen 0..1).
+ * Computed color -> Figma RGBA (channels 0..1).
  *
- * Een browser rekent een kleur niet om naar rgb: wat als `oklch()` is
- * geschreven komt ook als `oklch()` uit `getComputedStyle`. Die vorm gaat door
- * dezelfde conversie als de variables-build, zodat de gemeten kleur en de
- * waarde van het token exact op elkaar uitkomen.
+ * A browser does not convert a color to rgb: what is written as `oklch()`
+ * also comes out of `getComputedStyle` as `oklch()`. That form goes through
+ * the same conversion as the variables build, so the measured color and the
+ * value of the token match exactly.
  */
 export function parseCssColor(input) {
   const match = String(input).match(
     /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.%]+))?\s*\)/i
   );
-  // `oklch()`, en `color(srgb ...)`: zo komt een `color-mix()` uit
-  // `getComputedStyle`, bijvoorbeeld de kleur van een schaduw.
+  // `oklch()`, and `color(srgb ...)`: that is how a `color-mix()` comes out of
+  // `getComputedStyle`, for example the color of a shadow.
   if (!match) return parseColor(input);
 
   const [, r, g, b, a] = match;

@@ -1,12 +1,12 @@
 /**
  * Spinner Component
- * Cirkelvormige laadindicator voor onbepaalde wachttijden.
+ * Circular loading indicator for indeterminate waiting times.
  *
- * role="status" op de container maakt de laadtoestand toegankelijk voor screenreaders.
- * De SVG-cirkel is decoratief (aria-hidden="true") — het label geeft de toegankelijke naam.
+ * role="status" on the container makes the loading state accessible to screen readers.
+ * The SVG circle is decorative (aria-hidden="true") — the label gives the accessible name.
  *
  * Usage:
- * <!-- Standaard (label rechts) -->
+ * <!-- Default (label on the right) -->
  * <div class="dsn-spinner" role="status">
  *   <svg class="dsn-spinner__circle" viewBox="0 0 24 24" aria-hidden="true">
  *     <circle class="dsn-spinner__track" cx="12" cy="12" r="10" />
@@ -15,7 +15,7 @@
  *   <span class="dsn-spinner__label">Laden...</span>
  * </div>
  *
- * <!-- Grote variant (label gecentreerd onder spinner) -->
+ * <!-- Large variant (label centred below the spinner) -->
  * <div class="dsn-spinner dsn-spinner--large" role="status">
  *   <svg class="dsn-spinner__circle" viewBox="0 0 24 24" aria-hidden="true">
  *     <circle class="dsn-spinner__track" cx="12" cy="12" r="10" />
@@ -24,7 +24,7 @@
  *   <span class="dsn-spinner__label">Laden...</span>
  * </div>
  *
- * <!-- Visueel verborgen label (toegankelijk voor screenreaders via dsn-visually-hidden) -->
+ * <!-- Visually hidden label (accessible to screen readers through dsn-visually-hidden) -->
  * <div class="dsn-spinner" role="status">
  *   <svg class="dsn-spinner__circle" viewBox="0 0 24 24" aria-hidden="true">
  *     <circle class="dsn-spinner__track" cx="12" cy="12" r="10" />
@@ -59,20 +59,20 @@
   height: var(--dsn-spinner-size-large);
 }
 
-/* Baan: volledige achtergrondcirkel als visuele rails */
+/* Track: full background circle as a visual rail */
 .dsn-spinner__track {
   fill: none;
   stroke: var(--dsn-spinner-track-color);
   stroke-width: var(--dsn-spinner-stroke-width);
 }
 
-/* Boog: gedeeltelijke cirkel die de animatie zichtbaar maakt */
+/* Arc: partial circle that makes the animation visible */
 .dsn-spinner__arc {
   fill: none;
   stroke: var(--dsn-spinner-color);
   stroke-width: var(--dsn-spinner-stroke-width);
   stroke-linecap: round;
-  /* 75% zichtbaar (47.12 van 62.83 omtrek), 25% gap — bij r=10 in 24-unit viewBox */
+  /* 75% visible (47.12 of a 62.83 circumference), 25% gap — at r=10 in a 24-unit viewBox */
   stroke-dasharray: 47 16;
 }
 
@@ -83,8 +83,8 @@
 }
 
 /* Forced colors (High Contrast mode)
-   SVG stroke wordt genegeerd — forced-color-adjust: auto laat de browser
-   de kleuren overnemen. Track verbergen: enkel de arc is informatief. */
+   SVG stroke is ignored — forced-color-adjust: auto lets the browser take over
+   the colours. Hide the track: only the arc is informative. */
 @media (forced-colors: active) {
   .dsn-spinner__circle {
     forced-color-adjust: none;

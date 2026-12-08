@@ -33,15 +33,15 @@ export interface MenuProps extends React.HTMLAttributes<HTMLUListElement> {
 
 /**
  * Menu component
- * Containercomponent voor MenuLink- en MenuButton-items.
- * Rendert een `<ul>` met verticale (standaard) of horizontale oriëntatie.
+ * Container component for MenuLink and MenuButton items.
+ * Renders a `<ul>` with vertical (default) or horizontal orientation.
  *
- * Gebruik `Menu` altijd binnen een semantisch element zoals `<nav>` —
- * dit is de verantwoordelijkheid van de ouder.
+ * Always use `Menu` inside a semantic element such as `<nav>`;
+ * that is the parent's responsibility.
  *
  * @example
  * ```tsx
- * // Verticaal (standaard)
+ * // Vertical (default)
  * <nav aria-label="Hoofdnavigatie">
  *   <Menu>
  *     <MenuLink href="/home">Home</MenuLink>
@@ -50,7 +50,7 @@ export interface MenuProps extends React.HTMLAttributes<HTMLUListElement> {
  *   </Menu>
  * </nav>
  *
- * // Horizontaal
+ * // Horizontal
  * <nav aria-label="Paginanavigatie">
  *   <Menu orientation="horizontal">
  *     <MenuLink href="/home" current>Home</MenuLink>

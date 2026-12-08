@@ -1,27 +1,27 @@
 # @dsn-starter-kit/components-html
 
-Pure HTML/CSS components for the design system: no JavaScript required.
+Pure HTML/CSS-componenten voor het design system: geen JavaScript nodig.
 
-Use these components in static HTML pages, server-rendered templates, or any project that doesn't use a JavaScript framework.
+Gebruik deze componenten in statische HTML-pagina's, templates die op de server worden gerenderd, of elk project zonder JavaScript-framework.
 
-## Features
+## Kenmerken
 
-- Pure CSS, no JavaScript dependencies
-- BEM class naming convention
-- Uses design tokens via CSS custom properties
-- Works with any templating language or static HTML
+- Pure CSS, geen afhankelijkheden van JavaScript
+- BEM-naamgeving voor classes
+- Gebruikt design tokens via CSS custom properties
+- Werkt met elke templatetaal en met statische HTML
 
-## Installation
+## Installatie
 
 ```bash
 pnpm add @dsn-starter-kit/components-html
 ```
 
-## Usage
+## Gebruik
 
 ### In HTML
 
-Include the CSS and use BEM classes on standard HTML elements:
+Laad de CSS en zet BEM-classes op gewone HTML-elementen:
 
 ```html
 <link
@@ -34,21 +34,21 @@ Include the CSS and use BEM classes on standard HTML elements:
 />
 
 <button class="dsn-button dsn-button--strong dsn-button--size-default">
-  Save
+  Opslaan
 </button>
 
 <button class="dsn-button dsn-button--default dsn-button--size-small">
-  Cancel
+  Annuleren
 </button>
 
 <button class="dsn-button dsn-button--strong-negative dsn-button--size-default">
-  Delete
+  Verwijderen
 </button>
 ```
 
-### In JavaScript/TypeScript Projects
+### In projecten met JavaScript/TypeScript
 
-The package exports individual component CSS files:
+Het package exporteert de CSS-bestanden van de componenten los:
 
 ```tsx
 // Import all components
@@ -60,93 +60,93 @@ import '@dsn-starter-kit/components-html/alert';
 import '@dsn-starter-kit/components-html/modal-dialog';
 ```
 
-**Available exports:**
+**Beschikbare exports:**
 
-- `./action-group` — Action group styles
-- `./alert` — Alert component styles
-- `./backdrop` — Backdrop overlay styles
-- `./body` — Body component styles
-- `./breadcrumb-navigation` — Breadcrumb navigation styles
-- `./breakout-section` — Breakout section styles
-- `./button` — Button component styles
-- `./button-link` — ButtonLink component styles
-- `./card` — Card component styles
-- `./checkbox` — Checkbox styles
-- `./checkbox-group` — Checkbox group styles
-- `./checkbox-option` — Checkbox option styles
-- `./container` — Container layout styles
-- `./data-list` — Data list styles
-- `./date-input` — Date input styles
-- `./date-input-group` — Date input group styles
-- `./details` — Details/summary styles
-- `./dot-badge` — Dot badge styles
-- `./drawer` — Drawer component styles
-- `./file` — File component styles
-- `./file-input` — File input styles
-- `./form-field` — Form field styles
-- `./form-field-description` — Form field description styles
-- `./form-field-error-message` — Form field error message styles
-- `./form-field-label` — Form field label styles
-- `./form-field-status` — Form field status styles
-- `./form-fieldset` — Form fieldset styles
-- `./grid` — Grid layout styles
-- `./heading` — Heading styles
-- `./heading-group` — Heading group styles
-- `./hero` — Hero section styles
-- `./icon` — Icon component styles
-- `./image` — Image component styles
-- `./link` — Link component styles
-- `./link-button` — LinkButton component styles
-- `./logo` — Logo component styles
-- `./menu` — Menu component styles
-- `./menu-button` — Menu button styles
-- `./menu-link` — Menu link styles
-- `./modal-dialog` — Modal dialog styles
-- `./note` — Note component styles
-- `./number-badge` — Number badge styles
-- `./option-label` — Option label styles
-- `./ordered-list` — Ordered list styles
-- `./page-body` — Page body styles
-- `./page-footer` — Page footer styles
-- `./page-header` — Page header styles
-- `./page-layout` — Page layout styles
-- `./paragraph` — Paragraph styles
-- `./popover` — Popover component styles
-- `./popover-menu` — PopoverMenu component styles
-- `./pre-heading` — Pre-heading styles
-- `./progress-bar` — Progress bar styles
-- `./radio` — Radio styles
-- `./radio-group` — Radio group styles
-- `./radio-option` — Radio option styles
-- `./search-input` — Search input styles
-- `./select` — Select component styles
-- `./skip-link` — Skip link styles
-- `./spinner` — Spinner component styles
-- `./stack` — Stack layout styles
-- `./status-badge` — Status badge styles
-- `./table` — Table component styles
-- `./table-of-contents` — Table of contents styles
-- `./text-area` — Text area styles
-- `./text-input` — Text input styles
-- `./time-input` — Time input styles
-- `./unordered-list` — Unordered list styles
+- `./action-group`: stijlen van ActionGroup
+- `./alert`: stijlen van Alert
+- `./backdrop`: stijlen van Backdrop
+- `./body`: stijlen van Body
+- `./breadcrumb-navigation`: stijlen van BreadcrumbNavigation
+- `./breakout-section`: stijlen van BreakoutSection
+- `./button`: stijlen van Button
+- `./button-link`: stijlen van ButtonLink
+- `./card`: stijlen van Card
+- `./checkbox`: stijlen van Checkbox
+- `./checkbox-group`: stijlen van CheckboxGroup
+- `./checkbox-option`: stijlen van CheckboxOption
+- `./container`: stijlen van Container
+- `./data-list`: stijlen van DataList
+- `./date-input`: stijlen van DateInput
+- `./date-input-group`: stijlen van DateInputGroup
+- `./details`: stijlen van Details
+- `./dot-badge`: stijlen van DotBadge
+- `./drawer`: stijlen van Drawer
+- `./file`: stijlen van File
+- `./file-input`: stijlen van FileInput
+- `./form-field`: stijlen van FormField
+- `./form-field-description`: stijlen van FormFieldDescription
+- `./form-field-error-message`: stijlen van FormFieldErrorMessage
+- `./form-field-label`: stijlen van FormFieldLabel
+- `./form-field-status`: stijlen van FormFieldStatus
+- `./form-fieldset`: stijlen van FormFieldset
+- `./grid`: stijlen van Grid
+- `./heading`: stijlen van Heading
+- `./heading-group`: stijlen van HeadingGroup
+- `./hero`: stijlen van Hero
+- `./icon`: stijlen van Icon
+- `./image`: stijlen van Image
+- `./link`: stijlen van Link
+- `./link-button`: stijlen van LinkButton
+- `./logo`: stijlen van Logo
+- `./menu`: stijlen van Menu
+- `./menu-button`: stijlen van MenuButton
+- `./menu-link`: stijlen van MenuLink
+- `./modal-dialog`: stijlen van ModalDialog
+- `./note`: stijlen van Note
+- `./number-badge`: stijlen van NumberBadge
+- `./option-label`: stijlen van OptionLabel
+- `./ordered-list`: stijlen van OrderedList
+- `./page-body`: stijlen van PageBody
+- `./page-footer`: stijlen van PageFooter
+- `./page-header`: stijlen van PageHeader
+- `./page-layout`: stijlen van PageLayout
+- `./paragraph`: stijlen van Paragraph
+- `./popover`: stijlen van Popover
+- `./popover-menu`: stijlen van PopoverMenu
+- `./pre-heading`: stijlen van PreHeading
+- `./progress-bar`: stijlen van ProgressBar
+- `./radio`: stijlen van Radio
+- `./radio-group`: stijlen van RadioGroup
+- `./radio-option`: stijlen van RadioOption
+- `./search-input`: stijlen van SearchInput
+- `./select`: stijlen van Select
+- `./skip-link`: stijlen van SkipLink
+- `./spinner`: stijlen van Spinner
+- `./stack`: stijlen van Stack
+- `./status-badge`: stijlen van StatusBadge
+- `./table`: stijlen van Table
+- `./table-of-contents`: stijlen van TableOfContents
+- `./text-area`: stijlen van TextArea
+- `./text-input`: stijlen van TextInput
+- `./time-input`: stijlen van TimeInput
+- `./unordered-list`: stijlen van UnorderedList
 
-### Components that need another component's CSS
+### Componenten die de CSS van een ander component nodig hebben
 
-Some components put another component's classes in their own markup. The sort
-button in a Table column header carries `dsn-button`, a ButtonLink carries
-`dsn-button`, a LinkButton carries `dsn-link`. Import one of those on its own and
-you get the component's own rules without the ones it builds on, which renders as
-an unstyled button or link.
+Sommige componenten zetten classes van een ander component in hun eigen markup. De
+sorteerknop in een kolomkop van Table draagt `dsn-button`, een ButtonLink draagt
+`dsn-button`, een LinkButton draagt `dsn-link`. Importeer je zo'n component los,
+dan krijg je zijn eigen regels zonder de regels waarop hij voortbouwt, en dat
+rendert als een button of link zonder opmaak.
 
-Each such component declares it at the top of its CSS:
+Elk zo'n component declareert dat bovenaan zijn CSS:
 
 ```css
 /* packages/components-html/src/table/table.css */
 /* @dsn-depends-on: button */
 ```
 
-| Component         | Also import                  |
+| Component         | Importeer ook                |
 | ----------------- | ---------------------------- |
 | `./button-link`   | `./button`                   |
 | `./date-input`    | `./text-input`               |
@@ -159,20 +159,20 @@ Each such component declares it at the top of its CSS:
 | `./table`         | `./button`                   |
 | `./time-input`    | `./text-input`               |
 
-Import the dependency first, so the component's own rules still win at equal
-specificity:
+Importeer de afhankelijkheid eerst, zodat de eigen regels van het component bij
+gelijke specificiteit nog steeds winnen:
 
 ```tsx
 import '@dsn-starter-kit/components-html/button';
 import '@dsn-starter-kit/components-html/table';
 ```
 
-This does not apply to the `.` export: `dist/components.css` contains every
-component, ordered so that each one comes after what it depends on.
+Dit geldt niet voor de export `.`: `dist/components.css` bevat alle componenten,
+in een volgorde waarin elk component na zijn afhankelijkheden komt.
 
-## Available Components
+## Beschikbare componenten
 
-| Component             | CSS Classes                                                      | Export Path                  |
+| Component             | CSS-classes                                                      | Exportpad                    |
 | --------------------- | ---------------------------------------------------------------- | ---------------------------- |
 | ActionGroup           | `dsn-action-group`                                               | `./action-group`             |
 | Alert                 | `dsn-alert`, `dsn-alert--{variant}`                              | `./alert`                    |
@@ -244,16 +244,18 @@ component, ordered so that each one comes after what it depends on.
 | TimeInput             | `dsn-text-input`, `dsn-time-input`                               | `./time-input`               |
 | UnorderedList         | `dsn-unordered-list`                                             | `./unordered-list`           |
 
-Some components build on another component's block and need both stylesheets when
-you import export paths individually. `./select`, `./search-input`, `./date-input`
-and `./time-input` need `./text-input`, and `./form-fieldset` needs `./form-field`.
-Importing `dist/components.css` gives you everything in the right order.
+Sommige componenten bouwen voort op het block van een ander component en hebben
+beide stylesheets nodig als je de exportpaden los importeert. `./select`,
+`./search-input`, `./date-input` en `./time-input` hebben `./text-input` nodig, en
+`./form-fieldset` heeft `./form-field` nodig. Importeer je `dist/components.css`,
+dan krijg je alles in de juiste volgorde.
 
-## Component manifest
+## Componentmanifest
 
-`manifest.json` is a machine-readable index of every component: its BEM block,
-category, purpose, which platform implementations exist, and its most important
-props. It needs no build step, so tooling and AI agents can read it directly.
+`manifest.json` is een machineleesbaar overzicht van alle componenten: het BEM-block,
+de categorie, het doel, welke implementaties er per platform zijn, en de
+belangrijkste props. Het heeft geen build-stap nodig, dus tooling en AI-agents kunnen
+het direct lezen.
 
 ```ts
 import manifest from '@dsn-starter-kit/components-html/manifest';
@@ -276,42 +278,44 @@ function componentsFor(platform: Platform): string[] {
 const categories: Category[] = ['form-input', 'form-option', 'form-field'];
 ```
 
-The default export is typed as `Manifest`, so `component.category` and
-`component.platforms` are the narrow union types `Category` and `Platform` rather
-than plain `string`. The types live in `manifest.d.ts` and are exported from the
-same `./manifest` path: `Manifest`, `ComponentEntry`, `PropDefinition`, `Category`
-and `Platform`. Both `moduleResolution: "nodenext"` and `"bundler"` resolve them.
+De default export is getypeerd als `Manifest`, dus `component.category` en
+`component.platforms` zijn de smalle union types `Category` en `Platform` in plaats
+van een gewone `string`. De types staan in `manifest.d.ts` en worden geëxporteerd
+via hetzelfde pad `./manifest`: `Manifest`, `ComponentEntry`, `PropDefinition`,
+`Category` en `Platform`. Zowel `moduleResolution: "nodenext"` als `"bundler"` lost
+ze op.
 
-`manifest-schema.json` describes the same structure as JSON Schema, for editors and
-for the validation step in the build. It is available as
-`@dsn-starter-kit/components-html/manifest-schema` if you want to validate your own
-additions against it.
+`manifest-schema.json` beschrijft dezelfde structuur als JSON Schema, voor editors en
+voor de controle in de build. Het is beschikbaar als
+`@dsn-starter-kit/components-html/manifest-schema`, als je je eigen toevoegingen
+ertegen wilt controleren.
 
-### One file per component
+### Eén bestand per component
 
-`manifest.json` is generated. Each component describes itself in
-`src/<dir>/<name>.manifest.json`, next to its CSS: `src/button/button.manifest.json`.
-`<name>` is the kebab-case component name. A component without a directory of its
-own lives in the directory of its `cssBlock`, so `EmailInput` is
+`manifest.json` wordt gegenereerd. Elk component beschrijft zichzelf in
+`src/<dir>/<name>.manifest.json`, naast zijn CSS: `src/button/button.manifest.json`.
+`<name>` is de componentnaam in kebab-case. Een component zonder eigen map staat in
+de map van zijn `cssBlock`, dus `EmailInput` is
 `src/text-input/email-input.manifest.json`.
 
-`scripts/build-manifest.js` validates every part, sorts the components by name and
-writes `manifest.json`. That file stays checked in, so consumers, `figma-sync` and
-the tests can read it without a build. After changing a part, regenerate it:
+`scripts/build-manifest.js` controleert elk deel, sorteert de componenten op naam en
+schrijft `manifest.json`. Dat bestand blijft ingecheckt, zodat gebruikers,
+`figma-sync` en de tests het zonder build kunnen lezen. Heb je een deel gewijzigd,
+genereer het dan opnieuw:
 
 ```bash
 pnpm --filter @dsn-starter-kit/components-html build:manifest
 ```
 
-The regular build does the same. In CI (`CI=true`) it only checks, and fails when
-the checked-in `manifest.json` differs from what the parts produce.
+De gewone build doet hetzelfde. In CI (`CI=true`) controleert hij alleen, en faalt
+hij als de ingecheckte `manifest.json` afwijkt van wat de delen opleveren.
 
-### The `api` block
+### Het `api`-blok
 
-`primaryProps` is a curated summary. Every component also has an `api` block
-with its complete public API: every prop (except `className`), its slots, its
-interaction states, and how each of them appears in the generated Figma
-component set:
+`primaryProps` is een samenvatting met een selectie. Elk component heeft daarnaast
+een `api`-blok met zijn volledige publieke API: elke prop (behalve `className`), de
+slots, de interactietoestanden, en hoe elk daarvan terugkomt in de gegenereerde
+component set in Figma:
 
 ```json
 "api": {
@@ -347,91 +351,93 @@ component set:
 }
 ```
 
-A Figma binding is one of:
+Een Figma-binding is een van deze:
 
-| Kind                               | Meaning                                                                                                   | Example                                                      |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `variant`                          | The prop, slot or state owns an axis of the component set                                                 | `size` on Button; a slot that is there or not                |
-| `variant` with `unset`             | An enum prop without a default; `unset` is the axis value for "not set", first on the axis                | `auto` on the `inlineSize` axis of TextInput                 |
-| `variant` with `value`             | One value of an axis shared by several props or states; one value stays the base                          | `checked` and `indeterminate` on `state`                     |
-| `boolean`, `text`, `instance-swap` | A component property                                                                                      | `label`, `showIconStart`, `iconStart`                        |
-| ... with `instance`                | A component property of a nested, exposed instance; the matrix needs `instances: true`                    | the `label` of CheckboxOption, on OptionLabel                |
-| ... and `layer`                    | Several instances of that component with the same property: the `data-figma-slot` of the one meant        | the menu and search buttons of PageHeader, both a Button     |
-| `variant` with `values`            | The axis values as Figma spells them: another spelling, a subset, labels for false/true or present/absent | `16-9` for `16:9`; `with-border`, `no-border` for `noBorder` |
-| `slot`                             | A Figma slot (`data-figma-children` in the matrix)                                                        | the options of CheckboxGroup                                 |
-| `none` with `reason`               | Deliberately not in Figma                                                                                 | `loading` on Button (#323)                                   |
+| Soort                              | Betekenis                                                                                                       | Voorbeeld                                                      |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `variant`                          | De prop, slot of toestand heeft een eigen as in de component set                                                | `size` bij Button; een slot dat er wel of niet is              |
+| `variant` met `unset`              | Een enum-prop zonder default; `unset` is de waarde op de as voor "niet gezet", als eerste op de as              | `auto` op de as `inlineSize` van TextInput                     |
+| `variant` met `value`              | Eén waarde van een as die meerdere props of toestanden delen; één waarde blijft de basis                        | `checked` en `indeterminate` op `state`                        |
+| `boolean`, `text`, `instance-swap` | Een component property                                                                                          | `label`, `showIconStart`, `iconStart`                          |
+| ... met `instance`                 | Een component property van een geneste, zichtbaar gemaakte instance; de matrix heeft `instances: true` nodig    | het `label` van CheckboxOption, op OptionLabel                 |
+| ... en `layer`                     | Meerdere instances van dat component met dezelfde property: de `data-figma-slot` van de bedoelde                | de menu- en zoekknop van PageHeader, allebei een Button        |
+| `variant` met `values`             | De waarden op de as zoals Figma ze spelt: een andere schrijfwijze, een deel, labels voor false/true of wel/niet | `16-9` voor `16:9`; `with-border`, `no-border` voor `noBorder` |
+| `slot`                             | Een Figma-slot (`data-figma-children` in de matrix)                                                             | de opties van CheckboxGroup                                    |
+| `none` met `reason`                | Bewust niet in Figma                                                                                            | `loading` bij Button (#323)                                    |
 
-A prop that owns a whole axis has the axis values as its `values` (after the
-`unset` value, if any); a boolean
-prop, or a prop whose presence is the axis (a filled-in value or not), owns a
-`false`/`true` axis. A prop that fills a slot takes its binding from that slot. Besides `string`,
-`boolean`, `number` and `ReactNode`, a prop `type` can be `function` (a
-callback such as `onChange`) or `object` (DateInputGroup's `value`).
-A prop the component inherits from its element's React attributes, such as
-`disabled`, `checked` or `children`, is marked `"native": true`. Props a
-component inherits from another component (`CheckboxOptionProps extends
-CheckboxProps`) are listed without it. The `viewport` axis of a matrix is a
-choice of figma-sync, not part of the API, and needs no binding.
+Een prop die een hele as heeft, heeft de waarden van de as als zijn `values` (na de
+waarde `unset`, als die er is); een booleaanse prop, of een prop waarvan de
+aanwezigheid de as is (wel of geen ingevulde waarde), heeft een as
+`false`/`true`. Een prop die een slot vult, neemt zijn binding van dat slot. Naast
+`string`, `boolean`, `number` en `ReactNode` kan het `type` van een prop `function`
+zijn (een callback zoals `onChange`) of `object` (de `value` van DateInputGroup).
+Een prop die het component erft van de React-attributen van zijn element, zoals
+`disabled`, `checked` of `children`, krijgt `"native": true`. Props die een
+component van een ander component erft (`CheckboxOptionProps extends
+CheckboxProps`) staan er zonder. De as `viewport` van een matrix is een keuze van
+figma-sync, geen deel van de API, en heeft geen binding nodig.
 
-Four things check the `api` block:
+Vier dingen controleren het `api`-blok:
 
-- the validator: rules the schema cannot express, such as "`none` needs a
-  reason" and "`primaryProps` may not contradict `api.props`"
-- `tests/manifest-react.test.ts`: `api.props` against the `{Name}Props` interface
-  in `components-react`, including what it extends from other components
-  (names, values in union order, optionality, defaults)
-- `tests/manifest-figma.test.ts`: the bindings against the axes, component
-  properties and Figma slots of the matrix in `figma-sync`
-- `tests/manifest-web.test.ts`: for components with `web-components` in
-  `platforms`, the props against the `observedAttributes` of the web component
-  (kebab-case, or the prop's `attribute`), enum values against its types, and
-  its named `<slot>`s against `api.slots`
+- de validator: regels die het schema niet kan uitdrukken, zoals "`none` heeft een
+  reden nodig" en "`primaryProps` mag `api.props` niet tegenspreken"
+- `tests/manifest-react.test.ts`: `api.props` tegen de interface `{Name}Props` in
+  `components-react`, inclusief wat die van andere componenten erft (namen,
+  waarden in de volgorde van de union, optioneel of niet, defaults)
+- `tests/manifest-figma.test.ts`: de bindings tegen de assen, component properties
+  en Figma-slots van de matrix in `figma-sync`
+- `tests/manifest-web.test.ts`: voor componenten met `web-components` in
+  `platforms` de props tegen de `observedAttributes` van de web component
+  (kebab-case, of het `attribute` van de prop), enum-waarden tegen zijn types, en
+  zijn named `<slot>`s tegen `api.slots`
 
-Any binding can carry `"open": true` with a `reason`: something about it is
-not known yet, such as why a prop is not in Figma. That marks a question for
-later instead of a guessed answer. List them all, as a Markdown table:
+Elke binding kan `"open": true` krijgen met een `reason`: er is iets aan nog niet
+bekend, bijvoorbeeld waarom een prop niet in Figma staat. Zo staat er een vraag
+voor later in plaats van een gegokt antwoord. Toon ze allemaal, als Markdown-tabel:
 
 ```bash
 pnpm --filter @dsn-starter-kit/components-html report:figma-open
 ```
 
-Every component has an `api` block; the schema requires it. A component
-without a Figma set (Body, Icon, the layout components, ButtonLink and the
-like) binds every part to `none`, with the reason it has no set.
+Elk component heeft een `api`-blok; het schema eist dat. Een component zonder
+Figma-set (Body, Icon, de layoutcomponenten, ButtonLink en dergelijke) koppelt elk
+onderdeel aan `none`, met de reden waarom het geen set heeft.
 
 ## Assets
 
-SVG icons are available in `assets/icons/` for use as inline SVGs:
+SVG-iconen staan in `assets/icons/`, voor gebruik als inline SVG:
 
 ```
 assets/icons/
 ├── check.svg
 ├── chevron-down.svg
 ├── home.svg
-├── ... (20 icons total)
+├── ... (20 icons in total)
 ```
 
-## Building
+## Bouwen
 
 ```bash
 pnpm --filter @dsn-starter-kit/components-html build
 ```
 
-The build validates every `*.manifest.json` part and the assembled
-`manifest.json` against `manifest-schema.json` before it concatenates any CSS, so
-an invalid category, an unknown platform or a misspelled field fails the build
-instead of shipping. Run that check on its own, without writing anything, with:
+De build controleert elk deel `*.manifest.json` en de samengestelde
+`manifest.json` tegen `manifest-schema.json` voordat er CSS wordt samengevoegd. Een
+ongeldige categorie, een onbekend platform of een verkeerd gespeld veld laat de
+build dus falen in plaats van mee te gaan. Draai die controle los, zonder iets te
+schrijven, met:
 
 ```bash
 pnpm --filter @dsn-starter-kit/components-html validate:manifest
 ```
 
-The `@dsn-depends-on` comments determine the order in `dist/components.css`: a
-component is emitted after everything it declares. Use a comment rather than an
-`@import` here. An `@import` would survive into the bundled CSS with a relative
-path that resolves to nothing from `dist/`, and the bundler of a consuming package
-would inline the same file a second time, after the overriding rules.
+De comments `@dsn-depends-on` bepalen de volgorde in `dist/components.css`: een
+component wordt uitgeschreven na alles wat het declareert. Gebruik hier een comment
+en geen `@import`. Een `@import` zou in de gebundelde CSS blijven staan met een
+relatief pad dat vanuit `dist/` nergens naar wijst, en de bundler van een package dat
+het gebruikt zou hetzelfde bestand een tweede keer invoegen, na de regels die het
+moesten overschrijven.
 
-## License
+## Licentie
 
 MIT

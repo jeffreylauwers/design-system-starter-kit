@@ -1,21 +1,21 @@
 /**
  * MenuButton Component
- * Navigatieknop voor JS-acties met icoon- en badge-ondersteuning.
- * Semantisch een `<button>`, visueel consistent met MenuLink.
+ * Navigation button for JS actions with icon and badge support.
+ * Semantically a `<button>`, visually consistent with MenuLink.
  *
- * Gedeelde visuele stijl via --dsn-menu-item-* tokens (menu-item.json).
+ * Shared visual style through --dsn-menu-item-* tokens (menu-item.json).
  *
- * Indicator — border-inline-start (border-block-end in een horizontaal Menu):
- *   Altijd aanwezig in de kleur transparent, zichtbaar bij :hover en :active.
- *   Zelfde gedrag als MenuLink, zodat items in één Menu gelijk reageren.
+ * Indicator — border-inline-start (border-block-end in a horizontal Menu):
+ *   Always present in the colour transparent, visible on :hover and :active.
+ *   Same behaviour as MenuLink, so items in one Menu react the same way.
  *
- * Structuur:
+ * Structure:
  * <li class="dsn-menu-button">
  *   <button type="button" class="dsn-menu-button__button">
- *     <svg class="dsn-icon" aria-hidden="true"><!-- icoon-start --></svg>
+ *     <svg class="dsn-icon" aria-hidden="true"><!-- icon-start --></svg>
  *     <span class="dsn-menu-button__label">Label</span>
  *     <span class="dsn-dot-badge dsn-dot-badge--negative" aria-hidden="true"></span>
- *     <svg class="dsn-icon" aria-hidden="true"><!-- icoon-end --></svg>
+ *     <svg class="dsn-icon" aria-hidden="true"><!-- icon-end --></svg>
  *   </button>
  * </li>
  */
@@ -40,7 +40,7 @@
   background: none;
   border: 0;
   cursor: pointer;
-  position: relative; /* Ankerpunt voor DotBadge */
+  position: relative; /* Anchor for DotBadge */
 
   /* Layout */
   display: inline-flex;
@@ -51,8 +51,8 @@
   padding-block: var(--dsn-menu-item-padding-block);
   padding-inline: var(--dsn-menu-item-padding-inline);
 
-  /* Indicator: altijd aanwezig, alleen de kleur verandert per staat. De padding
-     compenseert de breedte zodat de tekst op dezelfde plek blijft staan. */
+  /* Indicator: always present, only the colour changes per state. The padding
+     compensates for the width so the text stays in the same place. */
   border-style: solid;
   border-color: var(--dsn-menu-item-indicator-color);
   border-inline-start-width: var(--dsn-menu-item-indicator-width);
@@ -88,8 +88,8 @@
 }
 
 .dsn-menu-button__label {
-  /* De <button> zelf is full-width via width: 100%.
-     Het label vult de resterende ruimte zodat iconEnd rechts uitlijnt. */
+  /* The <button> itself is full width through width: 100%.
+     The label fills the remaining space so iconEnd aligns to the end. */
   flex: 1;
   text-align: start;
 }
@@ -128,9 +128,9 @@
 .dsn-menu--horizontal .dsn-menu-button__button {
   border-inline-start-width: 0;
   border-block-end-width: var(--dsn-menu-item-indicator-width);
-  /* Reset de padding-compensatie van de verticale variant */
+  /* Reset the padding compensation of the vertical variant */
   padding-inline-start: var(--dsn-menu-item-padding-inline);
-  /* Compenseer de indicator-hoogte zodat de tekst verticaal op dezelfde plek blijft */
+  /* Compensate for the indicator height so the text stays in the same vertical place */
   padding-block-end: calc(
     var(--dsn-menu-item-padding-block) - var(--dsn-menu-item-indicator-width)
   );
@@ -138,8 +138,8 @@
 
 /* =============================================================================
    Forced colors (High Contrast mode)
-   Een transparante border wordt in forced-colors mode zichtbaar gemaakt.
-   Canvas verbergt de indicator, Highlight toont hem bij hover en active.
+   A transparent border is made visible in forced-colors mode.
+   Canvas hides the indicator, Highlight shows it on hover and active.
    ============================================================================= */
 
 @media (forced-colors: active) {

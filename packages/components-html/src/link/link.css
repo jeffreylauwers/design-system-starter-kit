@@ -9,7 +9,7 @@
   align-self: flex-start;
   align-items: center;
   gap: var(--dsn-link-gap);
-  position: relative; /* Ankerpunt voor DotBadge */
+  position: relative; /* Anchor for DotBadge */
 
   /* Typography */
   color: var(--dsn-link-color);

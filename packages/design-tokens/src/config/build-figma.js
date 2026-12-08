@@ -1,7 +1,7 @@
 /**
- * Genereert dist/figma/variables.json (+ een report) uit de design tokens.
+ * Generates dist/figma/variables.json (+ a report) from the design tokens.
  *
- * Wordt aangeroepen vanuit build.js, maar is ook los te draaien:
+ * Called from build.js, but can also be run on its own:
  *   node src/config/build-figma.js
  */
 
@@ -23,9 +23,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.join(__dirname, '..', '..');
 
 /**
- * Laadt de volledig geresolvede tokenset voor één theme x mode x density.
- * Dezelfde source-volgorde als createFullConfig: project-types komen als
- * laatste zodat hun overrides winnen.
+ * Loads the fully resolved token set for one theme x mode x density.
+ * Same source order as createFullConfig: project types come last so their
+ * overrides win.
  */
 async function loadTokens(theme, mode, projectType) {
   const sd = new StyleDictionary(
@@ -91,8 +91,8 @@ export async function buildFigma() {
     `${JSON.stringify(payload, null, 2)}\n`
   );
 
-  // Het report is bewust een apart bestand: het hoort niet in de payload die
-  // naar Figma gaat, maar je wilt bij een review wel kunnen zien wat er afviel.
+  // The report is deliberately a separate file: it does not belong in the
+  // payload that goes to Figma, but in a review you do want to see what was dropped.
   const grouped = payload.skipped.reduce((acc, entry) => {
     (acc[entry.reason] ??= []).push(entry.token);
     return acc;
@@ -108,18 +108,18 @@ export async function buildFigma() {
         ),
         skippedCount: payload.skipped.length,
         skippedByReason: grouped,
-        // Referenties die niet als Figma-alias gelegd konden worden omdat het
-        // doeltoken zelf niet naar een variable mapt. Deze variables krijgen een
-        // vaste waarde en volgen dus geen theme- of mode-wissel.
+        // References that could not be set as a Figma alias because the
+        // target token itself does not map to a variable. These variables get
+        // a fixed value and therefore do not follow a theme or mode switch.
         danglingReferences: payload.danglingReferences,
-        // Fluid waarden buiten de typografieschaal. Die zitten in collections
-        // met een andere mode-as en zijn daarom op één viewport vastgeprikt.
+        // Fluid values outside the typography scale. They live in collections
+        // with a different mode axis and are therefore pinned to one viewport.
         viewportPinnedCount: payload.viewportPinned.length,
         viewportPinned: payload.viewportPinned,
-        // Variables die niet in elke mode een waarde hadden en daarom zijn
-        // weggelaten; in Figma zouden ze op een standaardwaarde terugvallen.
+        // Variables that did not have a value in every mode and were therefore
+        // left out; in Figma they would fall back to a default value.
         incomplete: payload.incomplete,
-        // Schaduwprimitieven die geen effect style werden, met de reden.
+        // Shadow primitives that did not become an effect style, with the reason.
         effectStyles: payload.effectStyles.map((style) => style.name),
         effectStylesSkipped: payload.effectStylesSkipped,
       },
@@ -147,7 +147,7 @@ export async function buildFigma() {
   return payload;
 }
 
-// Direct uitgevoerd (niet geïmporteerd)? Dan zelf draaien.
+// Run directly (not imported)? Then run it ourselves.
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   buildFigma().catch((error) => {
     console.error('❌ Figma build failed:', error);

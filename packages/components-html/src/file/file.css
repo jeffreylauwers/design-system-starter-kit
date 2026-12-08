@@ -2,8 +2,8 @@
 
 /* =============================================================================
    File
-   Toont bestandsmeta (naam, type, grootte) en contextafhankelijke acties.
-   CSS grid met 3 kolommen: media-vlak | content | actions
+   Shows file meta (name, type, size) and context-dependent actions.
+   CSS grid with 3 columns: media area | content | actions
    ============================================================================= */
 
 /* File — root container */
@@ -21,14 +21,14 @@
   box-shadow: var(--dsn-file-box-shadow);
 }
 
-/* Error state: rode randkleur signaleert de mislukking */
+/* Error state: a red border colour signals the failure */
 .dsn-file--error {
   border-color: var(--dsn-file-border-color-error);
 }
 
 /* =============================================================================
-   Interactieve variant — hover/active/focus via :has() op de stretched link
-   Zelfde techniek als Card, aangevuld met border-color
+   Interactive variant — hover/active/focus through :has() on the stretched link
+   Same technique as Card, extended with border-color
    ============================================================================= */
 
 .dsn-file--interactive {
@@ -42,14 +42,14 @@
       var(--dsn-transition-easing-default);
 }
 
-/* Hover op de gehele container — ook actief wanneer de CTA-link gehoverd wordt */
+/* Hover on the whole container — also active when the CTA link is hovered */
 .dsn-file--interactive:hover {
   background-color: var(--dsn-file-background-color-hover);
   border-color: var(--dsn-file-border-color-hover);
   box-shadow: var(--dsn-file-box-shadow-hover);
 }
 
-/* Active alleen via de stretched link — niet bij klik op de CTA-link */
+/* Active only through the stretched link — not on a click on the CTA link */
 .dsn-file--interactive:has(.dsn-file__name--stretched:active) {
   background-color: var(--dsn-file-background-color-active);
   border-color: var(--dsn-file-border-color-active);
@@ -85,7 +85,7 @@
   flex-shrink: 0;
 }
 
-/* Preview-afbeelding vult het vaste media-vlak volledig */
+/* The preview image fills the fixed media area completely */
 .dsn-file__preview {
   display: block;
   width: 100%;
@@ -104,21 +104,21 @@
   min-width: 0;
 }
 
-/* Bestandsnaam — bold, mag over meerdere regels lopen.
-   overflow-wrap: anywhere breekt ook namen zonder spaties af
-   (bijv. "Screenshot_20261111_200058_Gallery"), zodat ze niet
-   achter de actions doorlopen. */
+/* File name — bold, may run over several lines.
+   overflow-wrap: anywhere also breaks names without spaces
+   (e.g. "Screenshot_20261111_200058_Gallery"), so they do not
+   run behind the actions. */
 .dsn-file__name {
   font-weight: var(--dsn-file-name-font-weight);
   overflow-wrap: anywhere;
 }
 
-/* Alleen als span: expliciete kleur (als link geeft dsn-link de kleur) */
+/* Only as a span: explicit colour (as a link, dsn-link provides the colour) */
 span.dsn-file__name {
   color: var(--dsn-file-name-color);
 }
 
-/* Stretched link — ::before dekt de volledige component */
+/* Stretched link — ::before covers the whole component */
 .dsn-file__name--stretched::before {
   content: '';
   position: absolute;
@@ -126,7 +126,7 @@ span.dsn-file__name {
   z-index: 1;
 }
 
-/* Geen eigen focus-stijlen — de focus-ring zit op de gehele component */
+/* No focus styles of its own — the focus ring is on the whole component */
 .dsn-file__name--stretched:focus-visible {
   background-color: transparent;
   color: inherit;
@@ -134,7 +134,7 @@ span.dsn-file__name {
   box-shadow: none;
 }
 
-/* Meta — type + grootte */
+/* Meta — type + size */
 .dsn-file__meta {
   font-size: var(--dsn-file-meta-font-size);
   color: var(--dsn-file-meta-color);
@@ -150,13 +150,13 @@ span.dsn-file__name {
   flex-shrink: 0;
 }
 
-/* Directe kinderen van actions staan boven de stretched link */
+/* Direct children of actions sit above the stretched link */
 .dsn-file__actions > * {
   position: relative;
   z-index: 2;
 }
 
-/* Status-icoon bij uploaded state — fadeIn bij verschijnen */
+/* Status icon in the uploaded state — fadeIn on appearing */
 .dsn-file__status-icon {
   color: var(--dsn-file-status-icon-color);
   width: var(--dsn-file-status-icon-size);
@@ -166,7 +166,7 @@ span.dsn-file__name {
     var(--dsn-transition-easing-default);
 }
 
-/* Spinner, verwijder-knop — fadeIn bij verschijnen of terugkeer naar default */
+/* Spinner, remove button — fadeIn on appearing or on return to default */
 .dsn-file__actions > .dsn-spinner,
 .dsn-file__actions > .dsn-link-button {
   animation: dsn-file-action-in var(--dsn-transition-duration-normal)
@@ -199,7 +199,7 @@ span.dsn-file__name {
 }
 
 /* =============================================================================
-   FileList — ul wrapper voor meerdere File items
+   FileList — ul wrapper for multiple File items
    ============================================================================= */
 
 .dsn-file-list {
@@ -212,7 +212,7 @@ span.dsn-file__name {
 }
 
 /* =============================================================================
-   Reduced motion — animaties uitzetten voor gebruikers die dat prefereren
+   Reduced motion — turn off animations for users who prefer that
    ============================================================================= */
 
 @media (prefers-reduced-motion: reduce) {

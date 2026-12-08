@@ -1,18 +1,18 @@
 /**
  * RangeInput Component
- * Een getal kiezen binnen een bereik, met een schuifregelaar en de waarde ernaast.
+ * Picking a number within a range, with a slider and the value next to it.
  *
- * De schuifregelaar is de native input type="range": toetsenbord en screenreader
- * komen van de browser. accent-color kleurt hem, zonder de onderdelen per browser
- * na te bouwen. De zichtbare waarde is aria-hidden; de regelaar leest hem voor via
- * aria-valuetext.
+ * The slider is the native input type="range": keyboard and screen reader
+ * support come from the browser. accent-color colours it, without rebuilding
+ * the parts per browser. The visible value is aria-hidden; the slider reads it
+ * out through aria-valuetext.
  *
- * Met --editable staat er een invulveld (dsn-text-input) in plaats van de waarde,
- * zodat de gebruiker de waarde ook kan typen. Het label wijst met for naar het
- * invulveld; de regelaar krijgt dezelfde naam via aria-labelledby.
+ * With --editable there is an input field (dsn-text-input) instead of the
+ * value, so the user can also type the value. The label points to the input
+ * field with for; the slider gets the same name through aria-labelledby.
  *
  * Usage:
- * <!-- Basis -->
+ * <!-- Basic -->
  * <label for="intensity">Intensiteit</label>
  * <div class="dsn-range-input">
  *   <input id="intensity" class="dsn-range-input__input" type="range"
@@ -20,7 +20,7 @@
  *   <span class="dsn-range-input__value" aria-hidden="true">1,2×</span>
  * </div>
  *
- * <!-- Met invulveld -->
+ * <!-- With input field -->
  * <label for="intensity-number" id="intensity-label">Intensiteit</label>
  * <div class="dsn-range-input dsn-range-input--editable">
  *   <input id="intensity" class="dsn-range-input__input" type="range"
@@ -50,8 +50,8 @@
    Input
    =========================== */
 
-/* De input is zo hoog als een pointer target, zodat de hele strook rond de
-   rail aanraakbaar is, niet alleen de knop. */
+/* The input is as tall as a pointer target, so the whole strip around the
+   track is touchable, not only the thumb. */
 .dsn-range-input__input {
   flex: 1 1 auto;
   min-inline-size: 0;
@@ -94,8 +94,8 @@
    Editable: invulveld
    =========================== */
 
-/* Het invulveld is een dsn-text-input; de breedte komt van de inline-size-
-   modifier. Het krimpt niet, zodat de regelaar de overgebleven ruimte neemt. */
+/* The input field is a dsn-text-input; the width comes from the inline-size
+   modifier. It does not shrink, so the slider takes the remaining space. */
 .dsn-range-input__number {
   flex: 0 0 auto;
   font-variant-numeric: tabular-nums;

@@ -61,7 +61,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithoutBlur: Story = {
@@ -99,7 +99,7 @@ export const WithoutBlur: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {
@@ -113,7 +113,7 @@ export const AllStates: Story = {
         padding: '1rem',
       }}
     >
-      {/* Met blur */}
+      {/* With blur */}
       <div>
         <p
           style={{
@@ -144,7 +144,7 @@ export const AllStates: Story = {
         </div>
       </div>
 
-      {/* Zonder blur */}
+      {/* Without blur */}
       <div>
         <p
           style={{

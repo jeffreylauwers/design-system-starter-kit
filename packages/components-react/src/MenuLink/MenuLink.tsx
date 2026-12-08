@@ -71,23 +71,23 @@ export interface MenuLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElem
 
 /**
  * MenuLink component
- * Navigatielink met niveau-hiërarchie, actieve staat en uitklapbare subnavigatie.
- * Semantisch een `<a>`, visueel consistent met MenuButton.
+ * Navigation link with level hierarchy, active state and expandable subnavigation.
+ * Semantically an `<a>`, visually consistent with MenuButton.
  *
- * Gebruik in een `<ul>`-element (het `<nav>`-element met lijst).
+ * Use inside a `<ul>` element (the `<nav>` element with a list).
  *
  * @example
  * ```tsx
- * // Basisgebruik (level 1)
+ * // Basic usage (level 1)
  * <MenuLink href="/dashboard">Dashboard</MenuLink>
  *
- * // Actieve pagina
+ * // Active page
  * <MenuLink href="/rapporten" current>Rapporten</MenuLink>
  *
- * // Level 2 (subpagina)
+ * // Level 2 (subpage)
  * <MenuLink href="/rapporten/maandelijks" level={2}>Maandelijks</MenuLink>
  *
- * // Met icoon en NumberBadge
+ * // With icon and NumberBadge
  * <MenuLink
  *   href="/inbox"
  *   iconStart={<Icon name="mail" aria-hidden />}
@@ -96,7 +96,7 @@ export interface MenuLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElem
  *   Inbox
  * </MenuLink>
  *
- * // Met uitklapknop
+ * // With expand button
  * <MenuLink
  *   href="/rapporten"
  *   subItems

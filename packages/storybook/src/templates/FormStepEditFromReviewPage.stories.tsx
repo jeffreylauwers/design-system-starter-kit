@@ -29,7 +29,7 @@ import {
 } from './templateSharedContent';
 
 // =============================================================================
-// GEDEELDE CONTENT
+// SHARED CONTENT
 // =============================================================================
 
 const mainStyle: React.CSSProperties = {

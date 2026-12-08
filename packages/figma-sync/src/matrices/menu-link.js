@@ -1,12 +1,12 @@
 /**
- * Variant-matrix voor MenuLink.
+ * Variant matrix for MenuLink.
  *
- * Een item in een Menu, met een niveau dat de inspringing bepaalt en een
- * uitklapknop voor een submenu. Die knop is een echte `dsn-button`, wat
- * `menu-link.css` ook declareert met `@dsn-depends-on: button`.
+ * An item in a Menu, with a level that determines the indentation and an
+ * expand button for a submenu. That button is a real `dsn-button`, which
+ * `menu-link.css` also declares with `@dsn-depends-on: button`.
  *
- * Het niveau is een as en geen property: `--level-2` en hoger zetten een eigen
- * `padding-inline-start` en een eigen typografie, dus dat zijn gemeten tokens.
+ * The level is an axis and not a property: `--level-2` and higher set their own
+ * `padding-inline-start` and their own typography, so those are measured tokens.
  */
 
 import { icon } from '../icons.js';
@@ -17,9 +17,9 @@ import { FLAG } from '../flags.js';
 export default {
   component: 'MenuLink',
 
-  // De uitklapknop is een instance van de icon-only Button, met
-  // `chevron-down` via de instance swap `icon`. De NumberBadge is een
-  // instance van zijn eigen set; variant en getal kiest een designer daar.
+  // The expand button is an instance of the icon-only Button, with
+  // `chevron-down` via the instance swap `icon`. The NumberBadge is an
+  // instance of its own set; a designer chooses variant and number there.
   instances: true,
 
   fonts: [
@@ -44,21 +44,21 @@ export default {
     expanded: FLAG,
   },
 
-  // `expanded` draait in code alleen de chevron van de uitklapknop, via
-  // `aria-expanded` en `rotate(180deg)`. Die knop is een instance van de
-  // Button-set, en een draaiing gaat niet als override mee. Daarom rendert
-  // de matrix bij `expanded=true` `chevron-up`, via de instance swap `icon`,
-  // en zonder `aria-expanded`: anders draaide de CSS die pijl weer om.
-  // Dat bestaat dus
-  // alleen met een uitklapknop, en hover en active zitten op de link, niet op
-  // de knop: die combinaties voegen niets toe.
+  // In code `expanded` only rotates the chevron of the expand button, via
+  // `aria-expanded` and `rotate(180deg)`. That button is an instance of the
+  // Button set, and a rotation does not go along as an override. That is why
+  // the matrix renders `chevron-up` for `expanded=true`, via the instance swap `icon`,
+  // and without `aria-expanded`: otherwise the CSS would flip that arrow back.
+  // So that only exists
+  // with an expand button, and hover and active are on the link, not on
+  // the button: those combinations add nothing.
   skipVariant: ({ expand, interaction, expanded }) =>
     expanded === 'true' &&
     (expand !== 'with-expand' || interaction !== 'default'),
 
-  // De iconen en de badge zetten alleen een laag aan of uit, dus properties en
-  // geen assen; dezelfde vier icoon-properties als MenuButton. Ze staan
-  // standaard uit, zodat een nieuwe instance eruitziet als voorheen.
+  // The icons and the badge only turn a layer on or off, so properties and
+  // not axes; the same four icon properties as MenuButton. They are
+  // off by default, so a new instance looks as before.
   componentProperties: [
     {
       name: 'showIconStart',
@@ -87,8 +87,8 @@ export default {
     },
   ],
 
-  // Hover en active hangen aan de link. Met een uitklapknop valt het midden
-  // van de root daar niet altijd in, dus de muis mikt op de link zelf.
+  // Hover and active hang on the link. With an expand button the centre
+  // of the root does not always fall on it, so the mouse aims at the link itself.
   pseudoStates: { hover: 'hover', active: 'active' },
   pseudoTarget: '.dsn-menu-link__link',
 

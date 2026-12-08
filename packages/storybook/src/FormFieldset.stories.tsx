@@ -32,8 +32,8 @@ const meta: Meta<typeof FormFieldset> = {
         const suffix = args.legendSuffix
           ? `<span class="dsn-form-field-label-suffix">${args.legendSuffix}</span>`
           : '';
-        // Bij een groep hangt de koppeling aan het fieldset zelf: er is geen
-        // enkele control om hem aan te hangen.
+        // For a group the link hangs on the fieldset itself: there is no
+        // single control to hang it on.
         const describedBy = [
           args.description && 'group-description',
           args.error && 'group-error',
@@ -108,7 +108,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithDescription: Story = {
@@ -151,7 +151,7 @@ export const WithRadioGroup: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {
@@ -218,7 +218,7 @@ export const AllStates: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

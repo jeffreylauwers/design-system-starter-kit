@@ -1,30 +1,30 @@
-# Components
+# Componenten
 
-**Last Updated:** July 10, 2026
+**Laatst bijgewerkt:** 10 juli 2026
 
-Complete component specifications and guidelines for the Design System Starter Kit.
-
----
-
-## Table of Contents
-
-1. [Component Guidelines](#component-guidelines)
-2. [Layout Components](#layout-components)
-3. [Content Components](#content-components)
-4. [Display & Feedback Components](#display--feedback-components)
-5. [Navigation Components](#navigation-components)
-6. [Branding Components](#branding-components)
-7. [Accessibility Components](#accessibility-components)
-8. [Form Components](#form-components)
-9. [Web Components Registration](#web-components-registration)
+Volledige specificaties en richtlijnen voor de componenten van de Design System Starter Kit.
 
 ---
 
-## Component Guidelines
+## Inhoud
 
-### Importing Components
+1. [Richtlijnen voor componenten](#richtlijnen-voor-componenten)
+2. [Layoutcomponenten](#layoutcomponenten)
+3. [Contentcomponenten](#contentcomponenten)
+4. [Weergave- en feedbackcomponenten](#weergave--en-feedbackcomponenten)
+5. [Navigatiecomponenten](#navigatiecomponenten)
+6. [Brandingcomponenten](#brandingcomponenten)
+7. [Toegankelijkheidscomponenten](#toegankelijkheidscomponenten)
+8. [Formuliercomponenten](#formuliercomponenten)
+9. [Web Components registreren](#web-components-registreren)
 
-**React Components** - Use the barrel export for convenience:
+---
+
+## Richtlijnen voor componenten
+
+### Componenten importeren
+
+**React-componenten**: gebruik voor het gemak de barrel export:
 
 ```tsx
 // ✅ Recommended: Import multiple components at once
@@ -40,27 +40,27 @@ import {
 import { Button } from '@dsn-starter-kit/components-react/Button';
 ```
 
-**All React components are fully typed** and include JSDoc documentation with usage examples.
+**Alle React-componenten zijn volledig getypeerd** en hebben JSDoc-documentatie met voorbeelden.
 
-### Component Token Architecture
+### Token-architectuur van componenten
 
-**CRITICAL:** All components MUST use component tokens, not semantic tokens directly.
+**BELANGRIJK:** alle componenten MOETEN component-tokens gebruiken, niet rechtstreeks semantische tokens.
 
-#### Token Hierarchy
+#### Token-hiërarchie
 
 ```
 Component CSS → Component Tokens → Semantic Tokens → Values
 ```
 
-**Why Component Tokens:**
+**Waarom component-tokens:**
 
-- Central definition of component styling
-- Easy theming (change tokens, not CSS)
-- Multi-brand support
-- Consistent with design token standards
-- Scalable architecture
+- De stijl van een component staat op één plek
+- Eenvoudig te themen (pas tokens aan, niet de CSS)
+- Ondersteuning voor meerdere merken
+- In lijn met de standaarden voor design tokens
+- Een schaalbare architectuur
 
-### BEM Naming Convention
+### BEM-naamgeving
 
 **Block Element Modifier**
 
@@ -75,45 +75,45 @@ Component CSS → Component Tokens → Semantic Tokens → Values
 } /* Modifier */
 ```
 
-### Component Composition
+### Componenten combineren
 
-Components are designed to compose together:
+Componenten zijn ontworpen om samen te werken:
 
-**Content Components**
+**Contentcomponenten**
 
 ```jsx
 // React: Button with icon
 <Button variant="strong" size="default">
   <Icon name="check" size="sm" />
-  Save Changes
+  Wijzigingen opslaan
 </Button>
 
 // React: Button loading state (animated loader replaces iconStart)
-<Button loading>Saving...</Button>
+<Button loading>Opslaan...</Button>
 
 // React: External link (visible hint, no icon)
-<Link href="https://example.com" external>Visit example.com</Link>
+<Link href="https://example.com" external>Naar example.com</Link>
 ```
 
 ```html
 <!-- Web Component: Button with icon -->
 <dsn-button variant="strong" size="default">
   <dsn-icon name="check" size="sm"></dsn-icon>
-  Save Changes
+  Wijzigingen opslaan
 </dsn-button>
 
 <!-- Web Component: External link -->
-<dsn-link href="https://example.com" external>Visit example.com</dsn-link>
+<dsn-link href="https://example.com" external>Naar example.com</dsn-link>
 ```
 
-**Form Components**
+**Formuliercomponenten**
 
 ```jsx
 // React: Complete form field with text input
 <FormField
-  label="Email address"
+  label="E-mailadres"
   htmlFor="email"
-  description="We'll never share your email"
+  description="We delen je e-mailadres nooit"
   error={errors.email}
 >
   <EmailInput
@@ -126,26 +126,26 @@ Components are designed to compose together:
 
 // React: Checkbox group with fieldset/legend
 <FormFieldset
-  legend="Notification preferences"
-  description="Choose how you want to be notified"
+  legend="Meldingen"
+  description="Kies hoe je meldingen wilt ontvangen"
 >
   <CheckboxGroup>
-    <CheckboxOption label="Email notifications" value="email" />
-    <CheckboxOption label="SMS notifications" value="sms" />
-    <CheckboxOption label="Push notifications" value="push" />
+    <CheckboxOption label="Per e-mail" value="email" />
+    <CheckboxOption label="Per sms" value="sms" />
+    <CheckboxOption label="Pushmeldingen" value="push" />
   </CheckboxGroup>
 </FormFieldset>
 
 // React: Radio group
-<FormFieldset legend="Delivery method">
+<FormFieldset legend="Bezorging">
   <RadioGroup>
-    <RadioOption label="Standard shipping" name="delivery" value="standard" />
-    <RadioOption label="Express shipping" name="delivery" value="express" />
+    <RadioOption label="Standaard" name="delivery" value="standard" />
+    <RadioOption label="Express" name="delivery" value="express" />
   </RadioGroup>
 </FormFieldset>
 
 // React: Date input group
-<FormFieldset legend="Date of birth" description="For example: 15 3 1990">
+<FormFieldset legend="Geboortedatum" description="Bijvoorbeeld: 15 3 1990">
   <DateInputGroup
     id="dob"
     value={value}
@@ -156,7 +156,7 @@ Components are designed to compose together:
 
 ---
 
-## Layout Components
+## Layoutcomponenten
 
 Layout components bieden structuur voor paginalayouts. ActionGroup groepeert gerelateerde acties; Body stelt document-level cascade stijlen in; BreakoutSection laat een sectie uitslaan tot de volledige viewportbreedte; Container heeft een visuele stijl; Grid en Stack zijn pure CSS-utilities.
 
@@ -214,11 +214,11 @@ Groepeert gerelateerde acties en verzorgt de lay-out van Buttons en Links. Horiz
 
 **Props:** `direction` (`'horizontal'` | `'vertical'`, default `'horizontal'`), `aria-label` (default `'Acties'`), `children`.
 
-**Location:** `packages/components-{html|react}/src/ActionGroup/`
+**Locatie:** `packages/components-{html|react}/src/ActionGroup/`
 
 **Design tokens:** `--dsn-action-group-column-gap` (12px: horizontale ruimte tussen acties), `--dsn-action-group-row-gap` (4px: ruimte tussen gewrapte rijen).
 
-**Accessibility:** ActionGroup rendert als `<ul aria-label="...">` met elke actie in een `<li class="dsn-action-group__item">`, zodat screenreaders het aantal acties en de groepsnaam aankondigen (issue #295). Zonder eigen `aria-label` valt de groep terug op `"Acties"`.
+**Toegankelijkheid:** ActionGroup rendert als `<ul aria-label="...">` met elke actie in een `<li class="dsn-action-group__item">`, zodat screenreaders het aantal acties en de groepsnaam aankondigen (issue #295). Zonder eigen `aria-label` valt de groep terug op `"Acties"`.
 
 ---
 
@@ -398,7 +398,7 @@ Prominente introductiesectie direct onder de `PageHeader`. Beslaat de volledige 
 | `backgroundImage` | `string`                                             | —           | URL van achtergrondafbeelding (vereist bij `image`/`image-blend`) |
 | `align`           | `'start' \| 'center'`                                | `'start'`   | Horizontale uitlijning van de inhoud                              |
 
-**Accessibility:** Gebruik `aria-labelledby` met het `id` van de `<Heading level={1}>` binnenin de Hero.
+**Toegankelijkheid:** Gebruik `aria-labelledby` met het `id` van de `<Heading level={1}>` binnenin de Hero.
 
 **Design tokens:**
 
@@ -415,7 +415,7 @@ Prominente introductiesectie direct onder de `PageHeader`. Beslaat de volledige 
 | `--dsn-hero-image-blend-color`        | `{dsn.color.accent-1-inverse.bg-default}`    | Blendkleur bij `image-blend`                                                     |
 | `--dsn-hero-border-block-width`       | `{dsn.border.width.thin}`                    | Transparante border-block — zichtbaar als sectieafbakening in forced-colors mode |
 
-**Location:** `packages/components-{html|react}/src/Hero/`
+**Locatie:** `packages/components-{html|react}/src/Hero/`
 
 ---
 
@@ -545,9 +545,9 @@ Visueel kader voor het groeperen van gerelateerde content. Voegt achtergrond, bo
 </Grid>
 ```
 
-**Props `Grid`:** `contained` (boolean): voegt max-width toe en centreert horizontaal.
+**Props van `Grid`:** `contained` (boolean): voegt max-width toe en centreert horizontaal.
 
-**Props `GridItem`:**
+**Props van `GridItem`:**
 
 - `colSpan` (1–12), `colSpanSm`, `colSpanMd`, `colSpanLg`: responsieve kolomspanning
 - `colStart` (1–13), `colStartSm`, `colStartMd`, `colStartLg`: startkolom via `grid-column-start`
@@ -593,137 +593,137 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ---
 
-## Content Components
+## Contentcomponenten
 
-### Icon Component
+### Icon
 
-**Status:** Complete (HTML/CSS, React, Web Component)
+**Status:** Klaar (HTML/CSS, React, Web Component)
 
-**Location:** `packages/components-{html|react|web}/src/icon/`
+**Locatie:** `packages/components-{html|react|web}/src/icon/`
 
-**Tokens:** Uses fluid sizing tokens (`calc(font-size × line-height)`)
+**Tokens:** gebruikt fluid maat-tokens (`calc(font-size × line-height)`)
 
-**Icons:** 45 Tabler Icons (expandable via icon pipeline)
+**Iconen:** 45 Tabler Icons (uit te breiden via de icoon-pipeline)
 
-**Sizes:** 7 variants (sm, md, lg, xl, 2xl, 3xl, 4xl)
+**Maten:** 7 varianten (sm, md, lg, xl, 2xl, 3xl, 4xl)
 
-**Icon pipeline:**
+**Icoon-pipeline:**
 
-1. Add SVG files to `packages/components-html/assets/icons/`
-2. Run `node packages/components-react/scripts/generate-icons.js` (generates `icon-registry.generated.ts`)
-3. Run `node packages/components-web/scripts/build-css.js` (generates `icon-paths.generated.ts`)
-4. Storybook Icon stories auto-update via exported `iconMap`
+1. Zet SVG-bestanden in `packages/components-html/assets/icons/`
+2. Draai `node packages/components-react/scripts/generate-icons.js` (genereert `icon-registry.generated.ts`)
+3. Draai `node packages/components-web/scripts/build-css.js` (genereert `icon-paths.generated.ts`)
+4. De Icon-stories in Storybook werken zichzelf bij via de geëxporteerde `iconMap`
 
-### Button Component
+### Button
 
-**Status:** Complete (HTML, React, Web Component)
+**Status:** Klaar (HTML, React, Web Component)
 
-**Location:** `packages/components-{html|react|web}/src/button/`
+**Locatie:** `packages/components-{html|react|web}/src/button/`
 
-**Component Tokens:** 90+ tokens in `tokens/components/button.json`
+**Component-tokens:** 90+ tokens in `tokens/components/button.json`
 
-**Variants (9 total):**
+**Varianten (9 in totaal):**
 
 - Base: `strong`, `default`, `subtle`
 - Negative: `strong-negative`, `default-negative`, `subtle-negative`
 - Positive: `strong-positive`, `default-positive`, `subtle-positive`
 
-**Sizes (3 total):**
+**Maten (3 in totaal):**
 
 - `small`, `default`, `large`
 
-**Loading state:**
+**Laadtoestand:**
 
-- `loading` prop disables interaction (`pointer-events: none`)
-- Replaces `iconStart` with an animated `<Icon name="loader">` that spins (0.8s linear infinite)
-- Text remains visible during loading
-- Uses `em` units so the spinner scales with button size
+- De prop `loading` schakelt interactie uit (`pointer-events: none`)
+- Vervangt `iconStart` door een geanimeerd `<Icon name="loader">` dat draait (0.8s linear infinite)
+- De tekst blijft zichtbaar tijdens het laden
+- Gebruikt `em`-eenheden, zodat de spinner meeschaalt met de grootte van de button
 
 **Tests:** React (25 tests), Web Component (53 tests)
 
-### Paragraph Component
+### Paragraph
 
-**Status:** Complete (HTML/CSS, React, Web Component)
+**Status:** Klaar (HTML/CSS, React, Web Component)
 
-**Location:** `packages/components-{html|react|web}/src/paragraph/`
+**Locatie:** `packages/components-{html|react|web}/src/paragraph/`
 
-**Variants (3 total):**
+**Varianten (3 in totaal):**
 
-- `default` - Standard body text
-- `lead` - Introductory paragraphs
-- `small-print` - Disclaimers, footnotes
+- `default`: standaard lopende tekst
+- `lead`: inleidende alinea's
+- `small-print`: disclaimers, voetnoten
 
 **Tests:** React (9 tests), Web Component (17 tests)
 
-### Link Component
+### Link
 
-**Status:** Complete (HTML/CSS, React, Web Component)
+**Status:** Klaar (HTML/CSS, React, Web Component)
 
-**Location:** `packages/components-{html|react|web}/src/link/`
+**Locatie:** `packages/components-{html|react|web}/src/link/`
 
-**Component Tokens:** `tokens/components/link.json`
+**Component-tokens:** `tokens/components/link.json`
 
-**Features:**
+**Kenmerken:**
 
-- `disabled`: Disables link (removes href, adds aria-disabled)
-- `current`: Marks link as current page (aria-current="page")
-- `iconStart` / `iconEnd`: Icon slots before/after text
-- `size`: Optional: `small`, `default`, `large` (when omitted, inherits font from parent)
-- `external`: Opens in new tab with `target="_blank"`, `rel="noopener noreferrer"`, and visible "(opens in new tab)" hint text (no icon, follows GOV.UK pattern)
+- `disabled`: schakelt de link uit (haalt href weg, zet aria-disabled)
+- `current`: markeert de link als huidige pagina (aria-current="page")
+- `iconStart` / `iconEnd`: plekken voor een icoon vóór of na de tekst
+- `size`: optioneel: `small`, `default`, `large` (zonder deze prop erft de link het font van de ouder)
+- `external`: opent in een nieuw tabblad met `target="_blank"`, `rel="noopener noreferrer"` en een zichtbare hint "(opent in nieuw tabblad)" (geen icoon, volgens het patroon van GOV.UK)
 
-**Sizes (3 total):**
+**Maten (3 in totaal):**
 
 - `small`: font-size: sm, icon-size: sm
 - `default`: font-size: md, icon-size: md
 - `large`: font-size: lg, icon-size: lg
 
-**Inline behavior:** Without an explicit `size` prop/attribute, the Link uses `font: inherit` and flows naturally within paragraphs, inheriting the parent's font size. This makes it ideal for inline usage within Paragraph components.
+**Gedrag binnen tekst:** zonder expliciete `size`-prop of -attribuut gebruikt de Link `font: inherit` en loopt hij gewoon mee in de alinea, met de lettergrootte van de ouder. Daardoor is hij geschikt voor gebruik binnen Paragraph-componenten.
 
-**Icon size scale (shared with Button):**
+**Icoongroottes (gedeeld met Button):**
 
-| Size variant | Icon token         |
-| ------------ | ------------------ |
-| `small`      | `dsn.icon.size.sm` |
-| `default`    | `dsn.icon.size.md` |
-| `large`      | `dsn.icon.size.lg` |
+| Maatvariant | Icon-token         |
+| ----------- | ------------------ |
+| `small`     | `dsn.icon.size.sm` |
+| `default`   | `dsn.icon.size.md` |
+| `large`     | `dsn.icon.size.lg` |
 
 **Tests:** React (32 tests), Web Component (38 tests)
 
-### Heading Component
+### Heading
 
-**Status:** Complete (HTML/CSS, React, Web Component)
+**Status:** Klaar (HTML/CSS, React, Web Component)
 
-**Location:** `packages/components-{html|react|web}/src/heading/`
+**Locatie:** `packages/components-{html|react|web}/src/heading/`
 
 **Appearances (6 total):**
 
-- `heading-1` through `heading-6`
+- `heading-1` tot en met `heading-6`
 
-**Features:**
+**Kenmerken:**
 
-- Independent `level` (semantic h1–h6) and `appearance` (visual style) props
-- Heading component tokens with full set per level (font-family, font-weight, color, font-size, line-height, margin-block-end)
-- Token namespace `dsn.heading.level-{1-6}.*`: avoids collision with core `dsn.heading.*` tokens
-- Font-size scale shifted one level down: heading-1 = 3xl, heading-2 = 2xl, ... heading-6 = sm
+- Losse props `level` (semantisch h1–h6) en `appearance` (visuele stijl)
+- Component-tokens van Heading met een volledige set per niveau (font-family, font-weight, color, font-size, line-height, margin-block-end)
+- Token-namespace `dsn.heading.level-{1-6}.*`: voorkomt een botsing met de core-tokens `dsn.heading.*`
+- De font-size-schaal is één niveau omlaag geschoven: heading-1 = 3xl, heading-2 = 2xl, ... heading-6 = sm
 - `text-wrap: balance` op de heading-basis-klasse: verdeelt regeleinden evenwichtig voor meerdere korte regels
 
 **Tests:** React (13 tests), Web Component (24 tests)
 
-### PreHeading Component
+### PreHeading
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/pre-heading/` / `packages/components-react/src/PreHeading/`
+**Locatie:** `packages/components-{html|react}/src/pre-heading/` / `packages/components-react/src/PreHeading/`
 
 **Tokens:** `tokens/components/pre-heading.json`
 
-**Features:**
+**Kenmerken:**
 
 - `<span class="dsn-pre-heading">` met `display: block` als eerste kind binnen een `<hx class="dsn-heading">`
 - Geen eigen ARIA-rol: inhoud wordt onderdeel van de accessible name van de bovenliggende heading
 - Screenreaders lezen pre-heading en heading als één heading
 
-**HTML klassen:**
+**HTML-klassen:**
 
 ```html
 <h2 class="dsn-heading dsn-heading--heading-2 dsn-heading-group">
@@ -743,22 +743,22 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 **Tests:** React (6 tests)
 
-### HeadingGroup Component
+### HeadingGroup
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/heading-group/` / `packages/components-react/src/HeadingGroup/`
+**Locatie:** `packages/components-{html|react}/src/heading-group/` / `packages/components-react/src/HeadingGroup/`
 
 **Props:** `level`, `appearance`, `preHeading`
 
-**Features:**
+**Kenmerken:**
 
-- Combineert [Heading](#heading-component) en [PreHeading](#preheading-component) in één component
+- Combineert [Heading](#heading) en [PreHeading](#preheading) in één component
 - `preHeading` prop wraps inhoud automatisch in `<span class="dsn-pre-heading">`
 - Voegt `dsn-heading-group` toe zodat pre-heading en heading-tekst als flex-kolom gestapeld worden weergegeven
 - Zelfde `level` en `appearance` props als Heading
 
-**HTML klassen:**
+**HTML-klassen:**
 
 ```html
 <h2 class="dsn-heading dsn-heading--heading-2 dsn-heading-group">
@@ -777,87 +777,87 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 **Tests:** React (8 tests)
 
-### UnorderedList Component
+### UnorderedList
 
-**Status:** Complete (HTML/CSS, React, Web Component)
+**Status:** Klaar (HTML/CSS, React, Web Component)
 
-**Location:** `packages/components-{html|react|web}/src/unordered-list/`
+**Locatie:** `packages/components-{html|react|web}/src/unordered-list/`
 
-**Component Tokens:** `tokens/components/unordered-list.json`
+**Component-tokens:** `tokens/components/unordered-list.json`
 
-**Features:**
+**Kenmerken:**
 
-- Accent-colored bullet markers via `--dsn-unordered-list-marker-color`
-- Consistent typography and spacing via design tokens
-- Nesting support (nested `<ul>` elements)
+- Bullets in de accentkleur via `--dsn-unordered-list-marker-color`
+- Consistente typografie en ruimte via design tokens
+- Nesting mogelijk (geneste `<ul>`-elementen)
 
 **Tokens:**
 
 - `font-family`, `font-weight`, `color`, `font-size`, `line-height`
 - `padding-inline-start`, `margin-block-end`, `gap`
-- `marker-color`: accent color for bullet markers
+- `marker-color`: accentkleur voor de bullets
 
 **Tests:** React (7 tests), Web Component (7 tests)
 
-### OrderedList Component
+### OrderedList
 
-**Status:** Complete (HTML/CSS, React, Web Component)
+**Status:** Klaar (HTML/CSS, React, Web Component)
 
-**Location:** `packages/components-{html|react|web}/src/ordered-list/`
+**Locatie:** `packages/components-{html|react|web}/src/ordered-list/`
 
-**Component Tokens:** `tokens/components/ordered-list.json`
+**Component-tokens:** `tokens/components/ordered-list.json`
 
-**Features:**
+**Kenmerken:**
 
-- `start` prop: allows numbering to begin at a custom number
-- Accent-colored number markers via `--dsn-ordered-list-marker-color`
-- Consistent typography and spacing via design tokens
-- Nesting support (nested `<ol>` elements)
+- Prop `start`: laat de nummering bij een ander getal beginnen
+- Nummers in de accentkleur via `--dsn-ordered-list-marker-color`
+- Consistente typografie en ruimte via design tokens
+- Nesting mogelijk (geneste `<ol>`-elementen)
 
 **Tokens:**
 
 - `font-family`, `font-weight`, `color`, `font-size`, `line-height`
 - `padding-inline-start`, `margin-block-end`, `gap`
-- `marker-color`: accent color for number markers
+- `marker-color`: accentkleur voor de nummers
 
 **Tests:** React (8 tests), Web Component (11 tests)
 
-### IconList Component
+### IconList
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/{icon-list|IconList}/`
+**Locatie:** `packages/components-{html|react}/src/{icon-list|IconList}/`
 
-**Component Tokens:** `tokens/components/icon-list.json`
+**Component-tokens:** `tokens/components/icon-list.json`
 
-**Features:**
+**Kenmerken:**
 
-- An icon per item replaces the bullet or number; `IconList` + `IconListItem`
-- `as` prop: renders as `<ul>` (default) or `<ol>` when the order carries meaning
-- `iconColor` prop sets `--dsn-icon-list-icon-color` inline, so a whole list can take a semantic color (positive, negative, warning)
-- `role="list"` is always set: `list-style-type: none` makes Safari/VoiceOver drop the list announcement
-- Icons are decorative (`aria-hidden`); the item text carries the full meaning
-- Icon size equals one line height, so it scales with the fluid type scale and stays aligned with the first text line
+- Een icoon per item vervangt de bullet of het nummer; `IconList` + `IconListItem`
+- Prop `as`: rendert als `<ul>` (standaard) of als `<ol>` als de volgorde betekenis heeft
+- Prop `iconColor` zet `--dsn-icon-list-icon-color` inline, zodat een hele lijst een semantische kleur kan krijgen (positive, negative, warning)
+- `role="list"` staat er altijd: door `list-style-type: none` kondigt Safari/VoiceOver de lijst anders niet aan
+- Iconen zijn decoratief (`aria-hidden`); de tekst van het item draagt de volledige betekenis
+- Het icoon is één regelhoogte groot, dus het schaalt mee met de fluid typeschaal en blijft uitgelijnd met de eerste tekstregel
 
 **Tokens:**
 
 - `font-family`, `font-weight`, `color`, `font-size`, `line-height`
 - `max-inline-size`, `margin-block-end`, `gap`
-- `icon-color`: accent color for the icons, overridable per list
-- `icon-size`: delegates to `{dsn.icon.size.md}` (font-size x line-height)
-- `icon-gap`: space between icon and text
+- `icon-color`: accentkleur voor de iconen, per lijst te overschrijven
+- `icon-size`: verwijst naar `{dsn.icon.size.md}` (font-size x line-height)
+- `icon-gap`: ruimte tussen icoon en tekst
 
 **Tests:** React (20 tests)
 
-### LinkButton Component
+### LinkButton
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/LinkButton/`
+**Locatie:** `packages/components-{html|react}/src/LinkButton/`
 
-**Component Tokens:** Erft van `tokens/components/link.json`: geen eigen token namespace
+**Component-tokens:** Erft van `tokens/components/link.json`: geen eigen token namespace
 
-**Features:**
+**Kenmerken:**
 
 - Semantisch `<button>`, visueel als een `Link`: voor JS-acties met lage attentiewaarde
 - CSS: `dsn-link dsn-link-button`: erft alle Link-stijlen
@@ -892,15 +892,15 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 **Tests:** React (11 tests)
 
-### ButtonLink Component
+### ButtonLink
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/ButtonLink/`
+**Locatie:** `packages/components-{html|react}/src/ButtonLink/`
 
-**Component Tokens:** Erft van `tokens/components/button.json`: geen eigen token namespace
+**Component-tokens:** Erft van `tokens/components/button.json`: geen eigen token namespace
 
-**Features:**
+**Kenmerken:**
 
 - Semantisch `<a>`, visueel als een `Button`: voor navigatieacties met hoge attentiewaarde
 - CSS: `dsn-button dsn-button--{variant} dsn-button--size-{size} dsn-button-link`
@@ -935,15 +935,15 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 **Tests:** React (20 tests)
 
-### Image Component
+### Image
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/image/` / `packages/components-react/src/Image/`
+**Locatie:** `packages/components-{html|react}/src/image/` / `packages/components-react/src/Image/`
 
-**Component Tokens:** `tokens/components/image.json`
+**Component-tokens:** `tokens/components/image.json`
 
-**Features:**
+**Kenmerken:**
 
 - Semantische `<figure>` + `<img>` structuur: altijd correct HTML
 - Verplichte `width` en `height` props: browser reserveert ruimte vooraf, voorkomt CLS
@@ -955,7 +955,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - `srcSet` / `sizes` pass-through: voor responsive afbeeldingen
 - `alt=""` activeert automatisch `aria-hidden="true"` op de `<figure>` voor decoratieve afbeeldingen
 
-**CSS klassen:**
+**CSS-klassen:**
 
 | Klasse                          | Beschrijving                         |
 | ------------------------------- | ------------------------------------ |
@@ -1054,19 +1054,19 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ---
 
-## Display & Feedback Components
+## Weergave- en feedbackcomponenten
 
-**Status:** Complete (HTML/CSS, React): 17 components total
+**Status:** Klaar (HTML/CSS, React): 17 components total
 
 ### Backdrop
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/backdrop/` / `packages/components-react/src/Backdrop/`
+**Locatie:** `packages/components-{html|react}/src/backdrop/` / `packages/components-react/src/Backdrop/`
 
 **Tokens:** `tokens/components/backdrop.json` + `tokens/themes/start/colors-light.json` / `colors-dark.json`
 
-**Features:**
+**Kenmerken:**
 
 - `position: fixed; inset: 0`: bedekt het volledige viewport
 - Semi-transparante overlay via `color-mix(in srgb, var(--dsn-backdrop-background-color) var(--dsn-backdrop-opacity), transparent)`: kleur en transparantie via losse tokens
@@ -1076,7 +1076,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - `blur` prop (boolean, default `true`): togglet `dsn-backdrop--no-blur` modifier
 - Dezelfde tokens gelden voor het native `::backdrop` van ModalDialog en Drawer, met dezelfde opbouw (`color-mix()` en `blur()`)
 
-**CSS klassen:**
+**CSS-klassen:**
 
 | Klasse                  | Element | Beschrijving                                                           |
 | ----------------------- | ------- | ---------------------------------------------------------------------- |
@@ -1112,17 +1112,17 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### Card
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-html/src/card/` / `packages/components-react/src/Card/`
+**Locatie:** `packages/components-html/src/card/` / `packages/components-react/src/Card/`
 
 **Tokens:** `tokens/components/card.json`
 
-**Decision record:** DR-2026-11 (Card-secties en DOM-volgorde)
+**Beslisdocument:** DR-2026-11 (Card-secties en DOM-volgorde)
 
-**Sub-components:** `Card`, `CardPreHeader`, `CardHeader`, `CardBody`, `CardFooter`, `CardHeading`, `CardLabel`, `CardDescription`, `CardMeta`, `CardAffordance`, `CardGroup`
+**Subcomponenten:** `Card`, `CardPreHeader`, `CardHeader`, `CardBody`, `CardFooter`, `CardHeading`, `CardLabel`, `CardDescription`, `CardMeta`, `CardAffordance`, `CardGroup`
 
-**Features:**
+**Kenmerken:**
 
 - Root is `<article>`: semantisch zelfstandig inhoudsblok, navigeerbaar via screenreader-sneltoets
 - Vier optionele secties: pre-header, header, body en footer, elk met eigen padding- en gap-tokens
@@ -1136,7 +1136,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - `CardGroup` rendert als `<ul role="list">` (standaard) of `<div>` via `as` prop
 - Hover: achtergrond naar `bg-elevated` + box-shadow `md`; focus-ring rondom de gehele card via `:has(.dsn-card__link:focus-visible)`
 
-**CSS klassen:**
+**CSS-klassen:**
 
 | Klasse                        | Element          | Beschrijving                                                                         |
 | ----------------------------- | ---------------- | ------------------------------------------------------------------------------------ |
@@ -1262,17 +1262,17 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### DotBadge
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/DotBadge/`
+**Locatie:** `packages/components-{html|react}/src/DotBadge/`
 
 **Tokens:** `tokens/components/dot-badge.json`
 
-**Variants (5 total):** `negative` (default), `positive`, `warning`, `info`, `neutral`
+**Varianten (5 in totaal):** `negative` (default), `positive`, `warning`, `info`, `neutral`
 
 **Props:** `variant`, `pulse`
 
-**Features:**
+**Kenmerken:**
 
 - Kleine gekleurde stip die `position: absolute` staat t.o.v. de parent-wrapper
 - Altijd `aria-hidden="true"`: toegankelijke context via `dsn-visually-hidden` in de parent
@@ -1281,7 +1281,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - Logische properties (`inset-block-start`, `inset-inline-end`) voor RTL-correctheid
 - Pulse-animatie respecteert `prefers-reduced-motion: reduce`
 
-**HTML klassen:**
+**HTML-klassen:**
 
 ```html
 <span class="dsn-dot-badge dsn-dot-badge--negative" aria-hidden="true"></span>
@@ -1295,17 +1295,17 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### NumberBadge
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/number-badge/` / `packages/components-react/src/NumberBadge/`
+**Locatie:** `packages/components-{html|react}/src/number-badge/` / `packages/components-react/src/NumberBadge/`
 
 **Tokens:** `tokens/components/number-badge.json`
 
-**Variants (5 total):** `negative` (default), `positive`, `warning`, `info`, `neutral`
+**Varianten (5 in totaal):** `negative` (default), `positive`, `warning`, `info`, `neutral`
 
 **Props:** `variant`, `maxCount`, `children`
 
-**Features:**
+**Kenmerken:**
 
 - Compact inline pill-badge voor gebruik binnen een Button of Menu-item (via `iconEnd`)
 - Altijd `aria-hidden="true"`: toegankelijke context via `dsn-visually-hidden` in de parent
@@ -1314,7 +1314,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - Inverse kleuren: witte tekst op volle signaalachtergrond (`*-inverse-bg-default` + `*-inverse-color-default`)
 - Transparante border voor Windows High Contrast mode ondersteuning
 
-**HTML klassen:**
+**HTML-klassen:**
 
 ```html
 <!-- Standalone -->
@@ -1336,17 +1336,17 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### StatusBadge
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/StatusBadge/`
+**Locatie:** `packages/components-{html|react}/src/StatusBadge/`
 
 **Tokens:** `tokens/components/status-badge.json`
 
-**Variants (5 total):** `neutral`, `info`, `positive`, `negative`, `warning`
+**Varianten (5 in totaal):** `neutral`, `info`, `positive`, `negative`, `warning`
 
 **Props:** `variant`, `iconStart`, `children`
 
-**Features:**
+**Kenmerken:**
 
 - Compact inline label met signaalkleur
 - Optioneel `iconStart` prop voor een icoon vóór het label
@@ -1356,15 +1356,15 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### Spinner
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/spinner/` / `packages/components-react/src/Spinner/`
+**Locatie:** `packages/components-{html|react}/src/spinner/` / `packages/components-react/src/Spinner/`
 
 **Tokens:** `tokens/components/spinner.json`
 
 **Props:** `label`, `hideLabel`, `size`
 
-**Features:**
+**Kenmerken:**
 
 - SVG-gebaseerde cirkelvormige laadindicator voor onbepaalde wachttijden
 - `role="status"` op de container kondigt de laadtoestand aan bij screenreaders
@@ -1372,7 +1372,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - Twee groottes: `default` (gelijk aan `icon.size.md`, 24–30px fluid, label rechts) en `large` (twee keer zo groot, 48–60px, label gecentreerd onder)
 - `prefers-reduced-motion: reduce`: rotatie vervangen door subtiel pulseren
 
-**HTML klassen:**
+**HTML-klassen:**
 
 ```html
 <!-- Standaard -->
@@ -1395,15 +1395,15 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### ProgressBar
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/progress-bar/` / `packages/components-react/src/ProgressBar/`
+**Locatie:** `packages/components-{html|react}/src/progress-bar/` / `packages/components-react/src/ProgressBar/`
 
 **Tokens:** `tokens/components/progress-bar.json`
 
 **Props:** `label`, `value`, `max`, `description`, `id`, `hideValue`
 
-**Features:**
+**Kenmerken:**
 
 - Natief `<progress>`-element met impliciete `role="progressbar"`, `aria-valuenow`, `aria-valuemin` en `aria-valuemax`
 - `<label>` gekoppeld via `for`/`id`: robuuster dan `aria-label`
@@ -1414,7 +1414,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - `useId()` voor automatisch gegenereerd ID als geen `id` prop meegegeven
 - `hideValue` prop verbergt het zichtbare percentage-getal (voor decoratief gebruik)
 
-**HTML klassen:**
+**HTML-klassen:**
 
 ```html
 <div class="dsn-progress-bar">
@@ -1438,15 +1438,15 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### File
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/file/` / `packages/components-react/src/File/`
+**Locatie:** `packages/components-{html|react}/src/file/` / `packages/components-react/src/File/`
 
 **Tokens:** `tokens/components/file.json`
 
 **Props:** `fileName`, `fileType`, `fileSize`, `status`, `errorMessage`, `href`, `onDelete`, `deleteLabel`, `ctaVariant`, `ctaLabel`, `mediaType`, `previewSrc`, `loadingLabel`, `uploadedLabel`, `errorLabel`
 
-**Features:**
+**Kenmerken:**
 
 - CSS grid met 3 kolommen: `auto 1fr auto` (media-vlak | content | actions)
 - Vier upload-states: `default`, `loading`, `uploaded`, `error`
@@ -1459,7 +1459,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - Verwijder-knop in LinkButton-stijl: `dsn-link dsn-link-button dsn-link--size-default`
 - Fade-in animatie op Spinner, check-icoon en verwijder-knop bij verschijnen; respecteert `prefers-reduced-motion`
 
-**HTML klassen:**
+**HTML-klassen:**
 
 ```html
 <!-- Default (met href + verwijder) -->
@@ -1505,18 +1505,18 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### FileList
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-react/src/File/`
+**Locatie:** `packages/components-react/src/File/`
 
 **Props:** `children`, `className`
 
-**Features:**
+**Kenmerken:**
 
 - `<ul role="list">` wrapper met `<li>` per `File` — behoudt lijstsemantiek bij CSS-resets
 - Verticale stapeling via `flex-direction: column` met `gap: var(--dsn-file-gap)`
 
-**HTML klassen:**
+**HTML-klassen:**
 
 ```html
 <ul class="dsn-file-list" role="list">
@@ -1529,9 +1529,9 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### DataList
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-react/src/DataList/`
+**Locatie:** `packages/components-react/src/DataList/`
 
 **Props:**
 
@@ -1541,7 +1541,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - `DataListValue`: `children`
 - `DataListActions`: `children`
 
-**Features:**
+**Kenmerken:**
 
 - `<dl>` beschrijvingslijst met `<div>` row-wrappers voor elke rij
 - Responsive: gestapeld (mobiel) → CSS Grid + subgrid (tablet+)
@@ -1549,7 +1549,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - `noActions` prop op een rij zonder actiecel voor consistente kolomuitlijning in gemengde lijsten
 - `DataListActions` wikkelt meerdere acties automatisch in een `<ul>` voor lijstsemantiek
 
-**HTML klassen:**
+**HTML-klassen:**
 
 ```html
 <dl class="dsn-data-list">
@@ -1594,17 +1594,17 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### Alert
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/Alert/`
+**Locatie:** `packages/components-{html|react}/src/Alert/`
 
 **Tokens:** `tokens/components/alert.json`
 
-**Variants (4 total):** `info` (default), `positive`, `negative`, `warning`
+**Varianten (4 in totaal):** `info` (default), `positive`, `negative`, `warning`
 
 **Props:** `variant`, `heading`, `headingLevel`, `iconStart`, `variantLabel`, `children`
 
-**Features:**
+**Kenmerken:**
 
 - `role="alert"` live region: schermlezer kondigt wijzigingen automatisch aan
 - CSS grid layout: icoon + heading naast elkaar (rij 1), body content eronder (rij 2)
@@ -1641,17 +1641,17 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### Note
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/Note/`
+**Locatie:** `packages/components-{html|react}/src/Note/`
 
 **Tokens:** `tokens/components/note.json`
 
-**Variants (5 total):** `neutral` (default), `info`, `positive`, `negative`, `warning`
+**Varianten (5 in totaal):** `neutral` (default), `info`, `positive`, `negative`, `warning`
 
 **Props:** `as`, `variant`, `heading`, `headingLevel`, `iconStart`, `variantLabel`, `children`
 
-**Features:**
+**Kenmerken:**
 
 - Passieve tegenhanger van Alert: geen `role="alert"`, geen live region
 - Schermlezer leest Note alleen bij navigatie, niet spontaan
@@ -1711,15 +1711,15 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### Table
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/Table/`
+**Locatie:** `packages/components-{html|react}/src/Table/`
 
 **Tokens:** `tokens/components/table.json`
 
 **Props:** `caption`, `captionId`, `scrollable`, `children`
 
-**Features:**
+**Kenmerken:**
 
 - `<caption>` verplicht: zichtbaar bijschrift en toegankelijke naam voor schermlezers
 - `scrollable` prop: wikkelt de tabel in een `<div role="region" aria-labelledby="..." tabindex="0">` voor horizontale scrollbaarheid en toetsenbordtoegang
@@ -1833,15 +1833,15 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### Details
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/Details/`
+**Locatie:** `packages/components-{html|react}/src/Details/`
 
 **Tokens:** `tokens/components/details.json`
 
 **Props:** `summary`, `defaultOpen`, `onToggle`, `children`
 
-**Features:**
+**Kenmerken:**
 
 - Gebaseerd op native `<details>`/`<summary>` HTML-elementen: geen JavaScript nodig voor toggle
 - `summary` prop: tekst van het klikbare summarylabel
@@ -1904,15 +1904,15 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ### ModalDialog
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/modal-dialog/` / `packages/components-react/src/ModalDialog/`
+**Locatie:** `packages/components-{html|react}/src/modal-dialog/` / `packages/components-react/src/ModalDialog/`
 
 **Tokens:** `tokens/components/modal-dialog.json` + de Backdrop-tokens voor de `::backdrop`
 
-**Sub-components:** `ModalDialog`, `ModalDialogHeader`, `ModalDialogHeading`, `ModalDialogBody`, `ModalDialogFooter`
+**Subcomponenten:** `ModalDialog`, `ModalDialogHeader`, `ModalDialogHeading`, `ModalDialogBody`, `ModalDialogFooter`
 
-**Features:**
+**Kenmerken:**
 
 - Gebaseerd op het native `<dialog>` element met `.showModal()`: ingebakken focus-trap, `aria-modal`, `inert`-attribuut op de achtergrond
 - Expliciete focus-trap bovenop de native trap (`utils/focusTrap.ts`): de native trap laat de focus in een `<iframe>` alsnog ontsnappen
@@ -1932,7 +1932,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - `level` prop op `ModalDialogHeading` (1–6, default `2`): visueel uiterlijk altijd gelijk
 - HTML/CSS-laag zonder eigen JavaScript: `commandfor` + `command="show-modal"` / `command="close"`, `autofocus` op de heading (Chrome 135, Firefox 144, Safari 26.2). De React-laag gebruikt invokers bewust niet: daar is `isOpen` de bron van de open-staat
 
-**CSS klassen:**
+**CSS-klassen:**
 
 | Klasse                     | Element    | Beschrijving                                                  |
 | -------------------------- | ---------- | ------------------------------------------------------------- |
@@ -2046,15 +2046,15 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ### Drawer
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/drawer/` / `packages/components-react/src/Drawer/`
+**Locatie:** `packages/components-{html|react}/src/drawer/` / `packages/components-react/src/Drawer/`
 
 **Tokens:** `tokens/components/drawer.json` + de Backdrop-tokens voor de `::backdrop`
 
-**Sub-components:** `Drawer`, `DrawerHeader`, `DrawerHeading`, `DrawerBody`, `DrawerFooter`
+**Subcomponenten:** `Drawer`, `DrawerHeader`, `DrawerHeading`, `DrawerBody`, `DrawerFooter`
 
-**Features:**
+**Kenmerken:**
 
 - Gebaseerd op het native `<dialog>` element: `modal` prop bepaalt `.showModal()` (focus-trap, backdrop, `aria-modal`) of `popover="manual"` + `.showPopover()` (niet-modaal, achtergrond blijft interactief)
 - Beide varianten staan in de top layer: geen `z-index` nodig, en een sticky header of een voorouder met `transform` valt er niet overheen
@@ -2077,7 +2077,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 - HTML/CSS-laag zonder eigen JavaScript (modaal): `commandfor` + `command="show-modal"` / `command="close"`, `autofocus` op de heading (Chrome 135, Firefox 144, Safari 26.2). De React-laag gebruikt invokers bewust niet: daar is `isOpen` de bron van de open-staat
 - Non-modaal in de HTML/CSS-laag: `popovertarget` openen en sluiten; Escape en het terugzetten van de focus vragen een kort script (manual popover)
 
-**CSS klassen:**
+**CSS-klassen:**
 
 | Klasse                   | Element    | Beschrijving                                                  |
 | ------------------------ | ---------- | ------------------------------------------------------------- |
@@ -2187,15 +2187,15 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ### Popover
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/popover/` / `packages/components-react/src/Popover/`
+**Locatie:** `packages/components-{html|react}/src/popover/` / `packages/components-react/src/Popover/`
 
 **Tokens:** `tokens/components/popover.json`
 
-**Sub-components:** `Popover`, `PopoverHeader`, `PopoverHeading`, `PopoverBody`, `PopoverFooter`
+**Subcomponenten:** `Popover`, `PopoverHeader`, `PopoverHeading`, `PopoverBody`, `PopoverFooter`
 
-**Features:**
+**Kenmerken:**
 
 - Gebaseerd op de HTML Popover API (`popover="auto"`): ingebakken light-dismiss en top-layer gedrag zonder extra JavaScript voor stacking context
 - Plaatsing bij de trigger met CSS Anchor Positioning: `position-area` met `self-*`-waarden per `placement`-modifier (RTL-bewust, ook in een RTL-blok op een LTR-pagina), `position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline` om om te klappen bij te weinig ruimte, en een marge (`--dsn-space-block-sm`/`--dsn-space-inline-sm`) als afstand tot de trigger. Werkt zonder JavaScript: met `popovertarget` is de trigger het impliciete anker. De popover schuift mee bij scrollen (DR-2026-19)
@@ -2219,7 +2219,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 - Reduceer-motie-ondersteuning via `prefers-reduced-motion: reduce`
 - HTML/CSS-laag zonder eigen JavaScript: `popovertarget` op de trigger (geen vaste `aria-expanded`, de browser geeft die status zelf door), `popovertargetaction="hide"` op de sluitknop, `autofocus` op de heading. De React-laag gebruikt `popovertarget` bewust niet: daar is `isOpen` de bron van de open-staat. Met `showPopover({ source })` is de trigger daar toch het anker
 
-**CSS klassen:**
+**CSS-klassen:**
 
 | Klasse                          | Element | Beschrijving                                                                                   |
 | ------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
@@ -2313,21 +2313,21 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ---
 
-## Navigation Components
+## Navigatiecomponenten
 
-**Status:** Complete (HTML/CSS, React): 7 components total
+**Status:** Klaar (HTML/CSS, React): 7 components total
 
 ### Menu
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/Menu/`
+**Locatie:** `packages/components-{html|react}/src/Menu/`
 
 **Tokens:** `tokens/components/menu.json`
 
 **Props:** `orientation` (`'vertical'` | `'horizontal'`), `children`, `className` + alle native `<ul>` attributen
 
-**Features:**
+**Kenmerken:**
 
 - Containercomponent voor `MenuLink`- en `MenuButton`-items: rendert een `<ul>` met `list-style: none`
 - `orientation="vertical"` (standaard): `flex-direction: column`, items op volledige breedte
@@ -2349,7 +2349,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `--dsn-menu-gap-vertical`   | `{dsn.space.block.md}` (8px)  | Ruimte tussen items in verticale oriëntatie   |
 | `--dsn-menu-gap-horizontal` | `{dsn.space.inline.sm}` (4px) | Ruimte tussen items in horizontale oriëntatie |
 
-**Usage:**
+**Gebruik:**
 
 ```html
 <!-- HTML/CSS: verticaal (standaard) -->
@@ -2393,19 +2393,19 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ### BreadcrumbNavigation
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/BreadcrumbNavigation/`
+**Locatie:** `packages/components-{html|react}/src/BreadcrumbNavigation/`
 
 **Tokens:** `tokens/components/breadcrumb-navigation.json`
 
-**Variants (2 total):** `default`, `compact`
+**Varianten (2 in totaal):** `default`, `compact`
 
-**Props: BreadcrumbNavigation:** `aria-label`, `variant`, `children`
+**Props van BreadcrumbNavigation:** `aria-label`, `variant`, `children`
 
-**Props: BreadcrumbNavigationItem:** `href` (optioneel; weglaten bij `current`), `current`, `children`
+**Props van BreadcrumbNavigationItem:** `href` (optioneel; weglaten bij `current`), `current`, `children`
 
-**Features:**
+**Kenmerken:**
 
 - `<nav aria-label>` landmark met `<ol>` voor semantisch geordende hiërarchie
 - Huidige pagina is bewust géén link (WCAG 3.2.4): platte tekst met `aria-current="page"` op de `<li>`
@@ -2429,7 +2429,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `dsn-breadcrumb-navigation__separator`     | `<svg>` | Decoratief scheidingsteken (chevron-right); verborgen op laatste item             |
 | `dsn-breadcrumb-navigation__back-icon`     | `<svg>` | Terug-pijl icoon binnen `<a>`; standaard `display: none`; getoond in compact+smal |
 
-**Usage:**
+**Gebruik:**
 
 ```html
 <!-- HTML/CSS: standaard -->
@@ -2475,7 +2475,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 </BreadcrumbNavigation>
 ```
 
-**Placement:** Vóór `<main>`, na de primaire navigatie: zodat een skip-link alle navigatie in één keer kan overslaan.
+**Plaatsing:** Vóór `<main>`, na de primaire navigatie: zodat een skip-link alle navigatie in één keer kan overslaan.
 
 **Tests:** React (25 tests)
 
@@ -2483,15 +2483,15 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ### MenuLink
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/MenuLink/`
+**Locatie:** `packages/components-{html|react}/src/MenuLink/`
 
 **Tokens:** `tokens/components/menu-item.json` (gedeeld) + `tokens/components/menu-link.json` (MenuLink-specifiek)
 
 **Props:** `href`, `level` (1–4), `current`, `iconStart`, `iconEnd`, `numberBadge`, `subItems`, `expanded`, `onExpandToggle`, `children`, `className`
 
-**Features:**
+**Kenmerken:**
 
 - Semantisch een `<a>`, visueel consistent met MenuButton: gebruik voor URL-navigatie
 - Rendeert als `<li class="dsn-menu-link">`: altijd in een `<ul>` plaatsen
@@ -2514,7 +2514,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `dsn-menu-link__divider`       | `<span>`   | Decoratieve scheidingslijn tussen link en uitklapknop     |
 | `dsn-menu-link__expand-button` | `<button>` | Uitklapknop; `aria-expanded` toggle; chevron roteert 180° |
 
-**Usage:**
+**Gebruik:**
 
 ```html
 <!-- HTML/CSS: level 1, standaard -->
@@ -2553,15 +2553,15 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ### MenuButton
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/MenuButton/`
+**Locatie:** `packages/components-{html|react}/src/MenuButton/`
 
 **Tokens:** `tokens/components/menu-item.json` (gedeeld met MenuLink)
 
 **Props:** `iconStart`, `iconEnd`, `dotBadge`, `children`, `className` + alle native `<button>` attributen
 
-**Features:**
+**Kenmerken:**
 
 - Semantisch een `<button>`, visueel consistent met MenuLink: gebruik voor JS-acties (uitloggen, modal openen, etc.)
 - Rendeert als `<li class="dsn-menu-button">`: altijd in een `<ul>` plaatsen
@@ -2577,7 +2577,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `dsn-menu-button__button` | `<button>` | De knop: button-reset + volledige breedte, flexbox layout                |
 | `dsn-menu-button__label`  | `<span>`   | Zichtbare knoptekst; `flex: 1`; `position: relative` voor dotBadge anker |
 
-**Usage:**
+**Gebruik:**
 
 ```html
 <!-- HTML/CSS -->
@@ -2625,13 +2625,13 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ### PopoverMenu
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-html/src/popover-menu/` / `packages/components-react/src/PopoverMenu/`
+**Locatie:** `packages/components-html/src/popover-menu/` / `packages/components-react/src/PopoverMenu/`
 
 **Tokens:** `tokens/components/popover-menu.json` (alle tokens delegeren naar `dsn.popover.*`)
 
-**Features:**
+**Kenmerken:**
 
 - Lijst met acties (`MenuButton`) of links (`MenuLink`) in een zwevend paneel, geopend vanuit een triggerknop
 - Géén dialog: geen `role`, geen `aria-modal`, geen `aria-label` op het paneel. Ook bewust geen `role="menu"`/`menuitem`
@@ -2642,7 +2642,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 - Inverse `PageHeader` zet de menu-kleuren in `.dsn-popover-menu` terug naar standaard, net als bij `.dsn-popover`
 - HTML/CSS-laag zonder eigen JavaScript: `popovertarget` op de trigger (geen vaste `aria-expanded`, de browser geeft die status zelf door); na een keuze `hidePopover()` aanroepen. De React-laag gebruikt `popovertarget` bewust niet: daar is `isOpen` de bron van de open-staat. Met `showPopover({ source })` is de trigger daar toch het anker
 
-**CSS klassen:**
+**CSS-klassen:**
 
 | Klasse                                    | Element         | Beschrijving                                                                                   |
 | ----------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
@@ -2708,15 +2708,15 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ### PageHeader
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/PageHeader/`
+**Locatie:** `packages/components-{html|react}/src/PageHeader/`
 
 **Tokens:** `tokens/components/page-header.json`
 
 **Props:** `logoSlot`, `sticky` (`'none'` | `'sticky'` | `'auto-hide'`), `layout` (`'default'` | `'compact'`), `colorScheme` (`'default'` | `'inverse'`), `initialSearchOpen`, `primaryNavigation`, `primaryNavigationLarge`, `secondaryNavigation`, `secondaryNavigationLarge`, `searchSlot`, `hideMenuButton` (boolean, default `false`), `hideSearchButton` (boolean, default `false`), `onMenuOpen`, `onMenuClose`, `onSearchOpen`, `onSearchClose`, `className`
 
-**Features:**
+**Kenmerken:**
 
 - Mobile-first: hamburgerknop (inline-start) opent een `Drawer`, gecentreerd logo (CSS-grid `1fr auto 1fr`), zoekknop (inline-end) ontvouwt zoekpaneel direct onder de header; beide knoppen optioneel verbergen via `hideMenuButton` en `hideSearchButton` (gebruik voor formulier- of focuspagina's zonder navigatie)
 - Boven `64em` (~1024px): tweebandig large viewport layout via `display: none` switch (`layout="default"`, standaard)
@@ -2783,7 +2783,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `--dsn-page-header-compact-padding-block`         | `{dsn.space.block.xl}`               | Verticale padding compact balk              |
 | `--dsn-page-header-compact-padding-inline`        | `{dsn.space.inline.xl}`              | Horizontale padding compact balk            |
 
-**Usage:**
+**Gebruik:**
 
 ```html
 <!-- HTML/CSS: small viewport -->
@@ -2939,15 +2939,15 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ### PageFooter
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/page-footer/` / `packages/components-react/src/PageFooter/`
+**Locatie:** `packages/components-{html|react}/src/page-footer/` / `packages/components-react/src/PageFooter/`
 
 **Tokens:** `tokens/components/page-footer.json`
 
 **Props:** `logoSlot`, `secondarySlot`, `contentSlot`, `linksSlot`, `colorScheme` (`'default'` | `'inverse'`), `className`
 
-**Features:**
+**Kenmerken:**
 
 - Paginavoettekst met `accent-1` achtergrond en dikke `border-block-start` (4px): visuele tegenhanger van de `PageHeader border-block-end`
 - `<footer>` element met impliciet `role="contentinfo"` landmark — geen extra attribuut nodig
@@ -2978,7 +2978,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `--dsn-page-footer-slot-gap`                 | `{dsn.space.block.xl}`                | Verticale ruimte tussen gestapelde slots |
 | `--dsn-page-footer-logo-max-block-size`      | `2rem`                                | Maximale logohoogte (32px)               |
 
-**Usage:**
+**Gebruik:**
 
 ```html
 <!-- HTML/CSS -->
@@ -3063,15 +3063,15 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ### TableOfContents
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/TableOfContents/`
+**Locatie:** `packages/components-{html|react}/src/TableOfContents/`
 
 **Tokens:** `tokens/components/table-of-contents.json`
 
 **Props:** `heading` (default `'Op deze pagina'`), `headingLevel` (default `2`), `appearance` (`'framed'` | `'plain'`, default `'framed'`), `items` (`{ id, label }[]`), `className` + alle native `<nav>` attributen
 
-**Features:**
+**Kenmerken:**
 
 - Inhoudsopgave met ankerlinks naar de H2-secties op de huidige pagina: alleen H2's horen in `items`
 - `appearance="framed"` (standaard): accent-1 achtergrond + linkerborder, heading als `heading-3`, voor gebruik inline in de content-flow (bijv. onder de lead paragraph)
@@ -3103,7 +3103,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `--dsn-table-of-contents-plain-link-text-decoration-line`       | `none`                      | Plain: ankerlinks zonder onderstreping in rust                |
 | `--dsn-table-of-contents-plain-link-hover-text-decoration-line` | `underline`                 | Plain: onderstreping op hover                                 |
 
-**Usage:**
+**Gebruik:**
 
 ```html
 <!-- HTML/CSS: framed (default) -->
@@ -3160,21 +3160,21 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ---
 
-## Branding Components
+## Brandingcomponenten
 
-**Status:** Complete (HTML/CSS, React): 1 component total
+**Status:** Klaar (HTML/CSS, React): 1 component total
 
 ### Logo
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/logo/` / `Logo/`
+**Locatie:** `packages/components-{html|react}/src/logo/` / `Logo/`
 
 **Tokens:** `tokens/components/logo.json`
 
 **Props:** `title`, `aria-hidden`, `className` + alle `React.SVGProps<SVGSVGElement>` attributen
 
-**Features:**
+**Kenmerken:**
 
 - Rendert het Starter Kit-logo als inline SVG: CSS-klassen op paden werken hierdoor correct
 - Twee kleurlagen via design tokens: `dsn-logo__primary` (achtergrond + letterpaden) en `dsn-logo__label` (binnenste rechthoek)
@@ -3192,14 +3192,14 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `dsn-logo__primary` | `<path>` | Achtergrondrechthoek + alle letterpaden: `fill: var(--dsn-logo-color-primary)` |
 | `dsn-logo__label`   | `<path>` | Binnenste rechthoek: `fill: var(--dsn-logo-color-label)`                       |
 
-**Design Tokens:**
+**Design tokens:**
 
 | Token                      | Waarde                                    | Beschrijving                                 |
 | -------------------------- | ----------------------------------------- | -------------------------------------------- |
 | `--dsn-logo-color-primary` | `{dsn.color.accent-1-inverse.bg-default}` | Merkkleur: blauw (Start) / zwart (Wireframe) |
 | `--dsn-logo-color-label`   | `{dsn.color.neutral.bg-document}`         | Documentachtergrond: doorkijkje-effect       |
 
-**Usage:**
+**Gebruik:**
 
 ```html
 <!-- HTML/CSS: standalone -->
@@ -3244,21 +3244,21 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ---
 
-## Accessibility Components
+## Toegankelijkheidscomponenten
 
-**Status:** Complete (HTML/CSS, React): 1 component total
+**Status:** Klaar (HTML/CSS, React): 1 component total
 
 ### SkipLink
 
-**Status:** Complete (HTML/CSS, React)
+**Status:** Klaar (HTML/CSS, React)
 
-**Location:** `packages/components-{html|react}/src/skip-link/` / `SkipLink/`
+**Locatie:** `packages/components-{html|react}/src/skip-link/` / `SkipLink/`
 
 **Tokens:** `tokens/components/skip-link.json`
 
 **Props:** `href` (required), `children` (default: `"Ga direct naar de hoofdinhoud"`), `className` + alle `React.AnchorHTMLAttributes<HTMLAnchorElement>` attributen
 
-**Features:**
+**Kenmerken:**
 
 - Eerste focusbaar element op de pagina: plaatsen vóór `<header>` en `<nav>` in de DOM
 - Standaard verborgen via `clip-path: inset(50%)`: blijft in de accessibility tree (screenreaders kunnen het vinden)
@@ -3273,7 +3273,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 | --------------- | ------- | -------------------------------------------------- |
 | `dsn-skip-link` | `<a>`   | Verbergt de link; onthult hem bij `:focus-visible` |
 
-**Design Tokens:**
+**Design tokens:**
 
 | Token                                 | Waarde                   | Beschrijving                                         |
 | ------------------------------------- | ------------------------ | ---------------------------------------------------- |
@@ -3284,7 +3284,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `--dsn-skip-link-offset-block-start`  | `{dsn.space.block.md}`   | Afstand van boven het viewport bij focus             |
 | `--dsn-skip-link-offset-inline-start` | `{dsn.space.inline.md}`  | Afstand van de linkerkant van het viewport bij focus |
 
-**Usage:**
+**Gebruik:**
 
 ```html
 <!-- HTML/CSS: altijd als eerste element in <body> -->
@@ -3304,33 +3304,33 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 ---
 
-## Form Components
+## Formuliercomponenten
 
-**Status:** Complete (HTML/CSS, React): 28 components total
+**Status:** Klaar (HTML/CSS, React): 28 componenten in totaal
 
-**Location:** `packages/components-{html|react}/src/`
+**Locatie:** `packages/components-{html|react}/src/`
 
-### Input Components
+### Invoercomponenten
 
 #### TextInput
 
-**Tokens:** `tokens/components/text-input.json`, references `form-control.json`
+**Tokens:** `tokens/components/text-input.json`, verwijst naar `form-control.json`
 
-**Sizes:** `default`, `large`
+**Maten:** `default`, `large`
 
-**States:** default, hover, focus, active, disabled, invalid, read-only
+**Toestanden:** default, hover, focus, active, disabled, invalid, read-only
 
 **Props:** `disabled`, `invalid`, `readOnly`, `size`, `inlineSize`
 
-**Inline-size variants:** `xs`, `sm`, `md`, `lg`, `xl`, `full`
+**Breedtevarianten:** `xs`, `sm`, `md`, `lg`, `xl`, `full`
 
 **Tests:** React (9 tests)
 
 #### TextArea
 
-**Tokens:** `tokens/components/text-area.json`, references `form-control.json`
+**Tokens:** `tokens/components/text-area.json`, verwijst naar `form-control.json`
 
-**Sizes:** `default`, `large`
+**Maten:** `default`, `large`
 
 **Props:** `disabled`, `invalid`, `readOnly`, `size`, `rows`, `inlineSize` (`md`, `lg`, `xl`, `full`)
 
@@ -3338,7 +3338,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 #### NumberInput
 
-**Tokens:** `tokens/components/number-input.json`, extends TextInput tokens
+**Tokens:** `tokens/components/number-input.json`, bouwt voort op de tokens van TextInput
 
 **Props:** `min`, `max`, `step`, `disabled`, `invalid`, `readOnly`, `size`, `inlineSize`
 
@@ -3346,71 +3346,71 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 #### PasswordInput
 
-**Tokens:** `tokens/components/password-input.json`, extends TextInput tokens
+**Tokens:** `tokens/components/password-input.json`, bouwt voort op de tokens van TextInput
 
-**Props:** All TextInput props, type="password"; `inlineSize` limited to `md`, `lg`, `xl`, `full`
+**Props:** alle props van TextInput, type="password"; `inlineSize` beperkt tot `md`, `lg`, `xl`, `full`
 
 **Tests:** React (9 tests)
 
 #### EmailInput
 
-**Tokens:** `tokens/components/email-input.json`, extends TextInput tokens
+**Tokens:** `tokens/components/email-input.json`, bouwt voort op de tokens van TextInput
 
-**Props:** All TextInput props, type="email"; `inlineSize` limited to `md`, `lg`, `xl`, `full`
+**Props:** alle props van TextInput, type="email"; `inlineSize` beperkt tot `md`, `lg`, `xl`, `full`
 
 **Tests:** React (9 tests)
 
 #### TelephoneInput
 
-**Tokens:** `tokens/components/telephone-input.json`, extends TextInput tokens
+**Tokens:** `tokens/components/telephone-input.json`, bouwt voort op de tokens van TextInput
 
-**Props:** All TextInput props, type="tel"; `inlineSize` limited to `md`, `lg`, `xl`, `full`, default `md`
+**Props:** alle props van TextInput, type="tel"; `inlineSize` beperkt tot `md`, `lg`, `xl`, `full`, default `md`
 
 **Tests:** React (9 tests)
 
 #### SearchInput
 
-**Tokens:** `tokens/components/search-input.json`, extends TextInput tokens
+**Tokens:** `tokens/components/search-input.json`, bouwt voort op de tokens van TextInput
 
-**Features:** Search icon on the left, calculated padding to accommodate icon
+**Kenmerken:** zoekicoon links, met een berekende padding die ruimte maakt voor het icoon
 
-**Props:** All TextInput props, type="search"; `inlineSize` limited to `md`, `lg`, `xl`, `full`
+**Props:** alle props van TextInput, type="search"; `inlineSize` beperkt tot `md`, `lg`, `xl`, `full`
 
 **Tests:** React (9 tests)
 
 #### TimeInput
 
-**Tokens:** `tokens/components/time-input.json`, extends TextInput tokens
+**Tokens:** `tokens/components/time-input.json`, bouwt voort op de tokens van TextInput
 
-**Features:** Wrapper with interactive clock button (`Button subtle small iconOnly`) at inline-end. `showPicker()` triggered via internal ref. No `inlineSize` prop: fixed `sm` inline-size.
+**Kenmerken:** wrapper met een interactieve klokknop (`Button subtle small iconOnly`) aan het eind van de regel. `showPicker()` wordt aangeroepen via een interne ref. Geen prop `inlineSize`: vaste breedte `sm`.
 
-**Props:** `invalid`, `disabled`, `readOnly`, and all native `<input type="time">` attributes
+**Props:** `invalid`, `disabled`, `readOnly` en alle native attributen van `<input type="time">`
 
 **Tests:** React (9 tests)
 
 #### DateInput
 
-**Tokens:** `tokens/components/date-input.json`, extends TextInput tokens
+**Tokens:** `tokens/components/date-input.json`, bouwt voort op de tokens van TextInput
 
-**Features:** Wrapper with interactive calendar button (`Button subtle small iconOnly`, `calendar-event` icon) at inline-end. Same pattern as TimeInput. `showPicker()` via internal ref + `handleRef` merge. Fixed `md` inline-size: no `inlineSize` prop.
+**Kenmerken:** wrapper met een interactieve kalenderknop (`Button subtle small iconOnly`, icoon `calendar-event`) aan het eind van de regel. Hetzelfde patroon als TimeInput. `showPicker()` via een interne ref, samengevoegd met `handleRef`. Vaste breedte `md`: geen prop `inlineSize`.
 
-**Props:** `invalid`, `disabled`, `readOnly`, and all native `<input type="date">` attributes
+**Props:** `invalid`, `disabled`, `readOnly` en alle native attributen van `<input type="date">`
 
 **Tests:** React (9 tests)
 
 #### Select
 
-**Tokens:** `tokens/components/select.json`, extends TextInput tokens
+**Tokens:** `tokens/components/select.json`, bouwt voort op de tokens van TextInput
 
-**Features:** Wrapper with `chevron-down` icon at inline-end. Native browser arrow hidden via `appearance: none`. Icon disappears when `disabled`. Inline-size variants on wrapper (same pattern as SearchInput).
+**Kenmerken:** wrapper met een icoon `chevron-down` aan het eind van de regel. De native pijl van de browser is verborgen via `appearance: none`. Het icoon verdwijnt bij `disabled`. Breedtevarianten op de wrapper (hetzelfde patroon als SearchInput).
 
-**Props:** `invalid`, `inlineSize`, and all native `<select>` attributes
+**Props:** `invalid`, `inlineSize` en alle native attributen van `<select>`
 
 **Tests:** React (9 tests)
 
 #### DateInputGroup
 
-**Features:** Three separate `NumberInput` fields (dag xs, maand xs, jaar sm) with inline labels. `id` prop auto-generates `{id}-dag`, `{id}-maand`, `{id}-jaar`. `onChange` returns the full `{ day, month, year }` object. Wrap in `FormFieldset` for a complete accessible form field.
+**Kenmerken:** drie losse `NumberInput`-velden (dag xs, maand xs, jaar sm) met labels ernaast. De prop `id` maakt automatisch `{id}-dag`, `{id}-maand` en `{id}-jaar`. `onChange` geeft altijd het hele object `{ day, month, year }` terug. Zet het in een `FormFieldset` voor een volledig, toegankelijk formulierveld.
 
 **Props:** `value` (`{ day, month, year }`), `onChange`, `invalid`, `disabled`, `id`
 
@@ -3420,7 +3420,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/file-input.json`
 
-**Features:** Gestyled `<input type="file">` via `::file-selector-button` CSS pseudo-element. Knopstijl volgt `dsn-button--default` automatisch. Ondersteunt `multiple` en `accept` attributen. Geen wrapper element — de component is het `<input>` zelf. Nooit breder dan de container (`max-inline-size: var(--dsn-form-control-inline-size-full)`): in een smalle container kort de browser de bestandsnaam in, op een breed scherm houdt het veld zijn eigen breedte.
+**Kenmerken:** Gestyled `<input type="file">` via `::file-selector-button` CSS pseudo-element. Knopstijl volgt `dsn-button--default` automatisch. Ondersteunt `multiple` en `accept` attributen. Geen wrapper element — de component is het `<input>` zelf. Nooit breder dan de container (`max-inline-size: var(--dsn-form-control-inline-size-full)`): in een smalle container kort de browser de bestandsnaam in, op een breed scherm houdt het veld zijn eigen breedte.
 
 **Props:** `invalid`, en alle native `<input type="file">` attributen (behalve `type`)
 
@@ -3436,7 +3436,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/range-input.json`, `accent-color` references `form-control.accent-color`
 
-**Features:** Native `<input type="range">`, gekleurd met `accent-color`, met de waarde ernaast (`aria-hidden`; de regelaar leest hem voor via `aria-valuetext`). De input is een pointer target hoog. Met `editable` staat er een `NumberInput` (`inlineSize="sm"`, id `{id}-number`) in plaats van de waarde: het label wijst naar het invulveld, de regelaar krijgt dezelfde naam via `aria-labelledby`. Het veld begrenst bij blur en Enter op `min`/`max` en rondt af op `step`; een half getypt getal (`1,`) verandert de waarde niet. `formatValue` geldt dan alleen voor `aria-valuetext`.
+**Kenmerken:** Native `<input type="range">`, gekleurd met `accent-color`, met de waarde ernaast (`aria-hidden`; de regelaar leest hem voor via `aria-valuetext`). De input is een pointer target hoog. Met `editable` staat er een `NumberInput` (`inlineSize="sm"`, id `{id}-number`) in plaats van de waarde: het label wijst naar het invulveld, de regelaar krijgt dezelfde naam via `aria-labelledby`. Het veld begrenst bij blur en Enter op `min`/`max` en rondt af op `step`; een half getypt getal (`1,`) verandert de waarde niet. `formatValue` geldt dan alleen voor `aria-valuetext`.
 
 **Props:** `id`, `value`, `min`, `max`, `step`, `onChange`, `formatValue`, `editable`, `disabled`, en de native attributen van de regelaar
 
@@ -3467,7 +3467,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/color-input.json`; de kiezer leent rand, hoekafronding, achtergrond en de toestanden hover en disabled van `form-control` en `text-input`
 
-**Features:** Een `dsn-text-input` (`dsn-color-input__text`, monospace) voor een kleur in elk CSS-formaat, met de native `<input type="color">` ernaast (`dsn-color-input__picker`, een pointer target groot). De kiezer heeft een eigen, visueel verborgen label (`pickerLabel`) en het id `{id}-picker`. De kiezer kent alleen `#rrggbb`: `pickerValue` is dezelfde kleur als hex, omgerekend door de aanroeper. Een gekozen kleur gaat naar `onPick`, of anders naar `onChange`, en vervangt het formaat door hex. `invalid` zet `aria-invalid` alleen op het tekstveld. De ref wijst naar het tekstveld. Afhankelijk van `text-input.css`; de React-CSS importeert die zelf.
+**Kenmerken:** Een `dsn-text-input` (`dsn-color-input__text`, monospace) voor een kleur in elk CSS-formaat, met de native `<input type="color">` ernaast (`dsn-color-input__picker`, een pointer target groot). De kiezer heeft een eigen, visueel verborgen label (`pickerLabel`) en het id `{id}-picker`. De kiezer kent alleen `#rrggbb`: `pickerValue` is dezelfde kleur als hex, omgerekend door de aanroeper. Een gekozen kleur gaat naar `onPick`, of anders naar `onChange`, en vervangt het formaat door hex. `invalid` zet `aria-invalid` alleen op het tekstveld. De ref wijst naar het tekstveld. Afhankelijk van `text-input.css`; de React-CSS importeert die zelf.
 
 **Props:** `id`, `value`, `pickerValue`, `pickerLabel`, `onChange`, `onPick`, `invalid`, `disabled`, en de native attributen van het tekstveld
 
@@ -3500,19 +3500,19 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tests:** React (14 tests)
 
-### Selection Components
+### Selectiecomponenten
 
 #### Checkbox
 
 **Tokens:** `tokens/components/checkbox.json`
 
-**Fluid sizing:** `calc(var(--dsn-text-font-size-md) * var(--dsn-text-line-height-md))`
+**Fluid maten:** `calc(var(--dsn-text-font-size-md) * var(--dsn-text-line-height-md))`
 
-**Icon size:** 67% of checkbox size
+**Icoongrootte:** 67% van de checkbox
 
-**Icons:** `check.svg` (checked), `minus.svg` (indeterminate)
+**Iconen:** `check.svg` (checked), `minus.svg` (indeterminate)
 
-**States:** default, hover, focus, checked, indeterminate, disabled, checked-disabled
+**Toestanden:** default, hover, focus, checked, indeterminate, disabled, checked-disabled
 
 **Props:** `checked`, `indeterminate`, `disabled`
 
@@ -3522,13 +3522,13 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/radio.json`
 
-**Fluid sizing:** `calc(var(--dsn-text-font-size-md) * var(--dsn-text-line-height-md))`
+**Fluid maten:** `calc(var(--dsn-text-font-size-md) * var(--dsn-text-line-height-md))`
 
-**Icon size:** 33% of radio size (inner circle)
+**Icoongrootte:** 33% van de radio (binnenste cirkel)
 
-**Checked disabled color:** White for contrast against disabled background
+**Kleur bij checked en disabled:** wit, voor contrast met de disabled achtergrond
 
-**States:** default, hover, focus, checked, disabled, checked-disabled
+**Toestanden:** default, hover, focus, checked, disabled, checked-disabled
 
 **Props:** `checked`, `disabled`
 
@@ -3538,9 +3538,9 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/checkbox-option.json`
 
-**Features:** Combines Checkbox + Label with accessible touch targets
+**Kenmerken:** combineert Checkbox en Label, met toegankelijke aanraakdoelen
 
-**Touch targets:** Uses `padding-block` for WCAG 2.5.5 compliance
+**Aanraakdoelen:** gebruikt `padding-block` om aan WCAG 2.5.5 te voldoen
 
 **Props:** `label`, `checked`, `indeterminate`, `disabled`
 
@@ -3550,23 +3550,23 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/radio-option.json`
 
-**Features:** Combines Radio + Label with accessible touch targets
+**Kenmerken:** combineert Radio en Label, met toegankelijke aanraakdoelen
 
-**Touch targets:** Uses `padding-block` for WCAG 2.5.5 compliance
+**Aanraakdoelen:** gebruikt `padding-block` om aan WCAG 2.5.5 te voldoen
 
 **Props:** `label`, `checked`, `disabled`
 
 **Tests:** React (13 tests)
 
-### Group Components
+### Groepscomponenten
 
 #### CheckboxGroup
 
 **Tokens:** `tokens/components/checkbox-group.json`
 
-**Features:** Simple div container for `CheckboxOption` items. Fieldset/legend structure lives in `FormFieldset`: always wrap `CheckboxGroup` in a `FormFieldset` for accessible grouping.
+**Kenmerken:** eenvoudige div-container voor `CheckboxOption`-items. De fieldset/legend-structuur zit in `FormFieldset`: zet `CheckboxGroup` altijd in een `FormFieldset`, voor een toegankelijke groepering.
 
-**Props:** `children`, standard div attributes
+**Props:** `children`, standaard div-attributen
 
 **Tests:** React (8 tests)
 
@@ -3574,21 +3574,21 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/radio-group.json`
 
-**Features:** Simple div container for `RadioOption` items. Fieldset/legend structure lives in `FormFieldset`: always wrap `RadioGroup` in a `FormFieldset` for accessible grouping.
+**Kenmerken:** eenvoudige div-container voor `RadioOption`-items. De fieldset/legend-structuur zit in `FormFieldset`: zet `RadioGroup` altijd in een `FormFieldset`, voor een toegankelijke groepering.
 
-**Props:** `children`, standard div attributes
+**Props:** `children`, standaard div-attributen
 
 **Tests:** React (9 tests)
 
-### Form Field Container & Helper Components
+### Formulierveld-containers en hulpcomponenten
 
 #### FormField
 
 **Tokens:** `tokens/components/form-field.json`
 
-**Features:** div/label container for single-value inputs (TextInput, EmailInput, Select, etc.). Combines Label, Description, Control, Error, and Status. Generates IDs for description/error/status and sets `aria-describedby` on the control by cloning the child element (existing values are preserved). Order: description, error, status.
+**Kenmerken:** div/label-container voor velden met één waarde (TextInput, EmailInput, Select, enz.). Combineert label, beschrijving, control, foutmelding en status. Maakt id's voor beschrijving, foutmelding en status en zet `aria-describedby` op het control door het kind-element te klonen (bestaande waarden blijven staan). Volgorde: beschrijving, foutmelding, status.
 
-**Invalid state:** Red left border via `form-field.invalid` tokens
+**Ongeldige toestand:** rode rand links via de tokens `form-field.invalid`
 
 **Props:** `label`, `htmlFor`, `labelSuffix`, `description`, `error`, `status`, `statusVariant`, `statusLive`, `children`
 
@@ -3598,9 +3598,9 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/form-fieldset.json`
 
-**Features:** fieldset/legend container for group controls (CheckboxGroup, RadioGroup, DateInputGroup). Combines FormFieldLegend, FormFieldDescription, FormFieldErrorMessage, and the group control. Generates IDs for description/error/status and sets `aria-describedby` on the `<fieldset>` itself: a group has no single control to hang the association on.
+**Kenmerken:** fieldset/legend-container voor groepscontrols (CheckboxGroup, RadioGroup, DateInputGroup). Combineert FormFieldLegend, FormFieldDescription, FormFieldErrorMessage en het groepscontrol. Maakt id's voor beschrijving, foutmelding en status en zet `aria-describedby` op de `<fieldset>` zelf: een groep heeft geen enkel control om de koppeling aan te hangen.
 
-**Invalid state:** Red left border when `error` prop is set (same as FormField)
+**Ongeldige toestand:** rode rand links als de prop `error` is gezet (net als bij FormField)
 
 **Props:** `legend`, `legendSuffix`, `description`, `error`, `status`, `statusVariant`, `statusLive`, `id`, `children`
 
@@ -3610,7 +3610,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/form-field-label.json`
 
-**Features:** Required indicator, suffix support
+**Kenmerken:** aanduiding voor verplicht, ondersteuning voor een suffix
 
 **Props:** `htmlFor`, `required`, `suffix`, `children`
 
@@ -3620,7 +3620,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/form-field-description.json`
 
-**Features:** Help text for form fields. Needs an `id` plus `aria-describedby` on the control; FormField and FormFieldset do this for you. Text only: the referenced content is flattened into one string, so a list loses its semantics and a link cannot be reached or activated. VoiceOver in Safari does not read a list inside a description at all. Use `<br>` (with a space on both sides) to put several requirements on their own lines, or move a real list above the form field, outside the `aria-describedby` reference.
+**Kenmerken:** hulptekst bij formuliervelden. Heeft een `id` nodig plus `aria-describedby` op het control; FormField en FormFieldset regelen dat voor je. Alleen tekst: de inhoud waarnaar verwezen wordt, wordt platgeslagen tot één string, dus een lijst verliest zijn semantiek en een link is niet te bereiken of te activeren. VoiceOver in Safari leest een lijst in een beschrijving helemaal niet voor. Gebruik `<br>` (met een spatie aan beide kanten) om meerdere eisen op eigen regels te zetten, of zet een echte lijst boven het formulierveld, buiten de verwijzing van `aria-describedby`.
 
 **Props:** `as`, `id`, `children`
 
@@ -3630,7 +3630,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/form-field-error-message.json`
 
-**Features:** Validation error messages. Needs an `id` plus `aria-describedby` on the control; FormField and FormFieldset do this for you.
+**Kenmerken:** foutmeldingen bij validatie. Heeft een `id` nodig plus `aria-describedby` op het control; FormField en FormFieldset regelen dat voor je.
 
 **Props:** `id`, `showIcon`, `children`
 
@@ -3640,28 +3640,28 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Tokens:** `tokens/components/form-field-status.json`
 
-**Features:** Status messages (e.g., character count). With `live` the message becomes an `aria-live="polite"` region, for status that changes during interaction.
+**Kenmerken:** statusmeldingen (bijv. het aantal tekens). Met `live` wordt de melding een `aria-live="polite"`-regio, voor een status die tijdens het invullen verandert.
 
 **Props:** `id`, `variant`, `showIcon`, `live`, `children`
 
 **Tests:** React (11 tests)
 
-### Shared Form Control Tokens
+### Gedeelde tokens van formuliercontrols
 
 **form-control.json**
 
-Base tokens for all input-like controls:
+Basistokens voor alle invoervelden:
 
-- Properties: font-family, font-size, font-weight, color, background-color, border-color, border-radius, border-width, padding, min-block-size, max-inline-size
-- States: default, hover, focus, active, disabled, invalid, read-only
-- Size variants: default, large
-- Inline-size variants: xs, sm, md, lg, xl, full
+- Eigenschappen: font-family, font-size, font-weight, color, background-color, border-color, border-radius, border-width, padding, min-block-size, max-inline-size
+- Toestanden: default, hover, focus, active, disabled, invalid, read-only
+- Maatvarianten: default, large
+- Breedtevarianten: xs, sm, md, lg, xl, full
 
 ---
 
-## Web Components Registration
+## Web Components registreren
 
-Web Components are **NOT** auto-registered on import to avoid side effects. You must explicitly register them:
+Web Components worden bij het importeren **NIET** automatisch geregistreerd, om bijwerkingen te voorkomen. Je registreert ze zelf:
 
 ```ts
 // Option 1: Register all components at once
@@ -3678,7 +3678,7 @@ import { defineButton } from '@dsn-starter-kit/components-web';
 defineButton('my-custom-button');
 ```
 
-**Default tag names:**
+**Standaard tagnamen:**
 
 - `dsn-button`
 - `dsn-heading`
@@ -3688,62 +3688,62 @@ defineButton('my-custom-button');
 - `dsn-paragraph`
 - `dsn-unordered-list`
 
-**Why explicit registration?**
+**Waarom zelf registreren?**
 
-- Avoids side effects on import (better tree-shaking)
-- Allows custom tag names per project
-- Prevents duplicate registration errors
-- Follows Web Component best practices
+- Geen bijwerkingen bij het importeren (betere tree-shaking)
+- Eigen tagnamen per project mogelijk
+- Voorkomt fouten door dubbele registratie
+- Volgt de gangbare praktijk voor Web Components
 
 ---
 
-## Component Statistics
+## Aantallen
 
-**Total Components:** 73 (React)
+**Totaal aantal componenten:** 73 (React)
 
-**Implementations:**
+**Implementaties:**
 
-- **React:** 73 components, in `packages/components-react/src/`
-- **HTML/CSS:** 68 CSS files, in `packages/components-html/src/`, covering all 73 components
-- **Web Component:** 7 components (Button, Heading, Icon, Link, OrderedList, Paragraph, UnorderedList)
+- **React:** 73 componenten, in `packages/components-react/src/`
+- **HTML/CSS:** 68 CSS-bestanden, in `packages/components-html/src/`, voor alle 73 componenten
+- **Web Component:** 7 componenten (Button, Heading, Icon, Link, OrderedList, Paragraph, UnorderedList)
 
-Every component has an HTML/CSS layer: `manifest.json` registers all 73 with
+Elk component heeft een HTML/CSS-laag: `manifest.json` registreert alle 73 met
 `"platforms": ["html-css", "react"]`.
 
-Five of them need no CSS file of their own, because they render another
-component's block: EmailInput, NumberInput, PasswordInput and TelephoneInput
-render `dsn-text-input`, and FormFieldLegend renders `dsn-form-field-label`.
-That is what makes 68 files enough for 73 components.
+Vijf ervan hebben geen eigen CSS-bestand nodig, omdat ze het block van een ander
+component renderen: EmailInput, NumberInput, PasswordInput en TelephoneInput
+renderen `dsn-text-input`, en FormFieldLegend rendert `dsn-form-field-label`.
+Daardoor zijn 68 bestanden genoeg voor 73 componenten.
 
-A component that leans on another one declares that with a `@dsn-depends-on:
-<component>` comment in its CSS, so the build emits it after what it depends on.
-That covers two cases: overriding another component on equal specificity
-(SearchInput, Select, DateInput and TimeInput over TextInput), and rendering
-another component's classes in its own markup (the sort button in a Table column
-header carries `dsn-button`, ButtonLink carries `dsn-button`, LinkButton carries
-`dsn-link`, and MenuLink, File and HeadingGroup do the same).
+Een component dat op een ander leunt, declareert dat met een comment
+`@dsn-depends-on: <component>` in zijn CSS, zodat de build het na zijn afhankelijkheid
+uitschrijft. Dat dekt twee gevallen: een ander component overschrijven bij gelijke
+specificiteit (SearchInput, Select, DateInput en TimeInput over TextInput), en
+classes van een ander component in de eigen markup renderen (de sorteerknop in een
+kolomkop van Table draagt `dsn-button`, ButtonLink draagt `dsn-button`, LinkButton
+draagt `dsn-link`, en MenuLink, File en HeadingGroup doen hetzelfde).
 
-In the second case the React CSS must also import that dependency, or the class
-is used without its rules ever being loaded. `tests/css-dependencies.test.ts`
-enforces both halves.
+In het tweede geval moet de React-CSS die afhankelijkheid ook importeren, anders
+wordt de class gebruikt zonder dat zijn regels ooit geladen worden.
+`tests/css-dependencies.test.ts` dwingt beide helften af.
 
-Loading the CSS is only half the problem. Once an element carries two component
-classes, any property both of them set is decided by source order, because a
-single class gives each selector the same specificity. Write those overrides as
-a compound selector (`.dsn-button.dsn-date-input__button`), not a bare one.
-`packages/components-html/scripts/cascade-independence.test.ts` checks this for
-every element in the repo that combines two component classes. See
+De CSS laden is maar de helft van het probleem. Zodra een element twee
+componentklassen draagt, beslist de bronvolgorde over elke eigenschap die ze allebei
+zetten, want één class geeft elke selector dezelfde specificiteit. Schrijf zulke
+overrides als samengestelde selector (`.dsn-button.dsn-date-input__button`), niet als
+losse. `packages/components-html/scripts/cascade-independence.test.ts` controleert
+dit voor elk element in de repo dat twee componentklassen combineert. Zie
 [DR-2026-08](./decisions/DR-2026-08-formuliercontrols-krijgen-een-html-css-laag.md)
-and
+en
 [DR-2026-09](./decisions/DR-2026-09-css-afhankelijkheden-declareren-per-laag.md).
 
-**Test Coverage:** 2121 tests across 85 test suites
+**Testdekking:** 2121 tests in 85 test suites
 
 ---
 
-## Related Documentation
+## Gerelateerde documentatie
 
-- **[Architecture](./01-architecture.md)** - Token architecture
-- **[Design Tokens Reference](./02-design-tokens-reference.md)** - All token values
-- **[Development Workflow](./04-development-workflow.md)** - Adding components
-- **[Storybook Configuration](./05-storybook-configuration.md)** - Component documentation
+- **[Architectuur](./01-architecture.md)**: token-architectuur
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: alle tokenwaarden
+- **[Ontwikkelworkflow](./04-development-workflow.md)**: componenten toevoegen
+- **[Storybook-configuratie](./05-storybook-configuration.md)**: documentatie van componenten

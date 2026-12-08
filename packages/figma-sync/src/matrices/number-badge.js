@@ -1,10 +1,10 @@
 /**
- * Variant-matrix voor NumberBadge.
+ * Variant matrix for NumberBadge.
  *
- * De badge is rond zolang het getal binnen de `min-inline-size` past en wordt
- * daarna een pil. Dat hoeft geen as te zijn: het frame hugt om zijn tekst en
- * houdt zijn `minWidth`, dus een designer die "99+" typt ziet de pilvorm
- * meteen in dezelfde variant.
+ * The badge is round as long as the number fits within the `min-inline-size` and then becomes
+ * a pill. That does not need to be an axis: the frame hugs its text and
+ * keeps its `minWidth`, so a designer who types "99+" sees the pill shape
+ * immediately in the same variant.
  */
 
 import { axisValues } from '../manifest.js';
@@ -35,10 +35,10 @@ export default {
       .filter(Boolean)
       .join(' ');
 
-    // De slot-markering zit op een span binnen de badge en niet op de badge
-    // zelf: een TEXT-property hoort aan een tekstlaag, en de badge is in Figma
-    // een frame. De span kost geen extra laag, want de extractor klapt een
-    // element dat alleen tekst bevat tot één TEXT-node in.
+    // The slot marker is on a span inside the badge and not on the badge
+    // itself: a TEXT property belongs on a text layer, and in Figma the badge is
+    // a frame. The span costs no extra layer, because the extractor collapses an
+    // element that only contains text to a single TEXT node.
     return `<span class="${classes}" aria-hidden="true" data-figma-root><span data-figma-slot="label">3</span></span>`;
   },
 };

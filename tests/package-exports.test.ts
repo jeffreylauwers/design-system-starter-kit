@@ -4,19 +4,19 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Contracttest op de gepubliceerde package-vorm.
+ * Contract test on the published package shape.
  *
- * Twee dingen zijn hier eerder misgegaan en allebei vielen ze pas op bij een
- * consument, niet in de monorepo:
+ * Two things went wrong here before, and both only surfaced at a consumer,
+ * not in the monorepo:
  *
- * 1. Een CSS- of SCSS-export als kale string. TypeScript kan zo'n side-effect
- *    import niet oplossen en meldt TS2882 zodra de consument
- *    `noUncheckedSideEffectImports` aanzet.
- * 2. `"sideEffects": false` in een package dat CSS exporteert. Webpack mag dan
- *    `import '.../css'` weggooien, waardoor de styling stil verdwijnt in een
- *    productiebuild.
+ * 1. A CSS or SCSS export as a bare string. TypeScript cannot resolve such a
+ *    side-effect import and reports TS2882 as soon as the consumer turns on
+ *    `noUncheckedSideEffectImports`.
+ * 2. `"sideEffects": false` in a package that exports CSS. Webpack may then
+ *    drop `import '.../css'`, so the styling silently disappears in a
+ *    production build.
  *
- * Zie CLAUDE.md en docs/decisions/ voor het publicatiecontract.
+ * See CLAUDE.md and docs/decisions/ for the publishing contract.
  */
 
 const PACKAGES_DIR = path.resolve(__dirname, '..', 'packages');
@@ -25,14 +25,14 @@ const STYLESHEET = /\.(css|scss)$/;
 type Exports = Record<string, unknown>;
 
 interface StyleEntry {
-  /** De subpath zoals een consument hem importeert, bijvoorbeeld './css'. */
+  /** The subpath as a consumer imports it, for example './css'. */
   subpath: string;
-  /** Het conditie-object, of null wanneer de entry een kale string is. */
+  /** The condition object, or null when the entry is a bare string. */
   conditions: Record<string, unknown> | null;
   target: string;
 }
 
-/** Verzamelt elke export-entry die naar een stylesheet wijst. */
+/** Collects every export entry that points to a stylesheet. */
 function collectStyleEntries(exportsMap: Exports): StyleEntry[] {
   const entries: StyleEntry[] = [];
 
@@ -61,7 +61,7 @@ function collectStyleEntries(exportsMap: Exports): StyleEntry[] {
   return entries;
 }
 
-/** Valt een pad binnen de `files`-lijst, zodat npm het meepubliceert? */
+/** Does a path fall within the `files` list, so npm publishes it? */
 function isPublished(files: string[], target: string): boolean {
   const relative = target.replace(/^\.\//, '');
   return files.some(
@@ -117,8 +117,8 @@ describe('package exports: stylesheets', () => {
           expect(types as string).toMatch(/\.d\.ts$/);
           expect(existsSync(path.join(dir, types as string))).toBe(true);
 
-          // Condities worden op volgorde afgelopen: staat `default` eerst, dan
-          // pakt TypeScript het CSS-bestand alsnog en verandert er niets.
+          // Conditions are checked in order: if `default` comes first,
+          // TypeScript picks the CSS file anyway and nothing changes.
           expect(Object.keys(conditions)[0]).toBe('types');
         }
       );
@@ -135,17 +135,17 @@ describe('package exports: stylesheets', () => {
       it.each(styleEntries.map((entry) => [entry.subpath, entry] as const))(
         '%s wijst naar een bestand dat de build daadwerkelijk maakt',
         (_subpath, entry) => {
-          // Alleen zinvol na een build: `dist/` bestaat niet op een verse
-          // checkout. Zonder deze check is een export naar een bestand dat de
-          // build nooit maakt onzichtbaar tot een consumer erover valt. Zo was
-          // `./css/dark-scoped` in 3.2.0 en 3.3.0 een dood pad: het viel netjes
-          // binnen `files`, alleen bestond het bestand niet.
+          // Only meaningful after a build: `dist/` does not exist on a fresh
+          // checkout. Without this check an export to a file the build never
+          // makes is invisible until a consumer trips over it. That is how
+          // `./css/dark-scoped` was a dead path in 3.2.0 and 3.3.0: it fell
+          // neatly within `files`, only the file did not exist.
           const target = path.join(dir, entry.target);
           if (entry.target.startsWith('./dist/') && !existsSync(distDir)) {
             return;
           }
           if (entry.target.includes('*')) {
-            // Een wildcard (`./css/scoped/*`): minstens één bestand past erop.
+            // A wildcard (`./css/scoped/*`): at least one file matches it.
             expect(path.dirname(target)).not.toContain('*');
             const [before, after] = path.basename(target).split('*');
             const matches = readdirSync(path.dirname(target)).filter(
@@ -180,9 +180,9 @@ describe('package exports: stylesheets', () => {
 });
 
 describe('package exports: scoped tokens per thema', () => {
-  // De exports-map heeft wildcards, dus een nieuw thema heeft geen eigen
-  // entries nodig. Node lost de paden hier op zoals bij een consument, vanuit
-  // een package dat design-tokens als dependency heeft.
+  // The exports map has wildcards, so a new theme needs no entries of its
+  // own. Node resolves the paths here as it would for a consumer, from a
+  // package that has design-tokens as a dependency.
   const tokensDir = path.join(PACKAGES_DIR, 'design-tokens');
   const themesFile = path.join(tokensDir, 'dist/json/themes.json');
   const resolve = createRequire(
@@ -207,7 +207,7 @@ describe('package exports: scoped tokens per thema', () => {
       for (const { id } of themes) {
         expected[`${id}-light`] = scoped(`${id}-light.css`);
         expected[`${id}-dark`] = scoped(`${id}-dark.css`);
-        // De exportnaam wijkt hier af van de bestandsnaam.
+        // The export name differs from the file name here.
         expected[`${id}-hero-image-light`] = scoped(
           `${id}-light-hero-image.css`
         );

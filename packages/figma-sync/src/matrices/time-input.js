@@ -1,17 +1,17 @@
 /**
- * Variant-matrix voor TimeInput.
+ * Variant matrix for TimeInput.
  *
- * Een native `<input type="time">` met een eigen knop ernaast die de
- * browserkiezer opent. De knop is een gewone `dsn-button` in de subtle-variant,
- * icon-only, dus dit is meteen de toets of een Button binnen een ander
- * component dezelfde maten oplevert als in zijn eigen set.
+ * A native `<input type="time">` with a button of its own next to it that opens the
+ * browser picker. The button is a regular `dsn-button` in the subtle variant,
+ * icon-only, so this is also the test of whether a Button inside another
+ * component yields the same sizes as in its own set.
  *
- * De knop verdwijnt in de uitgeschakelde en alleen-lezen stand, zoals in
- * `TimeInput.tsx`. Dat volgt uit de stand en is dus geen aparte boolean.
+ * The button disappears in the disabled and read-only state, as in
+ * `TimeInput.tsx`. That follows from the state and so is not a separate boolean.
  *
- * De native kiezer-indicator van de browser (`::-webkit-calendar-picker-indicator`)
- * is een pseudo-element en heeft in Figma dus geen tegenhanger; de CSS verbergt
- * hem, en de zichtbare knop is de laag die overkomt.
+ * The browser's native picker indicator (`::-webkit-calendar-picker-indicator`)
+ * is a pseudo-element and so has no counterpart in Figma; the CSS hides
+ * it, and the visible button is the layer that comes across.
  */
 
 import { icon } from '../icons.js';
@@ -32,10 +32,10 @@ const skipFlags = skipFlagCombinations({
 export default {
   component: 'TimeInput',
 
-  // De knop is een instance van de icon-only Button, met `clock` via de
-  // instance swap `icon`. Het veld blijft gemeten (`data-figma-instance="none"`):
-  // `mergeAdornments` voegt veld en knop samen tot één frame, en dat kan niet
-  // met een instance van TextInput als veld.
+  // The button is an instance of the icon-only Button, with `clock` via the
+  // instance swap `icon`. The field stays measured (`data-figma-instance="none"`):
+  // `mergeAdornments` merges field and button into one frame, and that is not possible
+  // with an instance of TextInput as the field.
   instances: true,
 
   fonts: [
@@ -52,14 +52,14 @@ export default {
 
   wrapperStyle: 'width: 328px;',
 
-  // De root is een wrapper-div om het veld en zijn icoon heen; die naam zegt
-  // een designer niets. De set heet naar het component zelf.
-  // Het veld en zijn icoon worden in Figma één frame, zie `mergeAdornments`.
+  // The root is a wrapper div around the field and its icon; that name means
+  // nothing to a designer. The set is named after the component itself.
+  // The field and its icon become one frame in Figma, see `mergeAdornments`.
   mergeAdornments: true,
 
-  // De knop blijft absoluut, zoals in de CSS: rechts in het veld en verticaal
-  // gecentreerd. Met deze constraints blijft hij daar ook als een designer het
-  // veld breder maakt.
+  // The button stays absolute, as in the CSS: on the right in the field and vertically
+  // centred. With these constraints it also stays there when a designer makes the
+  // field wider.
   absoluteAdornments: { horizontal: 'MAX', vertical: 'CENTER' },
 
   setName: 'dsn-time-input',
@@ -73,9 +73,9 @@ export default {
 
   componentProperties: FIELD_TEXT_PROPERTIES,
 
-  // Een datum- of tijdveld toont leeg altijd zijn formaat, en met een waarde
-  // de waarde. Waarde én placeholder tegelijk is dus geen stand die bestaat;
-  // in de browser wint de waarde, en dan was de variant gelijk aan
+  // A date or time field always shows its format when empty, and the value
+  // when it has one. Value and placeholder at the same time is therefore not a state that exists;
+  // in the browser the value wins, and then the variant was equal to
   // `showValue=true, showPlaceholder=false`.
   skipVariant: (variant) =>
     skipFlags(variant) ||

@@ -1,9 +1,9 @@
 /**
- * Variant-matrix voor Button.
+ * Variant matrix for Button.
  *
- * Bewust expliciet en niet afgeleid uit de stories: stories zijn losse
- * voorbeelden, terwijl een Figma component set een volledige matrix nodig heeft
- * met assen die een designer herkent. Deze matrix is de bron voor de
+ * Deliberately explicit and not derived from the stories: stories are separate
+ * examples, while a Figma component set needs a complete matrix
+ * with axes a designer recognises. This matrix is the source for the
  * variant properties in Figma.
  */
 
@@ -13,35 +13,35 @@ import { FLAG, skipFlagCombinations } from '../flags.js';
 import { axisValues } from '../manifest.js';
 
 /**
- * De twee icoonslots.
+ * The two icon slots.
  *
- * `data-icon` wordt de naam van de laag in Figma en wijst de plugin naar het
- * icooncomponent waar deze laag een instance van wordt. `data-figma-slot` is
- * waar de component properties aan hangen.
+ * `data-icon` becomes the name of the layer in Figma and points the plugin to the
+ * icon component this layer becomes an instance of. `data-figma-slot` is
+ * what the component properties are attached to.
  *
- * Beide slots worden altijd gerenderd, ook al staan ze in Figma standaard uit.
- * Een Figma-property kan alleen een laag aan- of uitzetten die er is; een
- * variant die het slot niet rendert zou de property de helft van de tijd niets
- * laten doen.
+ * Both slots are always rendered, even though they are off by default in Figma.
+ * A Figma property can only turn on or off a layer that exists; a
+ * variant that does not render the slot would make the property do nothing half of the
+ * time.
  */
 const ICON_START = icon('chevron-left', { slot: 'icon-start' });
 const ICON_END = icon('chevron-right', { slot: 'icon-end' });
 
 /**
- * Het icoon van een icon-only knop: een eigen slot, en niet `icon-start`.
+ * The icon of an icon-only button: a slot of its own, and not `icon-start`.
  *
- * De standaardwaarde van een BOOLEAN-property geldt voor de hele set. Hing
- * het icoon van een icon-only knop aan `showIconStart`, dan was elke nieuwe
- * icon-only instance leeg, want die staat standaard uit. Dit slot heeft geen
- * boolean: het icoon staat er altijd. `settings` als standaard, net als het
- * voorbeeld in CLAUDE.md.
+ * The default value of a BOOLEAN property applies to the whole set. If
+ * the icon of an icon-only button were bound to `showIconStart`, every new
+ * icon-only instance would be empty, because that is off by default. This slot has no
+ * boolean: the icon is always there. `settings` as the default, just like the
+ * example in CLAUDE.md.
  */
 const ICON = icon('settings', { slot: 'icon' });
 
 /**
- * Icon-only bestaat alleen voor de drie nadrukken zonder sentiment. Een
- * knop met alleen een icoon is zelden negatief of positief, en zo groeit de
- * set met 36 varianten in plaats van 108.
+ * Icon-only only exists for the three emphases without sentiment. A
+ * button with only an icon is rarely negative or positive, and this way the
+ * set grows by 36 variants instead of 108.
  */
 const ICON_ONLY_VARIANTS = new Set(['strong', 'default', 'subtle']);
 
@@ -54,15 +54,15 @@ export default {
   component: 'Button',
 
   /**
-   * Webfonts die geladen moeten zijn voordat er gemeten wordt. Zonder dit valt
-   * de browser terug op een systeemfont en kloppen de tekstbreedtes niet.
-   * De naam moet overeenkomen met een font dat ook in Figma beschikbaar is.
+   * Web fonts that must be loaded before measuring. Without this
+   * the browser falls back to a system font and the text widths are wrong.
+   * The name must match a font that is also available in Figma.
    */
   fonts: [
     'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap',
   ],
 
-  /** CSS die geladen moet zijn voordat de computed styles kloppen. */
+  /** CSS that must be loaded before the computed styles are right. */
   css: [
     '@dsn-starter-kit/design-tokens/dist/css/start-light-default.css',
     '@dsn-starter-kit/components-html/src/icon/icon.css',
@@ -70,30 +70,30 @@ export default {
   ],
 
   /**
-   * De assen van de component set. Elke combinatie wordt één variant.
-   * `state` bevat alleen toestanden die Figma als aparte variant kan tonen.
+   * The axes of the component set. Every combination becomes one variant.
+   * `state` only contains states Figma can show as a separate variant.
    *
-   * `variant` en `size` komen uit de manifest (`button.manifest.json`), in de
-   * volgorde van de `ButtonVariant`-union in `Button.tsx` en niet die van de
-   * CSS: Figma toont de waarden in de volgorde waarin ze binnenkomen, en zo
-   * staan de drie sentimenten van dezelfde nadruk bij elkaar. Een designer
-   * kiest immers eerst nadruk en dan sentiment. `manifest.test.ts` bewaakt
-   * dat manifest, React en deze matrix overeenkomen.
+   * `variant` and `size` come from the manifest (`button.manifest.json`), in the
+   * order of the `ButtonVariant` union in `Button.tsx` and not that of the
+   * CSS: Figma shows the values in the order they come in, and that way
+   * the three sentiments of the same emphasis are together. A designer
+   * chooses emphasis first and then sentiment, after all. `manifest.test.ts` guards
+   * that manifest, React and this matrix match.
    */
   axes: {
     variant: axisValues('Button', 'variant'),
     size: axisValues('Button', 'size'),
     state: ['default', 'hover', 'active'],
     disabled: FLAG,
-    // Een as en geen BOOLEAN: icon-only heeft eigen padding-tokens
-    // (`button/size/*/icon-only-padding`), en een boolean kan alleen een
-    // laag aan- of uitzetten binnen dezelfde meting. Zie issue #451.
+    // An axis and not a BOOLEAN: icon-only has its own padding tokens
+    // (`button/size/*/icon-only-padding`), and a boolean can only turn a
+    // layer on or off within the same measurement. See issue #451.
     iconOnly: FLAG,
   },
 
   /**
-   * Toestanden die in de browser via een pseudo-klasse ontstaan en dus door
-   * Playwright nagebootst moeten worden in plaats van via een class.
+   * States that arise in the browser via a pseudo-class and must therefore be
+   * simulated by Playwright instead of via a class.
    */
   skipVariant: (combination) =>
     skipFlags(combination) ||
@@ -103,21 +103,21 @@ export default {
   pseudoStates: { hover: 'hover', active: 'active' },
 
   /**
-   * De component properties van de set, in de volgorde waarin Figma ze toont.
+   * The component properties of the set, in the order Figma shows them.
    *
-   * `slot` verwijst naar een `data-figma-slot` in de markup hieronder. De
-   * namen volgen de React-props: `iconStart` en `iconEnd` zíjn in code het
-   * icoon, dus dat zijn hier de instance swaps. De boolean die ze aan- en
-   * uitzet krijgt daarom `show`-ervoor; twee properties kunnen in Figma niet
-   * dezelfde naam dragen.
+   * `slot` refers to a `data-figma-slot` in the markup below. The
+   * names follow the React props: `iconStart` and `iconEnd` are the icon
+   * in code, so those are the instance swaps here. The boolean that turns them on and
+   * off therefore gets `show` in front; two properties in Figma cannot
+   * carry the same name.
    *
-   * De vier icoon-properties horen bij de varianten met tekst, `icon` bij de
-   * icon-only varianten; daarom zijn ze `optional`. Het label blijft ook in
-   * een icon-only knop: daar is het de toegankelijke naam, als verborgen
-   * laag met dezelfde TEXT-property.
+   * The four icon properties belong to the variants with text, `icon` to the
+   * icon-only variants; that is why they are `optional`. The label also stays in
+   * an icon-only button: there it is the accessible name, as a hidden
+   * layer with the same TEXT property.
    *
-   * Bewust nog niet hier: `loading` en `fullWidth`. Die hebben eigen tokens
-   * en eigen vragen, zie issue #323.
+   * Deliberately not here yet: `loading` and `fullWidth`. Those have their own tokens
+   * and their own questions, see issue #323.
    */
   componentProperties: [
     { name: 'label', type: 'TEXT', slot: 'label' },
@@ -158,7 +158,7 @@ export default {
     },
   ],
 
-  /** Bouwt de markup voor één cel van de matrix. */
+  /** Builds the markup for one cell of the matrix. */
   render({ variant, size, disabled: isDisabled, iconOnly }) {
     const classes = [
       'dsn-button',

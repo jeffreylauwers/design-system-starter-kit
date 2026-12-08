@@ -75,11 +75,11 @@ export interface DrawerProps extends Omit<
 
 /**
  * Drawer component
- * Zijpaneel dat vanuit links of rechts de viewport inschuift.
+ * Side panel that slides into the viewport from the left or right.
  *
- * Gebruik `modal={true}` (standaard) voor gefocuste taken waarbij de achtergrond
- * geblokkeerd moet worden. Gebruik `modal={false}` als de gebruiker de achtergrondpagina
- * nodig heeft voor context.
+ * Use `modal={true}` (default) for focused tasks where the background
+ * must be blocked. Use `modal={false}` when the user needs the background page
+ * for context.
  *
  * @example
  * ```tsx
@@ -120,16 +120,16 @@ export const Drawer = React.forwardRef<HTMLDialogElement, DrawerProps>(
     const headingRef = React.useRef<HTMLHeadingElement | null>(null);
 
     /*
-     * De non-modale variant is een popover (`popover="manual"`) en geen via
-     * `.show()` geopende dialog. `.show()` laat het paneel in de gewone
-     * stapelvolgorde staan, waar een sticky PageHeader of een voorouder met
-     * `transform` het kan afdekken; `.showPopover()` zet het in de top layer
-     * zonder de rest van de pagina inert te maken.
+     * The non-modal variant is a popover (`popover="manual"`), not a dialog
+     * opened with `.show()`. `.show()` leaves the panel in the normal
+     * stacking order, where a sticky PageHeader or an ancestor with
+     * `transform` can cover it; `.showPopover()` puts it in the top layer
+     * without making the rest of the page inert.
      *
-     * Een popover zet geen `open`-attribuut, dus die staat houden we zelf bij.
-     * En anders dan `dialog.close()` herstelt `hidePopover()` de focus hier
-     * niet: die blijft op een verborgen element staan. Daarom onthouden we bij
-     * openen waar de focus stond, en zetten hem daar bij sluiten terug.
+     * A popover sets no `open` attribute, so we track that state ourselves.
+     * And unlike `dialog.close()`, `hidePopover()` does not restore focus
+     * here: it stays on a hidden element. So on open we remember where
+     * focus was, and put it back there on close.
      */
     const popoverShownRef = React.useRef(false);
     const previousFocusRef = React.useRef<HTMLElement | null>(null);
@@ -153,26 +153,26 @@ export const Drawer = React.forwardRef<HTMLDialogElement, DrawerProps>(
         }
 
         /*
-         * Zet de focus op de heading, niet op de sluitknop. De browser zet de
-         * focus bij het openen zelf op het eerste focusbare element, en dat is
-         * de sluitknop. VoiceOver in Safari leest die knop dan wel voor, maar
-         * niet de titel uit `aria-labelledby`, en omdat de sluitknop na de
-         * titel staat kom je de titel bij verder lezen ook niet meer tegen.
+         * Move focus to the heading, not to the close button. On open the
+         * browser itself moves focus to the first focusable element, which is
+         * the close button. VoiceOver in Safari then reads that button, but
+         * not the title from `aria-labelledby`, and because the close button
+         * comes after the title, reading on never reaches the title either.
          *
-         * Met de focus op de heading (die `tabindex="-1"` heeft) wordt de
-         * titel als eerste voorgelezen en loopt de leesvolgorde daarna door
-         * naar de sluitknop en de inhoud. Dit is het patroon uit de ARIA
-         * Authoring Practices, en het houdt DOM-volgorde en visuele volgorde
-         * gelijk.
+         * With focus on the heading (which has `tabindex="-1"`) the
+         * title is read first and the reading order then continues
+         * to the close button and the content. This is the pattern from the ARIA
+         * Authoring Practices, and it keeps DOM order and visual order
+         * the same.
          *
-         * Waarom niet het eerste veld of de minst destructieve knop: zie
+         * Why not the first field or the least destructive button: see
          * docs/decisions/DR-2026-12-dialogs-focus-bij-openen-op-de-heading.md.
          */
         (headingRef.current ?? dialog).focus();
       } else if (!isOpen && isShown) {
         if (popoverShownRef.current) {
-          // Alleen terugzetten als de focus nog in het paneel stond; heeft de
-          // gebruiker intussen op de pagina ernaast geklikt, dan blijft hij daar.
+          // Only restore if focus was still in the panel; if the user has
+          // clicked on the page next to it in the meantime, focus stays there.
           const focusWasInside = dialog.contains(document.activeElement);
           dialog.hidePopover();
           popoverShownRef.current = false;
@@ -186,14 +186,14 @@ export const Drawer = React.forwardRef<HTMLDialogElement, DrawerProps>(
     }, [isOpen, modal, dialogRef]);
 
     /*
-     * Expliciete focus-trap bovenop de native trap van `.showModal()`.
-     * Zie `utils/focusTrap.ts` voor waarom de native trap niet volstaat.
-     * Non-modaal krijgt bewust geen trap: daar hoort de gebruiker juist
-     * tussen paneel en achtergrondpagina te kunnen tabben.
+     * Explicit focus trap on top of the native trap of `.showModal()`.
+     * See `utils/focusTrap.ts` for why the native trap is not enough.
+     * Non-modal deliberately gets no trap: there the user should be able
+     * to tab between the panel and the background page.
      */
     useFocusTrap(dialogRef, isOpen && modal);
 
-    // Synchroniseer aria-expanded op het triggerelement
+    // Sync aria-expanded on the trigger element
     React.useEffect(() => {
       const trigger = triggerRef?.current;
       if (!trigger) return;
@@ -264,7 +264,7 @@ export interface DrawerHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
 
 /**
  * DrawerHeader
- * De headerstrook van het zijpaneel met heading en sluitknop.
+ * The header strip of the side panel with heading and close button.
  */
 export const DrawerHeader = React.forwardRef<HTMLDivElement, DrawerHeaderProps>(
   ({ className, children, ...props }, ref) => {
@@ -312,8 +312,8 @@ export interface DrawerHeadingProps extends React.HTMLAttributes<HTMLHeadingElem
 
 /**
  * DrawerHeading
- * De heading van het zijpaneel. ID wordt automatisch gegenereerd voor aria-labelledby.
- * Krijgt `tabindex="-1"` zodat de Drawer er bij openen de focus op kan zetten.
+ * The heading of the side panel. Its ID is generated automatically for aria-labelledby.
+ * Gets `tabindex="-1"` so the Drawer can move focus to it on open.
  */
 export const DrawerHeading = React.forwardRef<
   HTMLHeadingElement,
@@ -322,8 +322,8 @@ export const DrawerHeading = React.forwardRef<
   const { headingId, headingRef } = React.useContext(DrawerContext);
   const Tag = `h${level}` as React.ElementType;
 
-  // De Drawer heeft de heading nodig om er bij openen de focus op te zetten;
-  // een eventuele meegegeven ref blijft daarnaast gewoon werken.
+  // The Drawer needs the heading to move focus to it on open;
+  // a ref passed in keeps working alongside.
   const setRef = React.useCallback(
     (node: HTMLHeadingElement | null) => {
       headingRef.current = node;
@@ -365,7 +365,7 @@ export interface DrawerBodyProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * DrawerBody
- * De scrollbare inhoudssectie van het zijpaneel met scroll-affordance schaduw.
+ * The scrollable content section of the side panel with a scroll-affordance shadow.
  */
 export const DrawerBody = React.forwardRef<HTMLDivElement, DrawerBodyProps>(
   ({ className, children, ...props }, ref) => {
@@ -396,7 +396,7 @@ export interface DrawerFooterProps extends React.HTMLAttributes<HTMLDivElement> 
 
 /**
  * DrawerFooter
- * De voettekst van het zijpaneel met actieknoppen.
+ * The footer of the side panel with action buttons.
  */
 export const DrawerFooter = React.forwardRef<HTMLDivElement, DrawerFooterProps>(
   ({ className, children, ...props }, ref) => {

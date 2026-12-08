@@ -1,19 +1,19 @@
 /**
- * Variant-matrix voor Drawer.
+ * Variant matrix for Drawer.
  *
- * Zelfde `[open]`-eis als ModalDialog: zonder dat attribuut geldt de
- * `display: none` uit de UA-stylesheet. De zijde is een echte as, want
- * `--side-left` en `--side-right` zetten allebei een eigen `inset` en een
- * eigen uit-transform.
+ * The same `[open]` requirement as ModalDialog: without that attribute the
+ * `display: none` from the UA stylesheet applies. The side is a real axis, because
+ * `--side-left` and `--side-right` both set their own `inset` and their own
+ * out transform.
  *
- * De drawer is `position: fixed`, dus zijn maat komt uit zijn insets en niet
- * uit zijn inhoud. Daarom blijft hij in Figma FIXED en niet HUG.
+ * The drawer is `position: fixed`, so its size comes from its insets and not
+ * from its content. That is why it stays FIXED in Figma and not HUG.
  *
- * De body en de footer zijn slots, net als bij ModalDialog: de body met de
- * Paragraph als standaardinhoud, de footer met een instance van ActionGroup.
- * De header is bewust geen slot, want daar zet DrawerHeader in code altijd
- * zelf de sluitknop in. De `footer`-as is daarmee weg: wil een designer geen
- * footer, dan zet hij het slot uit.
+ * The body and the footer are slots, just like with ModalDialog: the body with the
+ * Paragraph as default content, the footer with an instance of ActionGroup.
+ * The header is deliberately not a slot, because in code DrawerHeader always
+ * puts the close button there itself. The `footer` axis is gone with that: if a designer wants no
+ * footer, they turn the slot off.
  */
 
 import { icon } from '../icons.js';
@@ -23,11 +23,10 @@ import { axisValues } from '../manifest.js';
 export default {
   component: 'Drawer',
 
-  // De sluitknop is een instance van de icon-only Button, met `x` via de
-  // instance swap `icon`. De Paragraph en de ActionGroup in de slots zijn
-  // instances van hun eigen sets; de knoppen in de ActionGroup renderen
-  // dezelfde opbouw als de ActionGroup-set, zodat die geen overrides nodig
-  // heeft.
+  // The close button is an instance of the icon-only Button, with `x` via the
+  // instance swap `icon`. The Paragraph and the ActionGroup in the slots are
+  // instances of their own sets; the buttons in the ActionGroup render
+  // the same structure as the ActionGroup set, so it needs no overrides.
   instances: true,
 
   fonts: [
