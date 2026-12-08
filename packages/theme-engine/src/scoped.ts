@@ -1,58 +1,58 @@
 /**
- * Scoped CSS voor runtime omschakelen met klassen (dist/css/scoped/).
+ * Scoped CSS for switching at runtime with classes (dist/css/scoped/).
  *
- * Een custom property wordt opgelost op het element waar hij gedeclareerd
- * staat. Een componenttoken als
+ * A custom property is resolved on the element where it is declared. A
+ * component token such as
  *
  *   --dsn-button-default-color: var(--dsn-color-action-1-color-default);
  *
- * dat alleen op :root staat, krijgt daar de light-waarde, en die erft een
- * container met `dsn-theme-start dsn-mode-dark` als kant-en-klare kleur. Het
- * scoped bestand kan de kleurtoken nog zo goed overschrijven: niets rekent de
- * componenttoken opnieuw uit. Zie DR-2026-18.
+ * that is only set on :root gets the light value there, and a container with
+ * `dsn-theme-start dsn-mode-dark` inherits it as a finished colour. However
+ * well the scoped file overrides the colour token, nothing recomputes the
+ * component token. See DR-2026-18.
  *
- * Daarom herhaalt elk scoped bestand niet alleen de tokens die op zijn as
- * verschillen, maar ook elke token die daar (via var()) naar verwijst. De
- * declaraties komen letterlijk uit de volledige configs, zodat de klassenroute
- * en de route met één volledige config hetzelfde opleveren.
+ * That is why every scoped file repeats not only the tokens that differ on
+ * its axis, but also every token that refers to them (through var()). The
+ * declarations come verbatim from the full configs, so the class route and
+ * the route with a single full config produce the same result.
  *
- * Er zijn twee assen:
+ * There are two axes:
  *
- * - thema x mode: start-light (op :root), start-dark, wireframe-light,
- *   wireframe-dark. Alle bestanden bevatten dezelfde set tokens, zodat een
- *   container elke combinatie kan terugzetten, hoe ze ook genest zijn.
- * - dichtheid: default (op :root) en information-dense.
+ * - theme x mode: start-light (on :root), start-dark, wireframe-light,
+ *   wireframe-dark. All files contain the same set of tokens, so a container
+ *   can restore any combination, however they are nested.
+ * - density: default (on :root) and information-dense.
  *
- * Een token kan op de ene as afhangen van de andere. De padding van
- * formuliervelden is per thema een andere maat (var(--dsn-space-block-md) of
- * -lg) en die maat verschilt per dichtheid. Heeft een thema een eigen fluid
- * schaal, dan verschilt de declaratie zelfs op beide assen: een lettergrootte
- * is in default een uitgerekende clamp() per thema en in information-dense een
- * var() naar de min-waarde van het thema.
+ * A token can depend on one axis through the other. The padding of form
+ * fields is a different size per theme (var(--dsn-space-block-md) or -lg),
+ * and that size differs per density. If a theme has its own fluid scale, the
+ * declaration even differs on both axes: a font size is a computed clamp()
+ * per theme in default, and a var() to the theme's min value in
+ * information-dense.
  *
- * Op één element wint daarom altijd het themabestand:
+ * On a single element the theme file therefore always wins:
  *
- * - In een dichtheidsbestand staat een declaratie die per thema verschilt met
- *   specificiteit 0 (:where), met een extra regel per thema waarvoor hij
- *   afwijkt, voor een dichtheidsklasse onder een themacontainer.
- * - In een themabestand krijgt een declaratie die per dichtheid verschilt een
- *   regel per dichtheid, met de specificiteit van de themaklasse (zie
+ * - In a density file, a declaration that differs per theme has specificity
+ *   0 (:where), with an extra rule for each theme where it deviates, for a
+ *   density class under a theme container.
+ * - In a theme file, a declaration that differs per density gets a rule per
+ *   density, with the specificity of the theme class (see
  *   combinationRules).
  *
- * De token-build (design-tokens/src/config/scoped.js) leest de declaraties uit
- * dist/css en schrijft de bestanden; de theme configurator maakt er met
- * dezelfde regels de CSS-export van een thema mee.
+ * The token build (design-tokens/src/config/scoped.js) reads the declarations
+ * from dist/css and writes the files; the theme configurator uses the same
+ * rules to produce a theme's CSS export.
  */
 
-/** Naam (met --) naar waarde, in de volgorde van de volledige config. */
+/** Name (with --) to value, in the order of the full config. */
 export type Declarations = Map<string, string>;
 
-/** Een scoped bestand: de CSS zonder kop, en hoeveel tokens erin staan. */
+/** A scoped file: the CSS without header, and how many tokens it contains. */
 export interface ScopedFile {
   file: string;
   css: string;
   count: number;
-  /** Tokens die in een andere config wel bestaan, in deze niet. */
+  /** Tokens that exist in another config but not in this one. */
   missing: string[];
 }
 
@@ -61,15 +61,15 @@ export interface ScopedFile {
 // =============================================================================
 
 /**
- * Klassen waarmee de dichtheid op runtime gekozen wordt. De eerste waarde
- * staat al op :root.
+ * Classes that select the density at runtime. The first value is already on
+ * :root.
  */
 export const densitySelectors: Record<string, string> = {
   default: ':root, .dsn-density-default',
   'information-dense': '.dsn-density-dense',
 };
 
-/** Dark geldt ook voor een thema-container binnen een dsn-mode-dark ouder. */
+/** Dark also applies to a theme container inside a dsn-mode-dark parent. */
 export function themeModeSelector(theme: string, mode: string): string {
   return mode === 'light'
     ? `.dsn-theme-${theme}`
@@ -77,12 +77,12 @@ export function themeModeSelector(theme: string, mode: string): string {
 }
 
 // =============================================================================
-// LEZEN
+// READING
 // =============================================================================
 
 /**
- * Leest de declaraties uit het :root-blok van een volledige config.
- * @returns naam (met --) naar waarde, in bestandsvolgorde
+ * Reads the declarations from the :root block of a full config.
+ * @returns name (with --) to value, in file order
  */
 export function readDeclarations(css: string, file = 'css'): Declarations {
   const start = css.indexOf(':root {');
@@ -105,13 +105,13 @@ export function readDeclarations(css: string, file = 'css'): Declarations {
 }
 
 // =============================================================================
-// AFHANKELIJKHEDEN
+// DEPENDENCIES
 // =============================================================================
 
 const referencesOf = (value: string): string[] =>
   [...value.matchAll(/var\((--[\w-]+)/g)].map((match) => match[1]);
 
-/** Tokens waarvan de declaratie verschilt tussen de gegeven configs. */
+/** Tokens whose declaration differs between the given configs. */
 function differing(configs: Declarations[]): string[] {
   const names = new Set(configs.flatMap((config) => [...config.keys()]));
   return [...names].filter(
@@ -119,7 +119,7 @@ function differing(configs: Declarations[]): string[] {
   );
 }
 
-/** De tokens plus alles wat er, rechtstreeks of via andere tokens, naar verwijst. */
+/** The tokens plus everything that refers to them, directly or through other tokens. */
 function withDependents(
   leaves: string[],
   configs: Declarations[]
@@ -148,7 +148,7 @@ function withDependents(
 }
 
 // =============================================================================
-// SCHRIJVEN
+// WRITING
 // =============================================================================
 
 interface AxisValue {
@@ -156,31 +156,31 @@ interface AxisValue {
   selector: string;
   label: string;
   file: string;
-  /** Een element onder deze waarde valt ook onder de selector van `inherits`. */
+  /** An element under this value also falls under the selector of `inherits`. */
   inherits?: string;
 }
 
 interface Axis {
   label: string;
   /**
-   * Deze as wint op één element. Een declaratie die per waarde van de andere
-   * as verschilt krijgt hier een regel per waarde (combinationRules), op de
-   * andere as specificiteit 0.
+   * This axis wins on a single element. A declaration that differs per value
+   * of the other axis gets a rule per value here (combinationRules), and
+   * specificity 0 on the other axis.
    */
   winsOnElement?: boolean;
   values: AxisValue[];
 }
 
-/** De declaraties van de volledige config voor waarde a op deze as en b op de andere. */
+/** The declarations of the full config for value a on this axis and b on the other. */
 type AxisConfig = (a: string, b: string) => Declarations;
 
 const where = (selector: string) => `:where(${selector})`;
 
-/** De selector als één compound, zodat er een andere selector voor of achter kan. */
+/** The selector as one compound, so another selector can go before or after it. */
 const is = (selector: string) =>
   /^[^\s,>+~]+$/.test(selector) ? selector : `:is(${selector})`;
 
-/** De selector zonder :root: de klasse die een element zelf draagt. */
+/** The selector without :root: the class an element carries itself. */
 const onElement = (selector: string) =>
   selector
     .split(',')
@@ -199,24 +199,23 @@ function rule(
 }
 
 /**
- * Regels voor tokens waarvan de declaratie per waarde van de andere as
- * verschilt, in het bestand van waarde a. Op een element met de klasse van a
- * geven ze de declaratie van de waarde die daar geldt, uit de volledige config
- * van die combinatie. De hoofdregel heeft de declaratie van de eerste waarde
- * al.
+ * Rules for tokens whose declaration differs per value of the other axis, in
+ * the file of value a. On an element with the class of a, they give the
+ * declaration of the value that applies there, from the full config of that
+ * combination. The main rule already has the declaration of the first value.
  *
- * Alle regels hebben de specificiteit van de selector van a, dus de laatste
- * die past wint:
+ * All rules have the specificity of the selector of a, so the last one that
+ * matches wins:
  *
- * 1. een container met een andere waarde;
- * 2. de eerste waarde binnen zo'n container, of op hetzelfde element;
- * 3. een andere waarde op hetzelfde element.
+ * 1. a container with a different value;
+ * 2. the first value inside such a container, or on the same element;
+ * 3. a different value on the same element.
  *
- * Een dichtheidsklasse op hetzelfde element wint dus altijd. Daarboven telt de
- * dichtheid van een container, en `dsn-density-default` binnen een andere
- * dichtheid. Alleen dense, daarin default, daarin weer dense boven de
- * themaklasse gaat mis: regel 2 past dan ook, en een selector kan zonder
- * @scope niet zien welke container het dichtst bij is.
+ * A density class on the same element therefore always wins. Above that, the
+ * density of a container counts, and `dsn-density-default` inside another
+ * density. Only dense, inside it default, inside that dense again above the
+ * theme class goes wrong: rule 2 then matches too, and without @scope a
+ * selector cannot tell which container is closest.
  */
 function combinationRules(
   a: AxisValue,
@@ -263,14 +262,14 @@ function combinationRules(
   return blocks;
 }
 
-/** Bouwt de scoped bestanden voor één as. */
+/** Builds the scoped files for one axis. */
 function buildAxis(axis: Axis, other: Axis, config: AxisConfig): ScopedFile[] {
   const [root] = other.values;
   const all = axis.values.flatMap((a) =>
     other.values.map((b) => config(a.id, b.id))
   );
 
-  // Wat op deze as verschilt, bij elke waarde van de andere as.
+  // What differs on this axis, for every value of the other axis.
   const leaves = other.values.flatMap((b) =>
     differing(axis.values.map((a) => config(a.id, b.id)))
   );
@@ -282,7 +281,7 @@ function buildAxis(axis: Axis, other: Axis, config: AxisConfig): ScopedFile[] {
     const varying: string[] = [];
     const missing: string[] = [];
 
-    // Volgorde van de volledige config; tokens die alleen elders bestaan achteraan.
+    // Order of the full config; tokens that only exist elsewhere go last.
     const ordered = [
       ...[...own.keys()].filter((name) => names.has(name)),
       ...[...names].filter((name) => !own.has(name)),
@@ -298,9 +297,9 @@ function buildAxis(axis: Axis, other: Axis, config: AxisConfig): ScopedFile[] {
       else varying.push(name);
     }
 
-    // Wint deze as op één element, dan staat een declaratie die per waarde van
-    // de andere as verschilt ook in de hoofdregel, met de declaratie van de
-    // eerste waarde. De regels daarna zetten hem per waarde om.
+    // If this axis wins on a single element, a declaration that differs per
+    // value of the other axis is also in the main rule, with the declaration
+    // of the first value. The rules after it switch it per value.
     const inMainRule = new Set(
       axis.winsOnElement ? [...plain, ...varying] : plain
     );
@@ -351,25 +350,25 @@ function buildAxis(axis: Axis, other: Axis, config: AxisConfig): ScopedFile[] {
 }
 
 export interface ScopedFilesOptions {
-  /** De declaraties van de volledige config van een thema x mode x dichtheid. */
+  /** The declarations of the full config of a theme x mode x density. */
   declarations: (
     theme: string,
     mode: string,
     projectType: string
   ) => Declarations;
-  /** Het eerste thema staat op :root. */
+  /** The first theme is on :root. */
   themes: string[];
-  /** De eerste mode staat op :root. */
+  /** The first mode is on :root. */
   modes: string[];
-  /** De eerste dichtheid staat op :root. */
+  /** The first density is on :root. */
   projectTypes: string[];
   themeModeSelector?: (theme: string, mode: string) => string;
   densitySelectors?: Record<string, string>;
 }
 
 /**
- * De scoped bestanden voor thema x mode (`{thema}-{mode}.css`) en dichtheid
- * (`density-{dichtheid}.css`), zonder kop.
+ * The scoped files for theme x mode (`{theme}-{mode}.css`) and density
+ * (`density-{density}.css`), without header.
  */
 export function scopedFiles({
   declarations,
@@ -379,7 +378,7 @@ export function scopedFiles({
   themeModeSelector: selectorFor = themeModeSelector,
   densitySelectors: densitySelectorFor = densitySelectors,
 }: ScopedFilesOptions): ScopedFile[] {
-  // De eerste waarde van elke as staat op :root.
+  // The first value of every axis is on :root.
   const themeModeValues = themes.flatMap((theme) =>
     modes.map((mode) => ({
       id: `${theme}-${mode}`,
@@ -388,16 +387,16 @@ export function scopedFiles({
       selector: selectorFor(theme, mode),
       label: `${theme} ${mode}`,
       file: `${theme}-${mode}.css`,
-      // Een element onder een dark container valt ook onder de light-selector
-      // van hetzelfde thema.
+      // An element under a dark container also falls under the light selector
+      // of the same theme.
       inherits: mode === modes[0] ? undefined : `${theme}-${modes[0]}`,
     }))
   );
   const themeMode: Axis = {
     label: 'thema',
-    // Op één element wint het thema. Andersom zou ook kunnen, maar dan zijn
-    // er meer regels nodig: per dichtheid vier combinaties van thema en mode,
-    // tegen per thema twee dichtheden.
+    // The theme wins on a single element. The other way round would work too,
+    // but needs more rules: per density four combinations of theme and mode,
+    // against two densities per theme.
     winsOnElement: true,
     values: themeModeValues,
   };

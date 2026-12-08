@@ -69,7 +69,7 @@ describe('nearestWeight', () => {
     const atkinson = getFont('atkinson-hyperlegible')!;
     expect(nearestWeight(atkinson, 300)).toBe(400);
     expect(nearestWeight(atkinson, 600)).toBe(700);
-    // Bij gelijke afstand het lichtere.
+    // On equal distance, the lighter one.
     expect(nearestWeight(getFont('fira-mono')!, 600)).toBe(500);
   });
 });
