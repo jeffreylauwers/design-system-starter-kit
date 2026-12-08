@@ -52,7 +52,7 @@ const meta: Meta<typeof Select> = {
         const icon = !args.disabled
           ? '\n  <svg class="dsn-icon dsn-select__icon" aria-hidden="true"><!-- chevron-down --></svg>'
           : '';
-        // Serialiseer <option> elementen uit args.children (ook binnen fragments)
+        // Serialise <option> elements from args.children (also inside fragments)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const options: any[] = [];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -102,7 +102,7 @@ type Story = StoryObj<typeof Select>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithValue: Story = {
@@ -133,7 +133,7 @@ export const InlineSizes: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

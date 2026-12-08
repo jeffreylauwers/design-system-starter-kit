@@ -49,7 +49,7 @@ type Story = StoryObj<typeof FileInput>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Disabled: Story = {
@@ -75,7 +75,7 @@ export const WithAccept: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORY
+// OVERVIEW STORY
 // =============================================================================
 
 export const AllStates: Story = {

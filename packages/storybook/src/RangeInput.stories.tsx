@@ -103,7 +103,7 @@ type Story = StoryObj<typeof RangeInput>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithUnit: Story = {
@@ -174,7 +174,7 @@ export const Editable: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

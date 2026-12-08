@@ -1,27 +1,27 @@
 /**
- * Getypeerde toegang tot de token-loader uit `.storybook/preview-head.html`.
+ * Typed access to the token loader from `.storybook/preview-head.html`.
  *
- * Dat script is de enige bron van waarheid voor het pad naar de token-CSS
- * (`design-tokens/dist/css/`, afgeleid van `document.baseURI`) en voor het
- * injecteren van de stylesheet. Het draait als klassiek inline-script in de
- * head van de preview-iframe, dus vóór de Storybook-bundel: alles wat deze
- * module importeert kan ervan uitgaan dat de loader er is.
+ * That script is the single source of truth for the path to the token CSS
+ * (`design-tokens/dist/css/`, derived from `document.baseURI`) and for
+ * injecting the stylesheet. It runs as a classic inline script in the head of
+ * the preview iframe, so before the Storybook bundle: everything this module
+ * imports can assume the loader is there.
  *
- * Voeg hier geen tweede implementatie toe. Wie het pad of het injecteren wil
- * aanpassen, doet dat in `preview-head.html`.
+ * Do not add a second implementation here. Whoever wants to change the path
+ * or the injection does so in `preview-head.html`.
  */
 
 export interface DsnTokenLoader {
-  /** Volledige URL naar de CSS van een configuratie, bijv. `start-dark-default`. */
+  /** Full URL to the CSS of a configuration, e.g. `start-dark-default`. */
   configUrl(configName: string): string;
   /**
-   * Laadt een configuratie en injecteert de tokens. Idempotent: dezelfde
-   * configuratie tweemaal aanvragen doet niets (tenzij `forceReload`).
+   * Loads a configuration and injects the tokens. Idempotent: requesting the
+   * same configuration twice does nothing (unless `forceReload`).
    */
   load(configName: string, forceReload?: boolean): Promise<void>;
-  /** Zet `dsn-theme-*`, `dsn-mode-*` en `dsn-density-*` op `<body>`. */
+  /** Sets `dsn-theme-*`, `dsn-mode-*` and `dsn-density-*` on `<body>`. */
   applyBodyClasses(theme: string, mode: string, projectType: string): void;
-  /** De configuratie die nu geladen is, of `null` als er nog niets geladen is. */
+  /** The configuration that is loaded now, or `null` if nothing is loaded yet. */
   getCurrentConfigName(): string | null;
 }
 
@@ -32,7 +32,7 @@ declare global {
 }
 
 /**
- * Geeft de loader terug, of `undefined` buiten de preview-iframe (SSR, tests).
+ * Returns the loader, or `undefined` outside the preview iframe (SSR, tests).
  */
 export function getTokenLoader(): DsnTokenLoader | undefined {
   if (typeof window === 'undefined') return undefined;
@@ -48,7 +48,7 @@ export function getTokenLoader(): DsnTokenLoader | undefined {
 }
 
 /**
- * Bouwt een configuratienaam uit de Storybook-globals.
+ * Builds a configuration name from the Storybook globals.
  */
 export function toConfigName(
   theme: string,
@@ -59,9 +59,9 @@ export function toConfigName(
 }
 
 /**
- * Splitst een configuratienaam weer uit. Zowel het thema (`gemeente-utrecht`)
- * als `projectType` (`information-dense`) kan een streepje bevatten, dus de
- * mode in het midden is het scharnier.
+ * Splits a configuration name apart again. Both the theme (`gemeente-utrecht`)
+ * and `projectType` (`information-dense`) can contain a hyphen, so the mode
+ * in the middle is the pivot.
  */
 export function fromConfigName(configName: string): {
   theme: string;

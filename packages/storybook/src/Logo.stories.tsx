@@ -51,7 +51,7 @@ type Story = StoryObj<typeof Logo>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Decorative: Story = {
@@ -78,7 +78,7 @@ export const CustomTitle: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

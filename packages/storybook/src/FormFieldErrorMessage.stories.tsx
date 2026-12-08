@@ -49,7 +49,7 @@ type Story = StoryObj<typeof FormFieldErrorMessage>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithoutIcon: Story = {
@@ -58,7 +58,7 @@ export const WithoutIcon: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllVariants: Story = {
@@ -72,7 +72,7 @@ export const AllVariants: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

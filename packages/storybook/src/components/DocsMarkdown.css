@@ -1,8 +1,8 @@
 /*
- * Tabellen in docs-markdown scrollen horizontaal, net als TokenTable op de
- * Design tokens-pagina. Token-namen in inline code breken niet af; tekstcellen
- * krijgen een minimumbreedte, zodat de tabel scrolt in plaats van dat elke
- * kolom tot een paar woorden per regel wordt samengeknepen.
+ * Tables in docs markdown scroll horizontally, like TokenTable on the Design
+ * tokens page. Token names in inline code do not wrap; text cells get a
+ * minimum width, so the table scrolls instead of every column being squeezed
+ * to a few words per line.
  */
 .docs-markdown-table {
   overflow-x: auto;
@@ -24,8 +24,8 @@
 }
 
 /*
- * Codeblokken: zelfde kader als CodeTabs (rand, afgeronde hoeken), zonder de
- * eigen marge en schaduw van Storybooks Source-block.
+ * Code blocks: same frame as CodeTabs (border, rounded corners), without the
+ * own margin and shadow of Storybook's Source block.
  */
 .docs-markdown-code {
   margin-block: 16px 24px;

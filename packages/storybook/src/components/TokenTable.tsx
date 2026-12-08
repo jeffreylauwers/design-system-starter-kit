@@ -21,7 +21,7 @@ type PreviewType =
   | 'shadow'
   | 'transition-duration'
   | 'transition-easing'
-  /** Kleurvlak voor kleurtokens, geen preview voor de rest. */
+  /** Colour swatch for colour tokens, no preview for the rest. */
   | 'auto'
   | 'none';
 
@@ -272,15 +272,15 @@ function useComputedCssValue(cssVar: string): string {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Herbereken na de eerste paint, en opnieuw zodra cssVar verandert.
+    // Recompute after the first paint, and again as soon as cssVar changes.
     const initialFrame = requestAnimationFrame(updateValue);
 
-    // Alle listeners en timers worden bij unmount opgeruimd
+    // All listeners and timers are cleaned up on unmount
     const listeners = new AbortController();
     const timeouts = new Set<ReturnType<typeof setTimeout>>();
     const schedule = (delay: number) => {
-      // Wordt opgeruimd via timeouts.forEach(clearTimeout) in de cleanup;
-      // de regel herkent die indirecte opruiming niet.
+      // Cleaned up through timeouts.forEach(clearTimeout) in the cleanup;
+      // the rule does not recognise that indirect cleanup.
       // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
       const id = setTimeout(() => {
         timeouts.delete(id);
@@ -411,17 +411,17 @@ function LiveValue({ cssVar }: { cssVar: string }) {
 }
 
 /**
- * Tabel met design tokens: preview, naam, description en de live waarde.
+ * Table of design tokens: preview, name, description and the live value.
  *
- * Namen en descriptions komen uit `token-docs.json`, dat de token-build
- * schrijft. Je kiest tokens met `prefix` (en `exclude`) of met losse
- * `tokens`, nooit door ze over te typen:
+ * Names and descriptions come from `token-docs.json`, which the token build
+ * writes. You pick tokens with `prefix` (and `exclude`) or with individual
+ * `tokens`, never by retyping them:
  *
  *   <TokenTable prefix="--dsn-color-neutral-" exclude="--dsn-color-neutral-inverse-" previewType="color" />
  *   <TokenTable tokens="--dsn-text-font-family-default --dsn-heading-font-family" />
  *
- * De live waarde leest de custom property uit de pagina, dus die volgt het
- * thema, de mode en de density uit de toolbar.
+ * The live value reads the custom property from the page, so it follows the
+ * theme, mode and density from the toolbar.
  */
 export function TokenTable({
   previewType = 'none',

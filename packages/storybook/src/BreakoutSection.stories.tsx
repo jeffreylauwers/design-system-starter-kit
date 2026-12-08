@@ -36,9 +36,9 @@ const meta: Meta<typeof BreakoutSection> = {
 export default meta;
 type Story = StoryObj<typeof BreakoutSection>;
 
-// Wrapper die een beperkte paginabreedte simuleert zodat het uitslaan zichtbaar is.
-// De buitenste div is volle breedte met overflow-x: clip (zoals dsn-page-body).
-// De binnenste div is geconstrained (zoals dsn-page-body__inner).
+// Wrapper that simulates a limited page width so the breakout is visible.
+// The outer div is full width with overflow-x: clip (like dsn-page-body).
+// The inner div is constrained (like dsn-page-body__inner).
 function ConstrainedPage({ children }: { children: React.ReactNode }) {
   return (
     <div

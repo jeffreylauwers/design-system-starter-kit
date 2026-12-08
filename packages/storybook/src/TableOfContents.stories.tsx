@@ -76,7 +76,7 @@ type Story = StoryObj<typeof TableOfContents>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Plain: Story = {
@@ -86,7 +86,7 @@ export const Plain: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllVariants: Story = {
@@ -100,7 +100,7 @@ export const AllVariants: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

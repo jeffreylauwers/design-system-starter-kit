@@ -191,7 +191,7 @@ type Story = StoryObj<typeof Note>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Info: Story = {
@@ -247,7 +247,7 @@ export const WithList: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllVariants: Story = {
@@ -274,7 +274,7 @@ export const AllVariants: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

@@ -7,12 +7,12 @@ body {
 }
 
 /*
- * Docs-pagina's: brede inhoud scrolt binnen zijn eigen blok in plaats van de
- * hele pagina breder te maken (op smalle viewports).
+ * Docs pages: wide content scrolls inside its own block instead of making
+ * the whole page wider (on narrow viewports).
  *
- * - Codeblokken uit markdown: Storybook geeft deze `pre` geen overflow.
- * - Controls-tabel (ArgsTable): Storybook rendert hem zonder scroll-wrapper,
- *   dus de directe parent wordt de scroll-container.
+ * - Code blocks from markdown: Storybook gives this `pre` no overflow.
+ * - Controls table (ArgsTable): Storybook renders it without a scroll
+ *   wrapper, so the direct parent becomes the scroll container.
  */
 .sbdocs-content pre {
   overflow-x: auto;
@@ -20,9 +20,9 @@ body {
 
 .sbdocs-content :has(> .docblock-argstable) {
   overflow-x: auto;
-  /* Ruimte voor de 1px-rand (box-shadow) van de tabel, die Storybook anders
-     met margin-inline: 1px naast width: 100% maakt: 2px te breed, dus altijd
-     een scrollbalk. */
+  /* Room for the table's 1px border (box-shadow), which Storybook otherwise
+     makes with margin-inline: 1px next to width: 100%: 2px too wide, so
+     always a scrollbar. */
   padding-inline: 1px;
 }
 
@@ -31,10 +31,10 @@ body {
 }
 
 /*
- * Inline code in lopende tekst mag afbreken. Storybook zet er
- * `white-space: nowrap` op, waardoor een lang fragment (een HTML-snippet of
- * token-naam) de pagina breder maakt. In tabelcellen blijft code wel op één
- * regel: die tabellen scrollen (zie DocsMarkdown.css).
+ * Inline code in running text may wrap. Storybook sets
+ * `white-space: nowrap` on it, so a long fragment (an HTML snippet or token
+ * name) makes the page wider. In table cells code does stay on one line:
+ * those tables scroll (see DocsMarkdown.css).
  */
 .sbdocs-content :is(p, li) > code {
   white-space: normal;

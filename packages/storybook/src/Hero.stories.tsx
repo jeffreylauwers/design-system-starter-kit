@@ -59,9 +59,9 @@ const meta: Meta<typeof Hero> = {
 export default meta;
 type Story = StoryObj<typeof Hero>;
 
-// Simuleert de paginastructuur: de Hero staat als directe child van de outer
-// overflow-x: clip container (net als dsn-page-body), zodat margin-inline: calc(50% - 50vw)
-// correct wordt berekend. De voor- en na-content is herbeperkt tot 960px.
+// Simulates the page structure: the Hero is a direct child of the outer
+// overflow-x: clip container (like dsn-page-body), so margin-inline: calc(50% - 50vw)
+// is computed correctly. The content before and after is constrained to 960px again.
 function ConstrainedPage({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ overflowX: 'clip' }}>
@@ -123,7 +123,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Inverse: Story = {
@@ -319,7 +319,7 @@ export const WithoutInnerConstraint: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllVariants: Story = {
@@ -379,7 +379,7 @@ export const AllVariants: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

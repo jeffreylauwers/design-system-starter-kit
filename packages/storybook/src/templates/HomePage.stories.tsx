@@ -30,7 +30,7 @@ import {
 } from './templateSharedContent';
 
 // =============================================================================
-// GEDEELDE CONTENT (identiek aan GridPage stories)
+// SHARED CONTENT (identical to GridPage stories)
 // =============================================================================
 
 function PrimaryNavigation() {
@@ -187,7 +187,7 @@ const gridContentStyle: React.CSSProperties = {
 };
 
 // =============================================================================
-// GEDEELDE HERO-INHOUD
+// SHARED HERO CONTENT
 // =============================================================================
 
 function HeroContent({ headingId }: { headingId: string }) {
@@ -212,13 +212,13 @@ function HeroContent({ headingId }: { headingId: string }) {
 }
 
 // =============================================================================
-// GEDEELDE GRID-INHOUD (identiek aan GridPage)
+// SHARED GRID CONTENT (identical to GridPage)
 // =============================================================================
 
 function GridContent() {
   return (
     <Stack space="2xl" style={gridContentStyle}>
-      {/* Rij 1: volle breedte */}
+      {/* Row 1: full width */}
       <Grid>
         <GridItem colSpan={12}>
           <Container>
@@ -227,7 +227,7 @@ function GridContent() {
         </GridItem>
       </Grid>
 
-      {/* Rij 2: 2 kolommen vanaf md */}
+      {/* Row 2: 2 columns from md */}
       <Grid>
         <GridItem colSpan={12} colSpanMd={6}>
           <Container>
@@ -241,7 +241,7 @@ function GridContent() {
         </GridItem>
       </Grid>
 
-      {/* Rij 3: 3 kolommen vanaf md */}
+      {/* Row 3: 3 columns from md */}
       <Grid>
         <GridItem colSpan={12} colSpanMd={4}>
           <Container>

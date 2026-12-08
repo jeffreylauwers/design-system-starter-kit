@@ -18,7 +18,7 @@ const meta: Meta<typeof IconList> = {
     dsn: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       htmlTemplate: (args: any) => {
-        // Serialiseer IconListItem-children naar HTML/CSS-markup
+        // Serialise IconListItem children to HTML/CSS markup
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const items: any[] = [];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -73,7 +73,7 @@ type Story = StoryObj<typeof IconList>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Ordered: Story = {
@@ -92,7 +92,7 @@ export const Ordered: Story = {
 };
 
 // =============================================================================
-// KLEUREN
+// COLOURS
 // =============================================================================
 
 export const PositiveColor: Story = {
@@ -122,7 +122,7 @@ export const NegativeColor: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

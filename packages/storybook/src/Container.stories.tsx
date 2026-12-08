@@ -7,7 +7,7 @@ import {
 } from '@dsn-starter-kit/components-react';
 import DocsPage from './Container.docs.mdx';
 
-/** Placeholder box voor visuele demonstratie van layout binnen een Container */
+/** Placeholder box for a visual demonstration of layout inside a Container */
 const Box = ({ label }: { label?: string }) => (
   <div
     style={{
@@ -75,7 +75,7 @@ type Story = StoryObj<typeof Container>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Elevated: Story = {
@@ -104,7 +104,7 @@ export const ElevatedWithContent: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

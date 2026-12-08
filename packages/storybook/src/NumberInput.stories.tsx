@@ -65,7 +65,7 @@ type Story = StoryObj<typeof NumberInput>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithDecimals: Story = {
@@ -122,7 +122,7 @@ export const InlineSizes: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

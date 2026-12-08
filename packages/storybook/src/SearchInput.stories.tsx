@@ -69,7 +69,7 @@ type Story = StoryObj<typeof SearchInput>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithValue: Story = {
@@ -118,7 +118,7 @@ export const InlineSizes: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {
@@ -197,7 +197,7 @@ export const AllStates: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

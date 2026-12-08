@@ -10,9 +10,9 @@ interface PreviewFrameProps {
  * a background that uses design token CSS variables so it automatically responds to
  * dark mode and theme switching (just like the individual story canvases do).
  *
- * De achtergrond komt van het Body-component. Eerder stond hier een kale
- * `className="dsn-body"`, maar dan laadt body.css niet mee in de docs-chunk:
- * de frame bleef doorzichtig en wisselde dus niet mee met dark mode.
+ * The background comes from the Body component. This used to be a bare
+ * `className="dsn-body"`, but then body.css is not loaded into the docs chunk:
+ * the frame stayed transparent and therefore did not follow dark mode.
  */
 export function PreviewFrame({ children }: PreviewFrameProps) {
   return (

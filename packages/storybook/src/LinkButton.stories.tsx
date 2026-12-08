@@ -148,7 +148,7 @@ type Story = StoryObj<typeof LinkButton>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Small: Story = {
@@ -174,7 +174,7 @@ export const WithIconEnd: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllSizes: Story = {
@@ -199,7 +199,7 @@ export const AllStates: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

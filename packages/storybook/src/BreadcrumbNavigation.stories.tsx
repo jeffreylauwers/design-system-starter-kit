@@ -34,7 +34,7 @@ const meta: Meta<typeof BreadcrumbNavigation> = {
           .map((item, index) => {
             const isParentOfCurrent = compact && index === items.length - 2;
 
-            // Het huidige item is geen link: platte tekst met aria-current op de <li>
+            // The current item is not a link: plain text with aria-current on the <li>
             if (item.current) {
               return `    <li
       class="dsn-breadcrumb-navigation__item dsn-breadcrumb-navigation__item--current"
@@ -97,7 +97,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Compact: Story = {

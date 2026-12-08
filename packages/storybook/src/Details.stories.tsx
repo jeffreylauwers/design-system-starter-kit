@@ -59,7 +59,7 @@ type Story = StoryObj<typeof Details>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Open: Story = {
@@ -83,7 +83,7 @@ export const WithList: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const Multiple: Story = {
@@ -107,7 +107,7 @@ export const Multiple: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

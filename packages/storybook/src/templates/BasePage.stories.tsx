@@ -29,7 +29,7 @@ import {
 } from './templateSharedContent';
 
 // =============================================================================
-// GEDEELDE CONTENT (identiek aan PageLayout/PageHeader/PageFooter stories)
+// SHARED CONTENT (identical to PageLayout/PageHeader/PageFooter stories)
 // =============================================================================
 
 function PrimaryNavigation() {
@@ -167,14 +167,14 @@ const searchSlot = (
   </>
 );
 
-// Padding op <main>: 64px boven/onder (--dsn-space-block-6xl),
-// Template-specifiek: bewust niet via Container of een herbruikbare klasse —
-// andere templates kiezen zelf hun eigen spacing.
+// Padding on <main>: 64px top/bottom (--dsn-space-block-6xl).
+// Template-specific: deliberately not through Container or a reusable class —
+// other templates choose their own spacing.
 const mainStyle: React.CSSProperties = {
   paddingBlock: 'var(--dsn-space-block-6xl)',
 };
 
-// Inner container binnen BreakoutSection: herbeperkt de inhoud tot de paginabreedte
+// Inner container inside BreakoutSection: constrains the content to the page width again
 const breakoutInnerStyle: React.CSSProperties = {
   maxInlineSize: 'var(--dsn-page-max-inline-size)',
   marginInline: 'auto',
@@ -187,7 +187,7 @@ const breakoutSectionStyle: React.CSSProperties = {
 };
 
 // =============================================================================
-// GRID-INHOUD
+// GRID CONTENT
 // =============================================================================
 
 function GridContent() {

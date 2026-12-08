@@ -17,7 +17,7 @@ import {
 } from '@dsn-starter-kit/components-react';
 
 // =============================================================================
-// GEDEELDE CONTENT (identiek aan PageLayout/PageHeader/PageFooter stories)
+// SHARED CONTENT (identical to PageLayout/PageHeader/PageFooter stories)
 // =============================================================================
 
 const logoSlot = (

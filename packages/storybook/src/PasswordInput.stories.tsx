@@ -67,7 +67,7 @@ type Story = StoryObj<typeof PasswordInput>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const NewPassword: Story = {
@@ -118,7 +118,7 @@ export const InlineSizes: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

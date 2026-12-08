@@ -1,8 +1,8 @@
 /**
- * Welke tokens een `TokenTable` toont, gekozen uit `token-docs.json`.
+ * Which tokens a `TokenTable` shows, picked from `token-docs.json`.
  *
- * Los van de React-component, zodat `tests/design-tokens-page.test.ts` met
- * precies dezelfde regels kan nagaan of elk semantisch token op de pagina staat.
+ * Separate from the React component, so `tests/design-tokens-page.test.ts`
+ * can check with exactly the same rules that every semantic token is on the page.
  */
 
 export interface TokenDoc {
@@ -12,11 +12,11 @@ export interface TokenDoc {
 }
 
 export interface TokenSelection {
-  /** Eén of meer prefixen, gescheiden door spaties: `--dsn-color-neutral-`. */
+  /** One or more prefixes, separated by spaces: `--dsn-color-neutral-`. */
   prefix?: string;
-  /** Prefixen of volledige namen die binnen `prefix` niet meedoen. */
+  /** Prefixes or full names that are left out within `prefix`. */
   exclude?: string;
-  /** Losse tokens op naam, gescheiden door spaties, in deze volgorde. */
+  /** Individual tokens by name, separated by spaces, in this order. */
   tokens?: string;
 }
 
@@ -25,10 +25,10 @@ function words(value?: string): string[] {
 }
 
 /**
- * Tokens uit `all` volgens de selectie: eerst de `prefix`-tokens in de
- * volgorde van de JSON, daarna de losse `tokens` in de opgegeven volgorde.
- * Een losse naam die niet bestaat, komt terug met `description: undefined`,
- * zodat de tabel hem als onbekend kan tonen.
+ * Tokens from `all` according to the selection: first the `prefix` tokens in
+ * the order of the JSON, then the individual `tokens` in the given order.
+ * An individual name that does not exist comes back with
+ * `description: undefined`, so the table can show it as unknown.
  */
 export function selectTokens(
   all: TokenDoc[],

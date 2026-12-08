@@ -43,7 +43,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const InsideHeading1: Story = {
@@ -76,7 +76,7 @@ export const WithVisuallyHiddenColon: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllHeadingLevels: Story = {
@@ -111,7 +111,7 @@ export const AllHeadingLevels: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

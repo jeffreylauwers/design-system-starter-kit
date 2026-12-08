@@ -55,7 +55,7 @@ type Story = StoryObj<typeof Checkbox>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Checked: Story = {
@@ -85,7 +85,7 @@ export const Invalid: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const AllStates: Story = {

@@ -26,7 +26,7 @@ const meta: Meta<typeof OrderedList> = {
         ]
           .filter(Boolean)
           .join(' ');
-        // Serialiseer <li> elementen uit args.children (ook binnen fragments)
+        // Serialise <li> elements from args.children (also inside fragments)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const items: any[] = [];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -74,7 +74,7 @@ type Story = StoryObj<typeof OrderedList>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const Reversed: Story = {
@@ -142,7 +142,7 @@ export const AllVariants: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

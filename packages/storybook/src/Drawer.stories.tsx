@@ -77,9 +77,9 @@ export default meta;
 type Story = StoryObj<typeof Drawer>;
 
 /**
- * HTML-voorbeeld voor de non-modale variant: `<dialog popover="manual">`,
- * geopend met `popovertarget`. Een manual popover sluit niet op Escape en zet
- * de focus bij sluiten niet terug, dus die twee regelt een kort script.
+ * HTML example for the non-modal variant: `<dialog popover="manual">`,
+ * opened with `popovertarget`. A manual popover does not close on Escape and
+ * does not return focus on close, so a short script handles those two.
  */
 const nonModalHtmlTemplate =
   () => `<button type="button" id="drawer-non-modal-trigger" class="dsn-button dsn-button--default dsn-button--size-default" popovertarget="drawer-non-modal">
@@ -98,7 +98,7 @@ const nonModalHtmlTemplate =
   </div>
 </dialog>
 <script>
-  // popover="manual" sluit niet op Escape en zet de focus bij sluiten niet terug.
+  // popover="manual" does not close on Escape and does not return focus on close.
   const drawer = document.getElementById('drawer-non-modal');
   const trigger = document.getElementById('drawer-non-modal-trigger');
   drawer.addEventListener('keydown', (event) => {
@@ -127,7 +127,7 @@ function DrawerWithTrigger({
   children: (close: () => void) => React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
-  // Via triggerRef houdt de Drawer aria-expanded op de knop synchroon
+  // Through triggerRef the Drawer keeps aria-expanded on the button in sync
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   return (
     <>
@@ -224,12 +224,12 @@ export const NonModal: Story = {
 };
 
 /**
- * De situatie waarin een via `.show()` geopend paneel vroeger onderuit ging:
- * een sticky balk met een hoge z-index, en de Drawer binnen een voorouder met
- * `transform`. Die voorouder maakt een eigen stacking context en een nieuw
- * containing block voor `position: fixed`. In de top layer (`popover="manual"`)
- * heeft geen van beide nog invloed: het paneel ligt over de balk heen en vult
- * de hele viewporthoogte.
+ * The situation in which a panel opened with `.show()` used to break: a
+ * sticky bar with a high z-index, and the Drawer inside an ancestor with
+ * `transform`. That ancestor creates its own stacking context and a new
+ * containing block for `position: fixed`. In the top layer
+ * (`popover="manual"`) neither has any effect any more: the panel lies over
+ * the bar and fills the whole viewport height.
  */
 export const NonModalOverStickyContent: Story = {
   name: 'Non-modal over sticky content',

@@ -105,7 +105,7 @@ export const Default: Story = {
 };
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithImagePlaceholder: Story = {
@@ -256,7 +256,7 @@ export const WithAlternativeFooter: Story = {
 };
 
 // =============================================================================
-// OVERZICHTSSTORIES
+// OVERVIEW STORIES
 // =============================================================================
 
 export const CardGroupStory: Story = {
@@ -323,7 +323,7 @@ export const CardGroupStory: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {

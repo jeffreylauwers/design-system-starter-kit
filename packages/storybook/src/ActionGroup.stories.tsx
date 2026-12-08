@@ -64,7 +64,7 @@ type Story = StoryObj<typeof ActionGroup>;
 export const Default: Story = {};
 
 // =============================================================================
-// VARIANTEN
+// VARIANTS
 // =============================================================================
 
 export const WithLink: Story = {
@@ -111,7 +111,7 @@ export const SingleAction: Story = {
 };
 
 // =============================================================================
-// TEKST VARIANTEN
+// TEXT VARIANTS
 // =============================================================================
 
 export const ShortText: Story = {
