@@ -1,27 +1,27 @@
 /**
- * Importeert een volledige component set: nieuw of bijgewerkt.
+ * Imports a complete component set: new or updated.
  *
- * Dit bestand regelt alleen de volgorde; het werk zit in de modules ernaast:
+ * This file only handles the order; the work happens in the modules next to it:
  *
- * - `fonts.js`: welke fonts nodig zijn, en ze laden
- * - `reuse.js`: een bestaande variant terugzetten zonder zijn lagen te verliezen
- * - `build.js`: de lagen van een variant bouwen uit de spec
- * - `layout.js`: stijl, auto layout, plaatsing en sizing van één laag
- * - `properties.js`: component properties, en bestaande varianten terugvinden
- * - `canvas.js`: de plaat waar de varianten op staan
- * - `finalize.js`: wat pas aan het eind kan (pinnen, effect styles, kleuren)
- * - `nodes.js`: kleine bewerkingen op een node die overal nodig zijn
+ * - `fonts.js`: which fonts are needed, and loading them
+ * - `reuse.js`: resetting an existing variant without losing its layers
+ * - `build.js`: building the layers of a variant from the spec
+ * - `layout.js`: style, auto layout, placement and sizing of one layer
+ * - `properties.js`: component properties, and finding existing variants
+ * - `canvas.js`: the plate the variants sit on
+ * - `finalize.js`: what can only happen at the end (pinning, effect styles, colors)
+ * - `nodes.js`: small operations on a node needed everywhere
  *
- * De volgorde waarin Figma-eigenschappen gezet worden is niet vrij:
- * - `layoutSizing*` op HUG kan pas als de node zelf een layoutMode heeft
- * - `layoutSizing*` op FILL kan pas als de node in een auto-layout ouder hangt
- * - een tekstnode accepteert pas karakters als het font geladen is
+ * The order in which Figma properties are set is not free:
+ * - `layoutSizing*` on HUG only works once the node itself has a layoutMode
+ * - `layoutSizing*` on FILL only works once the node hangs in an auto-layout parent
+ * - a text node only accepts characters once the font is loaded
  *
- * Vandaar: node maken, aan de ouder hangen, stijl zetten, layoutMode zetten,
- * kinderen bouwen, en pas als laatste de eigen sizing.
+ * Hence: create the node, attach it to the parent, set the style, set layoutMode,
+ * build the children, and only last of all its own sizing.
  *
- * De bindingen aan variables komen daar nog achteraan: een `paddingTop` valt
- * pas te binden als de node auto layout heeft, en een paint pas als hij er is.
+ * The bindings to variables come after that: a `paddingTop` can only
+ * be bound once the node has auto layout, and a paint only once it exists.
  */
 
 import {
@@ -62,44 +62,44 @@ import {
 import { createVariantState, dropUnused, resetVariant } from './reuse.js';
 
 /**
- * Importeert een volledige component set: nieuw of bijgewerkt.
+ * Imports a complete component set: new or updated.
  *
- * Staat er al een set met deze naam op de pagina, dan wordt die bijgewerkt.
- * Elke geplaatste instance hangt aan de node-id van zijn variant, dus een
- * variant die opnieuw wordt aangemaakt laat elke instance los; zie
+ * If a set with this name is already on the page, it is updated.
+ * Every placed instance hangs on the node id of its variant, so a
+ * variant that is recreated detaches every instance; see
  * `resetVariant`.
  *
- * @param {object} payload de inhoud van een {component}.json
- * @param {object} log verzamelaar met .info/.warn/.error
+ * @param {object} payload the content of a {component}.json
+ * @param {object} log collector with .info/.warn/.error
  */
 export async function importComponentSet(payload, log) {
   assertSchema(payload, 'components');
 
   const spec = payload.componentSet;
 
-  // Alle fonts van alle varianten in één keer laden.
+  // Load all fonts of all variants at once.
   log.progress?.(`${spec.name}: fonts laden`);
   const fonts = new Map();
   for (const component of spec.components) collectFonts(component.node, fonts);
   const loaded = await loadFonts(fonts, log);
 
-  // De variables moeten er zijn vóórdat er lagen aan gebonden worden.
+  // The variables must exist before any layers are bound to them.
   log.progress?.(`${spec.name}: variables lezen`);
   const variables = await loadVariableIndex();
   requireCollections(payload.bindings?.collections ?? [], variables);
 
-  // De icooncomponenten uit een eerdere icons.json-import. Ontbreken ze, dan
-  // worden de iconen ingebakken en meldt buildIcon dat.
+  // The icon components from an earlier icons.json import. If they are missing,
+  // the icons are baked in and buildIcon reports that.
   log.progress?.(`${spec.name}: iconen zoeken`);
   const icons = await loadIconIndex();
 
-  // De sets waar deze set instances van bevat. Ontbreekt er één, dan stopt de
-  // import hier, vóór er een pagina of variant is aangeraakt.
+  // The sets this set contains instances of. If one is missing, the
+  // import stops here, before any page or variant is touched.
   log.progress?.(`${spec.name}: geneste componenten zoeken`);
   const instanceTargets = await resolveInstanceTargets(spec, log);
 
-  // Wat voor de hele import geldt. Wat per variant geldt staat in
-  // `context.variant`, dat elke variant vers krijgt; zie `createVariantState`.
+  // What applies to the whole import. What applies per variant lives in
+  // `context.variant`, which every variant gets fresh; see `createVariantState`.
   const stats = createStats();
   const context = {
     fonts: loaded,
@@ -108,49 +108,49 @@ export async function importComponentSet(payload, log) {
     stats,
     icons,
     instanceTargets,
-    // Iconen die al als ingebakken gemeld zijn; één melding per icoon.
+    // Icons already reported as baked in; one message per icon.
     inlinedIcons: new Set(),
-    // Per icoonlaag de paints die eroverheen moeten; aan het eind herhaald.
+    // Per icon layer the paints that must go over it; repeated at the end.
     recolors: [],
-    // Absolute lagen met constraints; aan het eind gezet, zie `pinAbsolute`.
+    // Absolute layers with constraints; set at the end, see `pinAbsolute`.
     pinned: [],
-    // Elke laag met een kleur-variable, iconen én tekst. Alleen voor de
-    // kleurmeting van de smoke test (`scripts/diagnose.js`).
+    // Every layer with a color variable, icons and text. Only for the
+    // color measurement of the smoke test (`scripts/diagnose.js`).
     colorChecks: [],
-    // Lagen die een effect style krijgen; aan het eind gelegd, zie
+    // Layers that get an effect style; applied at the end, see
     // `applyEffectStyles`.
     effectStyleQueue: [],
-    // Namen van slots die uit de spec verdwenen; zie `dropStaleContentSlots`.
+    // Names of slots that disappeared from the spec; see `dropStaleContentSlots`.
     staleSlots: new Set(),
-    // De variant die nu gebouwd wordt; alleen gezet tijdens de bouwlus.
+    // The variant being built now; only set during the build loop.
     variant: null,
   };
 
-  // Eén pagina per component. `createNodeFromSvg` (voor de ingebakken iconen)
-  // en `combineAsVariants` werken op de huidige pagina, dus die moet ook echt
-  // open staan en niet alleen bestaan.
+  // One page per component. `createNodeFromSvg` (for the baked-in icons)
+  // and `combineAsVariants` work on the current page, so it must actually be
+  // open and not just exist.
   const page = spec.page
     ? await findOrCreatePage(spec.page)
     : figma.currentPage;
   await openPage(page);
 
-  // Een matrix zonder assen levert één component zonder variant-properties op.
-  // Een component set in Figma móet een as hebben, dus zo'n component wordt
-  // geen set: het is een los component in een eigen canvasframe.
+  // A matrix without axes yields one component without variant properties.
+  // A component set in Figma must have an axis, so such a component does not become
+  // a set: it is a standalone component in a canvas frame of its own.
   const single =
     spec.components.length === 1 &&
     Object.keys(spec.components[0].variantProperties ?? {}).length === 0;
 
-  // Een bestaande set wordt bijgewerkt, niet vervangen. Elke geplaatste
-  // instance hangt aan de node-id van zijn variant; een nieuwe variant met
-  // dezelfde naam is voor Figma een ander component en laat elke instance los.
+  // An existing set is updated, not replaced. Every placed
+  // instance hangs on the node id of its variant; a new variant with
+  // the same name is a different component to Figma and detaches every instance.
   const existingSets = page.children.filter(
     (node) => node.type === 'COMPONENT_SET' && node.name === spec.name
   );
 
-  // Een set die een los component is geworden kan niet bijgewerkt worden: het
-  // node-type verschilt. Hij gaat weg, en dat laat de instances die eraan
-  // hingen los. Daarom staat het er met zoveel woorden in de log.
+  // A set that has become a standalone component cannot be updated: the
+  // node type differs. It goes away, and that detaches the instances that
+  // hung on it. That is why the log says so in so many words.
   if (single && existingSets.length) {
     for (const stale of existingSets) stale.remove();
     log.warn(
@@ -166,10 +166,10 @@ export async function importComponentSet(payload, log) {
     );
   }
 
-  // Het canvasframe van een los component. Een set is zelf de plaat waar zijn
-  // varianten op staan; een los component heeft daar een frame om zich heen
-  // voor nodig, anders staat hij in `start-dark` onleesbaar op het grijs van
-  // Figma.
+  // The canvas frame of a standalone component. A set is itself the plate its
+  // variants sit on; a standalone component needs a frame around it for that,
+  // otherwise it sits unreadably on the gray of
+  // Figma in `start-dark`.
   const canvasFrame = single ? findOrCreateCanvasFrame(page, spec.name) : null;
 
   const knownVariants = new Map(
@@ -179,10 +179,10 @@ export async function importComponentSet(payload, log) {
   );
   const findKnown = variantFinder(knownVariants, spec.variantAxes);
 
-  // Tijdens het bouwen mag de set geen auto layout hebben. Een variant die in
-  // een auto-layout ouder hangt krijgt andere sizing-regels dan een die los op
-  // de pagina staat, en dan zou een tweede import iets anders opleveren dan de
-  // eerste. `applyCanvas` zet de stapeling verderop terug.
+  // During the build the set must not have auto layout. A variant that hangs in
+  // an auto-layout parent gets different sizing rules than one standing alone on
+  // the page, and then a second import would yield something different from the
+  // first. `applyCanvas` restores the stacking further on.
   if (target) target.layoutMode = 'NONE';
   if (canvasFrame) canvasFrame.layoutMode = 'NONE';
 
@@ -201,16 +201,16 @@ export async function importComponentSet(payload, log) {
     const known = findKnown(component);
     const wrapper = known ?? figma.createComponent();
 
-    // De variantnaam staat er vanaf het begin op en blijft er de hele bouw op
-    // staan. Een component set leidt zijn variant-assen af uit de namen van
-    // zijn kinderen, en op de update-route hangt deze wrapper daar al in: een
-    // wrapper die ook maar even "dsn-link" heet is daar geen geldige variant,
-    // en negen wrappers die tegelijk zo heten laat Figma niet staan. Vandaar
-    // ook de naam als los argument aan `applyFrame`, dat anders de naam van
-    // het root-element eroverheen zet.
+    // The variant name is on it from the start and stays on it throughout the
+    // build. A component set derives its variant axes from the names of
+    // its children, and on the update route this wrapper already hangs in it: a
+    // wrapper that is named "dsn-link" even for a moment is not a valid variant there,
+    // and Figma does not tolerate nine wrappers with that name at once. Hence
+    // also the name as a separate argument to `applyFrame`, which otherwise puts the name of
+    // the root element over it.
     wrapper.name = component.name;
 
-    // Hoe de root gebouwd wordt; de generator rekent met dezelfde regel.
+    // How the root is built; the generator uses the same rule.
     const rootShape = rootShapeOf(component.node);
 
     context.variant = createVariantState(wrapper);
@@ -222,31 +222,31 @@ export async function importComponentSet(payload, log) {
       });
       updated += 1;
     } else {
-      // Een nieuwe variant hangt meteen in de set als die er al is; anders op
-      // de pagina, waar `combineAsVariants` hem straks ophaalt. De naam staat
-      // er al op, want een set met een ongeldig genoemd kind is stuk.
+      // A new variant hangs in the set right away if it exists already; otherwise on
+      // the page, where `combineAsVariants` will pick it up. The name is
+      // already on it, because a set with an invalidly named child is broken.
       (target ?? canvasFrame ?? page).appendChild(wrapper);
       created += 1;
     }
 
-    // Waar de lagen van deze variant in `colorChecks` beginnen. De meting leest
-    // een laag terug via zijn pad vanaf de variant, en dat pad is er niet
-    // zonder te weten bij welke variant een laag hoort.
+    // Where the layers of this variant start in `colorChecks`. The measurement reads
+    // a layer back via its path from the variant, and that path does not exist
+    // without knowing which variant a layer belongs to.
     const checksBefore = context.colorChecks.length;
 
-    // Het root-element wórdt het component. Een extra frame eromheen zou een
-    // lege laag met dezelfde auto layout toevoegen, en dat is precies de
-    // nesting die een Figma-library onwerkbaar maakt.
+    // The root element becomes the component. An extra frame around it would add an
+    // empty layer with the same auto layout, and that is exactly the
+    // nesting that makes a Figma library unworkable.
     if (rootShape === 'frame') {
       applyFrame(wrapper, component.node, context, component.name);
       applySizing(wrapper, component.node, log, context);
     } else if (rootShape === 'svg') {
-      // Een SVG die geen icoon is (Logo): het component is zelf het vlak met
-      // de vormen erin; zie `buildSvgComponent`.
+      // An SVG that is not an icon (Logo): the component itself is the area with
+      // the shapes inside; see `buildSvgComponent`.
       buildSvgComponent(wrapper, component.node, context);
     } else {
-      // Een component dat in zijn geheel tot tekst of een icoon inklapt kan
-      // zichzelf niet zijn; die krijgt wel een frame om zich heen.
+      // A component that collapses entirely into text or an icon cannot
+      // be itself; it does get a frame around it.
       wrapper.layoutMode = 'HORIZONTAL';
       wrapper.primaryAxisSizingMode = 'AUTO';
       wrapper.counterAxisSizingMode = 'AUTO';
@@ -254,9 +254,9 @@ export async function importComponentSet(payload, log) {
       buildNode(component.node, wrapper, context);
     }
 
-    // Alleen bij een verse import: varianten naast elkaar leggen zodat
-    // combineAsVariants ze kan ophalen. Zit de variant al in een set, dan
-    // bepaalt de auto layout van die set zijn plek.
+    // Only on a fresh import: lay the variants out side by side so
+    // combineAsVariants can pick them up. If the variant is already in a set,
+    // the auto layout of that set determines its place.
     if (!target && !single) {
       wrapper.x = cursorX;
       wrapper.y = 0;
@@ -277,7 +277,7 @@ export async function importComponentSet(payload, log) {
 
   let set = target;
   if (single) {
-    // Niets te combineren: het component staat al in zijn canvasframe.
+    // Nothing to combine: the component is already in its canvas frame.
     set = null;
   } else if (!set) {
     try {
@@ -300,19 +300,19 @@ export async function importComponentSet(payload, log) {
     }
   }
 
-  // Varianten die uit de spec verdwenen zijn blijven staan. Ze automatisch
-  // verwijderen zou elke instance ervan detachen, en dat is een beslissing van
-  // een mens. Dezelfde afweging als bij een icoon dat uit de assets-map valt.
+  // Variants that disappeared from the spec stay. Removing them automatically
+  // would detach every instance of them, and that is a decision for
+  // a human. The same trade-off as for an icon that drops out of the assets folder.
   //
-  // Eén uitzondering: een variant die andere assen draagt dan de spec. Figma
-  // eist dat elk kind van een set precies dezelfde variant-properties heeft;
-  // een kind met een as die niet meer bestaat, of zonder een as die erbij
-  // gekomen is, zet de set in een fouttoestand. Dan gooit
-  // `componentPropertyDefinitions` eruit en komt er van de hele import niets
-  // terecht. Zo'n variant laten staan is dus geen voorzichtige keuze maar een
-  // kapotte set. Zichtbaar geweest bij FormFieldLabel, toen de as `suffix`
-  // verdween: twee oude varianten hielden de set stuk en de properties konden
-  // die ronde niet gelegd worden.
+  // One exception: a variant that carries different axes than the spec. Figma
+  // requires every child of a set to have exactly the same variant properties;
+  // a child with an axis that no longer exists, or without an axis that was
+  // added, puts the set in an error state. Then
+  // `componentPropertyDefinitions` throws and nothing of the whole import
+  // lands. Leaving such a variant is therefore not a careful choice but a
+  // broken set. Seen with FormFieldLabel, when the `suffix` axis
+  // disappeared: two old variants kept the set broken and the properties could
+  // not be applied that round.
   const specAxes = Object.keys(spec.variantAxes ?? {})
     .sort()
     .join('|');
@@ -333,13 +333,13 @@ export async function importComponentSet(payload, log) {
     );
   }
 
-  // De varianten in de volgorde van de spec zetten. Een variant die opnieuw
-  // wordt toegevoegd hangt anders achteraan in de kinderlijst, en dan staat een
-  // teruggezette `state=hover` onderaan de plaat in plaats van bij zijn eigen
-  // maat. Varianten die niet meer in de spec staan schuiven daarmee naar
-  // achteren, en dat is precies waar ze horen.
-  // De plaat waar het resultaat op staat: de set zelf, of het canvasframe van
-  // een los component.
+  // Put the variants in the order of the spec. A variant that is
+  // added again otherwise hangs at the end of the child list, and then a
+  // restored `state=hover` sits at the bottom of the plate instead of with its own
+  // size. Variants that are no longer in the spec thereby move to
+  // the back, and that is exactly where they belong.
+  // The plate the result sits on: the set itself, or the canvas frame of
+  // a standalone component.
   const canvasNode = single ? canvasFrame : set;
 
   components.forEach((variant, index) => {
@@ -350,11 +350,11 @@ export async function importComponentSet(payload, log) {
 
   applyCanvas(canvasNode, spec.canvas, context);
 
-  // Losse componenten op de pagina, buiten de set of het canvasframe. Die
-  // blijven over als een import halverwege afbreekt: de varianten zijn dan al
-  // gebouwd maar nooit gecombineerd. Ze zien eruit als het component en zijn
-  // het niet, dus ze horen gemeld te worden. Weggooien doet de plugin niet;
-  // het kan ook werk van een designer zijn.
+  // Standalone components on the page, outside the set or the canvas frame. They
+  // remain when an import breaks off halfway: the variants are then already
+  // built but never combined. They look like the component and are
+  // not, so they should be reported. The plugin does not discard them;
+  // they may also be a designer's work.
   const loose = page.children.filter(
     (node) => node.type === 'COMPONENT' && node !== canvasNode
   );
@@ -375,9 +375,9 @@ export async function importComponentSet(payload, log) {
   );
   reportBindings(payload, stats, log);
 
-  // Na combineAsVariants: component properties horen op de set, niet op de
-  // losse varianten. Bij een los component horen ze op het component zelf; het
-  // canvasframe eromheen is geen component en kan ze niet dragen.
+  // After combineAsVariants: component properties belong on the set, not on the
+  // separate variants. For a standalone component they belong on the component itself; the
+  // canvas frame around it is not a component and cannot carry them.
   log.progress?.(`${spec.name}: properties leggen`);
   const properties = applyComponentProperties(
     single ? components[0] : set,
@@ -398,7 +398,7 @@ export async function importComponentSet(payload, log) {
     );
   }
 
-  // Als allerlaatste, ná het koppelen van de properties: zie `recolorIcons`.
+  // Last of all, after linking the properties: see `recolorIcons`.
   log.progress?.(`${spec.name}: kleuren zetten`);
   const recolored = recolorIcons(context);
   const lostColors = verifyIconColors(context);
@@ -407,7 +407,7 @@ export async function importComponentSet(payload, log) {
     for (const warning of payload.warnings) log.warn(warning);
   }
 
-  // Pas nadat de pagina bestaat: de nieuwe pagina moet mee in de sortering.
+  // Only after the page exists: the new page must be included in the sorting.
   log.progress?.("pagina's sorteren");
   await sortManagedPages();
 
@@ -423,7 +423,7 @@ export async function importComponentSet(payload, log) {
     orphans,
     recolored,
     lostColors,
-    // Voor de kleurmeting van de smoke test; zie `scripts/diagnose.js`.
+    // For the color measurement of the smoke test; see `scripts/diagnose.js`.
     colorChecks: context.colorChecks,
     combined: !single,
     single,

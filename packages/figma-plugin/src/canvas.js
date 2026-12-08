@@ -1,27 +1,27 @@
 /**
- * De plaat waar de varianten op staan: de component set zelf, of het
- * canvasframe rond een los component, en de plek ervan op de pagina.
+ * The plate the variants sit on: the component set itself, or the
+ * canvas frame around a standalone component, and its place on the page.
  */
 
 import { applyBindings } from './bindings.js';
 import { PADDING_FIELDS } from './layout.js';
 import { clearBoundVariables } from './nodes.js';
 
-/** De ruimte tussen twee sets die op dezelfde pagina staan. */
+/** The space between two sets on the same page. */
 const PAGE_SPACING = 80;
 
 /**
- * Zet een nieuwe set of een nieuw canvasframe rechts naast wat er al op de
- * pagina staat.
+ * Puts a new set or a new canvas frame to the right of what is already on the
+ * page.
  *
- * Normaal staat er één set per pagina, en dan maakt de plek niet uit. Het item
- * van een lijst staat op de pagina van die lijst (`page` in de matrix), en
- * zonder deze stap kwamen beide op 0,0, over elkaar heen. De items worden eerst
- * geïmporteerd (ze zijn een afhankelijkheid), dus het item staat links en de
- * lijst rechts.
+ * Normally there is one set per page, and then the place does not matter. The item
+ * of a list sits on the page of that list (`page` in the matrix), and
+ * without this step both landed on 0,0, on top of each other. The items are imported
+ * first (they are a dependency), so the item is on the left and the
+ * list on the right.
  *
- * Alleen bij het aanmaken. Een bestaande set blijft waar de designer hem
- * neerzette.
+ * Only on creation. An existing set stays where the designer
+ * put it.
  */
 export function placeBesideOthers(page, node) {
   const others = page.children.filter((child) => child !== node);
@@ -32,12 +32,12 @@ export function placeBesideOthers(page, node) {
 }
 
 /**
- * Het canvasframe van een los component, opgezocht of aangemaakt.
+ * The canvas frame of a standalone component, looked up or created.
  *
- * Een component set is zelf de plaat waar zijn varianten op staan. Een los
- * component (een matrix zonder assen) heeft die plaat niet, en zonder frame
- * eromheen staat hij in `start-dark` onleesbaar op het grijs van Figma. Het
- * frame draagt dezelfde naam als het component, net zoals een set dat doet.
+ * A component set is itself the plate its variants sit on. A standalone
+ * component (a matrix without axes) does not have that plate, and without a frame
+ * around it it sits unreadably on Figma's gray in `start-dark`. The
+ * frame carries the same name as the component, just like a set does.
  */
 export function findOrCreateCanvasFrame(page, name) {
   const existing = page.children.find(
@@ -53,22 +53,22 @@ export function findOrCreateCanvasFrame(page, name) {
 }
 
 /**
- * De opmaak van de component set zelf: de plaat waar de varianten op staan.
+ * The styling of the component set itself: the plate the variants sit on.
  *
- * Varianten onder elkaar met lucht ertussen, op de documentachtergrond van het
- * design system in plaats van op het grijs van Figma. Die achtergrond wordt aan
- * zijn variable gebonden, zodat een designer die de `dsn/Primitives`-mode naar
- * `start-dark` zet niet naar donkere componenten op een lichte plaat kijkt.
+ * Variants below each other with space in between, on the document background of the
+ * design system instead of on Figma's gray. That background is bound to
+ * its variable, so a designer who switches the `dsn/Primitives` mode to
+ * `start-dark` does not look at dark components on a light plate.
  *
- * Zonder canvas in de spec blijft het gedrag van vóór deze stap: alleen de
- * verticale stapeling, zodat een oudere `dist/{component}.json` niet omvalt.
+ * Without a canvas in the spec the behavior from before this step stays: only the
+ * vertical stacking, so an older `dist/{component}.json` does not fall over.
  */
 export function applyCanvas(set, canvas, context) {
   set.layoutMode = 'VERTICAL';
   set.counterAxisSizingMode = 'AUTO';
   set.primaryAxisSizingMode = 'AUTO';
-  // Bij een bestaande set: wat de vorige import bond en de nieuwe spec niet
-  // meer noemt zou anders blijven staan en de nieuwe waarde overrulen.
+  // For an existing set: what the previous import bound and the new spec no longer
+  // mentions would otherwise stay and override the new value.
   clearBoundVariables(set);
 
   if (!canvas) {
@@ -77,12 +77,12 @@ export function applyCanvas(set, canvas, context) {
   }
 
   set.itemSpacing = canvas.itemSpacing;
-  // Na layoutMode: Figma kent padding alleen op een auto-layout frame.
+  // After layoutMode: Figma only knows padding on an auto-layout frame.
   for (const side of PADDING_FIELDS) {
     set[side] = canvas.padding;
   }
 
   if (canvas.fills) set.fills = canvas.fills;
-  // Met de naam van de set erbij, zodat een mislukte binding te herleiden is.
+  // With the name of the set included, so a failed binding can be traced.
   applyBindings(set, { ...canvas, name: set.name }, context);
 }

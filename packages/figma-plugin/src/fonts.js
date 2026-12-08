@@ -1,9 +1,9 @@
 /**
- * De fonts van een componentimport: welke er nodig zijn, en ze laden voordat
- * er een tekstlaag gebouwd wordt.
+ * The fonts of a component import: which ones are needed, and loading them before
+ * any text layer is built.
  */
 
-/** Figma verwacht een style-naam, geen numeriek gewicht. */
+/** Figma expects a style name, not a numeric weight. */
 const WEIGHT_TO_STYLE = {
   100: 'Thin',
   200: 'ExtraLight',
@@ -28,14 +28,14 @@ export function fontFor(node) {
   };
 }
 
-/** Loopt de spec af en verzamelt elk font dat geladen moet worden. */
+/** Walks the spec and collects every font that must be loaded. */
 export function collectFonts(node, into = new Map()) {
   if (node.type === 'TEXT') {
     const font = fontFor(node);
     into.set(`${font.family}|${font.style}`, font);
   }
-  // Een override die het font van een geneste tekstlaag verandert heeft dat
-  // font net zo goed nodig.
+  // An override that changes the font of a nested text layer needs that
+  // font just as much.
   for (const override of node.overrides ?? []) {
     if (override.fontFamily === undefined) continue;
     const font = fontFor(override);
@@ -46,8 +46,8 @@ export function collectFonts(node, into = new Map()) {
 }
 
 /**
- * Laadt alle benodigde fonts. Ontbrekende fonts worden op de fallback gezet
- * zodat de import doorloopt in plaats van halverwege te stoppen.
+ * Loads all required fonts. Missing fonts are set to the fallback
+ * so the import continues instead of stopping halfway.
  */
 export async function loadFonts(fonts, log) {
   const available = new Map();

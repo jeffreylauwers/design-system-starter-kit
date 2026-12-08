@@ -1,11 +1,11 @@
 /**
- * Kleine bewerkingen op een Figma-node die door de hele componentimport
- * gebruikt worden: een laag tijdelijk uit de layout halen en terugzetten,
- * bindingen losmaken, de naam van een component property uit zijn sleutel
- * lezen, en een laag in een boom terugvinden.
+ * Small operations on a Figma node used throughout the component
+ * import: temporarily taking a layer out of the layout and putting it back,
+ * detaching bindings, reading the name of a component property from its key,
+ * and finding a layer back in a tree.
  */
 
-/** Haalt een laag uit de stroom van zijn ouder, als die auto layout heeft. */
+/** Takes a layer out of the flow of its parent, if that has auto layout. */
 export function stepAside(node, log) {
   const layout = node.parent?.layoutMode;
   if (!layout || layout === 'NONE' || node.layoutPositioning === 'ABSOLUTE') {
@@ -21,9 +21,9 @@ export function stepAside(node, log) {
 }
 
 /**
- * Zet een hergebruikte instance terug in de stroom van zijn nieuwe ouder. In
- * een grid krijgt hij daarmee een vrije cel; `applyPlacement` zet hem daarna
- * op de cel uit de spec, of weer absoluut als de spec dat vraagt.
+ * Puts a reused instance back in the flow of its new parent. In
+ * a grid it thereby gets a free cell; `applyPlacement` then puts it
+ * on the cell from the spec, or absolute again if the spec asks for that.
  */
 export function rejoinFlow(node) {
   if (node.layoutPositioning !== 'ABSOLUTE') return;
@@ -32,10 +32,10 @@ export function rejoinFlow(node) {
   node.layoutPositioning = 'AUTO';
 }
 
-/** Waar de SVG van een vector zonder icoon onthouden wordt; zie `buildShapes`. */
+/** Where the SVG of a non-icon vector is remembered; see `buildShapes`. */
 export const SVG_KEY = 'dsn-svg';
 
-/** Hangt deze laag ergens in een slot, binnen zijn component? */
+/** Does this layer hang somewhere in a slot, within its component? */
 export function insideContentSlot(node) {
   for (let current = node; current; current = current.parent) {
     if (current.type === 'SLOT') return true;
@@ -45,38 +45,38 @@ export function insideContentSlot(node) {
 }
 
 /**
- * Velden waarvan de binding op de paints zelf zit en niet op de node.
- * `setBoundVariable` weigert ze; ze verdwijnen vanzelf zodra de paints
- * vervangen worden.
+ * Fields whose binding sits on the paints themselves and not on the node.
+ * `setBoundVariable` refuses them; they disappear by themselves as soon as the paints
+ * are replaced.
  */
 const PAINT_FIELDS = new Set(['fills', 'strokes']);
 
-/** Maakt elke variable-binding op deze node los. */
+/** Detaches every variable binding on this node. */
 export function clearBoundVariables(node) {
   for (const field of Object.keys(node.boundVariables ?? {})) {
     if (PAINT_FIELDS.has(field)) continue;
     try {
       node.setBoundVariable(field, null);
     } catch {
-      // Niet elk veld laat zich losmaken. De spec zet er verderop hoe dan ook
-      // een waarde overheen; blijft er een binding op staan, dan wint die, en
-      // dat is minder erg dan hier afbreken.
+      // Not every field can be detached. The spec puts a value over it
+      // further on anyway; if a binding stays on it, that wins, and
+      // that is less bad than breaking off here.
     }
   }
 }
 
 /**
- * De naam van een property uit zijn sleutel in `componentPropertyDefinitions`.
+ * The name of a property from its key in `componentPropertyDefinitions`.
  *
- * Die map is gesleuteld op `naam#nodeId:sessionId` (`label#5:0`), en de
- * definitie eronder draagt de naam **niet**: een `ComponentPropertyDefinition`
- * is `{ type, defaultValue, preferredValues?, variantOptions? }`. Uit die
- * definitie de naam willen lezen levert overal `undefined` op, en dan wordt
- * elke property opnieuw aangemaakt in plaats van bijgewerkt. Figma weigert dat
- * niet maar hernoemt de nieuwe naar "label 2", en bij de volgende import naar
+ * That map is keyed on `name#nodeId:sessionId` (`label#5:0`), and the
+ * definition under it does **not** carry the name: a `ComponentPropertyDefinition`
+ * is `{ type, defaultValue, preferredValues?, variantOptions? }`. Trying to read the
+ * name from that definition yields `undefined` everywhere, and then
+ * every property is recreated instead of updated. Figma does not refuse that
+ * but renames the new one to "label 2", and on the next import to
  * "label 3".
  *
- * Een variant-as heeft geen achtervoegsel; de sleutel is dan de naam zelf.
+ * A variant axis has no suffix; the key is then the name itself.
  */
 export function propertyNameOf(key) {
   const suffix = key.lastIndexOf('#');
@@ -84,11 +84,11 @@ export function propertyNameOf(key) {
 }
 
 /**
- * De laag op `path` (kind-indexen) onder `root`, of `undefined` als het pad
- * daar niet bestaat.
+ * The layer at `path` (child indexes) under `root`, or `undefined` if the path
+ * does not exist there.
  *
- * Op index en niet op naam: een instance spiegelt de lagen van zijn component
- * op volgorde, en laagnamen zijn niet uniek.
+ * By index and not by name: an instance mirrors the layers of its component
+ * in order, and layer names are not unique.
  */
 export function nodeAt(root, path) {
   let node = root;
@@ -99,10 +99,10 @@ export function nodeAt(root, path) {
 }
 
 /**
- * De diepste laag die echt een vulling draagt, of `null`.
+ * The deepest layer that actually carries a fill, or `null`.
  *
- * Bij een icoon is dat de `Shape` binnen de `Group` binnen de instance; het
- * kader eromheen heeft geen vulling. Bij een tekstlaag is het de laag zelf.
+ * For an icon that is the `Shape` inside the `Group` inside the instance; the
+ * frame around it has no fill. For a text layer it is the layer itself.
  */
 export function paintedNode(node) {
   if (!node) return null;
@@ -115,8 +115,8 @@ export function paintedNode(node) {
 }
 
 /**
- * De bladlagen onder `node`, in de volgorde van de boom: de vormen die
- * `createNodeFromSvg` van een SVG maakt, zonder de groepen ertussen.
+ * The leaf layers under `node`, in tree order: the shapes that
+ * `createNodeFromSvg` makes from an SVG, without the groups in between.
  */
 export function leafLayers(node) {
   const layers = [];

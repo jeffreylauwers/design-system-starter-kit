@@ -1,15 +1,15 @@
 /**
- * Component properties op de set, en het terugvinden van bestaande varianten.
+ * Component properties on the set, and finding existing variants back.
  *
- * Allebei gaat het om hetzelfde: wat een designer al aan de set gekoppeld
- * heeft (een property-waarde op een instance, een instance aan een variant)
- * moet een nieuwe import overleven.
+ * Both are about the same thing: what a designer has already linked to the set
+ * (a property value on an instance, an instance to a variant)
+ * must survive a new import.
  */
 
 import { ICON_PAGE } from './contract.js';
 import { propertyNameOf } from './nodes.js';
 
-/** Het veld dat elk propertytype op een laag aanstuurt. */
+/** The field each property type controls on a layer. */
 const FIELD_FOR_TYPE = {
   TEXT: 'characters',
   BOOLEAN: 'visible',
@@ -17,14 +17,14 @@ const FIELD_FOR_TYPE = {
 };
 
 /**
- * De standaardwaarde die Figma bij dit propertytype verwacht.
+ * The default value Figma expects for this property type.
  *
- * INSTANCE_SWAP is het lastige geval: de generator noemt een icoon bij naam,
- * en Figma wil een verwijzing naar het component. De Plugin API accepteert
- * daar historisch zowel de `key` als de node-id, afhankelijk van versie en van
- * of het component gepubliceerd is. Beide worden daarom geprobeerd, en welke
- * het werd staat in de log; stil de verkeerde kiezen zou een property
- * opleveren die pas in Figma zelf blijkt te weigeren.
+ * INSTANCE_SWAP is the tricky case: the generator names an icon by name,
+ * and Figma wants a reference to the component. The Plugin API has historically
+ * accepted both the `key` and the node id there, depending on version and on
+ * whether the component is published. Both are therefore tried, and which
+ * one it became is in the log; silently picking the wrong one would yield a property
+ * that only turns out to be refused in Figma itself.
  */
 function defaultValuesFor(property, targets, context) {
   if (property.type === 'TEXT') {
@@ -40,8 +40,8 @@ function defaultValuesFor(property, targets, context) {
 }
 
 /**
- * De iconen die de swap-lijst als eerste toont. Zonder dit moet een designer
- * elk icoon uit het hele bestand bij elkaar zoeken.
+ * The icons the swap list shows first. Without this a designer has to
+ * hunt down every icon from the whole file.
  */
 function preferredIcons(context) {
   const values = [...context.icons.values()]
@@ -51,19 +51,19 @@ function preferredIcons(context) {
 }
 
 /**
- * De properties die al op de set staan, op naam.
+ * The properties already on the set, by name.
  *
- * De variant-assen (`size`, `variant`, ...) staan hier ook in, maar die komen
- * uit de variantnamen en worden niet door de generator gedeclareerd; ze horen
- * dus niet in deze afweging thuis.
+ * The variant axes (`size`, `variant`, ...) are in here too, but they come
+ * from the variant names and are not declared by the generator; so they
+ * do not belong in this consideration.
  */
 function existingProperties(set) {
   const byName = new Map();
   for (const [propertyId, definition] of Object.entries(
     set.componentPropertyDefinitions ?? {}
   )) {
-    // Een SLOT-property hoort bij zijn slot en wordt daar beheerd; zie
-    // `buildContentSlot` en `dropStaleContentSlots`.
+    // A SLOT property belongs to its slot and is managed there; see
+    // `buildContentSlot` and `dropStaleContentSlots`.
     if (definition.type === 'VARIANT' || definition.type === 'SLOT') continue;
     byName.set(propertyNameOf(propertyId), { propertyId, ...definition });
   }
@@ -71,21 +71,21 @@ function existingProperties(set) {
 }
 
 /**
- * Staat deze property er al precies zo op?
+ * Is this property already there exactly like this?
  *
- * `defaults` bevat bij een INSTANCE_SWAP twee kandidaten (de `key` en de
- * node-id van het icooncomponent), want welke Figma accepteert verschilt per
- * versie. Komt de bestaande waarde met één van beide overeen, dan is er niets
- * te wijzigen.
+ * For an INSTANCE_SWAP `defaults` holds two candidates (the `key` and the
+ * node id of the icon component), because which one Figma accepts differs per
+ * version. If the existing value matches either, there is nothing
+ * to change.
  */
 function unchangedProperty(existing, property, defaults, options) {
-  // Bij een INSTANCE_SWAP telt de standaardwaarde niet mee. Wat Figma daar
-  // opslaat is niet per se de `key` of de node-id die wij aanleverden, dus een
-  // vergelijking erop slaat nooit aan en dan zou hier elke import doorheen
-  // lopen. Belangrijker: die waarde opnieuw zetten laat Figma de geneste
-  // instance verwisselen en dat wist de kleuroverride erop. Het icoon dat een
-  // designer als standaard kiest is bovendien zijn keuze, niet die van een
-  // volgende import.
+  // For an INSTANCE_SWAP the default value does not count. What Figma stores
+  // there is not necessarily the `key` or the node id we supplied, so a
+  // comparison on it never matches and then every import would go through
+  // here. More importantly: setting that value again makes Figma swap the nested
+  // instance, and that wipes the color override on it. The icon a
+  // designer picks as default is also their choice, not that of a
+  // later import.
   const sameDefault =
     property.type === 'INSTANCE_SWAP' ||
     defaults.some((value) => existing.defaultValue === value);
@@ -99,14 +99,14 @@ function unchangedProperty(existing, property, defaults, options) {
 }
 
 /**
- * Zorgt dat de property op de set staat en geeft zijn id terug.
+ * Makes sure the property is on the set and returns its id.
  *
- * Bestaat hij al met hetzelfde type, dan wordt hij bijgewerkt in plaats van
- * opnieuw aangemaakt. Dat is niet cosmetisch: Figma bewaart de waarde die een
- * instance aan een property geeft onder de property-id, dus een property
- * weggooien en opnieuw aanmaken zet elke instance terug op de standaardwaarde.
+ * If it already exists with the same type, it is updated instead of
+ * recreated. That is not cosmetic: Figma stores the value an
+ * instance gives a property under the property id, so discarding a property
+ * and recreating it resets every instance to the default value.
  *
- * Van type wisselen kan niet; dan moet de oude er wel uit, en dat wordt gemeld.
+ * Changing type is not possible; then the old one has to go, and that is reported.
  */
 function ensureComponentProperty(set, property, defaults, options, known, log) {
   const existing = known.get(property.name);
@@ -122,17 +122,17 @@ function ensureComponentProperty(set, property, defaults, options, known, log) {
       lastError = error;
     }
   } else if (existing) {
-    // Niets schrijven wat niet verandert. De standaardwaarde van een
-    // INSTANCE_SWAP opnieuw zetten laat Figma de geneste instance opnieuw
-    // verwisselen, en een swap wist de overrides op die instance: het icoon in
-    // de variant verliest dan de kleur die de plugin erop had gelegd en valt
-    // terug op de kleur van het icooncomponent zelf.
+    // Do not write anything that does not change. Setting the default value of an
+    // INSTANCE_SWAP again makes Figma swap the nested instance again,
+    // and a swap wipes the overrides on that instance: the icon in
+    // the variant then loses the color the plugin had put on it and falls
+    // back to the color of the icon component itself.
     if (unchangedProperty(existing, property, defaults, options)) {
       return { id: existing.propertyId, reused: true, unchanged: true };
     }
 
-    // Alleen de velden die daadwerkelijk wijzigen, om dezelfde reden: elke
-    // schrijfactie op een INSTANCE_SWAP-default is een verwisseling.
+    // Only the fields that actually change, for the same reason: every
+    // write to an INSTANCE_SWAP default is a swap.
     const changes =
       property.type === 'INSTANCE_SWAP'
         ? [{ ...(options ?? {}) }]
@@ -185,16 +185,16 @@ function parseVariantName(name) {
 }
 
 /**
- * Zoekt de bestaande variant bij een variant uit de spec.
+ * Finds the existing variant for a variant from the spec.
  *
- * Eerst op naam. Lukt dat niet, dan kan de set een as bij hebben gekregen: de
- * tekstvelden kregen `showValue` en `showPlaceholder`, en daarmee heet elke
- * bestaande variant anders. Op naam zouden ze allemaal als wees blijven staan,
- * naast een volledig nieuwe set varianten, terwijl de instances in ontwerpen
- * nog aan de oude hangen. Een oude variant wordt daarom overgenomen door de
- * nieuwe variant met dezelfde waarden op de oude assen, en de eerste waarde op
- * elke nieuwe as: de stand die er vóór die as ook al was. Zo houden bestaande
- * instances hun variant.
+ * First by name. If that fails, the set may have gained an axis: the
+ * text fields got `showValue` and `showPlaceholder`, and with that every
+ * existing variant has a different name. By name they would all stay as orphans,
+ * next to a completely new set of variants, while the instances in designs
+ * still hang on the old ones. An old variant is therefore taken over by the
+ * new variant with the same values on the old axes, and the first value on
+ * every new axis: the state that existed before that axis too. That way existing
+ * instances keep their variant.
  */
 export function variantFinder(knownVariants, axes) {
   const claimed = new Set();
@@ -216,13 +216,13 @@ export function variantFinder(knownVariants, axes) {
     const match = parsed.find(({ name, properties }) => {
       if (claimed.has(name) || !properties) return false;
 
-      // Een waarde kan ook een eigen as zijn geworden: `state=disabled` werd
-      // `state=default` plus `disabled=true`. De oude variant hoort dan bij de
-      // nieuwe variant waarin die as aan staat.
-      // Een as die uit de spec verdwenen is, zoals `footer` bij Drawer sinds
-      // de footer een slot is, telt niet mee. De eerste oude variant die
-      // verder past wordt de nieuwe; dat is die met de eerste waarde van die
-      // as, want de varianten staan in de volgorde van de spec.
+      // A value may also have become an axis of its own: `state=disabled` became
+      // `state=default` plus `disabled=true`. The old variant then belongs to the
+      // new variant in which that axis is on.
+      // An axis that disappeared from the spec, such as `footer` on Drawer since
+      // the footer is a slot, does not count. The first old variant that
+      // otherwise fits becomes the new one; that is the one with the first value of that
+      // axis, because the variants are in the order of the spec.
       const dropped = [];
       const promoted = [];
       for (const [key, value] of Object.entries(properties)) {
@@ -253,11 +253,11 @@ export function variantFinder(knownVariants, axes) {
 }
 
 /**
- * Legt de gedeclareerde component properties op de set en koppelt de lagen.
+ * Applies the declared component properties to the set and links the layers.
  *
- * Alles wat hier niet lukt gaat als fout de log in. Een property die stil
- * wegvalt is precies het handwerk dat na elke import opnieuw gedaan moet
- * worden, en dat is niet te zien aan een set die er verder goed uitziet.
+ * Everything that fails here goes into the log as an error. A property that silently
+ * drops away is exactly the manual work that has to be redone after every import,
+ * and that cannot be seen from a set that otherwise looks fine.
  */
 export function applyComponentProperties(set, properties, variants, context) {
   const { log } = context;
@@ -267,8 +267,8 @@ export function applyComponentProperties(set, properties, variants, context) {
   for (const property of properties ?? []) {
     const found = variants.map((variant) => variant.slots.get(property.slot));
     const missing = found.filter((target) => !target).length;
-    // Een optionele property koppelt aan de varianten die de laag hebben, zoals
-    // de waarde van een tekstveld die alleen bestaat waar Show Value aan staat.
+    // An optional property links to the variants that have the layer, such as
+    // the value of a text field that only exists where Show Value is on.
     const targets = property.optional ? found.filter(Boolean) : found;
     if (property.optional ? !targets.length : missing) {
       log.error(
@@ -320,19 +320,19 @@ export function applyComponentProperties(set, properties, variants, context) {
 
     known.delete(property.name);
 
-    // De lagen op de standaardstand zetten vóór de koppeling: daarna bepaalt
-    // de property de waarde, en een laag die daar niet mee overeenkomt laat de
-    // set iets anders zien dan de property zegt.
+    // Set the layers to the default state before linking: after that
+    // the property determines the value, and a layer that does not match it makes the
+    // set show something different from what the property says.
     const field = FIELD_FOR_TYPE[property.type];
     let failed = 0;
     for (const target of targets) {
       try {
         if (property.type === 'BOOLEAN') target.visible = defaults[0];
-        // Een koppeling die al klopt niet opnieuw leggen. Bij een INSTANCE_SWAP
-        // is `mainComponent` zetten voor Figma een verwisseling, en die wist de
-        // kleuroverride op de geneste lagen van die instance. Sinds de icoon-
-        // instances hergebruikt worden staat de koppeling er bij een tweede
-        // import al op, en dan is dit puur schade.
+        // Do not reapply a link that is already right. For an INSTANCE_SWAP
+        // setting `mainComponent` is a swap to Figma, and that wipes the
+        // color override on the nested layers of that instance. Since the icon
+        // instances are reused, the link is already there on a second
+        // import, and then this is pure damage.
         if (target.componentPropertyReferences?.[field] === id) continue;
         target.componentPropertyReferences = {
           ...target.componentPropertyReferences,
@@ -358,9 +358,9 @@ export function applyComponentProperties(set, properties, variants, context) {
     log.info(`Component properties gelegd: ${applied.join(', ')}`);
   }
 
-  // Wat na de lus in `known` overblijft staat wel op de set maar niet meer in
-  // de spec. Verwijderen zou de waarde wegnemen die instances eraan hebben
-  // gegeven, dus dat blijft een beslissing van een mens.
+  // What remains in `known` after the loop is on the set but no longer in
+  // the spec. Removing it would take away the value instances have given
+  // it, so that stays a decision for a human.
   for (const name of known.keys()) {
     log.warn(
       `Property "${name}" staat wel op ${set.name} in Figma maar niet meer in de spec; handmatig verwijderen als dat de bedoeling is`

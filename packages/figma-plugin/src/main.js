@@ -1,9 +1,9 @@
 /**
- * Entry point van de plugin (draait in de Figma-sandbox).
+ * Entry point of the plugin (runs in the Figma sandbox).
  *
- * De plugin leest niets zelf van schijf: de UI laat de gebruiker de door de
- * generator geschreven JSON-bestanden kiezen en stuurt de inhoud hierheen.
- * Daarmee heeft de plugin geen netwerktoegang en geen token nodig.
+ * The plugin reads nothing from disk itself: the UI lets the user pick the JSON files
+ * written by the generator and sends the content here.
+ * That way the plugin needs no network access and no token.
  */
 
 import { planImports } from './contract.js';
@@ -14,11 +14,11 @@ import { importIconSet } from './icons.js';
 figma.showUI(__html__, { width: 420, height: 520 });
 
 /**
- * Verzamelt meldingen en stuurt ze naar de UI.
+ * Collects messages and sends them to the UI.
  *
- * `progress` staat naast de drie niveaus en komt niet in de log terecht: het
- * is de stand van nu, niet iets om terug te lezen. Een import van 81 varianten
- * duurt seconden, en zonder dit gebeurt er in beeld al die tijd niets.
+ * `progress` sits next to the three levels and does not end up in the log: it
+ * is the current state, not something to read back. An import of 81 variants
+ * takes seconds, and without this nothing happens on screen all that time.
  */
 function createLog() {
   const entries = [];
@@ -73,11 +73,11 @@ async function handleImport(message) {
 }
 
 /**
- * De imports draaien één voor één: componenten binden aan variables die er al
- * moeten zijn, en hun iconen zijn instances van de iconset. Zonder deze
- * wachtrij lopen de imports door elkaar heen en hangt het van de
- * bestandsgrootte af of de volgorde klopt. Een tweede selectie terwijl de
- * eerste nog loopt, sluit achteraan aan.
+ * The imports run one by one: components bind to variables that must already
+ * exist, and their icons are instances of the icon set. Without this
+ * queue the imports run through each other and whether the order is right depends on the
+ * file size. A second selection while the
+ * first is still running joins the back of the queue.
  */
 let queue = Promise.resolve();
 

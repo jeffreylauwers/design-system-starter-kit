@@ -1,18 +1,18 @@
 /**
- * De pagina's die deze plugin beheert.
+ * The pages this plugin manages.
  *
- * De iconset staat op `dsn/Icons` en elke component set op zijn eigen
- * `dsn/{Component}`. Alles onder één `dsn/`-prefix, zodat de plugin die
- * pagina's alfabetisch kan zetten zonder aan de pagina's van de designer te
- * komen.
+ * The icon set is on `dsn/Icons` and every component set on its own
+ * `dsn/{Component}`. Everything under one `dsn/` prefix, so the plugin can sort those
+ * pages alphabetically without touching the designer's
+ * pages.
  */
 
 import { PAGE_PREFIX } from './contract.js';
 
 /**
- * `figma.root.children` is pas te lezen na `loadAllPagesAsync` in een bestand
- * met dynamic page loading; zonder die aanroep gooit Figma daar sinds 2024 een
- * fout op.
+ * `figma.root.children` can only be read after `loadAllPagesAsync` in a file
+ * with dynamic page loading; without that call Figma has thrown an
+ * error there since 2024.
  */
 export async function loadAllPages() {
   if (typeof figma.loadAllPagesAsync === 'function') {
@@ -20,7 +20,7 @@ export async function loadAllPages() {
   }
 }
 
-/** Zoekt de pagina met deze naam, of maakt hem aan. */
+/** Looks up the page with this name, or creates it. */
 export async function findOrCreatePage(name) {
   await loadAllPages();
 
@@ -35,9 +35,9 @@ export async function findOrCreatePage(name) {
 }
 
 /**
- * Opent een pagina. In een bestand met dynamic page loading is het synchrone
- * `figma.currentPage =` niet meer toegestaan; setCurrentPageAsync is de route
- * die het wel is.
+ * Opens a page. In a file with dynamic page loading the synchronous
+ * `figma.currentPage =` is no longer allowed; setCurrentPageAsync is the route
+ * that is.
  */
 export async function openPage(page) {
   if (figma.currentPage === page) return;
@@ -49,19 +49,19 @@ export async function openPage(page) {
 }
 
 /**
- * Zet de `dsn/`-pagina's alfabetisch.
+ * Sorts the `dsn/` pages alphabetically.
  *
- * Alleen die pagina's, en alleen binnen de plekken die ze al innamen: de
- * pagina's van de designer blijven staan waar ze stonden. Een plugin die de
- * hele paginalijst herschikt zou een indeling omgooien die iemand met de hand
- * heeft gemaakt, en dat is een grotere ingreep dan het probleem dat hij oplost.
+ * Only those pages, and only within the positions they already occupied: the
+ * designer's pages stay where they were. A plugin that reorders the
+ * whole page list would overturn an arrangement someone made by hand,
+ * and that is a bigger intervention than the problem it solves.
  *
- * Het verplaatsen gaat van voor naar achter: staat op de gewenste plek al de
- * juiste pagina, dan gebeurt er niets, en anders wordt de gewenste pagina
- * daarheen verplaatst. Alles vóór die plek is dan al goed, dus de pagina die
- * moet komen staat gegarandeerd verderop en schuift de rest een plek op.
+ * Moving goes from front to back: if the right page is already at the desired
+ * position, nothing happens, and otherwise the desired page is
+ * moved there. Everything before that position is then already right, so the page that
+ * has to come is guaranteed to be further on and shifts the rest one place.
  *
- * @returns {Promise<string[]>} de nieuwe volgorde van de beheerde pagina's
+ * @returns {Promise<string[]>} the new order of the managed pages
  */
 export async function sortManagedPages() {
   await loadAllPages();

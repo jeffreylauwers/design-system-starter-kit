@@ -1,16 +1,16 @@
 /**
- * Bouwt de iconset uit `figma-sync/dist/icons.json`.
+ * Builds the icon set from `figma-sync/dist/icons.json`.
  *
- * Waarom dit een andere import is dan die van de componenten: hier is er geen
- * variant-matrix en geen gemeten geometrie. Er zijn 51 losse componenten met
- * één vaste maat, en het enige dat er echt toe doet is dat een tweede import
- * bestaande iconen *bijwerkt* in plaats van vervangt.
+ * Why this is a different import from the components: here there is no
+ * variant matrix and no measured geometry. There are 51 standalone components with
+ * one fixed size, and the only thing that really matters is that a second import
+ * *updates* existing icons instead of replacing them.
  *
- * Dat laatste is de reden dat een bestaand component nooit weggegooid en
- * opnieuw aangemaakt wordt: elke instance in het bestand hangt aan de node-id
- * van het component. Een nieuw component met dezelfde naam is voor Figma een
- * ander component, en alle geplaatste iconen zouden losraken. De inhoud wordt
- * daarom binnen het bestaande component vervangen.
+ * That last point is why an existing component is never discarded and
+ * recreated: every instance in the file hangs on the node id
+ * of the component. A new component with the same name is to Figma a
+ * different component, and all placed icons would detach. The content is
+ * therefore replaced inside the existing component.
  */
 
 import {
@@ -28,24 +28,24 @@ import {
 } from './pages.js';
 import { YIELD_EVERY, yieldToUi } from './progress.js';
 
-/** Hoeveel iconen naast elkaar, en hoeveel ruimte eromheen. */
+/** How many icons side by side, and how much space around them. */
 const COLUMNS = 10;
 const CELL = 72;
 
 /**
- * Zet de strepen van een lijn-icoon om naar vlakken.
+ * Converts the strokes of a line icon to fills.
  *
- * Zonder deze stap is de kleur van een icoon soms een `stroke` en soms een
- * `fill`, afhankelijk van of Tabler het icoon als lijn of als vlak tekende. Een
- * instance swap wisselt dan tussen twee lagen die hun kleur uit een ander veld
- * halen, en de override die op `fills` stond komt op het nieuwe icoon nergens
- * terecht. Na het omzetten heeft élk icoon precies één `fills`.
+ * Without this step the color of an icon is sometimes a `stroke` and sometimes a
+ * `fill`, depending on whether Tabler drew the icon as line or as fill. An
+ * instance swap then switches between two layers that take their color from a different field,
+ * and the override that was on `fills` lands nowhere on the new icon.
+ * After converting, every icon has exactly one `fills`.
  *
- * `outlineStroke()` levert een nieuwe node op en laat het origineel staan. Wáár
- * die nieuwe node landt ligt niet vast: in de praktijk blijkt dat de huidige
- * pagina te kunnen zijn in plaats van de ouder van het origineel. Hij wordt
- * daarom expliciet in `parent` gezet. Figma houdt bij het verhangen de absolute
- * positie aan, dus de vorm blijft staan waar hij stond.
+ * `outlineStroke()` returns a new node and leaves the original. Where
+ * that new node lands is not fixed: in practice it turns out it can be the current
+ * page instead of the parent of the original. It is
+ * therefore put in `parent` explicitly. Figma keeps the absolute
+ * position when re-parenting, so the shape stays where it was.
  */
 function outlineStrokes(nodes, parent, icon, log) {
   const drawn = [];
@@ -86,23 +86,23 @@ function outlineStrokes(nodes, parent, icon, log) {
 }
 
 /**
- * Vult `component` met precies één laagpad: `Group > Shape`.
+ * Fills `component` with exactly one layer path: `Group > Shape`.
  *
- * Dit is de kern van een bruikbare iconset. Een instance swap wisselt het
- * `mainComponent` van een instance, maar de kleuroverrides die daarop liggen
- * worden door Figma op **laagpad** teruggezocht. Verschilt de laagstructuur per
- * icoon, dan landt de override na een swap op een andere laag dan bedoeld, of
- * op geen enkele: dan houdt het glyph de standaardkleur van het icooncomponent
- * en krijgt een andere laag de kleur die voor het glyph bedoeld was.
+ * This is the core of a usable icon set. An instance swap switches the
+ * `mainComponent` of an instance, but the color overrides on it
+ * are found back by Figma via the **layer path**. If the layer structure differs per
+ * icon, the override lands on a different layer than intended after a swap, or
+ * on none at all: then the glyph keeps the default color of the icon component
+ * and another layer gets the color meant for the glyph.
  *
- * Eén vorm voor alle 51 iconen maakt dat probleem onmogelijk. Dezelfde vorm
- * die met de hand ook wordt aangehouden, zodat een swap tussen een gegenereerd
- * en een handgemaakt icoon net zo goed werkt.
+ * One shape for all 51 icons makes that problem impossible. The same shape
+ * that is also kept by hand, so a swap between a generated
+ * and a handmade icon works just as well.
  *
- * Het bouwen gebeurt volledig binnen het frame dat `createNodeFromSvg`
- * oplevert; pas de afgeronde `Group` verhuist naar het component. Zo hoeft er
- * maar één node een ouder te wisselen in plaats van alle losse vectoren, en
- * hebben `flatten` en `group` altijd nodes en ouder bij elkaar.
+ * The building happens entirely inside the frame `createNodeFromSvg`
+ * returns; only the finished `Group` moves to the component. That way only
+ * one node has to change parent instead of all the separate vectors, and
+ * `flatten` and `group` always have nodes and parent together.
  */
 function fillWithSvg(component, icon, context) {
   for (const child of [...component.children]) child.remove();
@@ -118,25 +118,25 @@ function fillWithSvg(component, icon, context) {
 
   const shape = figma.flatten(drawn, source);
   shape.name = 'Shape';
-  // Na het platslaan is de kleur altijd een vulling; de binding hoort daar dan
-  // ook op, en niet meer op een stroke die er niet meer is.
+  // After flattening the color is always a fill; the binding then belongs there
+  // too, and no longer on a stroke that no longer exists.
   shape.fills = paintsForVector(icon, context);
   shape.strokes = [];
 
   const group = figma.group([shape], source);
   group.name = 'Group';
 
-  // Figma houdt bij het verhangen de absolute positie aan, en `source` staat
-  // ergens anders dan het component. De offset binnen het 24x24-kader wordt
-  // daarom onthouden en teruggezet.
+  // Figma keeps the absolute position when re-parenting, and `source` sits
+  // somewhere other than the component. The offset within the 24x24 frame is
+  // therefore remembered and restored.
   const { x, y } = group;
   component.appendChild(group);
   group.x = x;
   group.y = y;
   source.remove();
 
-  // Zonder dit blijft de vorm op zijn plek als een designer de instance
-  // vergroot, en groeit alleen het kader mee.
+  // Without this the shape stays in place when a designer enlarges the instance,
+  // and only the frame grows.
   try {
     shape.constraints = { horizontal: 'SCALE', vertical: 'SCALE' };
   } catch (error) {
@@ -147,15 +147,15 @@ function fillWithSvg(component, icon, context) {
 }
 
 /**
- * De icooncomponenten in dit bestand, op naam.
+ * The icon components in this file, by name.
  *
- * Dit is het koppelstuk tussen de twee imports: een icoon in een component set
- * wordt een instance van het component dat hier staat, en dat is wat een
- * instance swap property nodig heeft om iets te kunnen verwisselen.
+ * This is the link between the two imports: an icon in a component set
+ * becomes an instance of the component here, and that is what an
+ * instance swap property needs to be able to swap something.
  *
- * Ontbreekt de pagina, dan komt er een lege index terug. De componentimport
- * valt dan terug op een ingebakken SVG en meldt dat; weigeren zou betekenen
- * dat je zonder iconset helemaal geen componenten meer kunt importeren.
+ * If the page is missing, an empty index comes back. The component import
+ * then falls back to a baked-in SVG and reports that; refusing would mean
+ * that without an icon set you could not import any components at all.
  *
  * @returns {Promise<Map<string, ComponentNode>>}
  */
@@ -175,10 +175,10 @@ export async function loadIconIndex(pageName = ICON_PAGE) {
 }
 
 /**
- * Importeert de iconset.
+ * Imports the icon set.
  *
- * @param {object} payload de inhoud van figma-sync/dist/icons.json
- * @param {object} log verzamelaar met .info/.warn/.error
+ * @param {object} payload the content of figma-sync/dist/icons.json
+ * @param {object} log collector with .info/.warn/.error
  */
 export async function importIconSet(payload, log) {
   assertSchema(payload, 'icons');
@@ -191,9 +191,9 @@ export async function importIconSet(payload, log) {
     );
   }
 
-  // Dezelfde afweging als bij de componenten: een iconset op een vaste kleur
-  // volgt de theme-schakelaar niet, en dat is de helft van wat een iconset in
-  // een design system moet doen.
+  // The same trade-off as for the components: an icon set with a fixed color
+  // does not follow the theme switch, and that is half of what an icon set in
+  // a design system must do.
   log.progress?.('variables lezen');
   const variables = await loadVariableIndex();
   requireCollections(payload.bindings?.collections ?? [], variables);
@@ -202,8 +202,8 @@ export async function importIconSet(payload, log) {
   const context = { log, variables, stats };
 
   const page = await findOrCreatePage(spec.page);
-  // De iconpagina staat tussen de componentpagina's in de lijst, dus hij hoort
-  // in dezelfde alfabetische volgorde mee.
+  // The icon page sits among the component pages in the list, so it belongs
+  // in the same alphabetical order.
   await sortManagedPages();
   const existing = new Map(
     page.children
@@ -214,14 +214,14 @@ export async function importIconSet(payload, log) {
   let created = 0;
   let updated = 0;
 
-  // `createNodeFromSvg` zet zijn frame op de **huidige** pagina, en
-  // `outlineStroke()` blijkt zijn resultaat daar ook neer te kunnen zetten.
-  // Bouwen terwijl een andere pagina open staat betekent dus dat `flatten` en
-  // `group` nodes en ouder op verschillende pagina's krijgen, en Figma weigert
-  // dat: "Grouped nodes must be in the same page as the parent". Door de
-  // iconpagina te openen gebeurt alles op één pagina. De pagina die de designer
-  // openhad gaat er daarna weer overheen, want een component-import zet zijn
-  // set op `figma.currentPage`.
+  // `createNodeFromSvg` puts its frame on the **current** page, and
+  // `outlineStroke()` turns out to be able to put its result there too.
+  // Building while another page is open therefore means `flatten` and
+  // `group` get nodes and parent on different pages, and Figma refuses
+  // that: "Grouped nodes must be in the same page as the parent". By opening the
+  // icon page everything happens on one page. The page the designer
+  // had open goes back on top afterwards, because a component import puts its
+  // set on `figma.currentPage`.
   const previousPage = figma.currentPage;
   await openPage(page);
 
@@ -230,8 +230,8 @@ export async function importIconSet(payload, log) {
       log.progress?.(
         `icoon ${index + 1} van ${spec.icons.length}: ${icon.name}`
       );
-      // Zonder await-punt in deze lus bereikt geen enkele melding de UI voordat
-      // alle 51 iconen klaar zijn; zie `yieldToUi`.
+      // Without an await point in this loop no message reaches the UI before
+      // all 51 icons are done; see `yieldToUi`.
       if (index && index % YIELD_EVERY === 0) await yieldToUi();
 
       const known = existing.get(icon.name);
@@ -242,17 +242,17 @@ export async function importIconSet(payload, log) {
       } else {
         page.appendChild(component);
         component.name = icon.name;
-        // Alleen bij een nieuw icoon: een bestaand icoon is misschien door een
-        // designer verplaatst, en dat terugduwen is geen bijwerken maar
-        // opruimen achter iemand aan.
+        // Only for a new icon: an existing icon may have been moved by a
+        // designer, and pushing it back is not updating but
+        // tidying up after someone.
         component.x = (index % COLUMNS) * CELL;
         component.y = Math.floor(index / COLUMNS) * CELL;
         created += 1;
       }
 
       component.resize(icon.width, icon.height);
-      // Een icoon heeft geen achtergrond; zonder dit krijgt elk component het
-      // witte vlak dat Figma standaard aanmaakt.
+      // An icon has no background; without this every component gets the
+      // white fill Figma creates by default.
       component.fills = [];
       component.clipsContent = false;
       fillWithSvg(component, icon, context);
@@ -261,9 +261,9 @@ export async function importIconSet(payload, log) {
     await openPage(previousPage);
   }
 
-  // Iconen die uit de assets-map verdwenen zijn blijven staan. Ze automatisch
-  // verwijderen zou elke instance ervan detachen, en dat is een beslissing van
-  // een mens.
+  // Icons that disappeared from the assets folder stay. Removing them automatically
+  // would detach every instance of them, and that is a decision for
+  // a human.
   const removed = [...existing.keys()].filter(
     (name) => !spec.icons.some((icon) => icon.name === name)
   );
@@ -284,9 +284,9 @@ export async function importIconSet(payload, log) {
   }
   for (const warning of payload.warnings ?? []) log.warn(warning);
 
-  // De pagina wordt bewust niet geopend. Een component-import zet zijn set op
-  // `figma.currentPage`, dus de designer hier naartoe slepen zou betekenen dat
-  // een button die daarna geïmporteerd wordt tussen de iconen belandt.
+  // The page is deliberately not opened. A component import puts its set on
+  // `figma.currentPage`, so dragging the designer here would mean that
+  // a button imported afterwards ends up among the icons.
 
   return {
     page: spec.page,

@@ -1,9 +1,9 @@
 /**
- * Bouwt de lagen van een variant uit de spec: frames, tekst, iconen, SVG's die
- * geen icoon zijn, instances van andere sets en slots.
+ * Builds the layers of a variant from the spec: frames, text, icons, SVGs that
+ * are not icons, instances of other sets and slots.
  *
- * `buildNode` en `applyFrame` roepen elkaar aan (een frame bouwt zijn
- * kinderen), en staan daarom in hetzelfde bestand.
+ * `buildNode` and `applyFrame` call each other (a frame builds its
+ * children), and therefore live in the same file.
  */
 
 import {
@@ -37,25 +37,25 @@ import { placeReused, takeLayer, takeReusable } from './reuse.js';
 import { recolorVectors } from './svg.js';
 
 /**
- * Het icoon als instance van het icooncomponent, of anders ingebakken.
+ * The icon as an instance of the icon component, or otherwise baked in.
  *
- * Een instance is het verschil tussen een icoon dat meebeweegt met de iconset
- * en 81 losse kopieën. Het is bovendien de harde eis van een instance swap
- * property: die verwisselt het `mainComponent` van een instance, en een uit SVG
- * opgebouwd frame heeft er geen.
+ * An instance is the difference between an icon that moves along with the icon set
+ * and 81 separate copies. It is also the hard requirement of an instance swap
+ * property: that swaps the `mainComponent` of an instance, and a frame built from SVG
+ * has none.
  *
- * Staat het icoon niet in de index, dan valt dit terug op de ingebakken SVG.
- * Dat levert hetzelfde plaatje op; alleen het wisselen en het meebewegen
- * vervallen. De melding gaat één keer per icoonnaam de log in, niet 81 keer.
+ * If the icon is not in the index, this falls back to the baked-in SVG.
+ * That yields the same picture; only swapping and moving along
+ * are lost. The message goes into the log once per icon name, not 81 times.
  */
 function buildIcon(spec, parent, context) {
   const component = context.icons.get(spec.name);
 
   if (component) {
-    // Eerst kijken of de vorige import hier al een instance van ditzelfde
-    // icooncomponent had staan. Die hergebruiken houdt zijn node-id intact, en
-    // daar hangt de kleuroverride aan die een geplaatste instance moet erven;
-    // zie `resetVariant`.
+    // First check whether the previous import already had an instance of this same
+    // icon component here. Reusing it keeps its node id intact, and
+    // that carries the color override a placed instance must inherit;
+    // see `resetVariant`.
     const instance =
       takeReusable(context, component) ?? component.createInstance();
     parent.appendChild(instance);
@@ -72,8 +72,8 @@ function buildIcon(spec, parent, context) {
     );
   }
 
-  // createNodeFromSvg levert een frame met de vectoren erin: één node die het
-  // icoon voorstelt.
+  // createNodeFromSvg returns a frame with the vectors inside: one node that
+  // represents the icon.
   const node = figma.createNodeFromSvg(spec.svg);
   parent.appendChild(node);
   node.name = spec.name ?? 'icon';
@@ -82,18 +82,18 @@ function buildIcon(spec, parent, context) {
 }
 
 /**
- * Een SVG die geen icoon is, zoals de cirkels van Spinner of de vlakken van
+ * An SVG that is not an icon, such as the circles of Spinner or the shapes of
  * Logo.
  *
- * Die staat niet in de iconset, dus er valt niets op te zoeken of te wisselen.
- * De SVG uit de spec draagt zijn stijl al als attributen (zie `readShapes` in
- * de extractor); hier krijgt elke vorm daarbovenop zijn kleuren en lijndikte
- * uit de spec, met de bindingen erop. Zo volgt een Spinner de
- * theme-schakelaar, net als in de browser.
+ * It is not in the icon set, so there is nothing to look up or swap.
+ * The SVG from the spec already carries its style as attributes (see `readShapes` in
+ * the extractor); here every shape additionally gets its colors and stroke width
+ * from the spec, with the bindings on them. That way a Spinner follows the
+ * theme switch, just like in the browser.
  *
- * Figma maakt van elke vorm een eigen laag, in de volgorde van de SVG. Komt
- * het aantal lagen niet overeen met de spec, dan is niet te zeggen welke laag
- * welke vorm is, en blijft het bij wat de SVG zelf meegaf.
+ * Figma turns every shape into a layer of its own, in the order of the SVG. If
+ * the number of layers does not match the spec, it is impossible to say which layer
+ * is which shape, and it stays at what the SVG itself provided.
  */
 function buildShapes(spec, parent, context) {
   const node = figma.createNodeFromSvg(spec.svg);
@@ -115,7 +115,7 @@ function buildShapes(spec, parent, context) {
   return node;
 }
 
-/** Zet de kleuren en lijndiktes uit de spec op de vormen, met bindingen. */
+/** Sets the colors and stroke widths from the spec on the shapes, with bindings. */
 function paintShapes(layers, spec, context) {
   spec.shapes.forEach((shape, index) => {
     const layer = layers[index];
@@ -130,16 +130,16 @@ function paintShapes(layers, spec, context) {
 }
 
 /**
- * Een component dat in zijn geheel één SVG is die geen icoon is (Logo).
+ * A component that in its entirety is one SVG that is not an icon (Logo).
  *
- * De vormen hangen direct in het component, zonder frame ertussen: dat frame
- * (wat `createNodeFromSvg` oplevert) was een laag die niets toevoegde. Elke
- * vorm schaalt mee (`SCALE`) en de verhouding staat vast, zodat een instance
- * die kleiner of groter wordt gezet, zoals het logo van 124x32 in PageHeader,
- * niet uitrekt.
+ * The shapes hang directly in the component, without a frame in between: that frame
+ * (what `createNodeFromSvg` returns) was a layer that added nothing. Every
+ * shape scales along (`SCALE`) and the ratio is locked, so an instance
+ * that is set smaller or larger, such as the 124x32 logo in PageHeader,
+ * does not stretch.
  *
- * Bij een tweede import met dezelfde SVG blijven de vormen staan: een
- * instance in PageHeader heeft er overrides op (de kleuren in inverse). Zie
+ * On a second import with the same SVG the shapes stay: an
+ * instance in PageHeader has overrides on them (the colors in inverse). See
  * `resetVariant`.
  */
 export function buildSvgComponent(component, spec, context) {
@@ -185,25 +185,25 @@ export function buildSvgComponent(component, spec, context) {
 }
 
 /**
- * Een instance van een andere set uit de bibliotheek.
+ * An instance of another set from the library.
  *
- * Net als bij de iconen eerst kijken of de vorige import hier al een instance
- * van precies deze variant had staan: die hergebruiken houdt zijn node-id
- * gelijk, en daar hangen de overrides aan die een geplaatste instance van deze
- * host moet erven. Zie `resetVariant` en issue #388.
+ * Just like with the icons, first check whether the previous import already had an instance
+ * of exactly this variant here: reusing it keeps its node id
+ * the same, and that carries the overrides a placed instance of this
+ * host must inherit. See `resetVariant` and issue #388.
  *
- * Een hergebruikte instance krijgt eerst zijn overrides teruggezet. Anders
- * blijft een override uit de vorige import staan die de nieuwe spec niet meer
- * noemt. Of dat op een geplaatste instance van de host goed gaat, is een van
- * de dingen die alleen in Figma zelf te meten zijn.
+ * A reused instance first gets its overrides reset. Otherwise
+ * an override from the previous import stays that the new spec no longer
+ * mentions. Whether that works on a placed instance of the host is one of
+ * the things that can only be measured in Figma itself.
  */
 function buildInstance(spec, parent, context, parentSpec) {
   const component = context.instanceTargets.get(
     `${spec.component}|${spec.variant}`
   );
   if (!component) {
-    // `resolveInstanceTargets` heeft dit vooraf al geweigerd; dit is de
-    // vangrail voor een spec die tussendoor veranderde.
+    // `resolveInstanceTargets` already refused this up front; this is the
+    // guard rail for a spec that changed in between.
     throw new Error(
       `${spec.component} (${spec.variant}) staat niet in dit bestand; importeer die set eerst`
     );
@@ -218,15 +218,15 @@ function buildInstance(spec, parent, context, parentSpec) {
   }
   instance.name = spec.name ?? component.name;
 
-  // Eerst de plek en de maat in de host, dan de overrides. Een override die
-  // een laag binnen de instance op FILL zet vraagt een ouder die zelf niet
-  // hugt, en een instance erft de HUG van zijn component tot hij hier een
-  // eigen maat krijgt. Een CheckboxOption in een CheckboxGroup is daar het
-  // voorbeeld van: in de groep vult zijn label de breedte.
+  // First the position and the size in the host, then the overrides. An override that
+  // sets a layer inside the instance to FILL needs a parent that does not hug
+  // itself, and an instance inherits the HUG of its component until it gets a
+  // size of its own here. A CheckboxOption in a CheckboxGroup is the
+  // example: in the group its label fills the width.
   applyPlacement(instance, spec, context.log, parentSpec, context.pinned);
   applyMeasuredSize(instance, spec, context.log);
-  // Een maat die aan een token hangt, zoals de hoogte van een Logo in
-  // PageHeader. Die telt mee: er is geen `applyBindings` voor de instance.
+  // A size bound to a token, such as the height of a Logo in
+  // PageHeader. It counts: there is no `applyBindings` for the instance.
   applySizeBindings(instance, spec, context, { count: true });
 
   applyOverrides(instance, spec, context);
@@ -234,11 +234,11 @@ function buildInstance(spec, parent, context, parentSpec) {
   applyInstanceProperties(instance, spec, context);
   applyRotation(instance, spec, context.log);
 
-  // "Exposed": de properties van het geneste component (de `label` van een
-  // Heading) staan dan in het paneel van de host, zonder dat de host ze
-  // opnieuw hoeft te declareren.
-  // In een slot kan dat niet, ook niet dieper erin (gemeten bij #450); de
-  // generator zet het daar al uit.
+  // "Exposed": the properties of the nested component (the `label` of a
+  // Heading) then appear in the panel of the host, without the host having to
+  // declare them again.
+  // That is not possible in a slot, not even deeper inside (measured for #450); the
+  // generator already turns it off there.
   if (spec.exposed && !insideContentSlot(parent)) {
     try {
       instance.isExposedInstance = true;
@@ -254,13 +254,13 @@ function buildInstance(spec, parent, context, parentSpec) {
 }
 
 /**
- * Zet de properties die de generator voor deze instance meegeeft: een ander
- * icoon via een instance swap, zoals `x` op de sluitknop van ModalDialog
- * (issue #451), of een boolean uit `data-figma-properties`. Bij een icoon is de
- * waarde de naam van het icoon; Figma wil het id van het icooncomponent.
+ * Sets the properties the generator passes for this instance: a different
+ * icon via an instance swap, such as `x` on the close button of ModalDialog
+ * (issue #451), or a boolean from `data-figma-properties`. For an icon the
+ * value is the name of the icon; Figma wants the id of the icon component.
  *
- * Na `applyOverrides`: een hergebruikte instance is daar met
- * `resetOverrides` teruggezet, en dat zet ook zijn properties terug.
+ * After `applyOverrides`: a reused instance has been reset there with
+ * `resetOverrides`, and that resets its properties too.
  */
 function applyInstanceProperties(instance, spec, context) {
   const { log } = context;
@@ -276,8 +276,8 @@ function applyInstanceProperties(instance, spec, context) {
       );
       continue;
     }
-    // Een boolean uit `data-figma-properties`, zoals `showIconStart` op de
-    // verwijderknop van File: die zet een laag aan of uit, geen icoon.
+    // A boolean from `data-figma-properties`, such as `showIconStart` on the
+    // delete button of File: it turns a layer on or off, not an icon.
     if (typeof iconName === 'boolean') {
       if (current[key].value === iconName) continue;
       try {
@@ -304,9 +304,9 @@ function applyInstanceProperties(instance, spec, context) {
 }
 
 /**
- * Bouwt één node uit de spec en hangt hem aan `parent`.
+ * Builds one node from the spec and attaches it to `parent`.
  *
- * @param {object} spec node spec uit de generator
+ * @param {object} spec node spec from the generator
  * @param {BaseNode} parent
  * @param {object} context `{ fonts, log, variables, stats }`
  * @returns {SceneNode}
@@ -315,8 +315,8 @@ export function buildNode(spec, parent, context, parentSpec) {
   const { fonts, log } = context;
 
   if (spec.type === 'TEXT') {
-    // Een component dat uit één tekstlaag bestaat houdt die laag bij een
-    // tweede import; zie `resetVariant`.
+    // A component that consists of one text layer keeps that layer on a
+    // second import; see `resetVariant`.
     const reused = context.variant.reusableText;
     context.variant.reusableText = null;
     const layer = reused ? null : takeLayer(context, 'TEXT');
@@ -339,8 +339,8 @@ export function buildNode(spec, parent, context, parentSpec) {
     if (spec.textCase) text.textCase = spec.textCase;
     if (spec.fills) text.fills = spec.fills;
     text.name = spec.name ?? spec.characters ?? 'Text';
-    // Ook terugzetten: een hergebruikte tekstlaag houdt anders een
-    // verborgen stand die in de nieuwe spec niet meer staat.
+    // Reset this too: a reused text layer otherwise keeps a
+    // hidden state that is no longer in the new spec.
     text.visible = spec.visible ?? true;
 
     applyBindings(text, spec, context);
@@ -371,20 +371,20 @@ export function buildNode(spec, parent, context, parentSpec) {
 
   if (spec.type === 'VECTOR') {
     const node = buildIcon(spec, parent, context);
-    // De kleur zit op de vectoren binnenin, niet op het frame eromheen, dus de
-    // binding moet mee in de paints die eroverheen worden gezet. Bij een
-    // instance is dat een override op de geneste lagen, precies zoals een
-    // designer die met de hand zou leggen.
+    // The color sits on the vectors inside, not on the frame around them, so the
+    // binding must go along in the paints that are put over them. For an
+    // instance that is an override on the nested layers, exactly as a
+    // designer would apply it by hand.
     //
-    // De opdracht wordt onthouden en aan het eind van de import herhaald; zie
-    // `recolorIcons`. `paintsForVector` telt mee in de statistieken en wordt
-    // daarom maar één keer aangeroepen.
+    // The instruction is remembered and repeated at the end of the import; see
+    // `recolorIcons`. `paintsForVector` counts in the statistics and is
+    // therefore only called once.
     const paints = paintsForVector(spec, context);
     recolorVectors(node.children ?? [], paints);
     context.recolors.push({ node, paints, name: spec.name, spec });
     applyPlacement(node, spec, log, parentSpec, context.pinned);
-    // Een icoon komt niet langs applyBindings of applySizing; zijn maat (de
-    // fluid icon-size) wordt hier gebonden, ná de resize in buildIcon.
+    // An icon does not pass applyBindings or applySizing; its size (the
+    // fluid icon size) is bound here, after the resize in buildIcon.
     applySizeBindings(node, spec, context, { count: true });
     applyRotation(node, spec, log);
     registerSlot(node, spec, context);
@@ -406,31 +406,31 @@ export function buildNode(spec, parent, context, parentSpec) {
 }
 
 /**
- * Een Figma-slot: de plek in een component waar een designer zelf items of
- * opties toevoegt en weghaalt (`data-figma-children` in de matrix).
+ * A Figma slot: the place in a component where a designer adds and removes
+ * items or options themselves (`data-figma-children` in the matrix).
  *
- * Niet te verwarren met `registerSlot` hieronder: dat gaat over de lagen waar
- * een component property aan hangt. Vandaar `contentSlot` in de namen.
+ * Not to be confused with `registerSlot` below: that is about the layers a
+ * component property hangs on. Hence `contentSlot` in the names.
  *
- * Gemeten in Figma (issue #450): wat een designer in het slot van een instance
- * zette, blijft een tweede import alleen staan als het slot zelf blijft
- * staan. Een slot weggooien en opnieuw maken zet elke instance terug op de
- * standaardinhoud, en laat bovendien de oude property als wees achter. Een
- * bestaand slot wordt daarom hergebruikt (zie `resetVariant`): alleen zijn
- * standaardinhoud en zijn layout worden vervangen.
+ * Measured in Figma (issue #450): what a designer put in the slot of an instance
+ * only survives a second import if the slot itself stays.
+ * Discarding a slot and recreating it resets every instance to the
+ * default content, and also leaves the old property behind as an orphan. An
+ * existing slot is therefore reused (see `resetVariant`): only its
+ * default content and its layout are replaced.
  *
- * Een nieuw slot kan alleen via `createSlot()` op het component zelf. Dat legt
- * meteen een SLOT-property aan die naar het slot heet; de naam uit de spec
- * hernoemt hem. Varianten met een slot van dezelfde naam delen in de set één
- * property.
+ * A new slot can only be made via `createSlot()` on the component itself. That
+ * immediately creates a SLOT property named after the slot; the name from the spec
+ * renames it. Variants with a slot of the same name share one
+ * property in the set.
  */
 function buildContentSlot(spec, parent, context, parentSpec) {
   const { variant } = context;
   let slot = variant.reusableSlots.get(spec.name);
   if (slot) {
     variant.reusableSlots.delete(spec.name);
-    // Alles behalve de instances in de pool: die haalt het bouwen hieronder
-    // weer op, en wat er niet opgehaald wordt ruimt `dropUnused` op.
+    // Everything except the instances in the pool: the build below picks those
+    // up again, and whatever is not picked up is cleaned up by `dropUnused`.
     for (const child of [...slot.children]) {
       if (!variant.pooled.has(child)) child.remove();
     }
@@ -456,12 +456,12 @@ function buildContentSlot(spec, parent, context, parentSpec) {
 }
 
 /**
- * Ruimt slots op die niet meer in de spec staan, met hun property.
+ * Cleans up slots that are no longer in the spec, with their property.
  *
- * Figma laat de SLOT-property staan als het slot weggaat (gemeten bij #450).
- * Zonder deze stap houdt de set een knop in het paneel die nergens meer naar
- * wijst. Alleen als geen enkele variant nog een slot met die naam heeft: in een
- * set delen de varianten er één.
+ * Figma leaves the SLOT property when the slot goes (measured for #450).
+ * Without this step the set keeps a control in the panel that points
+ * nowhere. Only if no variant has a slot with that name anymore: in a
+ * set the variants share one.
  */
 export function dropStaleContentSlots(owner, names, log) {
   if (!owner || !names.size) return;
@@ -490,24 +490,24 @@ export function dropStaleContentSlots(owner, names, log) {
 }
 
 /**
- * Onthoudt welke gebouwde laag bij welk `data-figma-slot` uit de matrix hoort.
+ * Remembers which built layer belongs to which `data-figma-slot` from the matrix.
  *
- * De koppeling loopt via de spec en niet via de laagnaam: een naam is niet
- * uniek en verandert zodra de CSS-klasse verandert, en dan zou een property
- * stilletjes aan de verkeerde laag komen te hangen.
+ * The link goes via the spec and not via the layer name: a name is not
+ * unique and changes as soon as the CSS class changes, and then a property
+ * would silently end up on the wrong layer.
  */
 function registerSlot(node, spec, context) {
   if (spec.componentSlot) context.variant.slots.set(spec.componentSlot, node);
 }
 
 /**
- * Onthoudt elke laag waarvan de spec een kleur-variable noemt.
+ * Remembers every layer whose spec names a color variable.
  *
- * Alleen voor de kleurmeting van de smoke test (`scripts/diagnose.js`), en dus
- * voor de tekstlagen net zo goed als voor
- * de iconen: die twee hangen aan dezelfde variable, en of ze zich hetzelfde
- * gedragen is precies wat er gemeten moet worden. `recolors` is hier niet
- * bruikbaar voor, want daar staan alleen de iconen in.
+ * Only for the color measurement of the smoke test (`scripts/diagnose.js`), and so
+ * for the text layers just as much as for
+ * the icons: those two hang on the same variable, and whether they
+ * behave the same is exactly what must be measured. `recolors` is not
+ * usable for this, because it only holds the icons.
  */
 function registerColorCheck(node, spec, context) {
   if (!spec.boundVariables?.fills) return;
@@ -515,35 +515,35 @@ function registerColorCheck(node, spec, context) {
 }
 
 /**
- * Zet een frame-spec op een bestaande node en bouwt zijn kinderen.
+ * Sets a frame spec on an existing node and builds its children.
  *
- * Staat los van `buildNode` omdat het root-element van een component geen eigen
- * frame krijgt: het *is* het component. Zie `importComponentSet`.
+ * Separate from `buildNode` because the root element of a component does not get
+ * a frame of its own: it *is* the component. See `importComponentSet`.
  *
- * `name` staat daarom apart van de spec: de wrapper van een variant heet naar
- * zijn variantlabel en niet naar het root-element.
+ * `name` is therefore separate from the spec: the wrapper of a variant is named after
+ * its variant label and not after the root element.
  */
 export function applyFrame(frame, spec, context, name = spec.name ?? 'Frame') {
   frame.name = name;
 
-  // Een nieuw frame heeft een witte vulling; die overschrijven we altijd,
-  // ook met een lege lijst, anders krijgt elk transparant element wit.
+  // A new frame has a white fill; we always overwrite it,
+  // even with an empty list, otherwise every transparent element gets white.
   frame.fills = spec.fills ?? [];
   applyPaints(frame, spec);
   applyCorners(frame, spec);
   if (spec.opacity !== undefined) frame.opacity = spec.opacity;
   if (spec.clipsContent !== undefined) frame.clipsContent = spec.clipsContent;
-  // Na clipsContent: zonder clip negeert Figma de spread van een schaduw.
+  // After clipsContent: without clip Figma ignores the spread of a shadow.
   applyEffects(frame, spec, context);
   if (spec.width && spec.height) frame.resize(spec.width, spec.height);
 
   applyAutoLayout(frame, spec, context.log, context);
-  // Na applyAutoLayout: padding, itemSpacing en de minimum-maten bestaan pas
-  // als het frame een layoutMode heeft.
+  // After applyAutoLayout: padding, itemSpacing and the minimum sizes only exist
+  // once the frame has a layoutMode.
   applyMinimumSizes(frame, spec, context.log);
   applyBindings(frame, spec, context);
 
-  // Het pad naar elk kind, voor `takeLayer`.
+  // The path to every child, for `takeLayer`.
   const { variant } = context;
   const path = variant.layerPath;
   (spec.children ?? []).forEach((child, index) => {

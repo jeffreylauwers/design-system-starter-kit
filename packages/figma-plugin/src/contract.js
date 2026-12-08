@@ -1,22 +1,22 @@
 /**
- * Het contract tussen de generators en de plugin.
+ * The contract between the generators and the plugin.
  *
- * Drie builds schrijven JSON die deze plugin inleest: `design-tokens` (de
- * variables), `figma-sync/build-icons.js` (de iconset) en
- * `figma-sync/build-components.js` (de component sets). Wat die JSON betekent
- * moet aan beide kanten hetzelfde zijn, en stond eerst aan beide kanten los
- * uitgeschreven: de schema-namen, de paginanamen, en hoe de plugin de root van
- * een component bouwt. Loopt zo'n kopie uit de pas, dan merkt niemand het tot
- * er in Figma iets op de verkeerde pagina staat of een instance zijn laag niet
- * vindt.
+ * Three builds write JSON that this plugin reads: `design-tokens` (the
+ * variables), `figma-sync/build-icons.js` (the icon set) and
+ * `figma-sync/build-components.js` (the component sets). What that JSON means
+ * must be the same on both sides, and was at first written out separately on both sides:
+ * the schema names, the page names, and how the plugin builds the root of
+ * a component. If such a copy gets out of step, nobody notices until
+ * something in Figma is on the wrong page or an instance cannot find its
+ * layer.
  *
- * Dit bestand staat in de plugin omdat de plugin geen afhankelijkheden heeft:
- * de generators kunnen het importeren zonder dat er een kring ontstaat, en
- * esbuild bundelt het gewoon mee. Daarom ook: geen `figma`, geen Node, alleen
- * gewone functies.
+ * This file lives in the plugin because the plugin has no dependencies:
+ * the generators can import it without creating a cycle, and
+ * esbuild simply bundles it along. That is also why: no `figma`, no Node, only
+ * plain functions.
  */
 
-/** Het `$schema` van elk bestand dat de plugin kan inlezen, per soort. */
+/** The `$schema` of every file the plugin can read, per kind. */
 export const SCHEMAS = {
   variables: 'dsn-figma-variables/1',
   icons: 'dsn-figma-icons/1',
@@ -24,12 +24,12 @@ export const SCHEMAS = {
 };
 
 /**
- * De volgorde waarin de soorten geïmporteerd moeten worden: componenten
- * binden aan variables, en hun iconen zijn instances van de iconset.
+ * The order in which the kinds must be imported: components
+ * bind to variables, and their icons are instances of the icon set.
  */
 export const IMPORT_ORDER = ['variables', 'icons', 'components'];
 
-/** De soort van een ingelezen bestand, of `null` als het schema onbekend is. */
+/** The kind of a file that was read, or `null` if the schema is unknown. */
 export function kindOf(payload) {
   return (
     Object.keys(SCHEMAS).find((kind) => SCHEMAS[kind] === payload?.$schema) ??
@@ -37,7 +37,7 @@ export function kindOf(payload) {
   );
 }
 
-/** Weigert een bestand dat niet het verwachte schema heeft. */
+/** Refuses a file that does not have the expected schema. */
 export function assertSchema(payload, kind) {
   if (payload.$schema === SCHEMAS[kind]) return;
   throw new Error(
@@ -46,53 +46,53 @@ export function assertSchema(payload, kind) {
 }
 
 /**
- * Alle pagina's van de bibliotheek beginnen hiermee. Zo kan de plugin ze
- * alfabetisch zetten zonder aan de pagina's van de designer te komen.
+ * All pages of the library start with this. That way the plugin can sort them
+ * alphabetically without touching the designer's pages.
  */
 export const PAGE_PREFIX = 'dsn/';
 
 /**
- * De pagina van een component: `Button` wordt `dsn/Button`.
+ * The page of a component: `Button` becomes `dsn/Button`.
  *
- * Eén pagina per component. Alles op één pagina zetten werkt alleen zolang het
- * er vijf zijn: bij de volle bibliotheek is een pagina per component de enige
- * indeling waarin een designer een component terugvindt zonder eerst het hele
- * canvas af te scrollen.
+ * One page per component. Putting everything on one page only works as long as there are
+ * five: with the full library a page per component is the only
+ * arrangement in which a designer finds a component without first scrolling the whole
+ * canvas.
  *
- * De naam volgt de matrix en niet de CSS-klasse. De set zelf heet `dsn-button`,
- * want dat is waar een designer in de code op zoekt; een paginalijst leest
- * prettiger als `dsn/Button`, en de plugin sorteert die lijst alfabetisch.
+ * The name follows the matrix and not the CSS class. The set itself is named `dsn-button`,
+ * because that is what a designer searches for in the code; a page list reads
+ * better as `dsn/Button`, and the plugin sorts that list alphabetically.
  */
 export function pageNameFor(component) {
   return `${PAGE_PREFIX}${component}`;
 }
 
 /**
- * De pagina van de iconset. Een componentimport zoekt de iconen hier om er
- * instances van te plaatsen.
+ * The page of the icon set. A component import looks for the icons here to
+ * place instances of them.
  *
- * Bewust een eigen pagina met losse componenten, geen component set met een
- * `icon`-as. Een instance swap property kiest uit componenten; een set van 51
- * varianten levert in die keuzelijst één regel op waarna de designer alsnog
- * via de variant-dropdown moet zoeken. Losse componenten zijn precies wat de
- * swap-picker verwacht.
+ * Deliberately a page of its own with standalone components, not a component set with an
+ * `icon` axis. An instance swap property picks from components; a set of 51
+ * variants yields one line in that picker, after which the designer still has to
+ * search via the variant dropdown. Standalone components are exactly what the
+ * swap picker expects.
  */
 export const ICON_PAGE = pageNameFor('Icons');
 
 /**
- * Hoe de plugin de root van een variant bouwt.
+ * How the plugin builds the root of a variant.
  *
- * - `frame`: het root-element wórdt het component.
- * - `svg`: een SVG die geen icoon is (Logo); het component is zelf het vlak,
- *   met de vormen er direct in.
- * - `wrapped`: een root die tot tekst of een icoon inklapt (Heading,
- *   Paragraph) kan zichzelf niet zijn en krijgt een frame om zich heen. In een
- *   instance zit die laag dan één niveau dieper.
+ * - `frame`: the root element becomes the component.
+ * - `svg`: an SVG that is not an icon (Logo); the component itself is the area,
+ *   with the shapes directly inside.
+ * - `wrapped`: a root that collapses into text or an icon (Heading,
+ *   Paragraph) cannot be itself and gets a frame around it. In an
+ *   instance that layer then sits one level deeper.
  *
- * De generator moet dit weten om de lagen van een instance terug te vinden,
- * de plugin om het component te bouwen.
+ * The generator needs to know this to find the layers of an instance back,
+ * the plugin to build the component.
  *
- * @param {object} [node] de root-spec van een variant
+ * @param {object} [node] the root spec of a variant
  * @returns {'frame' | 'svg' | 'wrapped'}
  */
 export function rootShapeOf(node) {
@@ -102,12 +102,12 @@ export function rootShapeOf(node) {
 }
 
 /**
- * Zet component sets ná de sets waar ze instances van bevatten: een
- * HeadingGroup na Heading en PreHeading. Andersom weigert de plugin.
+ * Puts component sets after the sets they contain instances of: a
+ * HeadingGroup after Heading and PreHeading. The other way round the plugin refuses.
  *
- * Een set wordt aangewezen op pagina én naam: een onderdeel als `__item` staat
- * op meer pagina's. Wat niet tot een component set herleidbaar is (`null` uit
- * `componentSetOf`) blijft op zijn plek in de volgorde.
+ * A set is identified by page and name: a part like `__item` exists
+ * on several pages. Whatever cannot be traced to a component set (`null` from
+ * `componentSetOf`) keeps its place in the order.
  *
  * @template T
  * @param {T[]} items
@@ -137,12 +137,12 @@ export function dependencyOrder(items, componentSetOf) {
 }
 
 /**
- * De gekozen bestanden als imports op volgorde.
+ * The chosen files as imports in order.
  *
- * Het schema bepaalt wat er geïmporteerd wordt, niet de bestandsnaam. Een
- * selectie in de bestandskiezer komt op alfabetische volgorde binnen, en dan
- * zou button.json vóór variables.json gaan en geweigerd worden. Daarna nog de
- * component sets onderling: een HeadingGroup na Heading.
+ * The schema determines what is imported, not the file name. A
+ * selection in the file picker arrives in alphabetical order, and then
+ * button.json would go before variables.json and be refused. After that the
+ * component sets among themselves: a HeadingGroup after Heading.
  *
  * @param {{name: string, payload: object}[]} files
  * @returns {{jobs: {name: string, kind: string, payload: object}[],
