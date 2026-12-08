@@ -1,22 +1,22 @@
 /**
- * Schrijft de tekst van een GitHub Release uit `docs/changelog.md`.
+ * Writes the text of a GitHub Release from `docs/changelog.md`.
  *
- *   node scripts/release-notes.mjs 7.0.0     (of v7.0.0)
+ *   node scripts/release-notes.mjs 7.0.0     (or v7.0.0)
  *
- * De tekst is de inleiding van de changelog-sectie `## Version x.y.z`: alles
- * tussen de kop en de eerste subkop. Daaronder staat een link naar de hele
- * sectie, op de tag. De hele sectie past niet goed in een release: die van
- * 7.0.0 is ruim 60.000 tekens.
+ * The text is the introduction of the changelog section `## Version x.y.z`:
+ * everything between the heading and the first subheading. Below it goes a
+ * link to the whole section, at the tag. The whole section does not fit well
+ * in a release: the one for 7.0.0 is well over 60,000 characters.
  *
- * Draait in `.github/workflows/publish.yml`, na een geslaagde publish, en
- * lokaal om een release achteraf aan te maken.
+ * Runs in `.github/workflows/publish.yml`, after a successful publish, and
+ * locally to create a release afterwards.
  *
- * De changelog heeft van vóór 1.0.0 nog een eigen nummering (2.3.0 t/m
- * 5.37.0), met koppen als `## Version 4.3.0` die ook als npm-release
- * voorkomen. De nieuwste staat bovenaan, dus de eerste kop is de npm-release.
+ * From before 1.0.0 the changelog still has its own numbering (2.3.0 to
+ * 5.37.0), with headings such as `## Version 4.3.0` that also exist as npm
+ * releases. The newest is at the top, so the first heading is the npm release.
  *
- * Exit 1 als de changelog geen sectie voor de versie heeft. Dat betekent dat
- * `## Unreleased` bij de release niet is gepromoveerd.
+ * Exits 1 if the changelog has no section for the version. That means
+ * `## Unreleased` was not promoted at the release.
  */
 
 import fs from 'fs';
@@ -27,9 +27,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHANGELOG = 'docs/changelog.md';
 
 /**
- * Het anker dat GitHub voor een kop maakt: kleine letters, leestekens weg
- * (behalve `-` en `_`), spaties naar `-`. `Version 7.0.0 (December 1, 2026)`
- * wordt `version-700-december-1-2026`.
+ * The anchor GitHub makes for a heading: lower case, punctuation removed
+ * (except `-` and `_`), spaces to `-`. `Version 7.0.0 (December 1, 2026)`
+ * becomes `version-700-december-1-2026`.
  */
 export function headingAnchor(heading) {
   return heading
@@ -39,10 +39,10 @@ export function headingAnchor(heading) {
 }
 
 /**
- * @param {string} changelog de inhoud van `docs/changelog.md`
- * @param {string} version `7.0.0` of `v7.0.0`
- * @param {{ repository: string }} options `owner/naam` op GitHub
- * @returns {string | null} de release-tekst, of `null` zonder sectie
+ * @param {string} changelog the contents of `docs/changelog.md`
+ * @param {string} version `7.0.0` or `v7.0.0`
+ * @param {{ repository: string }} options `owner/name` on GitHub
+ * @returns {string | null} the release text, or `null` without a section
  */
 export function releaseNotes(changelog, version, { repository }) {
   const bare = version.replace(/^v/, '');
@@ -66,7 +66,7 @@ export function releaseNotes(changelog, version, { repository }) {
   return summary ? `${summary}\n\n${footer}\n` : `${footer}\n`;
 }
 
-/** `owner/naam` uit `GITHUB_REPOSITORY`, anders uit de root-`package.json`. */
+/** `owner/name` from `GITHUB_REPOSITORY`, otherwise from the root `package.json`. */
 function repositoryName() {
   if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
   const { repository } = JSON.parse(

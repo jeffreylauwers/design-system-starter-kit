@@ -7,20 +7,20 @@ import manifest from '../packages/components-html/manifest';
 import type { ApiProp } from '../packages/components-html/manifest';
 
 /**
- * De `api` in de manifest komt overeen met de web components.
+ * The `api` in the manifest matches the web components.
  *
- * Een web component krijgt zijn props als attributen (`observedAttributes`)
- * en zijn inhoud via `<slot>`. Deze test legt die naast de manifest:
+ * A web component gets its props as attributes (`observedAttributes`) and
+ * its content through `<slot>`. This test puts those next to the manifest:
  *
- * - elk attribuut hoort bij een prop, en elke prop met een waarde (een enum,
- *   boolean, string of getal) die het component zelf declareert, is een
- *   attribuut. De naam is de kebab-case vorm van de prop (`fullWidth` wordt
- *   `full-width`), of wat `attribute` in de manifest zegt.
- * - de waarden van een enum zijn dezelfde. De volgorde telt hier niet mee:
- *   die doet er voor een attribuut niet toe.
- * - elk named slot (`<slot name="icon-start">`) staat in `api.slots`.
+ * - every attribute belongs to a prop, and every prop with a value (an enum,
+ *   boolean, string or number) that the component declares itself is an
+ *   attribute. The name is the kebab-case form of the prop (`fullWidth`
+ *   becomes `full-width`), or whatever `attribute` in the manifest says.
+ * - the values of an enum are the same. Order does not count here: it does
+ *   not matter for an attribute.
+ * - every named slot (`<slot name="icon-start">`) is in `api.slots`.
  *
- * Gecontroleerd voor elk component met `web-components` in `platforms`.
+ * Checked for every component with `web-components` in `platforms`.
  */
 
 const WEB_SRC = path.resolve(__dirname, '../packages/components-web/src');
@@ -28,7 +28,7 @@ const WEB_SRC = path.resolve(__dirname, '../packages/components-web/src');
 const kebabCase = (name: string) =>
   name.replace(/(?<!^)(?=[A-Z])/g, '-').toLowerCase();
 
-/** De attributen, slotnamen en enum-types van een web component. */
+/** The attributes, slot names and enum types of a web component. */
 function readWebComponent(name: string) {
   const dir = path.join(WEB_SRC, kebabCase(name));
   const fileName = readdirSync(dir).find((file) => file === `${name}.ts`);
@@ -81,7 +81,7 @@ function readWebComponent(name: string) {
 
 const attributeOf = (prop: ApiProp) => prop.attribute ?? kebabCase(prop.name);
 
-/** Props die een web component als attribuut hoort te hebben. */
+/** Props that a web component should have as an attribute. */
 const isAttributeProp = (prop: ApiProp) =>
   !prop.native &&
   (prop.values !== undefined ||
@@ -121,7 +121,7 @@ describe('manifest-api versus web components', () => {
       it('een enum heeft dezelfde waarden', () => {
         for (const prop of props) {
           if (!prop.values) continue;
-          // ButtonVariant, HeadingLevel: het type in het web component.
+          // ButtonVariant, HeadingLevel: the type in the web component.
           const type = web.enums.get(
             `${name}${prop.name[0].toUpperCase()}${prop.name.slice(1)}`
           );

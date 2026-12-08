@@ -9,15 +9,15 @@ import {
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-// @ts-expect-error: JavaScript-module zonder types
+// @ts-expect-error: JavaScript module without types
 import { discoverThemes } from '../packages/design-tokens/src/config/themes.js';
-// @ts-expect-error: JavaScript-module zonder types
+// @ts-expect-error: JavaScript module without types
 import { checkModes } from '../packages/design-tokens/src/config/figma.js';
 
 /**
- * De token-build vindt de thema's in src/tokens/themes/ zelf. Hier op
- * verzonnen mappen: de volgorde, de weergavenaam en de fouten bij een map die
- * geen thema kan zijn. Plus de grens die Figma er wel aan stelt.
+ * The token build finds the themes in src/tokens/themes/ by itself. Tested
+ * here on made-up folders: the order, the display name and the errors for a
+ * folder that cannot be a theme. Plus the limit Figma does impose.
  */
 
 let dir: string;
@@ -26,7 +26,7 @@ afterEach(() => {
   if (dir) rmSync(dir, { recursive: true, force: true });
 });
 
-/** Maakt een themamap met de verplichte bestanden, en eventueel een config. */
+/** Creates a theme folder with the required files, and optionally a config. */
 function themes(
   spec: Record<string, { config?: object; skip?: string[] } | null>
 ) {
@@ -88,8 +88,8 @@ describe('discoverThemes', () => {
   });
 
   it('vindt in de repository elke themamap, met Start voorop', () => {
-    // Bewust zonder namen: een fork die een thema toevoegt of Start vervangt
-    // hoeft deze test niet aan te passen.
+    // Deliberately without names: a fork that adds a theme or replaces Start
+    // does not need to change this test.
     const themesDir = path.resolve(
       __dirname,
       '../packages/design-tokens/src/tokens/themes'
@@ -105,7 +105,7 @@ describe('discoverThemes', () => {
 });
 
 describe('checkModes', () => {
-  /** Density: per thema default op twee viewports plus information-dense. */
+  /** Density: per theme default on two viewports plus information-dense. */
   const density = (count: number): [string, string[]] => [
     'dsn/Density',
     Array.from({ length: count }, (_, index) => `t${index}`).flatMap(

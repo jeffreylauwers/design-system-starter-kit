@@ -3,29 +3,30 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Contracttest op de CSS-afhankelijkheden tussen componenten.
+ * Contract test on the CSS dependencies between components.
  *
- * Wat hier eerder misging: een component zet klassen van een ánder component in
- * zijn markup (de sorteerknop van Table draagt `dsn-button`, ButtonLink draagt
- * `dsn-button`, MenuLink heeft een uitklapknop) zonder dat iets die CSS
- * meelaadt. Zolang alle component-CSS in één bundel zat viel dat niet op, want
- * dan was button.css er toch wel. Zodra de bundler per component een CSS-chunk
- * maakt, laadt die chunk alleen wat de modulegraaf aanwijst en verdwijnt de
- * styling stil. Gemeten op de gepubliceerde Storybook: ButtonLink rendert dan
- * met `background-color: rgba(0,0,0,0)` en `padding: 0px`.
+ * What went wrong here before: a component puts classes of a different
+ * component in its markup (the sort button of Table carries `dsn-button`,
+ * ButtonLink carries `dsn-button`, MenuLink has an expand button) without
+ * anything loading that CSS. As long as all component CSS was in one bundle
+ * nobody noticed, because button.css was there anyway. As soon as the bundler
+ * makes a CSS chunk per component, that chunk only loads what the module
+ * graph points to, and the styling silently disappears. Measured on the
+ * published Storybook: ButtonLink then renders with
+ * `background-color: rgba(0,0,0,0)` and `padding: 0px`.
  *
- * De HTML/CSS-laag is de bron van waarheid. Die declareert zijn
- * afhankelijkheden met `@dsn-depends-on: <component>` (zie
- * packages/components-html/scripts/build.js, dat er de volgorde in
- * dist/components.css mee bepaalt). React is daarvan afgeleid en moet diezelfde
- * afhankelijkheden ophalen.
+ * The HTML/CSS layer is the source of truth. It declares its dependencies
+ * with `@dsn-depends-on: <component>` (see
+ * packages/components-html/scripts/build.js, which uses it to determine the
+ * order in dist/components.css). React is derived from it and must load
+ * those same dependencies.
  *
- * Deze test bewaakt twee dingen:
+ * This test guards two things:
  *
- * 1. Elke `dsn-*` klasse die een React-component rendert, moet gedefinieerd
- *    worden in CSS die vanuit dat component bereikbaar is.
- * 2. Elke `@dsn-depends-on` in de components-html CSS van een component moet
- *    ook bereikbaar zijn vanuit de React-CSS van datzelfde component.
+ * 1. Every `dsn-*` class a React component renders must be defined in CSS
+ *    that is reachable from that component.
+ * 2. Every `@dsn-depends-on` in the components-html CSS of a component must
+ *    also be reachable from the React CSS of that same component.
  */
 
 const ROOT = path.resolve(__dirname, '..');
@@ -36,16 +37,16 @@ const BLOCK_COMMENT = /\/\*[\s\S]*?\*\//g;
 const LINE_COMMENT = /^[ \t]*\/\/.*$/gm;
 const JSX_COMMENT = /\{\s*\/\*[\s\S]*?\*\/\s*\}/g;
 
-/** Alle componentmappen in components-html die een gelijknamig CSS-bestand hebben. */
+/** All component folders in components-html that have a CSS file of the same name. */
 const htmlComponents = readdirSync(HTML_SRC, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
   .filter((name) => existsSync(path.join(HTML_SRC, name, `${name}.css`)))
   .sort();
 
-/** Klasse -> de components-html CSS-bestanden die hem definiëren. */
+/** Class -> the components-html CSS files that define it. */
 const definedIn = new Map<string, string[]>();
-/** Component -> zijn gedeclareerde @dsn-depends-on. */
+/** Component -> its declared @dsn-depends-on. */
 const declaredDependencies = new Map<string, string[]>();
 
 for (const name of htmlComponents) {
@@ -61,8 +62,8 @@ for (const name of htmlComponents) {
       .filter(Boolean)
   );
 
-  // Alleen selectors, niet de declaratieblokken: anders vangen we ook
-  // custom properties zoals --dsn-button-border-width op.
+  // Only selectors, not the declaration blocks: otherwise we would also
+  // catch custom properties such as --dsn-button-border-width.
   const selectors = raw.replace(BLOCK_COMMENT, '').match(/[^{}]+(?=\{)/g) ?? [];
   for (const selector of selectors) {
     for (const [, className] of selector.matchAll(/\.(dsn-[a-z0-9-]+)/g)) {
@@ -73,7 +74,7 @@ for (const name of htmlComponents) {
   }
 }
 
-/** Volgt @import-ketens en geeft elk bereikbaar CSS-bestand terug. */
+/** Follows @import chains and returns every reachable CSS file. */
 function reachableCss(entry: string, seen = new Set<string>()): Set<string> {
   if (!existsSync(entry)) return seen;
   const resolved = realpathSync(entry);
@@ -89,14 +90,14 @@ function reachableCss(entry: string, seen = new Set<string>()): Set<string> {
   return seen;
 }
 
-/** De React-componenten met een gelijknamig .tsx-bestand. */
+/** The React components with a .tsx file of the same name. */
 const reactComponents = readdirSync(REACT_SRC, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
   .filter((name) => existsSync(path.join(REACT_SRC, name, `${name}.tsx`)))
   .sort();
 
-/** Alle CSS die een React-component via zijn imports binnenhaalt. */
+/** All CSS a React component pulls in through its imports. */
 function cssReachableFrom(component: string): Set<string> {
   const tsx = path.join(REACT_SRC, component, `${component}.tsx`);
   const source = readFileSync(tsx, 'utf-8');
@@ -143,7 +144,7 @@ describe('CSS-afhankelijkheden van React-componenten', () => {
     (component) => {
       const reachable = cssReachableFrom(component);
 
-      // Welke components-html CSS is het eigen bestand van dit component?
+      // Which components-html CSS is this component's own file?
       const own = [...reachable].filter((file) =>
         file.startsWith(realpathSync(HTML_SRC))
       );

@@ -8,17 +8,18 @@ import {
 } from '../packages/storybook/src/components/tokenSelection';
 
 /**
- * De pagina Foundations/Design Tokens toont elk semantisch token.
+ * The Foundations/Design Tokens page shows every semantic token.
  *
- * De tabellen op die pagina kiezen hun tokens met `prefix`, `exclude` en
- * `tokens` uit `token-docs.json`; namen en descriptions staan dus alleen in de
- * JSON. Deze test past dezelfde selectie toe als `TokenTable` en bewaakt:
- * - elk semantisch token (een token zonder component) staat in precies één
- *   tabel, zodat een nieuw token niet stil van de pagina wegvalt en er geen
- *   dubbele rijen ontstaan;
- * - elke tabel toont minstens één token en elke losse naam bestaat.
+ * The tables on that page pick their tokens with `prefix`, `exclude` and
+ * `tokens` from `token-docs.json`; names and descriptions therefore only live
+ * in the JSON. This test applies the same selection as `TokenTable` and
+ * guards that:
+ * - every semantic token (a token without a component) is in exactly one
+ *   table, so a new token does not silently drop off the page and no
+ *   duplicate rows appear;
+ * - every table shows at least one token and every individual name exists.
  *
- * `token-docs.json` is build-uitvoer: draai eerst `pnpm build`.
+ * `token-docs.json` is build output: run `pnpm build` first.
  */
 
 const ROOT = path.resolve(__dirname, '..');
@@ -37,7 +38,7 @@ function readTokens(): TokenDoc[] {
   return JSON.parse(readFileSync(TOKEN_DOCS, 'utf8')).tokens;
 }
 
-/** De props van elke `<TokenTable ... />` op de pagina. */
+/** The props of every `<TokenTable ... />` on the page. */
 function tables(): (TokenSelection & { source: string })[] {
   const page = readFileSync(PAGE, 'utf8');
   return [...page.matchAll(/<TokenTable\b([^>]*?)\/>/g)].map(

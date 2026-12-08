@@ -14,11 +14,11 @@ import {
 import type { ThemeConfig } from '../packages/theme-engine/src/index.ts';
 
 /**
- * De kleuren van een thema met een theme.config.json komen uit de theme
+ * The colours of a theme with a theme.config.json come from the theme
  * engine (`pnpm --filter @dsn-starter-kit/design-tokens generate:colors`).
- * Heeft de config ook typografie, een viewport of ruimte, dan moet base.json
- * daarmee kloppen; de theme configurator schrijft beide bij een export.
- * Deze tests controleren de JSON zoals hij in git staat.
+ * If the config also has typography, a viewport or space, base.json must
+ * match it; the theme configurator writes both on export.
+ * These tests check the JSON as it is in git.
  */
 
 const THEMES_DIR = path.resolve(
@@ -41,7 +41,7 @@ function readJson<T>(...parts: string[]): T {
   return JSON.parse(fs.readFileSync(path.join(THEMES_DIR, ...parts), 'utf-8'));
 }
 
-/** WCAG 2 relatieve luminantie van `#rrggbb`, los van de engine berekend. */
+/** WCAG 2 relative luminance of `#rrggbb`, computed independently of the engine. */
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((start) => {
     const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
@@ -59,7 +59,7 @@ function contrast(hexA: string, hexB: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** Volgt `{dsn.color.groep.stap}`-verwijzingen tot een kleurwaarde. */
+/** Follows `{dsn.color.group.step}` references to a colour value. */
 function resolve(json: ColorJson, group: string, step: string): string {
   const value = json.dsn.color[group][step].$value;
   const reference = /^\{dsn\.color\.([^.]+)\.([^}]+)\}$/.exec(value);
@@ -75,7 +75,7 @@ describe.each(THEMES)('thema %s', (theme) => {
 
   it('base.json klopt met de instellingen buiten de kleurgroepen uit de config', () => {
     const base = readJson<object>(theme, 'base.json');
-    // Alles behalve de naam en de kleurgroepen staat in base.json.
+    // Everything except the name and the colour groups is in base.json.
     const settings = Object.fromEntries(
       Object.entries(config).filter(
         ([key]) => key !== 'name' && key !== 'colors'

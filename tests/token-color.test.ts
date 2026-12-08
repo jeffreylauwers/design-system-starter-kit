@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-// @ts-expect-error - build-script zonder type-declaraties
+// @ts-expect-error - build script without type declarations
 import { parseColor } from '../packages/design-tokens/src/config/color.js';
-// @ts-expect-error - build-script zonder type-declaraties
+// @ts-expect-error - build script without type declarations
 import { parseBoxShadow } from '../packages/design-tokens/src/config/shadow.js';
 
 /** `{ r, g, b }` in 0..1 -> `#rrggbb`. */
@@ -28,8 +28,8 @@ describe('parseColor', () => {
     expect(parseColor('#1B59A480')?.a).toBeCloseTo(128 / 255);
   });
 
-  // Verwachte waarden komen uit culori (`clampChroma` + `formatHex`), de
-  // bibliotheek waarmee de theme configurator zijn hex-waarden toont.
+  // Expected values come from culori (`clampChroma` + `formatHex`), the
+  // library the theme configurator uses to show its hex values.
   it('zet oklch om naar dezelfde sRGB-waarde als de theme configurator', () => {
     expect(toHex(parseColor('oklch(0.991 0 0)'))).toBe('#fcfcfc');
     expect(toHex(parseColor('oklch(0.463 0.132 255.3)'))).toBe('#1b58a0');
@@ -57,8 +57,8 @@ describe('parseColor', () => {
     );
   });
 
-  // De schaduwkleuren (#326). CSS mengt met voorvermenigvuldigde alpha:
-  // `transparent` trekt de kleur dus niet naar zwart, alleen de alpha omlaag.
+  // The shadow colours (#326). CSS mixes with premultiplied alpha:
+  // `transparent` therefore does not pull the colour towards black, it only lowers the alpha.
   it('rekent color-mix in srgb uit zoals CSS', () => {
     expect(parseColor('color-mix(in srgb, black 12%, transparent)')).toEqual({
       r: 0,
@@ -72,7 +72,7 @@ describe('parseColor', () => {
       b: 1,
       a: 0.08,
     });
-    // Zonder percentages 50/50; het percentage mag ook vooraan staan.
+    // Without percentages 50/50; the percentage may also come first.
     expect(parseColor('color-mix(in srgb, #ff0000, #0000ff)')).toEqual({
       r: 0.5,
       g: 0,
@@ -82,11 +82,11 @@ describe('parseColor', () => {
     expect(parseColor('color-mix(in srgb, 25% black, white)')).toEqual(
       parseColor('color-mix(in srgb, black 25%, white 75%)')
     );
-    // Samen minder dan 100% maakt het resultaat doorzichtiger.
+    // Together less than 100% makes the result more transparent.
     expect(parseColor('color-mix(in srgb, black 20%, white 20%)')?.a).toBe(0.4);
   });
 
-  // Zo serialiseert Chrome de uitkomst van een color-mix in getComputedStyle.
+  // This is how Chrome serialises the result of a color-mix in getComputedStyle.
   it('leest color(srgb ...)', () => {
     expect(parseColor('color(srgb 0 0 0 / 0.12)')).toEqual({
       r: 0,
@@ -109,7 +109,7 @@ describe('parseColor', () => {
   });
 
   it('geeft null voor wat niet statisch naar één kleur te herleiden is', () => {
-    // Een andere interpolatieruimte vraagt andere wiskunde; geen benadering.
+    // A different interpolation space needs different maths; no approximation.
     expect(parseColor('color-mix(in oklab, black, white)')).toBeNull();
     expect(
       parseColor('color-mix(in srgb, currentColor 50%, white)')

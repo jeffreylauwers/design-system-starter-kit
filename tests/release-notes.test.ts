@@ -2,13 +2,14 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error: JavaScript-module zonder types
+// @ts-expect-error: JavaScript module without types
 import { headingAnchor, releaseNotes } from '../scripts/release-notes.mjs';
 
 /**
- * De publish-workflow maakt bij elke tag een GitHub Release met de inleiding
- * van de changelog-sectie. Hier op een verzonnen changelog, plus een controle
- * dat elke npm-release in de echte changelog een inleiding heeft.
+ * The publish workflow creates a GitHub Release for every tag with the
+ * introduction of the changelog section. Tested here on a made-up changelog,
+ * plus a check that every npm release in the real changelog has an
+ * introduction.
  */
 
 const repository = 'owner/repo';
