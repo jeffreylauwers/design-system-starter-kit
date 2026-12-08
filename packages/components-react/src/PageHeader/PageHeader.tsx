@@ -9,7 +9,7 @@ import './PageHeader.css';
 
 export type PageHeaderSticky = 'none' | 'sticky' | 'auto-hide';
 
-/** Auto-hide: boven deze scrollpositie (px) blijft de header altijd zichtbaar */
+/** Auto-hide: above this scroll position (px) the header always stays visible */
 const AUTO_HIDE_OFFSET = 100;
 
 /** Auto-hide: zoveel px omhoog scrollen voordat de header terugkomt */
@@ -202,12 +202,12 @@ export interface PageHeaderProps extends Omit<
 
 /**
  * PageHeader component
- * Primaire navigatieheader voor een pagina. Mobile-first implementatie.
+ * Primary navigation header for a page. Mobile-first implementation.
  *
- * Op mobile toont de header drie elementen:
- * - Menuknop (inline-start) — opent een `Drawer` met primaire en service-navigatie
- * - Logo (gecentreerd, onafhankelijk van knopbreedte via CSS-grid 1fr auto 1fr)
- * - Zoekknop (inline-end) — opent een zoekpaneel direct onder de header
+ * On mobile the header shows three elements:
+ * - Menu button (inline-start): opens a `Drawer` with primary and service navigation
+ * - Logo (centered, independent of button width via CSS grid 1fr auto 1fr)
+ * - Search button (inline-end): opens a search panel directly below the header
  *
  * @example
  * ```tsx
@@ -286,9 +286,9 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
       if (sticky !== 'auto-hide') return;
 
       let lastScrollY = window.scrollY;
-      // Afgelegde afstand omhoog sinds de laatste scroll-down. De header komt
-      // pas terug na AUTO_HIDE_REVEAL_DISTANCE, zodat een kleine beweging
-      // omhoog (of een terugverende swipe) hem niet direct in beeld schuift.
+      // Distance scrolled up since the last scroll down. The header only
+      // comes back after AUTO_HIDE_REVEAL_DISTANCE, so a small movement
+      // up (or a bouncing swipe) does not slide it into view right away.
       let scrolledUp = 0;
 
       const handleScroll = () => {
@@ -318,8 +318,8 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
       return () => window.removeEventListener('scroll', handleScroll);
     }, [sticky, combinedRef]);
 
-    // Drop-shadow: zet data-scrolled op "true" zodra de pagina gescrolled is.
-    // Werkt voor zowel sticky als auto-hide — ongeacht scrollrichting.
+    // Drop shadow: set data-scrolled to "true" as soon as the page is scrolled.
+    // Works for both sticky and auto-hide, regardless of scroll direction.
     React.useEffect(() => {
       if (sticky === 'none') return;
 
@@ -330,14 +330,14 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
         );
       };
 
-      // Direct bij mount instellen (pagina kan al gescrolled zijn)
+      // Set immediately on mount (the page may already be scrolled)
       updateScrolled();
 
       window.addEventListener('scroll', updateScrolled, { passive: true });
       return () => window.removeEventListener('scroll', updateScrolled);
     }, [sticky, combinedRef]);
 
-    // Focus management: bij openen zoekpaneel → focus naar input (klein of compact)
+    // Focus management: on opening the search panel → focus to the input (small or compact)
     React.useEffect(() => {
       if (isSearchOpen) {
         searchInputRef.current?.focus();
@@ -353,7 +353,7 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
     const handleMenuClose = () => {
       setIsMenuOpen(false);
       onMenuClose?.();
-      // Focus terug naar menuknop
+      // Focus back to the menu button
       menuButtonRef.current?.focus();
     };
 
@@ -364,7 +364,7 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
         onSearchOpen?.();
       } else {
         onSearchClose?.();
-        // Focus terug naar zoek/sluit-knop — afhankelijk van actieve layout
+        // Focus back to the search/close button, depending on the active layout
         searchButtonRef.current?.focus();
         compactSearchButtonRef.current?.focus();
       }
@@ -388,7 +388,7 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
           {...props}
         >
           {/* ----------------------------------------------------------------
-              Small viewport layout (verborgen boven 64em via CSS display:none)
+              Small viewport layout (hidden above 64em via CSS display:none)
               ---------------------------------------------------------------- */}
           <div className="dsn-page-header__small-layout">
             <div className="dsn-page-header__inner">
@@ -452,7 +452,7 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
           </div>
 
           {/* ----------------------------------------------------------------
-              Large viewport layout (zichtbaar boven 64em, alleen bij layout="default")
+              Large viewport layout (visible above 64em, only with layout="default")
               ---------------------------------------------------------------- */}
           {layout === 'default' && (
             <div className="dsn-page-header__large-layout">
@@ -490,18 +490,18 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
           )}
 
           {/* ----------------------------------------------------------------
-              Compact layout (zichtbaar boven 64em wanneer layout="compact")
-              Eén rij: logo (1fr) | primaire navigatie (auto) | servicemenu + zoek (1fr)
+              Compact layout (visible above 64em when layout="compact")
+              One row: logo (1fr) | primary navigation (auto) | service menu + search (1fr)
               ---------------------------------------------------------------- */}
           {layout === 'compact' && (
             <div className="dsn-page-header__compact-layout">
               <div className="dsn-page-header__compact-inner">
-                {/* Logo — inline-start (eerste gridkolom) */}
+                {/* Logo: inline-start (first grid column) */}
                 <div className="dsn-page-header__logo">{logoSlot}</div>
 
-                {/* Primaire navigatie — gecentreerd (middelste gridkolom)
-                    Gebruikt primaryNavigationLarge als aanwezig, anders primaryNavigation.
-                    Dit garandeert dat de Drawer altijd de verticale variant ontvangt. */}
+                {/* Primary navigation: centered (middle grid column)
+                    Uses primaryNavigationLarge when present, otherwise primaryNavigation.
+                    This guarantees the Drawer always receives the vertical variant. */}
                 <div className="dsn-page-header__compact-primary-nav">
                   {(primaryNavigationLarge ?? primaryNavigation) && (
                     <nav aria-label={primaryNavAriaLabel}>
@@ -557,7 +557,7 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
           )}
         </header>
 
-        {/* Navigatielade (sibling aan PageHeader, altijd in DOM) */}
+        {/* Navigation drawer (sibling of PageHeader, always in the DOM) */}
         <Drawer
           isOpen={isMenuOpen}
           onClose={handleMenuClose}

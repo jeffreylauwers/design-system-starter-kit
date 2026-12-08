@@ -70,12 +70,12 @@ export interface ModalDialogProps extends Omit<
 
 /**
  * ModalDialog component
- * Modaal dialoogvenster gebaseerd op het native `<dialog>` element.
+ * Modal dialog based on the native `<dialog>` element.
  *
- * Gebruik altijd `.showModal()` (intern afgehandeld via `isOpen` prop), nooit `.show()`.
- * Dit garandeert aria-modal semantiek en het inert-attribuut op de achtergrond.
- * De focus blijft binnen het venster via de native focus-trap plus een
- * expliciete trap, en komt bij openen op de heading te staan.
+ * Always uses `.showModal()` (handled internally via the `isOpen` prop), never `.show()`.
+ * This guarantees aria-modal semantics and the inert attribute on the background.
+ * Focus stays inside the dialog via the native focus trap plus an
+ * explicit trap, and lands on the heading on open.
  *
  * @example
  * ```tsx
@@ -126,18 +126,18 @@ export const ModalDialog = React.forwardRef<
         dialog.showModal();
 
         /*
-         * Zet de focus op de heading, niet op de sluitknop. De browser zet de
-         * focus bij het openen zelf op het eerste focusbare element, en dat is
-         * de sluitknop. VoiceOver in Safari leest die knop dan wel voor, maar
-         * niet de titel uit `aria-labelledby`, en omdat de sluitknop na de
-         * titel staat kom je de titel bij verder lezen ook niet meer tegen.
+         * Move focus to the heading, not to the close button. On open the
+         * browser itself moves focus to the first focusable element, which is
+         * the close button. VoiceOver in Safari then reads that button, but
+         * not the title from `aria-labelledby`, and because the close button
+         * comes after the title, reading on never reaches the title either.
          *
-         * Met de focus op de heading (die `tabindex="-1"` heeft) wordt de titel
-         * als eerste voorgelezen en loopt de leesvolgorde daarna door naar de
-         * sluitknop en de inhoud. Dit is het patroon uit de ARIA Authoring
-         * Practices, en het houdt DOM-volgorde en visuele volgorde gelijk.
+         * With focus on the heading (which has `tabindex="-1"`) the title
+         * is read first and the reading order then continues to the
+         * close button and the content. This is the pattern from the ARIA Authoring
+         * Practices, and it keeps DOM order and visual order the same.
          *
-         * Waarom niet het eerste veld of de minst destructieve knop: zie
+         * Why not the first field or the least destructive button: see
          * docs/decisions/DR-2026-12-dialogs-focus-bij-openen-op-de-heading.md.
          */
         (headingRef.current ?? dialog).focus();
@@ -147,12 +147,12 @@ export const ModalDialog = React.forwardRef<
     }, [isOpen, dialogRef]);
 
     /*
-     * Expliciete focus-trap bovenop de native trap van `.showModal()`.
-     * Zie `utils/focusTrap.ts` voor waarom de native trap niet volstaat.
+     * Explicit focus trap on top of the native trap of `.showModal()`.
+     * See `utils/focusTrap.ts` for why the native trap is not enough.
      */
     useFocusTrap(dialogRef, isOpen);
 
-    // Synchroniseer aria-expanded op het triggerelement
+    // Sync aria-expanded on the trigger element
     React.useEffect(() => {
       const trigger = triggerRef?.current;
       if (!trigger) return;
@@ -205,7 +205,7 @@ export interface ModalDialogHeaderProps extends React.HTMLAttributes<HTMLDivElem
 
 /**
  * ModalDialogHeader
- * De headerstrook van het dialoogvenster met heading en sluitknop.
+ * The header strip of the dialog with heading and close button.
  */
 export const ModalDialogHeader = React.forwardRef<
   HTMLDivElement,
@@ -254,8 +254,8 @@ export interface ModalDialogHeadingProps extends React.HTMLAttributes<HTMLHeadin
 
 /**
  * ModalDialogHeading
- * De heading van het dialoogvenster. ID wordt automatisch gegenereerd voor aria-labelledby.
- * Krijgt `tabindex="-1"` zodat het ModalDialog er bij openen de focus op kan zetten.
+ * The heading of the dialog. Its ID is generated automatically for aria-labelledby.
+ * Gets `tabindex="-1"` so the ModalDialog can move focus to it on open.
  */
 export const ModalDialogHeading = React.forwardRef<
   HTMLHeadingElement,
@@ -264,8 +264,8 @@ export const ModalDialogHeading = React.forwardRef<
   const { headingId, headingRef } = React.useContext(ModalDialogContext);
   const Tag = `h${level}` as React.ElementType;
 
-  // Het ModalDialog heeft de heading nodig om er bij openen de focus op te
-  // zetten; een eventuele meegegeven ref blijft daarnaast gewoon werken.
+  // The ModalDialog needs the heading to move focus to it on
+  // open; a ref passed in keeps working alongside.
   const setRef = React.useCallback(
     (node: HTMLHeadingElement | null) => {
       headingRef.current = node;
@@ -307,7 +307,7 @@ export interface ModalDialogBodyProps extends React.HTMLAttributes<HTMLDivElemen
 
 /**
  * ModalDialogBody
- * De scrollbare inhoudssectie van het dialoogvenster met scroll-affordance schaduw.
+ * The scrollable content section of the dialog with a scroll-affordance shadow.
  */
 export const ModalDialogBody = React.forwardRef<
   HTMLDivElement,
@@ -342,7 +342,7 @@ export interface ModalDialogFooterProps extends React.HTMLAttributes<HTMLDivElem
 
 /**
  * ModalDialogFooter
- * De voettekst van het dialoogvenster met actieknoppen.
+ * The footer of the dialog with action buttons.
  */
 export const ModalDialogFooter = React.forwardRef<
   HTMLDivElement,

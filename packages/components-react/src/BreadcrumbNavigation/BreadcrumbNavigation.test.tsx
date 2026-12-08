@@ -255,7 +255,7 @@ describe('BreadcrumbNavigationItem', () => {
       </BreadcrumbNavigation>
     );
     expect(screen.getByText('Huidig').closest('a')).toBeNull();
-    // Alleen de bovenliggende items zijn nog links
+    // Only the ancestor items are still links
     expect(screen.getAllByRole('link')).toHaveLength(1);
   });
 
@@ -279,7 +279,7 @@ describe('BreadcrumbNavigationItem', () => {
         <BreadcrumbNavigationItem current>Huidig</BreadcrumbNavigationItem>
       </BreadcrumbNavigation>
     );
-    // Nooit een <a> zonder href: die is niet focusbaar en heeft geen linkrol
+    // Never an <a> without href: it is not focusable and has no link role
     expect(screen.getByText('Zonder href').closest('a')).toBeNull();
     expect(screen.queryAllByRole('link')).toHaveLength(0);
   });

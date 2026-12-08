@@ -23,14 +23,14 @@ export interface SkipLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElem
 }
 
 /**
- * SkipLink — toegankelijkheidskoppeling om herhalende navigatie te omzeilen.
+ * SkipLink — accessibility link to bypass repeated navigation.
  *
- * Plaatst de link als **eerste focusbaar element** in de DOM, vóór `<header>` en `<nav>`.
- * Voldoet aan WCAG 2.2 succescriterium 2.4.1 (Bypass Blocks, Level A).
+ * Place the link as the **first focusable element** in the DOM, before `<header>` and `<nav>`.
+ * Meets WCAG 2.2 success criterion 2.4.1 (Bypass Blocks, Level A).
  *
  * @example
  * ```tsx
- * // Standaard gebruik — eerste element in <body>
+ * // Default usage: first element in <body>
  * <SkipLink href="#main-content">Ga direct naar de hoofdinhoud</SkipLink>
  * <header>...</header>
  * <main id="main-content" tabIndex={-1}>...</main>

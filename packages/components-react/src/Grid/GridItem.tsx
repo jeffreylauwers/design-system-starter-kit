@@ -64,24 +64,24 @@ export interface GridItemProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * GridItem component
- * Directe child van Grid met kolomspanning en optionele responsive varianten.
+ * Direct child of Grid with a column span and optional responsive variants.
  *
  * @example
  * ```tsx
- * // Vaste kolomverdeling
+ * // Fixed column split
  * <Grid>
  *   <GridItem colSpan={8}>Hoofdinhoud</GridItem>
  *   <GridItem colSpan={4}>Sidebar</GridItem>
  * </Grid>
  *
- * // Responsive: 12 kolommen op mobiel, 6 op md, 4 op lg
+ * // Responsive: 12 columns on mobile, 6 on md, 4 on lg
  * <Grid contained>
  *   <GridItem colSpan={12} colSpanMd={6} colSpanLg={4}>Item</GridItem>
  *   <GridItem colSpan={12} colSpanMd={6} colSpanLg={4}>Item</GridItem>
  *   <GridItem colSpan={12} colSpanMd={12} colSpanLg={4}>Item</GridItem>
  * </Grid>
  *
- * // Full-bleed: breekt uit tot de container-randen
+ * // Full-bleed: breaks out to the container edges
  * <Grid contained>
  *   <GridItem colSpan={8}>Normale content</GridItem>
  *   <GridItem fullBleed>

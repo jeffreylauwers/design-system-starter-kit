@@ -498,7 +498,7 @@ describe('CardGroup', () => {
 });
 
 // =============================================================================
-// Integratie — volledige Card met alle sub-componenten
+// Integration — full Card with all sub-components
 // =============================================================================
 
 describe('Card — integratie', () => {

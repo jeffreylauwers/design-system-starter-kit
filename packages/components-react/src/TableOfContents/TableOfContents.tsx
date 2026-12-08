@@ -9,7 +9,7 @@ export type TableOfContentsAppearance = 'framed' | 'plain';
 
 export interface TableOfContentsItem {
   /**
-   * Anchor target — moet overeenkomen met het `id` van de bijbehorende H2 op de pagina
+   * Anchor target: must match the `id` of the corresponding H2 on the page
    */
   id: string;
 
@@ -53,11 +53,11 @@ export interface TableOfContentsProps extends React.HTMLAttributes<HTMLElement> 
 
 /**
  * TableOfContents component
- * Inhoudsopgave met ankerlinks naar de H2-secties op de huidige pagina.
+ * Table of contents with anchor links to the H2 sections on the current page.
  *
  * @example
  * ```tsx
- * // Framed (default) — inline in de content-flow
+ * // Framed (default): inline in the content flow
  * <TableOfContents
  *   items={[
  *     { id: 'sectie-1', label: 'Sectie 1' },
@@ -65,7 +65,7 @@ export interface TableOfContentsProps extends React.HTMLAttributes<HTMLElement> 
  *   ]}
  * />
  *
- * // Plain — in een losstaande kolom naast de hoofdinhoud
+ * // Plain: in a separate column next to the main content
  * <TableOfContents appearance="plain" items={items} />
  * ```
  */

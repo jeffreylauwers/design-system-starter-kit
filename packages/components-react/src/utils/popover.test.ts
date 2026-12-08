@@ -2,8 +2,8 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { supportsAnchoredPopover } from './popover';
 
 /*
- * jsdom kent CSS Anchor Positioning en de Popover API niet. Deze tests doen
- * na wat een browser met en zonder ondersteuning teruggeeft.
+ * jsdom does not know CSS Anchor Positioning or the Popover API. These tests
+ * mimic what a browser returns with and without support.
  */
 
 const originalShowPopover = HTMLElement.prototype.showPopover;
@@ -16,7 +16,7 @@ function stubPositionArea(supported: boolean): void {
   });
 }
 
-/** Een showPopover die de optie `source` leest, zoals Chrome 137+. */
+/** A showPopover that reads the `source` option, like Chrome 137+. */
 function stubShowPopoverWithSource(): void {
   HTMLElement.prototype.showPopover = vi.fn(function (
     this: HTMLElement,
@@ -27,7 +27,7 @@ function stubShowPopoverWithSource(): void {
   });
 }
 
-/** Een showPopover zonder opties, zoals Chrome vóór 137. */
+/** A showPopover without options, like Chrome before 137. */
 function stubShowPopoverWithoutSource(): void {
   HTMLElement.prototype.showPopover = vi.fn(function (this: HTMLElement) {
     throw new DOMException('Geen popover', 'NotSupportedError');

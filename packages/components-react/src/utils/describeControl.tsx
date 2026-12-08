@@ -5,15 +5,15 @@ interface DescribableProps {
 }
 
 /**
- * Koppelt extra teksten (description, error, status) aan een form control door
- * `aria-describedby` op het child-element te zetten.
+ * Links extra texts (description, error, status) to a form control by
+ * setting `aria-describedby` on the child element.
  *
- * Een bestaande `aria-describedby` op de control blijft behouden: de
- * gegenereerde ID's komen eerst, gevolgd door wat de consument zelf meegaf.
- * Dubbele ID's worden verwijderd.
+ * An existing `aria-describedby` on the control is preserved: the
+ * generated IDs come first, followed by what the consumer passed in.
+ * Duplicate IDs are removed.
  *
- * Wanneer er geen ID's zijn, of het child geen React-element is (bijvoorbeeld
- * een string of een fragment), blijft de control ongewijzigd.
+ * When there are no IDs, or the child is not a React element (for example
+ * a string or a fragment), the control stays unchanged.
  */
 export function describeControl(
   control: React.ReactNode,

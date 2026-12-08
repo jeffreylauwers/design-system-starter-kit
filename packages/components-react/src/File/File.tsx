@@ -87,13 +87,13 @@ export interface FileProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * File component
- * Toont meta-informatie over een bestand (naam, type, grootte) samen met acties.
- * Ondersteunt vier upload-states (default, loading, uploaded, error) en een
- * interactieve variant voor controle- of detailpagina's.
+ * Shows meta information about a file (name, type, size) together with actions.
+ * Supports four upload states (default, loading, uploaded, error) and an
+ * interactive variant for review or detail pages.
  *
  * @example
  * ```tsx
- * // Default — eerder geüpload bestand, met verwijder-optie
+ * // Default: previously uploaded file, with a delete option
  * <File
  *   fileName="document.pdf"
  *   fileType="PDF"
@@ -102,7 +102,7 @@ export interface FileProps extends React.HTMLAttributes<HTMLDivElement> {
  *   onDelete={() => handleDelete()}
  * />
  *
- * // Interactief — bestandsnaam als link (nieuw tabblad)
+ * // Interactive: file name as a link (new tab)
  * <File
  *   fileName="rapport-2024.pdf"
  *   fileType="PDF"
@@ -110,7 +110,7 @@ export interface FileProps extends React.HTMLAttributes<HTMLDivElement> {
  *   href="/bestanden/rapport-2024.pdf"
  * />
  *
- * // Interactief — download CTA
+ * // Interactive: download CTA
  * <File
  *   fileName="rapport-2024.pdf"
  *   fileType="PDF"
@@ -152,11 +152,11 @@ export const File = React.forwardRef<HTMLDivElement, FileProps>(
       setCurrentStatus(status);
     }, [status]);
 
-    // Vul de aria-live regio bij een eindstatus van de upload.
-    // De tekst wordt pas ná de eerste render gezet, zodat screenreaders de
-    // wijziging in de regio waarnemen en aankondigen.
+    // Fill the aria-live region on a final upload state.
+    // The text is set only after the first render, so screen readers notice
+    // the change in the region and announce it.
     React.useEffect(() => {
-      // Uploaded: kondig succes aan en keer na 2s terug naar default
+      // Uploaded: announce success and return to default after 2s
       if (currentStatus === 'uploaded') {
         setLiveText(uploadedLabel ?? `${fileName} succesvol geüpload`);
 
@@ -168,8 +168,8 @@ export const File = React.forwardRef<HTMLDivElement, FileProps>(
         return () => clearTimeout(timer);
       }
 
-      // Error: kondig de mislukking aan, inclusief de reden wanneer bekend.
-      // De tekst blijft staan zolang de error-state actief is.
+      // Error: announce the failure, including the reason when known.
+      // The text stays as long as the error state is active.
       if (currentStatus === 'error') {
         setLiveText(
           errorLabel ??
@@ -180,12 +180,12 @@ export const File = React.forwardRef<HTMLDivElement, FileProps>(
         return undefined;
       }
 
-      // Default en loading: geen aankondiging
+      // Default and loading: no announcement
       setLiveText('');
       return undefined;
     }, [currentStatus, fileName, uploadedLabel, errorLabel, errorMessage]);
 
-    // Bestandsnaam zonder extensie voor visuele weergave
+    // File name without extension for visual display
     const fileNameWithoutExt = React.useMemo(() => {
       const lastDot = fileName.lastIndexOf('.');
       return lastDot > 0 ? fileName.slice(0, lastDot) : fileName;
@@ -195,9 +195,9 @@ export const File = React.forwardRef<HTMLDivElement, FileProps>(
     const metaParts = [fileType, fileSize].filter(Boolean);
     const metaText = metaParts.join(' · ');
 
-    // Interactieve modus: href aanwezig en geen onDelete
+    // Interactive mode: href present and no onDelete
     const isInteractive = Boolean(href) && !onDelete;
-    // Stretched link: interactief zonder aparte download-CTA
+    // Stretched link: interactive without a separate download CTA
     const isStretchedLink = isInteractive && ctaVariant !== 'download';
 
     const rootClasses = classNames(
@@ -284,7 +284,7 @@ export const File = React.forwardRef<HTMLDivElement, FileProps>(
           )}
         </div>
 
-        {/* aria-live regio: kondigt statuswijzigingen aan voor screenreaders */}
+        {/* aria-live region: announces status changes to screen readers */}
         <span
           className="dsn-visually-hidden"
           aria-live="polite"
@@ -300,7 +300,7 @@ export const File = React.forwardRef<HTMLDivElement, FileProps>(
 File.displayName = 'File';
 
 // =============================================================================
-// FileList — ul wrapper voor meerdere File items
+// FileList — ul wrapper for multiple File items
 // =============================================================================
 
 export interface FileListProps extends React.HTMLAttributes<HTMLUListElement> {
@@ -311,8 +311,8 @@ export interface FileListProps extends React.HTMLAttributes<HTMLUListElement> {
 
 /**
  * FileList component
- * Wrapper voor meerdere File componenten.
- * Rendert een <ul role="list"> met <li> wrappers — nodig omdat CSS-resets lijstsemantiek verwijderen.
+ * Wrapper for multiple File components.
+ * Renders a <ul role="list"> with <li> wrappers, needed because CSS resets remove list semantics.
  *
  * @example
  * ```tsx
@@ -332,8 +332,8 @@ export const FileList = React.forwardRef<HTMLUListElement, FileListProps>(
         {...props}
       >
         {React.Children.map(children, (child, index) => (
-          // Children.map combineert deze key met de key van het child zelf,
-          // dus identiteit blijft behouden bij herordenen.
+          // Children.map combines this key with the child's own key,
+          // so identity is preserved on reordering.
           // eslint-disable-next-line @eslint-react/no-array-index-key
           <li key={index}>{child}</li>
         ))}

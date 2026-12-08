@@ -5,9 +5,9 @@ import { usePopover, type PopoverPlacement } from '../utils/popover';
 import './PopoverMenu.css';
 
 /*
- * Klikken op deze elementen activeert een item en sluit het menu. De
- * uitklapknop van een MenuLink met sub-items staat er bewust niet bij: die
- * toont meer items en is dus geen keuze.
+ * Clicking these elements activates an item and closes the menu. The
+ * expand button of a MenuLink with sub-items is deliberately not included:
+ * it shows more items and is therefore not a choice.
  */
 const ITEM_SELECTOR = '.dsn-menu-button__button, .dsn-menu-link__link';
 
@@ -52,16 +52,16 @@ export interface PopoverMenuProps extends Omit<
 
 /**
  * PopoverMenu component
- * Lijst met acties of links in een zwevend paneel, geopend vanuit een
- * triggerknop.
+ * List of actions or links in a floating panel, opened from a
+ * trigger button.
  *
- * Anders dan `Popover` is dit géén dialoogvenster: het paneel heeft geen rol,
- * de inhoud is een gewone lijst (`<ul role="list">`). Ook bewust geen
- * `role="menu"`: die rol belooft pijltjesnavigatie en zet screenreaders in
- * een applicatiemodus. De context komt uit het label van de trigger.
+ * Unlike `Popover` this is not a dialog: the panel has no role,
+ * the content is a plain list (`<ul role="list">`). Also deliberately no
+ * `role="menu"`: that role promises arrow-key navigation and puts screen readers in
+ * an application mode. The context comes from the trigger's label.
  *
- * Het menu sluit zichzelf zodra een item wordt geactiveerd, en zet de focus
- * dan terug op de trigger.
+ * The menu closes itself as soon as an item is activated, and then moves focus
+ * back to the trigger.
  *
  * @example
  * ```tsx
@@ -95,8 +95,8 @@ export const PopoverMenu = React.forwardRef<HTMLDivElement, PopoverMenuProps>(
 
     usePopover({ popoverRef, triggerRef, isOpen, onClose, placement });
 
-    // Sluit na het activeren van een item. Het eigen onClick van het item is
-    // dan al uitgevoerd, want dit event bubbelt vanaf het item omhoog.
+    // Close after an item is activated. The item's own onClick has
+    // already run by then, because this event bubbles up from the item.
     const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
       onClick?.(event);
       const target = event.target as Element;

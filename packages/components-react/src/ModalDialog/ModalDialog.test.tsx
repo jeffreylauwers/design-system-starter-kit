@@ -11,8 +11,8 @@ import {
 } from './ModalDialog';
 import { mockDialogApi } from '../test-utils/dialogMocks';
 
-// jsdom heeft geen volledige HTMLDialogElement implementatie.
-// Mock showModal en close voor alle tests.
+// jsdom has no full HTMLDialogElement implementation.
+// Mock showModal and close for all tests.
 beforeEach(() => {
   mockDialogApi();
 });
@@ -258,7 +258,7 @@ describe('ModalDialog', () => {
   });
 
   // ===========================
-  // Focus bij openen (titel wordt voorgelezen)
+  // Focus on open (the title is announced)
   // ===========================
 
   it('gives the heading tabindex="-1" so it can receive focus', () => {
@@ -291,7 +291,7 @@ describe('ModalDialog', () => {
   });
 
   // ===========================
-  // aria-expanded op de trigger
+  // aria-expanded on the trigger
   // ===========================
 
   const DialogWithTrigger = ({ isOpen }: { isOpen: boolean }) => {

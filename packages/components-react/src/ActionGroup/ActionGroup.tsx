@@ -30,32 +30,32 @@ function flattenActions(children: React.ReactNode): React.ReactNode[] {
 
 /**
  * ActionGroup component
- * Groepeert gerelateerde acties en verzorgt de lay-out van Buttons en Links.
- * Horizontale richting (default) wraps automatisch bij te weinig ruimte.
- * Rendert als `<ul>` met elke actie in een `<li>`, zodat screenreaders het
- * aantal acties en de groepsnaam aankondigen (zie issue #295).
+ * Groups related actions and handles the layout of Buttons and Links.
+ * The horizontal direction (default) wraps automatically when space runs out.
+ * Renders as a `<ul>` with each action in an `<li>`, so screen readers
+ * announce the number of actions and the group name (see issue #295).
  *
  * @example
  * ```tsx
- * // Horizontaal (default)
+ * // Horizontal (default)
  * <ActionGroup>
  *   <Button variant="strong">Opslaan</Button>
  *   <Button variant="subtle">Annuleren</Button>
  * </ActionGroup>
  *
- * // Horizontaal met Link
+ * // Horizontal with Link
  * <ActionGroup>
  *   <Button variant="strong">Volgende stap</Button>
  *   <Link href="/">Terug naar overzicht</Link>
  * </ActionGroup>
  *
- * // Verticaal
+ * // Vertical
  * <ActionGroup direction="vertical">
  *   <Button variant="strong">Primaire actie</Button>
  *   <Button variant="subtle">Secundaire actie</Button>
  * </ActionGroup>
  *
- * // Aangepast aria-label
+ * // Custom aria-label
  * <ActionGroup aria-label="Formulierknoppen">
  *   <Button variant="strong" type="submit">Verstuur</Button>
  *   <Button variant="subtle">Annuleren</Button>
@@ -82,9 +82,9 @@ export const ActionGroup = React.forwardRef<HTMLUListElement, ActionGroupProps>(
     return (
       <ul ref={ref} className={classes} aria-label={ariaLabel} {...props}>
         {flattenActions(children).map((child, index) => (
-          // Acties zijn positioneel en hebben geen eigen state; de index is
-          // hier een stabiele key. Children.toArray geeft geen unieke keys
-          // over geneste fragments heen.
+          // Actions are positional and have no state of their own; the index is
+          // a stable key here. Children.toArray does not give unique keys
+          // across nested fragments.
           // eslint-disable-next-line @eslint-react/no-array-index-key
           <li className="dsn-action-group__item" key={index}>
             {child}

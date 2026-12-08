@@ -1,6 +1,6 @@
 /**
- * Body component styles voor React
- * Re-exporteert de basis Body stijlen vanuit components-html
+ * Body component styles for React
+ * Re-exports the base Body styles from components-html
  */
 
 @import '../../../components-html/src/body/body.css';

@@ -3,7 +3,7 @@ import { classNames } from '@dsn-starter-kit/core';
 import './Card.css';
 
 // =============================================================================
-// Context — Card deelt href met CardHeading via React context
+// Context — Card shares href with CardHeading via React context
 // =============================================================================
 
 interface CardContextValue {
@@ -31,14 +31,14 @@ export interface CardProps extends React.HTMLAttributes<HTMLElement> {
 
 /**
  * Card component
- * Configureerbare container met vier optionele secties: `CardPreHeader`,
- * `CardHeader`, `CardBody` en `CardFooter` (zie DR-2026-11).
+ * Configurable container with four optional sections: `CardPreHeader`,
+ * `CardHeader`, `CardBody` and `CardFooter` (see DR-2026-11).
  *
- * Zet `CardHeader` in de JSX altijd vóór `CardPreHeader`: zo kondigt een
- * screenreader de heading eerst aan. De CSS zet de pre-header visueel bovenaan.
+ * Always put `CardHeader` before `CardPreHeader` in the JSX: that way a
+ * screen reader announces the heading first. The CSS moves the pre-header to the top visually.
  *
- * Met `href` wordt de heading een stretched link: de link dekt de volledige
- * card, en screenreaders lezen alleen de heading-tekst als linknaam.
+ * With `href` the heading becomes a stretched link: the link covers the whole
+ * card, and screen readers read only the heading text as the link name.
  *
  * @example
  * ```tsx
@@ -77,7 +77,7 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(
 Card.displayName = 'Card';
 
 // =============================================================================
-// CardPreHeader — slot dat visueel bovenaan staat
+// CardPreHeader — slot shown visually at the top
 // =============================================================================
 
 export interface CardPreHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -96,8 +96,8 @@ export interface CardPreHeaderProps extends React.HTMLAttributes<HTMLDivElement>
 
 /**
  * CardPreHeader sub-component
- * Staat in de DOM ná `CardHeader` en komt visueel bovenaan via `order: -1`.
- * Zonder children → toont automatisch een afbeeldingsplaceholder.
+ * Comes after `CardHeader` in the DOM and moves to the top visually via `order: -1`.
+ * Without children → automatically shows an image placeholder.
  */
 export const CardPreHeader = React.forwardRef<
   HTMLDivElement,
@@ -133,8 +133,8 @@ export interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * CardHeader sub-component
- * Bevat de heading of het label van de card. Zet hem in de JSX vóór
- * `CardPreHeader`.
+ * Holds the heading or label of the card. Put it before
+ * `CardPreHeader` in the JSX.
  */
 export const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
   ({ className, children, ...props }, ref) => {
@@ -165,7 +165,7 @@ export interface CardBodyProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * CardBody sub-component
- * Inhoudssectie onder de header.
+ * Content section below the header.
  */
 export const CardBody = React.forwardRef<HTMLDivElement, CardBodyProps>(
   ({ className, children, ...props }, ref) => {
@@ -202,9 +202,9 @@ export interface CardHeadingProps extends React.HTMLAttributes<HTMLHeadingElemen
 
 /**
  * CardHeading sub-component
- * Ontvangt `href` automatisch via React context van de parent `Card`.
- * Wanneer `href` beschikbaar is, staat de heading-tekst in een `<a class="dsn-card__link">`.
- * Het `::before` pseudo-element dekt de volledige card (stretched link).
+ * Receives `href` automatically via React context from the parent `Card`.
+ * When `href` is available, the heading text sits in an `<a class="dsn-card__link">`.
+ * The `::before` pseudo-element covers the whole card (stretched link).
  */
 export const CardHeading = React.forwardRef<
   HTMLHeadingElement,
@@ -233,7 +233,7 @@ export const CardHeading = React.forwardRef<
 CardHeading.displayName = 'CardHeading';
 
 // =============================================================================
-// CardLabel — compacte aanduiding zonder heading-semantiek
+// CardLabel — compact label without heading semantics
 // =============================================================================
 
 export interface CardLabelProps extends React.HTMLAttributes<HTMLParagraphElement> {
@@ -245,9 +245,9 @@ export interface CardLabelProps extends React.HTMLAttributes<HTMLParagraphElemen
 
 /**
  * CardLabel sub-component
- * Gebruik in plaats van `CardHeading` wanneer de card geen nieuw onderwerp
- * introduceert, zoals bij login-opties of instellingen. Ontvangt `href` via
- * context, net als `CardHeading`.
+ * Use instead of `CardHeading` when the card does not introduce a new
+ * topic, such as login options or settings. Receives `href` via
+ * context, just like `CardHeading`.
  */
 export const CardLabel = React.forwardRef<HTMLParagraphElement, CardLabelProps>(
   ({ className, children, ...props }, ref) => {
@@ -285,7 +285,7 @@ export interface CardDescriptionProps extends React.HTMLAttributes<HTMLParagraph
 
 /**
  * CardDescription sub-component
- * Korte omschrijving met eigen typografie-tokens.
+ * Short description with its own typography tokens.
  */
 export const CardDescription = React.forwardRef<
   HTMLParagraphElement,
@@ -305,7 +305,7 @@ export const CardDescription = React.forwardRef<
 CardDescription.displayName = 'CardDescription';
 
 // =============================================================================
-// CardMeta — aanvullende gegevens, zoals een datum
+// CardMeta — additional data, such as a date
 // =============================================================================
 
 export interface CardMetaProps extends React.HTMLAttributes<HTMLParagraphElement> {
@@ -317,7 +317,7 @@ export interface CardMetaProps extends React.HTMLAttributes<HTMLParagraphElement
 
 /**
  * CardMeta sub-component
- * Aanvullende gegevens bij de card, zoals een datum.
+ * Additional data for the card, such as a date.
  */
 export const CardMeta = React.forwardRef<HTMLParagraphElement, CardMetaProps>(
   ({ className, children, ...props }, ref) => {
@@ -348,9 +348,9 @@ export interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * CardFooter sub-component
- * Staat altijd onderaan de card. Links en buttons staan boven de stretched
- * link en blijven zelfstandig klikbaar. Voor een visuele "Lees meer" naar
- * dezelfde bestemming als de card: gebruik `CardAffordance`.
+ * Always sits at the bottom of the card. Links and buttons sit above the stretched
+ * link and stay independently clickable. For a visual "Lees meer" to
+ * the same destination as the card: use `CardAffordance`.
  */
 export const CardFooter = React.forwardRef<HTMLDivElement, CardFooterProps>(
   ({ className, children, ...props }, ref) => {
@@ -369,7 +369,7 @@ export const CardFooter = React.forwardRef<HTMLDivElement, CardFooterProps>(
 CardFooter.displayName = 'CardFooter';
 
 // =============================================================================
-// CardAffordance — visuele hint zonder eigen interactie
+// CardAffordance — visual hint without interaction of its own
 // =============================================================================
 
 export interface CardAffordanceProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -381,8 +381,8 @@ export interface CardAffordanceProps extends React.HTMLAttributes<HTMLSpanElemen
 
 /**
  * CardAffordance sub-component
- * Een `<span aria-hidden="true">` die eruitziet als een link. De stretched
- * link vangt de klik al af, dus er is geen tweede tabstop nodig.
+ * A `<span aria-hidden="true">` that looks like a link. The stretched
+ * link already catches the click, so no second tab stop is needed.
  */
 export const CardAffordance = React.forwardRef<
   HTMLSpanElement,
@@ -422,8 +422,8 @@ export interface CardGroupProps extends React.HTMLAttributes<HTMLElement> {
 
 /**
  * CardGroup sub-component
- * Flexbox wrapper die gelijke hoogte garandeert en de footer in elke card onderaan uitlijnt.
- * Rendert `role="list"` wanneer `as="ul"` — nodig omdat CSS-resets de lijstsemantiek verwijderen.
+ * Flexbox wrapper that guarantees equal height and aligns the footer of each card at the bottom.
+ * Renders `role="list"` when `as="ul"`, needed because CSS resets remove list semantics.
  */
 export const CardGroup = React.forwardRef<HTMLElement, CardGroupProps>(
   ({ className, as: Tag = 'ul', children, ...props }, ref) => {

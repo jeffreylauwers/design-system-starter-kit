@@ -64,7 +64,7 @@ export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Alert component
- * Belangrijk bericht dat de gebruiker informeert over de huidige activiteit of toestand.
+ * Important message that informs the user about the current activity or state.
  *
  * @example
  * ```tsx
@@ -88,17 +88,17 @@ export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
  *   Uw sessie verloopt over 5 minuten.
  * </Alert>
  *
- * // Zonder icoon
+ * // Without icon
  * <Alert variant="info" heading="Opmerking" iconStart={null}>
  *   Aanvullende informatie.
  * </Alert>
  *
- * // Met aangepast icoon
+ * // With a custom icon
  * <Alert variant="info" heading="Tip" iconStart={<Icon name="star" aria-hidden />}>
  *   Gebruik de zoekfunctie om snel te navigeren.
  * </Alert>
  *
- * // Variant-label onderdrukken (heading benoemt de variant al)
+ * // Suppress the variant label (the heading already names the variant)
  * <Alert variant="negative" heading="Foutmelding" variantLabel="">
  *   Controleer uw gegevens.
  * </Alert>

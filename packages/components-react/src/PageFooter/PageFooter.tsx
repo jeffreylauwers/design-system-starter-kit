@@ -33,12 +33,12 @@ export interface PageFooterProps extends Omit<
 
 /**
  * PageFooter component
- * Paginavoettekst met accent-1 achtergrond, dikke border-block-start en
- * een 4-koloms grid. Responsief: verticale stapeling op mobiel,
- * vier gelijke kolommen op grote viewports (≥ 64em).
+ * Page footer with an accent-1 background, a thick border-block-start and
+ * a 4-column grid. Responsive: stacked vertically on mobile,
+ * four equal columns on large viewports (≥ 64em).
  *
- * Het `<footer>` element als directe afstammeling van `<body>` heeft
- * impliciet `role="contentinfo"` — geen extra attribuut nodig.
+ * The `<footer>` element as a direct descendant of `<body>` implicitly has
+ * `role="contentinfo"`; no extra attribute needed.
  *
  * @example
  * ```tsx

@@ -30,10 +30,10 @@ export interface HeroProps extends React.HTMLAttributes<HTMLElement> {
 
 /**
  * Hero component
- * Prominente introductiesectie direct onder de PageHeader. Beslaat de volledige
- * paginabreedte via het BreakoutSection-patroon.
+ * Prominent introduction section directly below the PageHeader. Spans the full
+ * page width via the BreakoutSection pattern.
  *
- * Vereiste: de parent heeft `overflow-x: clip` (dsn-page-body).
+ * Requirement: the parent has `overflow-x: clip` (dsn-page-body).
  *
  * @example
  * ```tsx

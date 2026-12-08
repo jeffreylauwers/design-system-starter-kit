@@ -47,8 +47,8 @@ export interface PasswordInputProps extends Omit<
 /**
  * Password Input component
  * Uses type="password" for secure text entry.
- * Het tonen/verbergen van het wachtwoord is bewust niet ingebouwd in dit component —
- * dat patroon wordt separaat gedefinieerd via een Button naast het invoerveld.
+ * Showing/hiding the password is deliberately not built into this component;
+ * that pattern is defined separately via a Button next to the input field.
  *
  * @example
  * ```tsx

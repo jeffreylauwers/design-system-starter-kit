@@ -25,29 +25,29 @@ export interface StatusBadgeProps extends React.HTMLAttributes<HTMLElement> {
 
 /**
  * StatusBadge component
- * Compact label dat een status communiceert met een signaalkleur en optioneel icoon.
+ * Compact label that communicates a status with a signal color and an optional icon.
  *
  * @example
  * ```tsx
- * // Neutral (default), zonder icoon
+ * // Neutral (default), without icon
  * <StatusBadge>Actief</StatusBadge>
  *
- * // Positive met icoon
+ * // Positive with icon
  * <StatusBadge variant="positive" iconStart={<Icon name="circle-check" size="sm" aria-hidden />}>
  *   Goedgekeurd
  * </StatusBadge>
  *
- * // Negative met icoon
+ * // Negative with icon
  * <StatusBadge variant="negative" iconStart={<Icon name="exclamation-circle" size="sm" aria-hidden />}>
  *   Afgewezen
  * </StatusBadge>
  *
- * // Info met icoon
+ * // Info with icon
  * <StatusBadge variant="info" iconStart={<Icon name="info-circle" size="sm" aria-hidden />}>
  *   Nieuw
  * </StatusBadge>
  *
- * // Warning met icoon
+ * // Warning with icon
  * <StatusBadge variant="warning" iconStart={<Icon name="alert-triangle" size="sm" aria-hidden />}>
  *   Let op
  * </StatusBadge>

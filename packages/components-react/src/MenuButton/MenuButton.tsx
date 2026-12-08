@@ -32,22 +32,22 @@ export interface MenuButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 
 /**
  * MenuButton component
- * Navigatieknop voor JavaScript-acties — semantisch een `<button>`, visueel consistent met MenuLink.
+ * Navigation button for JavaScript actions: semantically a `<button>`, visually consistent with MenuLink.
  *
- * Gebruik in een `<ul>`-element wanneer de actie geen URL-navigatie is maar een JS-handeling triggert
- * (bijv. uitloggen, een modal openen of een sectie in/uitklappen).
+ * Use inside a `<ul>` element when the action is not URL navigation but triggers a JS action
+ * (e.g. logging out, opening a modal or expanding/collapsing a section).
  *
  * @example
  * ```tsx
- * // Basisgebruik
+ * // Basic usage
  * <MenuButton onClick={handleLogout}>Uitloggen</MenuButton>
  *
- * // Met icoon start
+ * // With start icon
  * <MenuButton iconStart={<Icon name="settings" aria-hidden />}>
  *   Instellingen
  * </MenuButton>
  *
- * // Met DotBadge (statusindicatie)
+ * // With DotBadge (status indicator)
  * <MenuButton
  *   iconStart={<Icon name="bell" aria-hidden />}
  *   dotBadge={<DotBadge variant="negative" />}

@@ -1,12 +1,12 @@
 import React from 'react';
 
 /**
- * Gedeeld gedrag voor componenten op basis van de HTML Popover API.
+ * Shared behavior for components based on the HTML Popover API.
  *
- * `Popover` (niet-modale dialog) en `PopoverMenu` (lijst zonder rol) zien er
- * anders uit en hebben andere semantiek, maar openen, positioneren, sluiten en
- * de focus terugzetten gaat bij beide hetzelfde. Dat gedrag staat hier op één
- * plek. Deze module wordt niet geëxporteerd uit het package.
+ * `Popover` (non-modal dialog) and `PopoverMenu` (list without a role) look
+ * different and have different semantics, but opening, positioning, closing and
+ * restoring focus work the same for both. That behavior lives here in one
+ * place. This module is not exported from the package.
  */
 
 // =============================================================================
@@ -16,21 +16,21 @@ import React from 'react';
 export type PopoverPlacement = 'top' | 'bottom' | 'start' | 'end';
 
 // =============================================================================
-// Plaatsing: CSS Anchor Positioning, met JavaScript als terugval
+// Placement: CSS Anchor Positioning, with JavaScript as a fallback
 // =============================================================================
 
 /**
- * Of de browser de popover zelf bij de trigger kan zetten met CSS Anchor
- * Positioning. Daarvoor zijn twee dingen nodig: `position-area` in CSS (de
- * regels staan in popover.css en popover-menu.css), en de optie `source` van
- * `showPopover()`, die de trigger tot impliciet anker van de popover maakt.
- * Beide zitten in Chrome 137, Safari 26 en Firefox 147.
+ * Whether the browser can place the popover at the trigger itself with CSS Anchor
+ * Positioning. That needs two things: `position-area` in CSS (the
+ * rules are in popover.css and popover-menu.css), and the `source` option of
+ * `showPopover()`, which makes the trigger the implicit anchor of the popover.
+ * Both ship in Chrome 137, Safari 26 and Firefox 147.
  *
- * `source` is niet met `CSS.supports()` te testen. De browser leest de opties
- * van `showPopover()` wel vóórdat hij controleert of het element een popover
- * is: een getter op `source` laat dus zien of hij die optie kent. Op een los
- * element zonder `popover`-attribuut gooit de aanroep daarna een fout, en er
- * opent niets.
+ * `source` cannot be tested with `CSS.supports()`. The browser does read the options
+ * of `showPopover()` before it checks whether the element is a popover:
+ * a getter on `source` therefore shows whether it knows that option. On a bare
+ * element without a `popover` attribute the call then throws, and
+ * nothing opens.
  */
 export function supportsAnchoredPopover(): boolean {
   if (
@@ -50,16 +50,16 @@ export function supportsAnchoredPopover(): boolean {
       },
     });
   } catch {
-    // Verwacht: het element is geen popover.
+    // Expected: the element is not a popover.
   }
   return readsSource;
 }
 
-const GAP = 4; // px afstand tussen trigger en popover
+const GAP = 4; // px distance between trigger and popover
 
 /**
- * Terugval voor browsers zonder Anchor Positioning: zet de popover met
- * `top` en `left` bij de trigger, eenmalig bij openen.
+ * Fallback for browsers without Anchor Positioning: places the popover at the
+ * trigger with `top` and `left`, once on open.
  */
 function positionPopover(
   popover: HTMLElement,
@@ -67,8 +67,8 @@ function positionPopover(
   placement: PopoverPlacement
 ): void {
   const triggerRect = trigger.getBoundingClientRect();
-  // offsetWidth/offsetHeight — onaangepast door CSS transforms (zoals @starting-style scale).
-  // getBoundingClientRect geeft de getransformeerde afmetingen, wat leidt tot onjuiste clamping.
+  // offsetWidth/offsetHeight: unaffected by CSS transforms (such as the @starting-style scale).
+  // getBoundingClientRect returns the transformed dimensions, which leads to incorrect clamping.
   const popoverWidth = popover.offsetWidth;
   const popoverHeight = popover.offsetHeight;
   const popoverRect = { width: popoverWidth, height: popoverHeight };
@@ -105,7 +105,7 @@ function positionPopover(
       left = triggerRect.left;
   }
 
-  // Klamp binnen het viewport (8px marge)
+  // Clamp within the viewport (8px margin)
   const margin = 8;
   left = Math.max(
     margin,
@@ -122,15 +122,15 @@ function positionPopover(
   popover.style.bottom = 'auto';
 
   /*
-   * De afstand tot de trigger zit al in GAP. De marge en position-area uit de
-   * CSS tellen hier niet mee: Chrome 129 tot en met 136 kent position-area
-   * wel, maar source nog niet, en komt dus ook hier terecht.
+   * The distance to the trigger is already in GAP. The margin and position-area from the
+   * CSS do not count here: Chrome 129 through 136 knows position-area
+   * but not yet source, and so ends up here too.
    */
   popover.style.margin = '0';
   popover.style.positionArea = 'none';
 }
 
-// Zet focus op het eerste interactieve element in de popover
+// Move focus to the first interactive element in the popover
 function focusFirstInteractive(container: HTMLElement): void {
   const selector = [
     'button:not(:disabled)',
@@ -153,45 +153,45 @@ function focusFirstInteractive(container: HTMLElement): void {
 // =============================================================================
 
 export interface UsePopoverOptions {
-  /** Het element met het `popover`-attribuut. */
+  /** The element with the `popover` attribute. */
   popoverRef: React.RefObject<HTMLElement | null>;
-  /** Het element dat de popover opent. */
+  /** The element that opens the popover. */
   triggerRef: React.RefObject<HTMLElement | null>;
-  /** Of de popover open staat. */
+  /** Whether the popover is open. */
   isOpen: boolean;
-  /** Wordt aangeroepen wanneer de popover sluit. */
+  /** Called when the popover closes. */
   onClose?: () => void;
-  /** Plaatsing ten opzichte van de trigger. */
+  /** Placement relative to the trigger. */
   placement: PopoverPlacement;
   /**
-   * Element dat bij openen de focus krijgt. Is de ref leeg, dan krijgt de
-   * popover zelf de focus. Zonder deze optie gaat de focus naar het eerste
-   * interactieve element.
+   * Element that gets focus on open. If the ref is empty, the
+   * popover itself gets focus. Without this option focus goes to the first
+   * interactive element.
    *
-   * `Popover` geeft hier de heading mee, net als ModalDialog en Drawer: zie
+   * `Popover` passes the heading here, just like ModalDialog and Drawer: see
    * docs/decisions/DR-2026-12-dialogs-focus-bij-openen-op-de-heading.md.
-   * `PopoverMenu` laat hem weg: dat paneel heeft geen titel.
+   * `PopoverMenu` leaves it out: that panel has no title.
    */
   initialFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 /**
- * Opent en sluit een element met `popover="auto"` synchroon met `isOpen`,
- * zet het bij de trigger en houdt `aria-expanded` op de trigger bij.
+ * Opens and closes an element with `popover="auto"` in sync with `isOpen`,
+ * places it at the trigger and keeps `aria-expanded` on the trigger up to date.
  *
- * De plaatsing doet de CSS, met Anchor Positioning: de popover opent met
- * `showPopover({ source: trigger })`, zodat de trigger zijn anker is. Hij
- * schuift dan mee als de pagina scrolt, en klapt om als er geen ruimte is.
- * Kent de browser dat niet, dan zet `positionPopover()` hem bij openen met
- * JavaScript neer. Zie
+ * The CSS does the placement, with Anchor Positioning: the popover opens with
+ * `showPopover({ source: trigger })`, so the trigger is its anchor. It then
+ * moves along when the page scrolls, and flips when there is no room.
+ * If the browser does not support that, `positionPopover()` places it with
+ * JavaScript on open. See
  * docs/decisions/DR-2026-19-popover-plaatsing-met-css-anchor-positioning.md.
  *
- * Bij openen gaat de focus naar `initialFocusRef` (of de popover zelf als die
- * ref leeg is), en anders naar het eerste interactieve element. Bij sluiten
- * gaat de focus alleen terug naar de trigger wanneer dat zinvol is: als de
- * focus op dat moment nog in de popover stond (Escape, een sluitknop, een
- * actie in de popover). Klikt de gebruiker ergens anders, dan blijft de focus
- * daar; terugspringen naar de trigger zou die klik tenietdoen.
+ * On open focus goes to `initialFocusRef` (or the popover itself if that
+ * ref is empty), and otherwise to the first interactive element. On close
+ * focus only returns to the trigger when that makes sense: if
+ * focus was still in the popover at that moment (Escape, a close button, an
+ * action in the popover). If the user clicks somewhere else, focus stays
+ * there; jumping back to the trigger would undo that click.
  */
 export function usePopover({
   popoverRef,
@@ -202,20 +202,20 @@ export function usePopover({
   initialFocusRef,
 }: UsePopoverOptions): void {
   /*
-   * `restoreFocusRef` wordt gezet in `beforetoggle`, dat synchroon vóór het
-   * verbergen vuurt. In `toggle` is het te laat om het te meten: de popover
-   * is dan al verborgen en de browser heeft de focus al verplaatst.
+   * `restoreFocusRef` is set in `beforetoggle`, which fires synchronously before
+   * hiding. In `toggle` it is too late to measure: the popover
+   * is already hidden and the browser has already moved focus.
    */
   const restoreFocusRef = React.useRef(false);
   const dismissedByPointerRef = React.useRef(false);
 
-  // Gebruik een ref voor onClose zodat de listeners stabiel blijven en nooit stale zijn.
+  // Use a ref for onClose so the listeners stay stable and are never stale.
   const onCloseRef = React.useRef(onClose);
   React.useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // Toon/verberg de popover via de Popover API
+  // Show/hide the popover via the Popover API
   React.useEffect(() => {
     const el = popoverRef.current;
     if (!el) return;
@@ -237,16 +237,16 @@ export function usePopover({
         focusFirstInteractive(el);
       }
     } else {
-      // hidePopover gooit een fout als de popover al gesloten is
+      // hidePopover throws if the popover is already closed
       try {
         el.hidePopover();
       } catch {
-        // popover was al gesloten — geen actie nodig
+        // popover was already closed: no action needed
       }
     }
   }, [isOpen, placement, triggerRef, popoverRef, initialFocusRef]);
 
-  // Synchroniseer aria-expanded op het triggerelement
+  // Sync aria-expanded on the trigger element
   React.useEffect(() => {
     const trigger = triggerRef.current;
     if (!trigger) return;
@@ -256,8 +256,8 @@ export function usePopover({
     };
   }, [isOpen, triggerRef]);
 
-  // Verwerk de toggle-events van de Popover API (Escape / klik buiten binnen hetzelfde document).
-  // onToggle is niet beschikbaar als JSX-prop op div in React 18 — gebruik addEventListener.
+  // Handle the Popover API's toggle events (Escape / click outside within the same document).
+  // onToggle is not available as a JSX prop on div in React 18: use addEventListener.
   React.useEffect(() => {
     const el = popoverRef.current;
     if (!el) return;
@@ -289,9 +289,9 @@ export function usePopover({
     };
   }, [triggerRef, popoverRef]);
 
-  // Fallback light-dismiss via pointerdown — vangt klikken buiten de popover op
-  // in contexten waar de Popover API's native light-dismiss niet bereikbaar is
-  // (bijv. iframe-grenzen, of oudere browsers zonder Popover API).
+  // Fallback light-dismiss via pointerdown: catches clicks outside the popover
+  // in contexts where the Popover API's native light-dismiss cannot be reached
+  // (e.g. iframe boundaries, or older browsers without the Popover API).
   React.useEffect(() => {
     if (!isOpen) return;
     const el = popoverRef.current;
@@ -299,9 +299,9 @@ export function usePopover({
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      // Sluit niet als er op de popover zelf of het triggerelement geklikt wordt
+      // Do not close when the popover itself or the trigger element is clicked
       if (el.contains(target) || triggerRef.current?.contains(target)) return;
-      // Light dismiss: de focus volgt de klik, niet de trigger
+      // Light dismiss: focus follows the click, not the trigger
       dismissedByPointerRef.current = true;
       onCloseRef.current?.();
     };

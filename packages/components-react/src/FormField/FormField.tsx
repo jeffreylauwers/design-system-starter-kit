@@ -135,8 +135,8 @@ export const FormField = React.forwardRef<HTMLDivElement, FormFieldProps>(
     const errorId = error ? `${idBase}-error` : undefined;
     const statusId = status ? `${idBase}-status` : undefined;
 
-    // Koppel de extra teksten aan de control zelf. De volgorde volgt de
-    // visuele volgorde, zodat een screenreader dezelfde route loopt als het oog.
+    // Link the extra texts to the control itself. The order follows the
+    // visual order, so a screen reader takes the same route as the eye.
     const control = describeControl(children, [
       descriptionId,
       errorId,

@@ -75,8 +75,8 @@ export interface NoteProps extends React.HTMLAttributes<HTMLElement> {
 
 /**
  * Note component
- * Visueel uitgelicht bericht voor aanvullende of belangrijke informatie.
- * Passieve tegenhanger van Alert — geen live region, wordt alleen voorgelezen bij navigatie.
+ * Visually highlighted message for additional or important information.
+ * Passive counterpart of Alert: no live region, only read during navigation.
  *
  * @example
  * ```tsx
@@ -90,29 +90,29 @@ export interface NoteProps extends React.HTMLAttributes<HTMLElement> {
  *   <Paragraph>Extra context.</Paragraph>
  * </Note>
  *
- * // Zonder heading — icoon overspant beide rijen
+ * // Without heading: the icon spans both rows
  * <Note variant="warning">
  *   <Paragraph>Dit heeft gevolgen voor uw aanvraag.</Paragraph>
  * </Note>
  *
- * // as="aside" — echt aanvullende content
+ * // as="aside": truly supplementary content
  * <Note as="aside" variant="info" heading="Achtergrondinformatie">
  *   <Paragraph>Meer context.</Paragraph>
  * </Note>
  *
- * // as="nav" — eigenstandige navigatiesectie (niet voor een pagina-inhoudsopgave: gebruik TableOfContents)
+ * // as="nav": standalone navigation section (not for a page table of contents: use TableOfContents)
  * <Note as="nav" variant="neutral" heading="Gerelateerde pagina's" headingLevel={2}>
  *   <UnorderedList>
  *     <li><Link href="/gerelateerd-1">Gerelateerde pagina 1</Link></li>
  *   </UnorderedList>
  * </Note>
  *
- * // Icoon weglaten
+ * // Leave out the icon
  * <Note variant="info" heading="Opmerking" iconStart={null}>
  *   <Paragraph>Zonder icoon.</Paragraph>
  * </Note>
  *
- * // Variant-label onderdrukken (heading benoemt de variant al)
+ * // Suppress the variant label (the heading already names the variant)
  * <Note variant="warning" heading="Waarschuwing" variantLabel="">
  *   <Paragraph>Dit heeft gevolgen voor uw aanvraag.</Paragraph>
  * </Note>

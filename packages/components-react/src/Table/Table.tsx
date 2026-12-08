@@ -22,10 +22,10 @@ export type TableProps = React.HTMLAttributes<HTMLTableElement> & {
 };
 
 /**
- * Tabel component voor het weergeven van tweedimensionale tabeldata.
+ * Table component for displaying two-dimensional tabular data.
  *
- * Gebruik altijd `<th scope="col">` voor kolomkoppen en `<th scope="row">` voor rijkoppen.
- * Voeg `<tfoot>` toe via children voor een optionele totaal- of samenvattingsrij.
+ * Always use `<th scope="col">` for column headers and `<th scope="row">` for row headers.
+ * Add `<tfoot>` via children for an optional total or summary row.
  *
  * @example
  * <Table caption="Productoverzicht">

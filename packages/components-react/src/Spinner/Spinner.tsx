@@ -28,20 +28,20 @@ export interface SpinnerProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Spinner component
- * Cirkelvormige laadindicator voor onbepaalde wachttijden.
+ * Circular loading indicator for indeterminate waiting times.
  *
- * role="status" op de container kondigt de laadtoestand aan bij screenreaders.
- * Het label is altijd aanwezig — visueel verbergen via hideLabel behoudt toegankelijkheid.
+ * role="status" on the container announces the loading state to screen readers.
+ * The label is always present: visually hiding it via hideLabel keeps it accessible.
  *
  * @example
  * ```tsx
- * // Standaard met zichtbaar label
+ * // Default with visible label
  * <Spinner label="Laden..." />
  *
- * // Grote variant met label onder de spinner
+ * // Large variant with the label below the spinner
  * <Spinner size="large" label="Pagina wordt geladen" />
  *
- * // Enkel visueel verborgen label (toegankelijk voor screenreaders)
+ * // Visually hidden label only (accessible to screen readers)
  * <Spinner label="Laden..." hideLabel />
  * ```
  */

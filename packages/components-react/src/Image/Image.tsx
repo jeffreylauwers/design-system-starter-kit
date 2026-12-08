@@ -52,25 +52,25 @@ const ratioClassMap: Record<NonNullable<ImageProps['ratio']>, string> = {
 
 /**
  * Image component
- * Performante, toegankelijke wrapper rond het native `<img>` element.
- * Biedt ingebakken lazy loading, expliciete ondersteuning voor LCP/hero-afbeeldingen
- * via een `priority` prop, en vaste beeldverhoudingen via de CSS `aspect-ratio` property.
+ * Performant, accessible wrapper around the native `<img>` element.
+ * Offers built-in lazy loading, explicit support for LCP/hero images
+ * via a `priority` prop, and fixed aspect ratios via the CSS `aspect-ratio` property.
  *
  * @example
  * ```tsx
- * // Basis
+ * // Basic
  * <Image src="/foto.jpg" alt="Beschrijving" width={800} height={600} />
  *
- * // Met vaste beeldverhouding
+ * // With a fixed aspect ratio
  * <Image src="/hero.jpg" alt="Hero" width={1600} height={900} ratio="16:9" />
  *
- * // LCP / hero-afbeelding — max. één keer per pagina
+ * // LCP / hero image: at most once per page
  * <Image src="/hero.jpg" alt="Pagina hero" width={1600} height={900} ratio="16:9" priority />
  *
- * // Met bijschrift
+ * // With caption
  * <Image src="/foto.jpg" alt="Beschrijving" width={800} height={600} caption="Bijschrift" />
  *
- * // Decoratief — alt="" activeert automatisch aria-hidden="true" op de figure
+ * // Decorative: alt="" automatically sets aria-hidden="true" on the figure
  * <Image src="/decoratief.jpg" alt="" width={800} height={600} />
  * ```
  */

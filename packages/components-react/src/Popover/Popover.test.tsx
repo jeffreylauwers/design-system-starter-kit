@@ -11,13 +11,13 @@ import {
 } from './Popover';
 import { mockPopoverApi } from '../test-utils/dialogMocks';
 
-// jsdom heeft geen volledige Popover API implementatie.
-// Mock showPopover, hidePopover en het popover attribuut voor alle tests.
+// jsdom has no full Popover API implementation.
+// Mock showPopover, hidePopover and the popover attribute for all tests.
 beforeEach(() => {
   mockPopoverApi();
 });
 
-// Helper: standaard popover met alle subcomponenten
+// Helper: default popover with all subcomponents
 function DefaultPopover({
   isOpen = true,
   onClose,
@@ -163,7 +163,7 @@ describe('Popover', () => {
   });
 
   // ===========================
-  // Plaatsing bij de trigger
+  // Placement at the trigger
   // ===========================
 
   describe('placement', () => {
@@ -173,8 +173,8 @@ describe('Popover', () => {
 
     it('opens with the trigger as source and leaves placement to CSS when anchor positioning is supported', () => {
       vi.stubGlobal('CSS', { supports: () => true });
-      // Een showPopover die de optie `source` leest, zoals een browser met
-      // Anchor Positioning; daaraan herkent het component de ondersteuning.
+      // A showPopover that reads the `source` option, like a browser with
+      // Anchor Positioning; that is how the component detects support.
       const showPopover = vi.fn(function (
         this: HTMLElement,
         options?: ShowPopoverOptions
@@ -235,7 +235,7 @@ describe('Popover', () => {
   });
 
   // ===========================
-  // Focus bij openen (DR-2026-12)
+  // Focus on open (DR-2026-12)
   // ===========================
 
   it('gives the heading tabindex="-1" so it can receive focus', () => {
@@ -291,12 +291,12 @@ describe('Popover', () => {
   });
 
   // ===========================
-  // Focusherstel bij sluiten
+  // Focus restore on close
   // ===========================
 
   describe('focus restore on close', () => {
-    // Simuleer het sluiten door de Popover API: beforetoggle vuurt synchroon
-    // vóór het verbergen, toggle erna.
+    // Simulate closing by the Popover API: beforetoggle fires synchronously
+    // before hiding, toggle after.
     function closeNatively(popover: Element) {
       for (const type of ['beforetoggle', 'toggle']) {
         const event = Object.assign(new Event(type), { newState: 'closed' });
@@ -329,7 +329,7 @@ describe('Popover', () => {
     it('returns focus to the trigger when focus was inside the popover', () => {
       const { container } = render(<PopoverWithOutsideButton />);
       const popover = container.querySelector<HTMLElement>('.dsn-popover')!;
-      // Zonder heading krijgt de popover zelf de focus bij openen
+      // Without a heading the popover itself gets focus on open
       expect(popover).toHaveFocus();
 
       closeNatively(popover);
@@ -353,7 +353,7 @@ describe('Popover', () => {
         <PopoverWithOutsideButton onClose={onClose} />
       );
       const elsewhere = screen.getByText('Elders');
-      // De focus staat nog in de popover wanneer de klik begint
+      // Focus is still in the popover when the click starts
       expect(container.querySelector('.dsn-popover')).toHaveFocus();
 
       await userEvent.click(elsewhere);
@@ -462,7 +462,7 @@ describe('Popover', () => {
   });
 
   // ===========================
-  // PopoverBody only (geen header/footer)
+  // PopoverBody only (no header/footer)
   // ===========================
 
   it('renders without header and footer (alleen body)', () => {

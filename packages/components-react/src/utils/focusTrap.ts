@@ -1,22 +1,22 @@
 import React from 'react';
 
 /**
- * Focus-trap hulpfuncties voor dialoogachtige componenten.
+ * Focus trap helpers for dialog-like components.
  *
- * Gebaseerd op de techniek van Hidde de Vries:
+ * Based on the technique by Hidde de Vries:
  * https://hidde.blog/using-javascript-to-trap-focus-in-an-element/
  *
- * Het native `<dialog>` element trapt de focus zelf zodra het via `.showModal()`
- * geopend wordt. Die native trap is echter niet overal betrouwbaar: zodra het
- * dialoogvenster in een `<iframe>` staat (Storybook, embeds, previews) laat
- * Safari de focus alsnog over de iframe-grens ontsnappen naar de pagina
- * eromheen. Deze expliciete trap staat daarbovenop en maakt het gedrag
- * browseronafhankelijk.
+ * The native `<dialog>` element traps focus itself as soon as it is opened via
+ * `.showModal()`. That native trap is not reliable everywhere, though: as soon as the
+ * dialog sits in an `<iframe>` (Storybook, embeds, previews),
+ * Safari still lets focus escape across the iframe boundary to the surrounding
+ * page. This explicit trap sits on top of it and makes the behavior
+ * browser-independent.
  */
 
 /**
- * Selector voor elementen die standaard in de tabvolgorde staan.
- * Uitgeschakelde controls en `tabindex="-1"` vallen er bewust buiten.
+ * Selector for elements that are in the tab order by default.
+ * Disabled controls and `tabindex="-1"` are deliberately excluded.
  */
 export const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -34,23 +34,23 @@ export const FOCUSABLE_SELECTOR = [
 ].join(', ');
 
 /**
- * Elementen die de focus niet kunnen krijgen omdat ze (of een voorouder)
- * verborgen of inert zijn. `[hidden]` en `[inert]` halen een element uit de
- * tabvolgorde, `[aria-hidden="true"]` hoort geen focusbare inhoud te bevatten.
+ * Elements that cannot receive focus because they (or an ancestor) are
+ * hidden or inert. `[hidden]` and `[inert]` remove an element from the
+ * tab order; `[aria-hidden="true"]` should not contain focusable content.
  */
 function isReachable(element: HTMLElement): boolean {
   return !element.closest('[hidden], [inert], [aria-hidden="true"]');
 }
 
 /**
- * Alle bereikbare focusbare elementen binnen een container, in DOM-volgorde.
+ * All reachable focusable elements inside a container, in DOM order.
  *
- * De trap staat of valt met die volgorde: het eerste en het laatste element
- * bepalen waar Tab en Shift+Tab omslaan. Daarom lopen we alle elementen langs
- * en toetsen we ze met `matches`, in plaats van `querySelectorAll` met de hele
- * selectorlijst. Browsers geven daar documentvolgorde bij terug, maar jsdom
- * groepeert het resultaat per losse selector, en dan zou de trap in tests
- * ander gedrag vertonen dan in het echt.
+ * The trap stands or falls with that order: the first and last element
+ * determine where Tab and Shift+Tab wrap around. That is why we walk all elements
+ * and test them with `matches`, instead of `querySelectorAll` with the whole
+ * selector list. Browsers return document order for that, but jsdom
+ * groups the result per individual selector, and then the trap would behave
+ * differently in tests than for real.
  */
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>('*')).filter(
@@ -59,15 +59,15 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
 }
 
 /**
- * Houdt de toetsenbordfocus binnen `containerRef` zolang `active` waar is.
+ * Keeps keyboard focus inside `containerRef` as long as `active` is true.
  *
- * De listener hangt aan de container zelf, niet aan het document: hij grijpt
- * alleen in wanneer de focus al binnen de container zit, en laat de rest van de
- * pagina met rust.
+ * The listener hangs on the container itself, not on the document: it only
+ * steps in when focus is already inside the container, and leaves the rest of the
+ * page alone.
  *
- * Elementen met `tabindex="-1"` (zoals de heading die bij openen focus krijgt)
- * staan niet in de tabvolgorde. Vanaf zo'n element wrapt Shift+Tab naar het
- * laatste focusbare element, zodat de focus ook daar niet naar buiten valt.
+ * Elements with `tabindex="-1"` (such as the heading that gets focus on open)
+ * are not in the tab order. From such an element Shift+Tab wraps to the
+ * last focusable element, so focus does not fall out there either.
  */
 export function useFocusTrap(
   containerRef: React.RefObject<HTMLElement | null>,
@@ -83,7 +83,7 @@ export function useFocusTrap(
 
       const focusable = getFocusableElements(container);
 
-      // Geen focusbare inhoud: houd de focus waar hij is
+      // No focusable content: keep focus where it is
       if (focusable.length === 0) {
         event.preventDefault();
         return;
@@ -95,8 +95,8 @@ export function useFocusTrap(
       const isInTabOrder = current ? focusable.includes(current) : false;
 
       if (event.shiftKey) {
-        // Terug vanaf het eerste element, of vanaf een element buiten de
-        // tabvolgorde zoals de heading, wrapt naar het laatste element
+        // Going back from the first element, or from an element outside the
+        // tab order such as the heading, wraps to the last element
         if (current === first || !isInTabOrder) {
           event.preventDefault();
           last.focus();

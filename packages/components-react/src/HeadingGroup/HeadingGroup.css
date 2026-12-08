@@ -1,6 +1,6 @@
-/* Afhankelijkheden uit de HTML/CSS-laag, gedeclareerd als
-   @dsn-depends-on in heading-group.css. Ze staan hier vóór de eigen import,
-   zodat de eigen regels bij gelijke specificiteit winnen. */
+/* Dependencies from the HTML/CSS layer, declared as
+   @dsn-depends-on in heading-group.css. They come before our own import,
+   so our own rules win at equal specificity. */
 @import '../../../components-html/src/heading/heading.css';
 @import '../../../components-html/src/pre-heading/pre-heading.css';
 

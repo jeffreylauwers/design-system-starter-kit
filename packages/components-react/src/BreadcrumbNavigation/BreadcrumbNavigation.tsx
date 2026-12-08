@@ -25,12 +25,12 @@ export interface BreadcrumbNavigationProps extends React.HTMLAttributes<HTMLElem
 
 /**
  * BreadcrumbNavigation component
- * Toont de hiërarchische locatie van de gebruiker en biedt navigatie naar bovenliggende pagina's.
- * Plaatsen vóór `<main>`, na de primaire navigatie.
+ * Shows the user's hierarchical location and offers navigation to ancestor pages.
+ * Place it before `<main>`, after the primary navigation.
  *
  * @example
  * ```tsx
- * // Standaard
+ * // Default
  * <BreadcrumbNavigation aria-label="Broodkruimelpad">
  *   <BreadcrumbNavigationItem href="/home">Home</BreadcrumbNavigationItem>
  *   <BreadcrumbNavigationItem href="/categorie">Categorie</BreadcrumbNavigationItem>
