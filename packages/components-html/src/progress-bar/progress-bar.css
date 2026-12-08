@@ -1,14 +1,14 @@
 /**
  * ProgressBar Component
- * Horizontale voortgangsbalk voor bepaalde wachttijden.
+ * Horizontal progress bar for determinate waiting times.
  *
- * Het native <progress>-element heeft impliciete role="progressbar", aria-valuenow,
- * aria-valuemin en aria-valuemax. Een visueel verborgen <label> koppelt de toegankelijke
- * naam via for/id. De percentage-tekst heeft aria-hidden="true" om dubbele aankondiging
- * te vermijden.
+ * The native <progress> element has an implicit role="progressbar", aria-valuenow,
+ * aria-valuemin and aria-valuemax. A visually hidden <label> links the accessible
+ * name through for/id. The percentage text has aria-hidden="true" to avoid a
+ * double announcement.
  *
  * Usage:
- * <!-- Basis -->
+ * <!-- Basic -->
  * <div class="dsn-progress-bar">
  *   <label class="dsn-visually-hidden" for="pb-1">Bestand uploaden</label>
  *   <div class="dsn-progress-bar__header">
@@ -17,7 +17,7 @@
  *   <progress id="pb-1" class="dsn-progress-bar__bar" value="35" max="100">35%</progress>
  * </div>
  *
- * <!-- Met beschrijving -->
+ * <!-- With description -->
  * <div class="dsn-progress-bar">
  *   <label class="dsn-visually-hidden" for="pb-2">Bestand uploaden</label>
  *   <div class="dsn-progress-bar__header">
@@ -39,7 +39,7 @@
   align-items: baseline;
 }
 
-/* Paragraph margin-reset: voorkomen dat dsn-paragraph zijn eigen margin-block-end toepast */
+/* Paragraph margin reset: prevent dsn-paragraph from applying its own margin-block-end */
 .dsn-progress-bar .dsn-paragraph {
   margin-block-end: 0;
 }
@@ -51,7 +51,7 @@
   block-size: var(--dsn-progress-bar-block-size);
   border: none;
   border-radius: var(--dsn-progress-bar-border-radius);
-  /* Firefox: track-kleur via element background */
+  /* Firefox: track colour through the element background */
   background-color: var(--dsn-progress-bar-color-track);
   color: var(--dsn-progress-bar-color-fill);
 }
@@ -83,9 +83,9 @@
 }
 
 /* Forced colors (High Contrast mode)
-   appearance: none schakelt alle browser-styling uit waardoor track en fill
-   onzichtbaar worden. appearance: auto herstelt de native progress-stijl
-   zodat de browser zijn eigen system colors toepast. */
+   appearance: none turns off all browser styling, which makes the track and fill
+   invisible. appearance: auto restores the native progress style so the
+   browser applies its own system colors. */
 @media (forced-colors: active) {
   .dsn-progress-bar__bar {
     appearance: auto;

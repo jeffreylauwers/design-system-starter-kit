@@ -1,23 +1,23 @@
 /**
  * Logo Component
- * Theme-aware SVG logo component met design token kleuren.
+ * Theme-aware SVG logo component with design token colours.
  *
- * De twee kleurlagen — primaire merkkleur en labelkleur — zijn gekoppeld aan
- * design tokens zodat het logo zich automatisch aanpast aan elk thema en elke kleurmodus.
+ * The two colour layers — primary brand colour and label colour — are linked
+ * to design tokens so the logo adapts automatically to every theme and colour mode.
  *
- * Standalone gebruik (met accessible title):
+ * Standalone use (with accessible title):
  * <svg class="dsn-logo" xmlns="http://www.w3.org/2000/svg" width="186" height="48"
  *      viewBox="0 0 186 48" fill="none" role="img" aria-labelledby="logo-title">
  *   <title id="logo-title">Starter Kit</title>
  *   <path class="dsn-logo__primary" d="M0 0h185.491v48H0z"/>
  *   <path class="dsn-logo__label" d="M8 8h169.491v32H8z"/>
- *   <!-- letterpaden met dsn-logo__primary -->
+ *   <!-- letter paths with dsn-logo__primary -->
  * </svg>
  *
- * Decoratief gebruik (in een link):
+ * Decorative use (inside a link):
  * <a href="/">
  *   <svg class="dsn-logo" aria-hidden="true" ...>
- *     <!-- geen <title> — link levert de accessible name -->
+ *     <!-- no <title> — the link provides the accessible name -->
  *   </svg>
  *   <span class="dsn-visually-hidden">Starter Kit — terug naar homepage</span>
  * </a>

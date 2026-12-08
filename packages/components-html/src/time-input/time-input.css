@@ -6,10 +6,10 @@
  * Button hover/focus/color states come from the Button component itself.
  */
 
-/* Het veld draagt ook dsn-text-input. Overrides worden daarom geschreven als
-   .dsn-text-input.dsn-time-input, zodat ze op specificiteit winnen en niet op
-   volgorde. Bundlers splitsen CSS per component-chunk, en dan is de volgorde
-   niet gegarandeerd. */
+/* The field also carries dsn-text-input. Overrides are therefore written as
+   .dsn-text-input.dsn-time-input, so they win on specificity and not on
+   order. Bundlers split CSS per component chunk, and then the order is not
+   guaranteed. */
 /* @dsn-depends-on: text-input */
 
 /* Wrapper — fixed sm inline-size, positions clock button absolutely inside the input */
@@ -22,10 +22,10 @@
 
 /* Clock button — centered vertically, positioned at inline-end with reduced margin */
 /*
- * Verzwaard met .dsn-button, om dezelfde reden als bij DateInput: de knop
- * draagt die klasse ook, button.css zet daarop `position: relative`, en bij
- * gelijke specificiteit beslist de bronvolgorde. Dat time-input.css in de
- * huidige bundel toevallig als laatste laadt is geen garantie.
+ * Made heavier with .dsn-button, for the same reason as with DateInput: the
+ * button carries that class too, button.css sets `position: relative` on it,
+ * and at equal specificity source order decides. That time-input.css happens
+ * to load last in the current bundle is no guarantee.
  */
 .dsn-button.dsn-time-input__button {
   position: absolute;
@@ -48,9 +48,9 @@
   display: none;
 }
 
-/* Chromium geeft de datum/tijd-velden 1px padding boven en onder. Bij een
-   grotere font-size (fluid type scale op een brede viewport) wordt het veld
-   daardoor 2px hoger dan een gewone text input. */
+/* Chromium gives the date/time fields 1px padding at the top and bottom. With
+   a larger font-size (fluid type scale on a wide viewport) the field then
+   becomes 2px taller than a regular text input. */
 .dsn-time-input::-webkit-datetime-edit,
 .dsn-time-input::-webkit-datetime-edit-fields-wrapper {
   padding-block: 0;

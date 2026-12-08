@@ -1,16 +1,16 @@
 /**
  * DotBadge Component
- * Kleine gekleurde stip die bij een Button of Link wordt geplaatst om
- * zonder label of getal de aandacht te trekken bij een statuswijziging.
+ * Small coloured dot placed with a Button or Link to draw attention to a
+ * status change without a label or number.
  *
- * Altijd aria-hidden="true" — context via dsn-visually-hidden in de parent.
- * Parent-wrapper heeft position: relative nodig.
+ * Always aria-hidden="true" — context through dsn-visually-hidden in the parent.
+ * The parent wrapper needs position: relative.
  *
  * Usage:
- * <!-- Basis dot (negative, meest gebruikt) -->
+ * <!-- Basic dot (negative, most used) -->
  * <span class="dsn-dot-badge dsn-dot-badge--negative" aria-hidden="true"></span>
  *
- * <!-- Met pulse-effect voor urgente statuswijzigingen -->
+ * <!-- With pulse effect for urgent status changes -->
  * <span class="dsn-dot-badge dsn-dot-badge--negative dsn-dot-badge--pulse" aria-hidden="true"></span>
  *
  * <!-- Positive variant -->
@@ -37,11 +37,11 @@
   inset-inline-end: var(--dsn-dot-badge-inset-inline-end);
 }
 
-/* Variant kleuren — inverse-bg-default: de gevulde dot is een achtergrond-element,
-   geen tekst. inverse-bg-default is de vivid kleur die zowel op lichte als donkere
-   achtergronden leesbaar is als dot. In een inverse context (zie page-header.css)
-   wordt overgeschakeld naar bg-default (lichte pastelkleur) voor hoog contrast op
-   donkere achtergronden. */
+/* Variant colours — inverse-bg-default: the filled dot is a background element,
+   not text. inverse-bg-default is the vivid colour that is legible as a dot on
+   both light and dark backgrounds. In an inverse context (see page-header.css)
+   it switches to bg-default (light pastel colour) for high contrast on dark
+   backgrounds. */
 .dsn-dot-badge--negative {
   --dsn-dot-badge-color: var(--dsn-color-negative-inverse-bg-default);
 }
@@ -62,13 +62,13 @@
   --dsn-dot-badge-color: var(--dsn-color-neutral-inverse-bg-default);
 }
 
-/* Pulse-effect via ::before pseudo-element — geen extra DOM-nodes nodig.
-   De animatie loopt bewust een eindig aantal keer (3 × 1500ms = 4500ms) en stopt
-   dus binnen 5 seconden: WCAG 2.2.2 Pauzeren, stoppen, verbergen vraagt voor
-   automatisch startende beweging naast andere content ofwel een stopmechanisme,
-   ofwel een animatie die vanzelf binnen 5 seconden eindigt.
-   animation-fill-mode: forwards houdt het laatste keyframe vast (opacity: 0),
-   zodat de ring uitgefadet blijft en de dot zelf zichtbaar achterblijft. */
+/* Pulse effect through a ::before pseudo-element — no extra DOM nodes needed.
+   The animation deliberately runs a finite number of times (3 × 1500ms = 4500ms)
+   and therefore stops within 5 seconds: WCAG 2.2.2 Pause, Stop, Hide requires
+   for automatically starting motion next to other content either a stop
+   mechanism, or an animation that ends by itself within 5 seconds.
+   animation-fill-mode: forwards holds the last keyframe (opacity: 0), so the
+   ring stays faded out and the dot itself remains visible. */
 .dsn-dot-badge--pulse::before {
   content: '';
   display: block;
@@ -96,7 +96,7 @@
   }
 }
 
-/* Animatie respecteert prefers-reduced-motion — dot blijft zichtbaar */
+/* The animation respects prefers-reduced-motion — the dot stays visible */
 @media (prefers-reduced-motion: reduce) {
   .dsn-dot-badge--pulse::before {
     animation: none;
@@ -104,8 +104,8 @@
 }
 
 /* Forced colors (High Contrast mode)
-   background-color wordt vervangen door Canvas — dot is onzichtbaar zonder border.
-   Pulse-animatie uitschakelen: opacity-animatie op systeemkleuren is onbetrouwbaar. */
+   background-color is replaced by Canvas — the dot is invisible without a border.
+   Disable the pulse animation: an opacity animation on system colours is unreliable. */
 @media (forced-colors: active) {
   .dsn-dot-badge {
     border: 1px solid transparent;

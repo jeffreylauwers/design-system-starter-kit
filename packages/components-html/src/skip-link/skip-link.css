@@ -1,17 +1,17 @@
 /**
  * SkipLink Component
- * Accessibility component — eerste focusbare element op de pagina.
- * Verborgen totdat de gebruiker er met Tab op focust.
+ * Accessibility component — the first focusable element on the page.
+ * Hidden until the user focuses it with Tab.
  */
 
 .dsn-skip-link {
-  /* Verborgen standaard — zelfde patroon als dsn-visually-hidden */
+  /* Hidden by default — same pattern as dsn-visually-hidden */
   position: absolute;
   clip-path: inset(50%);
   overflow: hidden;
   white-space: nowrap;
 
-  /* Hoge z-index zodat de link altijd boven andere elementen staat bij focus */
+  /* High z-index so the link is always above other elements on focus */
   z-index: var(--dsn-skip-link-z-index);
 
   /* Structuur */
@@ -29,18 +29,18 @@
   text-decoration: none;
 }
 
-/* Focus state — link wordt zichtbaar en gepositioneerd */
+/* Focus state — the link becomes visible and positioned */
 .dsn-skip-link:focus-visible {
-  /* Clip verwijderen zodat de link zichtbaar wordt */
+  /* Remove the clip so the link becomes visible */
   clip-path: none;
   overflow: visible;
   white-space: normal;
 
-  /* Positionering in de hoek van het viewport */
+  /* Positioning in the corner of the viewport */
   inset-block-start: var(--dsn-skip-link-offset-block-start);
   inset-inline-start: var(--dsn-skip-link-offset-inline-start);
 
-  /* Focus stijl — consistent met dsn-link focus */
+  /* Focus style — consistent with dsn-link focus */
   background-color: var(--dsn-focus-background-color);
   color: var(--dsn-focus-color);
   outline: var(--dsn-focus-outline-width) var(--dsn-focus-outline-style)

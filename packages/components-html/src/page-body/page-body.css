@@ -1,13 +1,13 @@
 /**
  * PageBody Component
- * Structurele wrapper voor de hoofdinhoud van een pagina. Vult de beschikbare
- * verticale ruimte op via `flex: 1` (sticky footer patroon binnen PageLayout).
+ * Structural wrapper for the main content of a page. Fills the available
+ * vertical space through `flex: 1` (sticky footer pattern inside PageLayout).
  *
- * Structuur:
+ * Structure:
  * <div class="dsn-page-body">
  *   <div class="dsn-page-body__inner">
  *     <main id="main-content" tabindex="-1">
- *       <!-- paginainhoud -->
+ *       <!-- page content -->
  *     </main>
  *   </div>
  * </div>
@@ -33,8 +33,8 @@
 }
 
 /* =============================================================================
-   Sidebar layout — twee-koloms splitsing binnen dsn-page-body__inner
-   Sidebar zichtbaar op large viewport (>= 64em), gelijktijdig met
+   Sidebar layout — two-column split inside dsn-page-body__inner
+   Sidebar visible on a large viewport (>= 64em), at the same time as
    dsn-page-header__large-layout.
    ============================================================================= */
 
@@ -62,17 +62,17 @@
   }
 }
 
-/* Current-staat override in sidebar: transparante achtergrond */
+/* Current state override in the sidebar: transparent background */
 .dsn-sidebar-layout__sidebar .dsn-menu-link__link[aria-current='page'] {
   background-color: transparent;
 }
 
 /* =============================================================================
-   Sidebar layout — Table of Contents kolom (rechts)
-   De ToC-inhoud wordt twee keer gerenderd: één keer inline (onder H1/lead,
-   zichtbaar tot 80em) en één keer als rechterkolom (zichtbaar vanaf 80em).
-   `display: none` sluit de verborgen kopie uit van de accessibility tree,
-   dus er is nooit dubbele content voor schermlezers.
+   Sidebar layout — Table of Contents column (right)
+   The ToC content is rendered twice: once inline (below H1/lead, visible up
+   to 80em) and once as the right column (visible from 80em).
+   `display: none` excludes the hidden copy from the accessibility tree, so
+   there is never duplicate content for screen readers.
    ============================================================================= */
 
 .dsn-sidebar-layout__toc-inline {

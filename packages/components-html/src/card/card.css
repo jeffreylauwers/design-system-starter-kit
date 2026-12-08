@@ -1,14 +1,14 @@
 /* =============================================================================
    Card
-   Configureerbare container met vier optionele secties: pre-header, header,
-   body en footer (zie DR-2026-11).
+   Configurable container with four optional sections: pre-header, header,
+   body and footer (see DR-2026-11).
 
-   DOM-volgorde: de header staat vóór de pre-header, zodat een screenreader de
-   heading eerst aankondigt (WCAG 1.3.2). De pre-header komt visueel bovenaan
-   via `order: -1`.
+   DOM order: the header comes before the pre-header, so a screen reader
+   announces the heading first (WCAG 1.3.2). The pre-header appears visually
+   at the top through `order: -1`.
 
-   Stretched-link techniek: het ::before pseudo-element van `dsn-card__link`
-   dekt de volledige card. Screenreaders lezen alleen de linktekst als naam.
+   Stretched-link technique: the ::before pseudo-element of `dsn-card__link`
+   covers the whole card. Screen readers read only the link text as the name.
    ============================================================================= */
 
 /* Card — root container */
@@ -30,13 +30,13 @@
       var(--dsn-transition-easing-default);
 }
 
-/* Hover: verhoogde achtergrond en schaduw benadrukken interactiviteit */
+/* Hover: raised background and shadow emphasise interactivity */
 .dsn-card:has(.dsn-card__link:hover) {
   background-color: var(--dsn-card-background-color-hover);
   box-shadow: var(--dsn-card-box-shadow-hover);
 }
 
-/* Focus: focus-ring rondom de gehele card — zelfde tokens als Button en Link */
+/* Focus: focus ring around the whole card — same tokens as Button and Link */
 .dsn-card:has(.dsn-card__link:focus-visible) {
   outline: var(--dsn-focus-outline-width) var(--dsn-focus-outline-style)
     var(--dsn-focus-outline-color);
@@ -57,7 +57,7 @@
   flex-direction: column;
 }
 
-/* Pre-header — visueel bovenaan, in de DOM ná de header */
+/* Pre-header — visually at the top, in the DOM after the header */
 .dsn-card__pre-header {
   order: -1;
   row-gap: var(--dsn-card-pre-header-row-gap);
@@ -83,7 +83,7 @@
   padding-inline-end: var(--dsn-card-body-padding-inline-end);
 }
 
-/* Footer — margin-block-start: auto duwt hem naar de onderkant, ook zonder body */
+/* Footer — margin-block-start: auto pushes it to the bottom, even without a body */
 .dsn-card__footer {
   display: flex;
   flex-wrap: wrap;
@@ -96,16 +96,16 @@
   padding-inline-end: var(--dsn-card-footer-padding-inline-end);
 }
 
-/* Inline-elementen (badges) nemen hun eigen breedte, niet de volle sectiebreedte */
+/* Inline elements (badges) take their own width, not the full section width */
 :is(.dsn-card__pre-header, .dsn-card__header, .dsn-card__body)
   > :is(.dsn-status-badge, .dsn-dot-badge) {
   align-self: flex-start;
 }
 
 /* =============================================================================
-   Full-bleed media in de pre-header
-   De pre-header houdt zijn padding; alleen de media bleedt eruit. Zo houdt
-   overige inhoud (badge, logo) zijn padding. Zie DR-2026-11, deelbesluit 4.
+   Full-bleed media in the pre-header
+   The pre-header keeps its padding; only the media bleeds out. That way other
+   content (badge, logo) keeps its padding. See DR-2026-11, sub-decision 4.
    ============================================================================= */
 
 .dsn-card__pre-header > :is(.dsn-image, .dsn-card__image-placeholder) {
@@ -125,7 +125,7 @@
   margin-block-end: calc(-1 * var(--dsn-card-pre-header-padding-block-end));
 }
 
-/* Bleedende afbeelding: geen eigen afronding; bovenaan volgt hij de card */
+/* Bleeding image: no rounding of its own; at the top it follows the card */
 .dsn-card__pre-header > .dsn-image .dsn-image__img {
   border-radius: 0;
 }
@@ -135,7 +135,7 @@
   border-start-end-radius: var(--dsn-card-border-radius);
 }
 
-/* Afbeeldingsplaceholder — visuele consistentie wanneer geen afbeelding beschikbaar */
+/* Image placeholder — visual consistency when no image is available */
 .dsn-card__image-placeholder {
   display: flex;
   align-items: center;
@@ -145,7 +145,7 @@
   color: var(--dsn-card-image-placeholder-color);
 }
 
-/* Placeholder icoon via SVG mask */
+/* Placeholder icon through an SVG mask */
 .dsn-card__image-placeholder::before {
   content: '';
   display: block;
@@ -160,8 +160,8 @@
 }
 
 /* =============================================================================
-   Tekst-elementen: eigen tokens, zodat de tekst in een card gelijk blijft,
-   ongeacht het semantische niveau van de heading
+   Text elements: own tokens, so the text in a card stays the same,
+   regardless of the semantic level of the heading
    ============================================================================= */
 
 .dsn-card__heading {
@@ -199,11 +199,11 @@
 
 /* =============================================================================
    Stretched link
-   Staat meestal in de heading of het label, maar mag ook in de footer staan
-   (bijv. "Lees meer over fruit"). Eén per card.
+   Usually sits in the heading or the label, but may also be in the footer
+   (e.g. "Lees meer over fruit"). One per card.
    ============================================================================= */
 
-/* In heading en label erft de link de tekststijl van zijn ouder */
+/* In heading and label the link inherits the text style of its parent */
 :is(.dsn-card__heading, .dsn-card__label) > .dsn-card__link {
   color: inherit;
   text-decoration: none;
@@ -213,7 +213,7 @@
   text-decoration: underline;
 }
 
-/* ::before dekt de volledige card */
+/* ::before covers the whole card */
 .dsn-card__link::before {
   content: '';
   position: absolute;
@@ -221,19 +221,19 @@
   z-index: 1;
 }
 
-/* Een Link of ButtonLink zet zelf `position: relative`; binnen de card moet
-   het ::before-vlak aan de card hangen, niet aan de link */
+/* A Link or ButtonLink sets `position: relative` itself; inside the card the
+   ::before area must hang on the card, not on the link */
 .dsn-card .dsn-card__link {
   position: static;
 }
 
-/* Eigen focus-outline uitschakelen — de card toont de focus-ring */
+/* Disable the link's own focus outline — the card shows the focus ring */
 .dsn-card__link:focus-visible {
   outline: none;
 }
 
-/* Andere interactieve elementen staan boven de stretched link en blijven
-   daardoor zelfstandig klikbaar */
+/* Other interactive elements sit above the stretched link and therefore stay
+   clickable on their own */
 .dsn-card
   :is(a[href], button, input, select, textarea, summary):not(.dsn-card__link) {
   position: relative;
@@ -242,9 +242,9 @@
 
 /* =============================================================================
    Affordance
-   Visuele "Lees meer" zonder eigen interactie: altijd een <span> met
-   aria-hidden="true". De stretched link vangt de klik al af, dus geen
-   dubbele tabstop.
+   Visual "Lees meer" without interaction of its own: always a <span> with
+   aria-hidden="true". The stretched link already catches the click, so no
+   double tab stop.
    ============================================================================= */
 
 .dsn-card__affordance {
@@ -262,7 +262,7 @@
 
 /* =============================================================================
    CardGroup — layout wrapper
-   Flexbox met gelijke hoogte en automatische kolommen via auto-fill.
+   Flexbox with equal height and automatic columns through auto-fill.
    ============================================================================= */
 
 .dsn-card-group {

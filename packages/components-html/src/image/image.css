@@ -1,10 +1,10 @@
 /**
  * Image Component
- * Performante, toegankelijke wrapper rond het native <img> element.
- * Ondersteunt vaste beeldverhoudingen, lazy loading en optioneel bijschrift.
+ * Performant, accessible wrapper around the native <img> element.
+ * Supports fixed aspect ratios, lazy loading and an optional caption.
  *
  * Usage:
- * <!-- Basis -->
+ * <!-- Basic -->
  * <figure class="dsn-image">
  *   <img
  *     class="dsn-image__img"
@@ -17,7 +17,7 @@
  *   />
  * </figure>
  *
- * <!-- Met vaste beeldverhouding -->
+ * <!-- With fixed aspect ratio -->
  * <figure class="dsn-image dsn-image--ratio-16-9">
  *   <img
  *     class="dsn-image__img"
@@ -30,7 +30,7 @@
  *   />
  * </figure>
  *
- * <!-- Met bijschrift -->
+ * <!-- With caption -->
  * <figure class="dsn-image">
  *   <img
  *     class="dsn-image__img"
@@ -44,7 +44,7 @@
  *   <figcaption class="dsn-image__caption">Bijschrift bij de afbeelding</figcaption>
  * </figure>
  *
- * <!-- Decoratief (aria-hidden op figure) -->
+ * <!-- Decorative (aria-hidden on figure) -->
  * <figure class="dsn-image" aria-hidden="true">
  *   <img
  *     class="dsn-image__img"
@@ -79,8 +79,8 @@
 
 /* ===========================
    Aspect ratio modifiers
-   Aspect-ratio forceert de weergaveverhouding;
-   object-fit: cover snijdt de rest bij.
+   Aspect-ratio enforces the display ratio;
+   object-fit: cover crops the rest.
    =========================== */
 .dsn-image--ratio-16-9 .dsn-image__img {
   aspect-ratio: 16 / 9;
@@ -99,7 +99,7 @@
 
 /* ===========================
    Object-fit: contain modifier
-   Toont de volledige afbeelding zonder bijsnijden.
+   Shows the full image without cropping.
    =========================== */
 .dsn-image--object-fit-contain .dsn-image__img {
   object-fit: contain;

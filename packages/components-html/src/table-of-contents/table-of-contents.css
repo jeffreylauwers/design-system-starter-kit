@@ -1,13 +1,13 @@
 /**
  * Table Of Contents Component
- * Inhoudsopgave met ankerlinks naar de secties op de huidige pagina.
- * Alleen H2-secties horen hierin opgenomen te worden.
+ * Table of contents with anchor links to the sections on the current page.
+ * Only H2 sections belong in it.
  *
- * Twee appearances:
- * - Default ("framed"): accent-1 achtergrond + linkerborder, heading als heading-3.
- *   Bedoeld voor gebruik inline in de content-flow (bijv. onder de lead paragraph).
- * - `dsn-table-of-contents--plain`: geen kader, heading als heading-5.
- *   Bedoeld voor gebruik in een losstaande kolom naast de hoofdinhoud.
+ * Two appearances:
+ * - Default ("framed"): accent-1 background + left border, heading as heading-3.
+ *   Meant for inline use in the content flow (e.g. below the lead paragraph).
+ * - `dsn-table-of-contents--plain`: no frame, heading as heading-5.
+ *   Meant for use in a separate column next to the main content.
  *
  * Usage:
  * <!-- Framed (default) -->
@@ -41,7 +41,7 @@
 }
 
 /* =============================================================================
-   Plain appearance — geen kader, voor gebruik in een losstaande kolom
+   Plain appearance — no frame, for use in a separate column
    ============================================================================= */
 
 .dsn-table-of-contents--plain {
@@ -50,8 +50,8 @@
   padding-block: var(--dsn-table-of-contents-plain-padding-block);
   padding-inline-start: 0;
   padding-inline-end: 0;
-  /* Ankerlinks: omgekeerd onderstrepingsgedrag t.o.v. de standaard Link —
-     rust zonder onderstreping, hover mét, zodat de kolom rustiger oogt. */
+  /* Anchor links: reversed underline behaviour compared to the default Link —
+     no underline at rest, underline on hover, so the column looks calmer. */
   --dsn-link-text-decoration-line: var(
     --dsn-table-of-contents-plain-link-text-decoration-line
   );

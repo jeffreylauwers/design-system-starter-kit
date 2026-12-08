@@ -9,7 +9,7 @@
   align-self: flex-start;
   align-items: center;
   justify-content: center;
-  position: relative; /* Ankerpunt voor DotBadge */
+  position: relative; /* Anchor for DotBadge */
 
   /* Typography */
   font-family: var(--dsn-button-font-family);

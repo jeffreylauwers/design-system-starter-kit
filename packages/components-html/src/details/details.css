@@ -80,7 +80,7 @@
 }
 
 /* ===========================
-   Summary focus state — consistent met Link component
+   Summary focus state — consistent with the Link component
    =========================== */
 .dsn-details__summary:focus-visible {
   background-color: var(--dsn-focus-background-color);

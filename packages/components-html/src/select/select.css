@@ -6,10 +6,10 @@
  * The native dropdown arrow is hidden via appearance: none.
  */
 
-/* Het veld draagt ook dsn-text-input. Overrides worden daarom geschreven als
-   .dsn-text-input.dsn-select, zodat ze op specificiteit winnen en niet op
-   volgorde. Bundlers splitsen CSS per component-chunk, en dan is de volgorde
-   niet gegarandeerd. */
+/* The field also carries dsn-text-input. Overrides are therefore written as
+   .dsn-text-input.dsn-select, so they win on specificity and not on order.
+   Bundlers split CSS per component chunk, and then the order is not
+   guaranteed. */
 /* @dsn-depends-on: text-input */
 
 /* Wrapper — positions icon absolutely inside the select */
@@ -55,8 +55,8 @@
   cursor: pointer;
 }
 
-/* De hover-rand van dsn-text-input sluit :read-only uit, en daar valt een
-   <select> onder. Zonder deze regel kreeg Select bij hover geen dikkere rand. */
+/* The hover border of dsn-text-input excludes :read-only, and a <select>
+   falls under that. Without this rule Select got no thicker border on hover. */
 .dsn-text-input.dsn-select:hover:not(:disabled) {
   box-shadow: inset 0 0 0 var(--dsn-text-input-hover-box-shadow-spread)
     var(--dsn-text-input-hover-box-shadow-color);

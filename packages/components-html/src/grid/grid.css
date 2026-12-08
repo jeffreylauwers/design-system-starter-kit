@@ -1,32 +1,32 @@
 /**
  * Grid Layout Component
- * 12-column CSS Grid layout system met gutter, margin en optionele max-width.
+ * 12-column CSS Grid layout system with gutter, margin and optional max-width.
  *
- * Breakpoints (zie ook --dsn-breakpoint-* tokens):
+ * Breakpoints (see also the --dsn-breakpoint-* tokens):
  *   sm: 36em (~576px)
  *   md: 44em (~704px)
  *   lg: 64em (~1024px)
- *   xl: 74em (~1184px) — contained grid bereikt max-width
+ *   xl: 74em (~1184px) — contained grid reaches max-width
  *
  * Usage:
- * <!-- Standaard grid -->
+ * <!-- Default grid -->
  * <div class="dsn-grid">
  *   <div class="dsn-col-8">Hoofdinhoud</div>
  *   <div class="dsn-col-4">Sidebar</div>
  * </div>
  *
- * <!-- Contained grid met max-width -->
+ * <!-- Contained grid with max-width -->
  * <div class="dsn-grid dsn-grid--contained">
  *   <div class="dsn-col-12">Full-width inhoud</div>
  * </div>
  *
- * <!-- Full-bleed item dat uitbreekt tot de container-rand -->
+ * <!-- Full-bleed item that breaks out to the container edge -->
  * <div class="dsn-grid dsn-grid--contained">
  *   <div class="dsn-col-8">Normale content</div>
  *   <div class="dsn-full-bleed">Breekt uit tot randen</div>
  * </div>
  *
- * <!-- Responsive kolommen -->
+ * <!-- Responsive columns -->
  * <div class="dsn-grid dsn-grid--contained">
  *   <div class="dsn-col-12 dsn-col-md-6 dsn-col-lg-4">Item</div>
  * </div>
@@ -44,22 +44,22 @@
   padding-inline: var(--dsn-grid-padding-inline);
 }
 
-/* Max-width variant — gecentreerd met margin-inline: auto */
+/* Max-width variant — centred with margin-inline: auto */
 .dsn-grid--contained {
   max-inline-size: var(--dsn-grid-max-width);
   margin-inline: auto;
 }
 
-/* Default: directe children beslaan de volledige breedte.
-   :where() heeft nul-specificiteit zodat dsn-col-* klassen altijd winnen. */
+/* Default: direct children span the full width.
+   :where() has zero specificity so dsn-col-* classes always win. */
 :where(.dsn-grid) > * {
   grid-column: 1 / -1;
 }
 
 /* ============================================================
    FULL-BLEED
-   Breekt visueel uit tot de buitenrand van de grid container.
-   Werkt alleen als directe child van .dsn-grid.
+   Breaks out visually to the outer edge of the grid container.
+   Only works as a direct child of .dsn-grid.
    ============================================================ */
 
 .dsn-full-bleed {
@@ -69,7 +69,7 @@
 
 /* ============================================================
    COLUMN SPAN UTILITIES — dsn-col-{1-12}
-   Standaard (geen breakpoint-prefix): altijd van toepassing.
+   Default (no breakpoint prefix): always applies.
    ============================================================ */
 
 .dsn-col-1 {
