@@ -254,6 +254,8 @@ Wat een lezer van de documentatie of Storybook ziet, is Nederlands. Wat alleen e
 
 Twijfel je, vraag dan: wordt deze tekst getoond in Storybook, in de docs of aan een eindgebruiker? Ja: Nederlands. Nee: Engels.
 
+**Uitzondering: JSDoc op props in `components-react` is Nederlands.** react-docgen zet de JSDoc boven elke prop in een `*Props`-interface als beschrijving in de Controls-tabel van Storybook. Die tekst ziet een lezer van de docs, dus Nederlands. Alle andere JSDoc (op het component zelf, op hulptypes en hooks, de comments in `@example`) is Engels; de voorbeeldteksten in `@example` (labels, alt-teksten) blijven Nederlands.
+
 Bestaande bestanden houden zich nog niet overal aan deze regel. Kom je in een bestand dat je toch al wijzigt tekst in de verkeerde taal tegen, vertaal die dan mee. Begin geen grote vertaalslag zonder opdracht: die gebeurt per package, in een aparte PR.
 
 ---
