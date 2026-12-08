@@ -27,7 +27,7 @@ const DENSITIES: Density[] = ['default', 'information-dense'];
 const read = (file: string) =>
   fs.readFileSync(path.join(DESIGN_TOKENS, file), 'utf-8');
 
-/** De regels van een stylesheet: selector naar declaraties. */
+/** The rules of a stylesheet: selector to declarations. */
 function rules(css: string): Map<string, Map<string, string>> {
   const result = new Map<string, Map<string, string>>();
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');

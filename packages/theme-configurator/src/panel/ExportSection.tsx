@@ -199,9 +199,9 @@ export function ExportSection({
               description="Uit een export van de configurator, of uit een themamap. Vervangt het thema dat je nu hebt."
               error={
                 importErrors.length ? (
-                  // Geen lijst: VoiceOver leest een lijst in een
-                  // aria-describedby-koppeling niet voor. Wel <br> met
-                  // spaties eromheen, en elke regel een zin.
+                  // No list: VoiceOver does not read a list in an
+                  // aria-describedby link. Instead <br> with spaces
+                  // around it, and every line a sentence.
                   <>
                     Dit bestand kan de configurator niet gebruiken.
                     {importErrors.map((error) => (

@@ -5,13 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { readFluidViewport } from '@dsn-starter-kit/theme-engine';
-// @ts-expect-error - build-script zonder type-declaraties
+// @ts-expect-error - build script without type declarations
 import { createFullConfig } from '../../../design-tokens/src/config/config.js';
-// @ts-expect-error - build-script zonder type-declaraties
+// @ts-expect-error - build script without type declarations
 import { parseBoxShadow } from '../../../design-tokens/src/config/shadow.js';
-// @ts-expect-error - build-script zonder type-declaraties
+// @ts-expect-error - build script without type declarations
 import { parseColor } from '../../../design-tokens/src/config/color.js';
-// @ts-expect-error - build-script zonder type-declaraties
+// @ts-expect-error - build script without type declarations
 import { buildScopedFiles } from '../../../design-tokens/src/config/scoped.js';
 import { themeCss } from './export';
 import { REPO_THEME_IDS } from './start';
@@ -24,10 +24,294 @@ import {
 import type { Density, ThemeConfig } from './theme';
 
 /**
- * De export van de theme configurator moet direct in de starter kit passen.
- * Deze test zet de geëxporteerde bestanden in een tijdelijke themamap en
- * bouwt ze met de Style Dictionary-config van design-tokens, zoals
- * `pnpm build:tokens` dat doet voor Start.
+ * The theme configurator's export must fit the starter kit directly. This
+ * test puts the exported files in a temporary theme folder and builds them
+ * with the Style Dictionary config of design-tokens, as 
+> design-system-starter-kit@7.0.0 build:tokens /home/user/design-system-starter-kit
+> pnpm --filter @dsn-starter-kit/design-tokens build
+
+
+> @dsn-starter-kit/design-tokens@7.0.0 build /home/user/design-system-starter-kit/packages/design-tokens
+> node src/config/generate-colors.js && node src/config/build.js && tsdown
+
+Theme colors are up to date.
+🎨 Building design tokens...
+
+📊 Configuration matrix:
+   Themes: start (Start), wireframe (Wireframe)
+   Modes: light, dark
+   Project Types: default, information-dense
+   Total combinations: 8
+
+🔨 Building full configurations (Theme × Mode × Project Type)...
+
+   [1/8] Building start-light-default...
+
+Token collisions detected (53):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+json
+✔︎ dist/json/start-light-default.json
+
+docs
+✔︎ dist/json/token-docs.json
+
+css
+✔︎ dist/css/start-light-default.css
+
+scss
+✔︎ dist/scss/_start-light-default.scss
+
+js
+✔︎ dist/js/start-light-default.js
+✔︎ dist/js/start-light-default.d.ts
+   [2/8] Building start-light-information-dense...
+
+Token collisions detected (2):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+Some token transformations (4) could not be applied correctly.
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+
+json
+✔︎ dist/json/start-light-information-dense.json
+
+css
+✔︎ dist/css/start-light-information-dense.css
+
+scss
+✔︎ dist/scss/_start-light-information-dense.scss
+
+js
+✔︎ dist/js/start-light-information-dense.js
+✔︎ dist/js/start-light-information-dense.d.ts
+   [3/8] Building start-dark-default...
+
+Token collisions detected (53):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+json
+✔︎ dist/json/start-dark-default.json
+
+css
+✔︎ dist/css/start-dark-default.css
+
+scss
+✔︎ dist/scss/_start-dark-default.scss
+
+js
+✔︎ dist/js/start-dark-default.js
+✔︎ dist/js/start-dark-default.d.ts
+   [4/8] Building start-dark-information-dense...
+
+Token collisions detected (2):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+Some token transformations (4) could not be applied correctly.
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+
+json
+✔︎ dist/json/start-dark-information-dense.json
+
+css
+✔︎ dist/css/start-dark-information-dense.css
+
+scss
+✔︎ dist/scss/_start-dark-information-dense.scss
+
+js
+✔︎ dist/js/start-dark-information-dense.js
+✔︎ dist/js/start-dark-information-dense.d.ts
+   [5/8] Building wireframe-light-default...
+
+Token collisions detected (53):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+json
+✔︎ dist/json/wireframe-light-default.json
+
+css
+✔︎ dist/css/wireframe-light-default.css
+
+scss
+✔︎ dist/scss/_wireframe-light-default.scss
+
+js
+✔︎ dist/js/wireframe-light-default.js
+✔︎ dist/js/wireframe-light-default.d.ts
+   [6/8] Building wireframe-light-information-dense...
+
+Token collisions detected (2):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+Some token transformations (4) could not be applied correctly.
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+
+json
+✔︎ dist/json/wireframe-light-information-dense.json
+
+css
+✔︎ dist/css/wireframe-light-information-dense.css
+
+scss
+✔︎ dist/scss/_wireframe-light-information-dense.scss
+
+js
+✔︎ dist/js/wireframe-light-information-dense.js
+✔︎ dist/js/wireframe-light-information-dense.d.ts
+   [7/8] Building wireframe-dark-default...
+
+Token collisions detected (53):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+json
+✔︎ dist/json/wireframe-dark-default.json
+
+css
+✔︎ dist/css/wireframe-dark-default.css
+
+scss
+✔︎ dist/scss/_wireframe-dark-default.scss
+
+js
+✔︎ dist/js/wireframe-dark-default.js
+✔︎ dist/js/wireframe-dark-default.d.ts
+   [8/8] Building wireframe-dark-information-dense...
+
+Token collisions detected (2):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+Some token transformations (4) could not be applied correctly.
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+
+json
+✔︎ dist/json/wireframe-dark-information-dense.json
+
+css
+✔︎ dist/css/wireframe-dark-information-dense.css
+
+scss
+✔︎ dist/scss/_wireframe-dark-information-dense.scss
+
+js
+✔︎ dist/js/wireframe-dark-information-dense.js
+✔︎ dist/js/wireframe-dark-information-dense.d.ts
+
+🎬 Appending prefers-reduced-motion media query to CSS files...
+
+   ✅ dist/css/start-light-default.css
+   ✅ dist/css/start-light-information-dense.css
+   ✅ dist/css/start-dark-default.css
+   ✅ dist/css/start-dark-information-dense.css
+   ✅ dist/css/wireframe-light-default.css
+   ✅ dist/css/wireframe-light-information-dense.css
+   ✅ dist/css/wireframe-dark-default.css
+   ✅ dist/css/wireframe-dark-information-dense.css
+
+✅ prefers-reduced-motion media query appended
+
+🔨 Building scoped files (for runtime theme/mode/density switching)...
+
+   ✅ dist/css/scoped/start-light.css (918 tokens)
+   ✅ dist/css/scoped/start-dark.css (918 tokens)
+   ✅ dist/css/scoped/wireframe-light.css (918 tokens)
+   ✅ dist/css/scoped/wireframe-dark.css (918 tokens)
+   ✅ dist/css/scoped/density-default.css (343 tokens)
+   ✅ dist/css/scoped/density-information-dense.css (343 tokens)
+
+🦸 Building hero image force-light configs (light-mode colors scoped to .dsn-hero--image per theme)...
+
+
+Token collisions detected (53):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+css
+✔︎ dist/css/scoped/start-light-hero-image.css
+   ✅ dist/css/scoped/start-light-hero-image.css
+
+Token collisions detected (53):
+Use log.verbosity "verbose" or use CLI option --verbose for more details.
+Refer to: https://styledictionary.com/reference/logging/
+
+css
+✔︎ dist/css/scoped/wireframe-light-hero-image.css
+   ✅ dist/css/scoped/wireframe-light-hero-image.css
+   ✅ dist/css/scoped/hero-image.css (alle thema's)
+
+📋 dist/json/themes.json
+
+🔗 Creating backward compatibility aliases...
+
+   dist/css/variables.css → dist/css/start-light-default.css
+   dist/css/variables-dark.css → dist/css/start-dark-default.css
+   dist/scss/_variables.scss → dist/scss/_start-light-default.scss
+   dist/scss/_variables-dark.scss → dist/scss/_start-dark-default.scss
+   dist/js/tokens.js → dist/js/start-light-default.js
+   dist/js/tokens.d.ts → dist/js/start-light-default.d.ts
+   dist/js/tokens-dark.js → dist/js/start-dark-default.js
+   dist/js/tokens-dark.d.ts → dist/js/start-dark-default.d.ts
+   dist/json/tokens.json → dist/json/start-light-default.json
+   dist/json/tokens-dark.json → dist/json/start-dark-default.json
+   dist/css/variables-dark-scoped.css → dist/css/scoped/start-dark.css
+
+✅ Backward compatibility aliases created
+
+📁 Generated files:
+
+   Full configurations (CSS + SCSS + JS + JSON):
+   - start-light-default
+   - start-light-information-dense
+   - start-dark-default
+   - start-dark-information-dense
+   - wireframe-light-default
+   - wireframe-light-information-dense
+   - wireframe-dark-default
+   - wireframe-dark-information-dense
+
+   Scoped configurations (CSS only, for runtime switching):
+   - dist/css/scoped/{theme}-{mode}.css (theme and mode tokens + dependents)
+   - dist/css/scoped/density-*.css (font-size and space tokens + dependents)
+   - dist/css/scoped/*-hero-image.css (light colors in a hero, per theme and all themes)
+
+   Theme list: dist/json/themes.json
+
+   Backward compatibility aliases:
+   - dist/css/variables.css
+   - dist/css/variables-dark.css
+   - dist/css/variables-dark-scoped.css
+   - dist/scss/_variables.scss, _variables-dark.scss
+   - dist/js/tokens.js, tokens-dark.js
+   - dist/json/tokens.json, tokens-dark.json
+
+🎉 Build complete!
+
+ℹ tsdown v0.23.5 powered by rolldown v1.2.16
+ℹ config file: /home/user/design-system-starter-kit/packages/design-tokens/tsdown.config.ts 
+ℹ entry: dist/js/tokens.js, dist/js/tokens-dark.js
+ℹ tsconfig: ../../tsconfig.json
+ℹ Build start
+ℹ dist/js/tokens-dark.cjs  1.33 MB
+ℹ dist/js/tokens.cjs       1.33 MB
+ℹ 2 files, total: 2.65 MB
+✔ Build complete in 112ms
+ * does for Start.
  */
 
 const DESIGN_TOKENS = path.resolve(__dirname, '../../../design-tokens');
@@ -38,7 +322,7 @@ afterAll(() => {
   for (const dir of tempDirs) fs.rmSync(dir, { recursive: true, force: true });
 });
 
-/** Bouwt de export en geeft de CSS per mode terug. */
+/** Builds the export and returns the CSS per mode. */
 async function buildExport(
   config: ThemeConfig,
   density: Density = 'default'
@@ -51,8 +335,8 @@ async function buildExport(
     fs.writeFileSync(path.join(themeDir, file), content);
   }
 
-  // config.js leest het viewportbereik uit base.json van het thema in de
-  // repo; hier komt het uit de export.
+  // config.js reads the viewport range from the base.json of the theme in
+  // the repo; here it comes from the export.
   const fluidViewport = readFluidViewport(
     JSON.parse(fs.readFileSync(path.join(themeDir, 'base.json'), 'utf-8'))
   );
@@ -63,7 +347,7 @@ async function buildExport(
     const buildPath = path.join(dir, 'dist', mode) + path.sep;
     const sd = new StyleDictionary({
       ...config,
-      // De themabestanden uit de export; componenten en project type uit de repo.
+      // The theme files from the export; components and project type from the repo.
       source: config.source.map((source: string) =>
         source.startsWith('src/tokens/themes/start/')
           ? path.join(themeDir, path.basename(source))
@@ -84,8 +368,8 @@ async function buildExport(
 }
 
 /**
- * Wat Style Dictionary schrijft: zonder de regel met de bouwtijd, en zonder
- * het prefers-reduced-motion-blok dat build.js er daarna achter zet.
+ * What Style Dictionary writes: without the line with the build time, and
+ * without the prefers-reduced-motion block that build.js appends afterwards.
  */
 function styleDictionaryPart(css: string): string {
   const reducedMotion = css.indexOf('\n@media (prefers-reduced-motion');
@@ -95,7 +379,7 @@ function styleDictionaryPart(css: string): string {
   );
 }
 
-/** De custom properties in het :root-blok van de gebouwde CSS. */
+/** The custom properties in the :root block of the built CSS. */
 function rootTokens(css: string): Map<string, string> {
   const root = styleDictionaryPart(css);
   return new Map(
@@ -229,7 +513,7 @@ describe('export van de theme configurator', () => {
         dsn: { color: { shadow: Record<string, { $value: string }> } };
       };
       for (const layer of ['direct', 'ambient', 'highlight']) {
-        // De Figma-build rekent color-mix() om naar een kleur-variable.
+        // The Figma build converts color-mix() to a colour variable.
         expect(
           parseColor(colors.dsn.color.shadow[layer].$value),
           `${mode} ${layer}`
@@ -239,7 +523,7 @@ describe('export van de theme configurator', () => {
   });
 });
 
-/** De regels van een stylesheet zonder commentaar: selector naar declaraties. */
+/** The rules of a stylesheet without comments: selector to declarations. */
 function rules(css: string): Map<string, Map<string, string>> {
   const result = new Map<string, Map<string, string>>();
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -258,12 +542,12 @@ function rules(css: string): Map<string, Map<string, string>> {
 }
 
 describe('CSS-export', () => {
-  // Twee builds met Style Dictionary plus het scoped-algoritme over alle
-  // volledige configs: alleen ongeveer 1,3 s, maar naast de rest van de suite
-  // ging hij over de standaardgrens van 5 s.
+  // Two builds with Style Dictionary plus the scoped algorithm over all full
+  // configs: only about 1.3 s, but next to the rest of the suite it went
+  // over the default limit of 5 s.
   it('is wat de build schrijft als het thema een map naast de thema’s van de starter kit is', async () => {
-    // Een eigen schaal (verschilt per thema én dichtheid), een andere
-    // accentkleur en ronde hoeken.
+    // A custom scale (differs per theme and density), a different accent
+    // colour and rounded corners.
     const config = defaultConfig();
     config.colors.groups['accent-1'] = { base: '#7c3aed' };
     const settings = themeSettings(config);
@@ -277,8 +561,8 @@ describe('CSS-export', () => {
     shape.radius = { sm: 8, md: 16, lg: 32 };
     const theme: ThemeConfig = { ...config, typography, shape };
 
-    // De volledige configs: de thema's van de repo uit dist, het nieuwe
-    // thema gebouwd met Style Dictionary.
+    // The full configs: the repo's themes from dist, the new theme built
+    // with Style Dictionary.
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsn-theme-css-'));
     tempDirs.push(dir);
     const densities: Density[] = ['default', 'information-dense'];
@@ -319,7 +603,7 @@ describe('CSS-export', () => {
     ]);
     const exported = rules(themeCss(theme, 'eigen', 'https://example.test'));
     exported.delete('.dsn-theme-eigen .dsn-hero--image');
-    // Een eigen schaal geeft regels per dichtheid.
+    // A custom scale gives rules per density.
     expect(built.size).toBeGreaterThan(2);
     expect([...exported.keys()]).toEqual([...built.keys()]);
     for (const [selector, declarations] of built) {

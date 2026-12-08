@@ -28,7 +28,7 @@ describe('fonts', () => {
       'https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/300.css',
       'https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/600.css',
       'https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/800.css',
-      // Fira Mono heeft geen 300; de dichtstbijzijnde is 400, en die laadt core.
+      // Fira Mono has no 300; the nearest is 400, and core loads that one.
     ]);
     expect(fontInstructions(config)).toEqual([
       {

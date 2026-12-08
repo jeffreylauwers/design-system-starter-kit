@@ -1,11 +1,11 @@
 /**
- * SegmentedControl: één keuze uit een paar opties, als aaneengesloten knoppen.
- * Kandidaat-component (zie README.md): nog geen component-tokens in
- * design-tokens, daarom staan de lokale tokens hier op het block en verwijzen
- * ze naar semantische tokens.
+ * SegmentedControl: one choice out of a few options, as adjoining buttons.
+ * Candidate component (see README.md): no component tokens in design-tokens
+ * yet, so the local tokens are set here on the block and refer to semantic
+ * tokens.
  *
- * Opbouw: native radioknoppen in een fieldset. Pijltjestoetsen, de naam van
- * de groep en de status "geselecteerd" komen zo van de browser.
+ * Structure: native radio buttons in a fieldset. Arrow keys, the name of the
+ * group and the "selected" state come from the browser this way.
  */
 
 /* ===========================
@@ -80,8 +80,8 @@
   flex: 1 0 auto;
 }
 
-/* De radioknop ligt onzichtbaar over het label: hij blijft klik- en focusbaar
-   en houdt zijn semantiek. */
+/* The radio button lies invisibly over the label: it stays clickable and
+   focusable and keeps its semantics. */
 .dsn-segmented-control__input {
   position: absolute;
   inset: 0;
