@@ -18,6 +18,10 @@ CLAUDE.md heeft een nieuwe kritieke regel (11). Documentatie, READMEs, Storybook
 
 `docs/`, de root-README, `CONTRIBUTING.md` en de READMEs van `core`, `design-tokens`, `theme-engine`, `components-html`, `components-react` en `components-web` zijn nu Nederlands. Comments in codevoorbeelden blijven Engels. De koppen `## Version x.y.z` in deze changelog blijven ongewijzigd, omdat `scripts/release-notes.mjs` ze leest. Het verouderde aantal van 12 tokenconfiguraties is gecorrigeerd naar 8 (2 thema's × 2 modi × 2 projecttypes).
 
+### Storybook-docs: koppeling via `<Meta of>` beschreven zoals hij werkt
+
+`docs/05-storybook-configuration.md` sprak zichzelf tegen: de stappen voor een nieuw component zeiden dat je `DocsPage` uit de `.docs.mdx` importeert en `parameters.docs.page` zet, terwijl een opmerking verderop zei dat die circulaire import Storybook laat crashen. Geen van beide klopte. Elke docs-pagina hangt aan het component via `<Meta of>` in de MDX (tag `attached-mdx` in de Storybook-index), en `parameters.docs.page` doet zonder autodocs niets. De docs beschrijven nu dat patroon, zonder `DocsPage`-import; de oudere stories-bestanden die hem nog hebben werken gewoon. Daarnaast wijzen drie links in de inhoudsopgave van `docs/06-css-naming-conventions.md` weer naar bestaande koppen.
+
 ### TextInput, TextArea, Select: uitgeschakeld veld toont weer de disabled-stijl
 
 Een uitgeschakeld tekstveld kreeg de read-only-stijl, met een transparante rand, in plaats van de disabled-stijl (#554). Een `disabled` `<input>` of `<textarea>` matcht ook `:read-only`, en die regel stond na de `:disabled`-regel, met dezelfde specificiteit. Zichtbaar werd het bij ColorInput, waar de kleurkiezer de disabled-rand wel had.

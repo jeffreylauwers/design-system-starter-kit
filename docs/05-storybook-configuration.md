@@ -33,7 +33,7 @@ packages/storybook/.storybook/
 
 ```
 packages/storybook/src/
-├── Button.stories.tsx    # Stories + argTypes + DocsPage import + htmlTemplate
+├── Button.stories.tsx    # Stories + argTypes + htmlTemplate
 ├── Button.docs.mdx       # MDX wrapper (Meta, PreviewFrame, CodeTabs, Controls, Markdown)
 └── Button.docs.md        # Dutch documentation content
 ```
@@ -396,7 +396,6 @@ const meta: Meta<typeof Button> = {
   title: 'Components/Button',
   component: Button,
   parameters: {
-    docs: { page: DocsPage },
     dsn: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       htmlTemplate: (args: any) => {
@@ -536,7 +535,7 @@ Storybook gebruikt `?path=`-gebaseerde URL-routing. Een gewone `<a href="#sectio
 
 Elk component heeft **drie bestanden**:
 
-1. **Stories-bestand** (`.stories.tsx`): interactieve voorbeelden + argTypes + DocsPage-import + `htmlTemplate`
+1. **Stories-bestand** (`.stories.tsx`): interactieve voorbeelden + argTypes + `htmlTemplate`
 2. **MDX-bestand** (`.docs.mdx`): de documentatie-wrapper met PreviewFrame, CodeTabs en Controls
 3. **Markdown-bestand** (`.docs.md`): de Nederlandse inhoud, inclusief de koppen (Doel, Wel gebruiken als..., Goed gebruik, enz.)
 
@@ -544,16 +543,14 @@ Elk component heeft **drie bestanden**:
 
 ```tsx
 // Button.stories.tsx
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@dsn-starter-kit/components-react';
-import DocsPage from './Button.docs.mdx';
 import { TEKST, rtlDecorator } from './story-helpers';
 
 const meta: Meta<typeof Button> = {
   title: 'Components/Button',
   component: Button,
   parameters: {
-    docs: { page: DocsPage },
     dsn: {
       htmlTemplate: (args: any) => {
         const cls = ['dsn-button', `dsn-button--${args.variant ?? 'strong'}`]
@@ -582,7 +579,9 @@ export const Disabled: Story = {
 };
 ```
 
-**Opmerking:** `Button.stories.tsx` importeert **geen** DocsPage en heeft **geen** `parameters.docs.page`: `Button.docs.mdx` importeert `ButtonStories` terug, wat een circulaire import geeft die Storybook laat crashen.
+**Hoe de docs-pagina aan het component hangt:** via `<Meta of={ButtonStories} />` in `Button.docs.mdx`. Storybook maakt daar een _attached_ docs-pagina van (tag `attached-mdx` in `index.json`) en zet die als `Docs` boven de stories in de sidebar. Het stories-bestand hoeft de MDX dus niet te importeren, en heeft geen `parameters.docs.page` nodig. Die parameter geldt alleen voor autodocs-pagina's, en autodocs staat in dit project niet aan.
+
+Oudere stories-bestanden importeren nog `DocsPage` uit hun `.docs.mdx` en zetten `parameters.docs.page`. Dat is overbodig maar onschuldig: de import is circulair (de MDX importeert de stories terug), maar Storybook bouwt en toont die pagina's precies zo als de rest. Neem het patroon niet over in nieuwe bestanden.
 
 **Story volgorde (standaard):**
 
@@ -738,11 +737,10 @@ pnpm --filter @dsn-starter-kit/storybook build
 ### Documentatie voor een nieuw component toevoegen
 
 1. **Maak het stories-bestand**: `ComponentName.stories.tsx`
-   - Importeer `DocsPage` uit `.docs.mdx`
-   - Voeg `parameters.docs.page: DocsPage` toe
    - Voeg `parameters.dsn.htmlTemplate` toe, met een functie die HTML genereert
    - Importeer de tekstconstanten uit `story-helpers.tsx`
 2. **Maak het MDX-bestand**: `ComponentName.docs.mdx`
+   - Koppel de pagina aan de stories met `<Meta of={ComponentNameStories} />`
    - Zet de story in `<PreviewFrame>`
    - Voeg `<CodeTabs of={} html="..." />` toe
 3. **Maak het markdown-bestand**: `ComponentName.docs.md`

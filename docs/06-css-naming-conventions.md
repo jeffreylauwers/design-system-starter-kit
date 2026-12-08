@@ -9,7 +9,7 @@ Consistente naamgeving maakt CSS en tokens voorspelbaar: je kunt de naam van een
 ## Inhoud
 
 1. [Namespace prefix `dsn-`](#namespace-prefix-dsn-)
-2. [CSS-klassen: BEM](#css-klassen--bem)
+2. [CSS-klassen: BEM](#css-klassen-bem)
    - [Block](#block)
    - [Element](#element)
    - [Modifier](#modifier)
@@ -17,8 +17,8 @@ Consistente naamgeving maakt CSS en tokens voorspelbaar: je kunt de naam van een
 3. [CSS Custom Properties](#css-custom-properties)
    - [Globale design tokens](#globale-design-tokens)
    - [Component tokens](#component-tokens)
-   - [Lokale alias: scoping-patroon](#lokale-alias--scoping-patroon)
-4. [Design token namen: JSON](#design-token-namen--json)
+   - [Lokale alias: scoping-patroon](#lokale-alias-scoping-patroon)
+4. [Design token namen: JSON](#design-token-namen-json)
 5. [Utility-klassen](#utility-klassen)
 6. [Bestandsstructuur CSS](#bestandsstructuur-css)
 7. [Snelle referentie](#snelle-referentie)
