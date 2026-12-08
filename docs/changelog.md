@@ -10,6 +10,10 @@ All notable changes to this project are documented in this file.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Taalregel: documentatie in het Nederlands, code in het Engels
+
+CLAUDE.md heeft een nieuwe kritieke regel (11). Documentatie, READMEs, Storybook-docs, token-descriptions en teksten voor eindgebruikers zijn Nederlands. Comments, namen in code, story-exports, manifest-velden, testnamen, scriptmeldingen en commit-berichten zijn Engels. Bestaande bestanden worden in aparte PR's per package omgezet.
+
 ### TextInput, TextArea, Select: uitgeschakeld veld toont weer de disabled-stijl
 
 Een uitgeschakeld tekstveld kreeg de read-only-stijl, met een transparante rand, in plaats van de disabled-stijl (#554). Een `disabled` `<input>` of `<textarea>` matcht ook `:read-only`, en die regel stond na de `:disabled`-regel, met dezelfde specificiteit. Zichtbaar werd het bij ColorInput, waar de kleurkiezer de disabled-rand wel had.

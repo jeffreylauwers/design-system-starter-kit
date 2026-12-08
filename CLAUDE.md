@@ -240,6 +240,22 @@ Elk veld dat naar gegevens van de gebruiker zelf vraagt (naam, adres, e-mail, te
 
 Gaat een stap over iemand anders (partner, kind, contactpersoon), gebruik dan géén persoonlijke waarden. De volledige tabel staat in `docs/07-form-flow-patterns.md`, sectie "Autocomplete".
 
+### 11. Taal: documentatie in het Nederlands, code in het Engels
+
+Wat een lezer van de documentatie of Storybook ziet, is Nederlands. Wat alleen een ontwikkelaar in de broncode ziet, is Engels.
+
+| Nederlands                                                                                                            | Engels                                                                            |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `docs/**/*.md`, inclusief `changelog.md` en `docs/decisions/`                                                         | Comments in TS, TSX, JS en CSS (`//`, `/* */`, JSDoc)                             |
+| READMEs van de packages                                                                                               | Namen van variabelen, functies, props, CSS-klassen en tokens                      |
+| `.docs.md` en `.mdx` in Storybook                                                                                     | Export-namen van stories (zie "Story namen: altijd Engels" hieronder)             |
+| `$description` in de token-JSON (Storybook toont dit als tabel)                                                       | Velden in `*.manifest.json` (`purpose`, `reason`, enz.)                           |
+| Teksten die eindgebruikers zien: defaults als `aria-label="Acties"`, inhoud van stories, UI van de theme-configurator | Testnamen (`describe`, `it`), foutmeldingen en logs van scripts, commit-berichten |
+
+Twijfel je, vraag dan: wordt deze tekst getoond in Storybook, in de docs of aan een eindgebruiker? Ja: Nederlands. Nee: Engels.
+
+Bestaande bestanden houden zich nog niet overal aan deze regel. Kom je in een bestand dat je toch al wijzigt tekst in de verkeerde taal tegen, vertaal die dan mee. Begin geen grote vertaalslag zonder opdracht: die gebeurt per package, in een aparte PR.
+
 ---
 
 ## Nieuw component bouwen: checklist
