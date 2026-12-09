@@ -23,6 +23,16 @@ De Popover toont een zwevend paneel bij een triggerelement. Anders dan `ModalDia
 
 ## Goed gebruik
 
+### Popover vs. ModalDialog vs. Drawer
+
+| Situatie                                            | Component       |
+| --------------------------------------------------- | --------------- |
+| Kleine keuze-UI of filters bij een knop             | **Popover**     |
+| Lijst met acties of links bij een knop              | **PopoverMenu** |
+| Bevestiging of korte gefocuste keuze                | **ModalDialog** |
+| Rij- of itemdetails naast een lijst bekijken        | **Drawer**      |
+| Volledige aandacht vereist, achtergrond geblokkeerd | **ModalDialog** |
+
 ### Toegankelijke naamgeving
 
 - Heeft de popover een titel (bijv. "Filters"), gebruik dan `PopoverHeader` met `PopoverHeading`. De koppeling via `aria-labelledby` gaat automatisch.
