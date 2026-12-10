@@ -132,10 +132,56 @@ describe('vastzetten', () => {
     expect(contrastFailures(locked)).toEqual([]);
   });
 
-  it('geldt alleen in light mode', () => {
-    expect(group('#0057b0', 'dark', { lock: [...LOCK_ROLES] })).toEqual(
-      group('#0057b0', 'dark')
+  it('puts one lighter version of the brand color on every locked role in dark mode', () => {
+    const base = clampToSRGB(color('#0057b0'));
+    const locked = group('#0057b0', 'dark', { lock: [...LOCK_ROLES] });
+    const value = oklchToCss(locked.tokens['color-default'].oklch);
+    expect(oklchToCss(locked.tokens['border-default'].oklch)).toBe(value);
+    expect(oklchToCss(locked.inverseTokens['inverse-bg-default'].oklch)).toBe(
+      value
     );
+    // Same hue and chroma in OKLCH, only lighter.
+    const { oklch } = locked.tokens['color-default'];
+    expect(oklch.l).toBeGreaterThan(base.l);
+    expect(oklch.h).toBeCloseTo(base.h ?? 0, 0);
+    expect(oklch.c).toBeCloseTo(base.c, 2);
+    expect(contrastFailures(locked)).toEqual([]);
+  });
+
+  it('makes the dark brand color no lighter than its strictest locked role needs', () => {
+    const l = (lock: LockRole[]) =>
+      group('#0057b0', 'dark', { lock }).tokens['border-default'].oklch.l;
+    // A border needs 3:1, text 4.5:1: locked together, the border gets the
+    // lighter text color.
+    expect(l(['border-default'])).toBeLessThan(
+      l(['border-default', 'color-default'])
+    );
+    // One step darker no longer reaches 3:1 on bg-default.
+    const dark = group('#0057b0', 'dark', { lock: ['border-default'] });
+    const darker = {
+      ...dark.tokens['border-default'].oklch,
+      l: l(['border-default']) - 0.005,
+    };
+    expect(
+      contrast(exported(darker), exported(dark.tokens['bg-default'].oklch))
+    ).toBeLessThan(3);
+  });
+
+  it('uses a brand color that already passes in dark mode as is', () => {
+    const light = '#7fb8ff';
+    const locked = group(light, 'dark', { lock: ['color-default'] });
+    expect(oklchToCss(locked.tokens['color-default'].oklch)).toBe(
+      oklchToCss(clampToSRGB(color(light)))
+    );
+  });
+
+  it('leaves unlocked roles in dark mode as they were', () => {
+    const plain = group('#0057b0', 'dark');
+    const locked = group('#0057b0', 'dark', { lock: ['border-default'] });
+    expect(locked.tokens['color-default']).toEqual(
+      plain.tokens['color-default']
+    );
+    expect(locked.inverseTokens).toEqual(plain.inverseTokens);
   });
 
   it('weigert een te lichte kleur en geeft per rol de eis en de gehaalde ratio', () => {

@@ -10,6 +10,12 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Huisstijlkleur vastzetten werkt ook in dark mode
+
+Een vastgezette huisstijlkleur (`lock` in `theme.config.json`) gold alleen in light mode. In dark mode kregen `color-default`, `border-default` en `inverse-bg-default` elk hun eigen afgeleide kleur, en geen daarvan was de huisstijlkleur. Nu komt in dark mode op alle vastgezette rollen één kleur: de basiskleur met dezelfde tint en chroma in OKLCH, zo weinig lichter gemaakt als nodig is voor de strengste eis van die rollen. Dat is 4.5:1 op bg-default als `color-default` erbij zit, anders 3:1. Met `inverse-bg-default` erbij moet ook de donkere inverse tekst leesbaar zijn. Haalt de basiskleur de eis al, dan blijft hij precies gelijk. Hover en active worden van die kleur afgeleid, net als in light mode. Rollen die niet vastgezet zijn, veranderen niet.
+
+Voor een kleur die lichter is dan de achtergrond geeft meer OKLCH-lichtheid bij gelijke tint en chroma altijd meer contrast, ook als de kleur buiten sRGB valt en wordt teruggebracht. De eerste lichtheid die slaagt, is dus de kleur die het dichtst bij de huisstijl ligt. Geen enkel thema gebruikt `lock` op dit moment, dus de tokens van Start veranderen niet. De configurator toont in dark mode onder elke vastgezette rol dezelfde hex, met de afwijking van de huisstijlkleur (ΔE).
+
 ### Taalregel: documentatie in het Nederlands, code in het Engels
 
 CLAUDE.md heeft een nieuwe kritieke regel (11). Documentatie, READMEs, Storybook-docs, token-descriptions en teksten voor eindgebruikers zijn Nederlands. Comments, namen in code, story-exports, manifest-velden, testnamen, scriptmeldingen en commit-berichten zijn Engels. Bestaande bestanden worden in aparte PR's per package omgezet.

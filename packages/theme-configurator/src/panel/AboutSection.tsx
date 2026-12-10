@@ -83,10 +83,12 @@ export function AboutSection() {
             <Paragraph>
               Standaard leidt de configurator elke schakering af van de
               basiskleur. Wil je je huisstijlkleur exact terugzien, zet hem dan
-              vast op een of meer van drie rollen. Dat geldt in light mode; dark
-              mode leidt af van dezelfde tint en chroma, en toont hoe ver hij
-              van de huisstijlkleur afwijkt (ΔE; vanaf ongeveer 0,02 zie je
-              verschil).
+              vast op een of meer van drie rollen. In light mode komt hij er
+              exact op. Dark mode maakt hem lichter, met dezelfde tint en
+              chroma, tot hij genoeg contrast heeft op de donkere achtergrond,
+              en zet die ene kleur op alle vastgezette rollen. De configurator
+              toont hoe ver die van de huisstijlkleur afwijkt (ΔE; vanaf
+              ongeveer 0,02 zie je verschil).
             </Paragraph>
             <UnorderedList>
               <li>
