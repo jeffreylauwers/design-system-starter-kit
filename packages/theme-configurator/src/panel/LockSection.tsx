@@ -85,8 +85,9 @@ export interface LockSectionProps {
 }
 
 /**
- * Locking the brand color exactly onto color-default, border-default and
- * inverse-bg-default, in light mode. Every role shows the ratio it reaches
+ * Locking the brand color onto color-default, border-default and
+ * inverse-bg-default: exactly in light mode, as one lighter version in dark
+ * mode. Every role shows the ratio it reaches
  * and what it needs; a role the color cannot reach is disabled, with the
  * nearest color that does as a one-click suggestion.
  */
@@ -115,7 +116,7 @@ export function LockSection({
   return (
     <FormFieldset
       legend="Zet huisstijlkleur vast op"
-      description="Alleen in light mode: de basiskleur komt dan exact op die rol, en hover en active worden ervan afgeleid. Dark mode leidt af van dezelfde tint en chroma."
+      description="In light mode komt de basiskleur exact op die rol. Dark mode maakt de basiskleur lichter, met dezelfde tint en chroma, tot hij genoeg contrast heeft, en zet die ene kleur op dezelfde rollen. Hover en active worden in beide modi ervan afgeleid."
     >
       <CheckboxGroup>
         {statuses.map(({ check, suggestion, dark }) => {
