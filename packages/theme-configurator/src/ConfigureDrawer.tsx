@@ -9,6 +9,7 @@ import {
   DrawerHeading,
   Heading,
   Icon,
+  LinkButton,
   Menu,
   MenuButton,
   Stack,
@@ -153,7 +154,8 @@ export function ConfigureDrawer({
           data-direction={direction ?? undefined}
         >
           {page === 'menu' ? (
-            <Stack space="3xl">
+            // The same spacing between sections as the drawer of PageHeader.
+            <Stack space="5xl">
               <Menu aria-label="Onderdelen van het thema">
                 {THEME_PAGES.map((name) => (
                   <MenuButton
@@ -189,20 +191,14 @@ export function ConfigureDrawer({
                   Delen
                 </Button>
               </ActionGroup>
-              <div>
-                <Button variant="subtle" onClick={onReset}>
+              <ActionGroup direction="vertical">
+                <LinkButton onClick={onReset}>
                   Zet terug naar Start-thema
-                </Button>
-              </div>
-              <div>
-                <Button
-                  data-page="about"
-                  variant="subtle"
-                  onClick={() => goTo('about')}
-                >
+                </LinkButton>
+                <LinkButton data-page="about" onClick={() => goTo('about')}>
                   Over de Thema Configurator
-                </Button>
-              </div>
+                </LinkButton>
+              </ActionGroup>
             </Stack>
           ) : (
             <Stack space="xl">
