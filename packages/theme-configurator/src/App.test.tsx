@@ -248,7 +248,10 @@ describe('theme configurator', () => {
     );
     expect(
       screen.getByRole('button', { name: 'Zet terug naar Start-thema' })
-    ).toBeInTheDocument();
+    ).toHaveClass('dsn-link-button');
+    expect(
+      screen.getByRole('button', { name: 'Over de Thema Configurator' })
+    ).toHaveClass('dsn-link-button');
 
     showPage('Delen');
     expect(screen.getByRole('button', { name: 'Kopieer de link' })).toHaveClass(
