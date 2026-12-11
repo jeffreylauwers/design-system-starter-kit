@@ -10,10 +10,10 @@ Wat er nu al is, per kandidaat:
 - minimaal pointer target en geen afhankelijkheid van hover;
 - tests en een README.
 
-| Kandidaat                                        | Waarvoor in de configurator                                                       | Vervolg                                                                                       |
-| ------------------------------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [ColorSwatch](./ColorSwatch/README.md)           | Elke schakering van een kleurgroep, met contrast en kopiëren                      | [#547](https://github.com/jeffreylauwers/design-system-starter-kit/issues/547)                |
-| [SegmentedControl](./SegmentedControl/README.md) | Modus, viewport, dichtheid, weergave van waarden, Instellen of Voorbeeld          | Geen issue: de UI van de configurator staat nog open, mogelijk wordt het een andere oplossing |
-| [Tabs](./Tabs/README.md)                         | De onderdelen van het thema: Kleur, Typografie, Ruimte, Vorm, Schaduw, Interactie | Geen issue: zelfde reden als SegmentedControl                                                 |
+| Kandidaat                              | Waarvoor in de configurator                                  | Vervolg                                                                        |
+| -------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| [ColorSwatch](./ColorSwatch/README.md) | Elke schakering van een kleurgroep, met contrast en kopiëren | [#547](https://github.com/jeffreylauwers/design-system-starter-kit/issues/547) |
+
+SegmentedControl en Tabs waren ook kandidaten. Sinds de configurator met zijpanelen werkt, gebruikt hij daarvoor radiobuttons en een menu met detailpagina's, en zijn ze verwijderd.
 
 Wordt een kandidaat een systeemcomponent, dan gebruikt de configurator dat component en verdwijnt de map hier.

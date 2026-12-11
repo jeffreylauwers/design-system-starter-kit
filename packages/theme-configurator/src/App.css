@@ -4,12 +4,10 @@
  * The configurator's own classes start with tc-; dsn- is for design system
  * components. Values come from tokens. The exceptions are the breakpoint
  * (custom properties do not work in a media query; 64em is the lg breakpoint
- * of the starter kit) and two layout sizes below.
+ * of the starter kit) and the smallest width of a color swatch below.
  */
 
 .tc-app {
-  /* Width of the settings panel next to the preview. */
-  --tc-panel-inline-size: 25rem;
   /* Smallest width of a color swatch in the grid. */
   --tc-swatch-min-inline-size: 6.5rem;
 
@@ -35,87 +33,125 @@ code {
 
 /* ===========================
    Header
+   The page header's HTML/CSS layer: Configureren on the inline start,
+   the title in the middle, Weergave on the inline end.
    =========================== */
 
 .tc-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--dsn-space-row-sm) var(--dsn-space-column-md);
-  padding-block: var(--dsn-space-block-sm);
-  padding-inline: var(--dsn-space-inline-lg);
-  border-block-end: var(--dsn-border-width-thin) solid
-    var(--dsn-color-neutral-border-subtle);
+  flex-shrink: 0;
 }
 
-.tc-view-switch {
-  flex: 1 1 auto;
-  max-inline-size: var(--dsn-form-control-inline-size-lg);
+.tc-header .dsn-heading {
+  margin: 0;
+  white-space: nowrap;
 }
 
 /* ===========================
-   Main: panel and preview
+   Main: the preview
    =========================== */
 
 .tc-main {
-  display: grid;
-  flex: 1 1 auto;
-  /* minmax(0, …): the available space sets the width, never the content.
-     Otherwise a 1280px preview frame widens the column it is measured in. */
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  min-block-size: 0;
-}
-
-.tc-panel {
-  /* The containing block of visually hidden labels (position: absolute):
-     without it they hang below the panel and make the page itself scroll. */
-  position: relative;
-  min-block-size: 0;
-  overflow-y: auto;
-}
-
-.tc-panel__content {
-  display: grid;
-  /* minmax(0, …): a wide child (the tab list) scrolls itself instead of
-     widening the panel. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--dsn-space-block-4xl);
-  padding-block: var(--dsn-space-block-lg) var(--dsn-space-block-4xl);
-  padding-inline: var(--dsn-space-inline-lg);
-}
-
-.tc-preview {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   min-block-size: 0;
 }
 
-/* Small screen: one of the two, chosen with the switch in the header. */
-@media not (min-width: 64em) {
-  .tc-app[data-view='preview'] .tc-panel,
-  .tc-app[data-view='settings'] .tc-preview {
-    display: none;
+/*
+ * From lg there is room for a drawer next to the preview: the preview moves
+ * aside for an open drawer instead of being covered by it. The width is the
+ * drawer's own (see drawer.css). Below lg a drawer covers the preview.
+ */
+@media (min-width: 64em) {
+  .tc-app {
+    --tc-drawer-inline-size: min(
+      var(--dsn-drawer-max-width),
+      calc(100svw - var(--dsn-drawer-min-gap))
+    );
+  }
+
+  .tc-app[data-configure-open] .tc-main {
+    padding-inline-start: var(--tc-drawer-inline-size);
+  }
+
+  .tc-app[data-view-open] .tc-main {
+    padding-inline-end: var(--tc-drawer-inline-size);
   }
 }
 
-/* From lg: the panel on the left, scrolling on its own; the preview right. */
-@media (min-width: 64em) {
-  .tc-view-switch {
-    display: none;
-  }
+/* ===========================
+   Drawers
+   =========================== */
 
-  .tc-main {
-    grid-template-columns:
-      minmax(0, var(--tc-panel-inline-size))
-      minmax(0, 1fr);
-  }
+/* The drawers are in the top layer; the density comes along from the app
+   through inheritance, the base text style is set here again. */
+.tc-drawer {
+  font-family: var(--dsn-text-font-family-default);
+  font-size: var(--dsn-text-font-size-md);
+  line-height: var(--dsn-text-line-height-md);
+}
 
-  .tc-panel {
-    border-inline-end: var(--dsn-border-width-thin) solid
-      var(--dsn-color-neutral-border-subtle);
+/* A detail page slides in sideways; the page itself never scrolls sideways. */
+.tc-drawer .dsn-drawer__body {
+  overflow-x: hidden;
+}
+
+/* Terug at the start, the close button at the end. */
+.tc-configure__back {
+  margin-inline-end: auto;
+}
+
+/*
+ * Navigation within the drawer: deeper slides in from the inline end, back
+ * from the inline start. Only the incoming page moves.
+ */
+.tc-nav-page {
+  --tc-nav-offset: var(--dsn-space-inline-4xl);
+}
+
+.tc-nav-page:dir(rtl) {
+  --tc-nav-offset: calc(-1 * var(--dsn-space-inline-4xl));
+}
+
+.tc-nav-page[data-direction='forward'] {
+  animation: tc-nav-forward var(--dsn-transition-duration-normal)
+    var(--dsn-transition-easing-default);
+}
+
+.tc-nav-page[data-direction='back'] {
+  animation: tc-nav-back var(--dsn-transition-duration-normal)
+    var(--dsn-transition-easing-default);
+}
+
+@keyframes tc-nav-forward {
+  from {
+    opacity: 0;
+    translate: var(--tc-nav-offset) 0;
   }
+}
+
+@keyframes tc-nav-back {
+  from {
+    opacity: 0;
+    translate: calc(-1 * var(--tc-nav-offset)) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-nav-page[data-direction] {
+    animation: none;
+  }
+}
+
+/* The title gets focus after navigating; a ring only for keyboard use. */
+.tc-nav-page__title:focus {
+  outline: none;
+}
+
+.tc-nav-page__title:focus-visible {
+  outline: var(--dsn-focus-outline-width) var(--dsn-focus-outline-style)
+    var(--dsn-focus-outline-color);
+  outline-offset: var(--dsn-focus-outline-offset);
 }
 
 /* ===========================
@@ -166,24 +202,6 @@ code {
 /* ===========================
    Preview
    =========================== */
-
-.tc-preview__inner {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-block-size: 0;
-}
-
-.tc-preview__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--dsn-space-row-md) var(--dsn-space-column-lg);
-  padding-block: var(--dsn-space-block-md);
-  padding-inline: var(--dsn-space-inline-lg);
-  border-block-end: var(--dsn-border-width-thin) solid
-    var(--dsn-color-neutral-border-subtle);
-}
 
 .tc-preview__stage {
   flex: 1 1 auto;
@@ -371,15 +389,6 @@ code {
 
 .tc-actions--end {
   align-items: flex-end;
-}
-
-/* The component strip: a frame as high as its content. */
-.tc-strip-frame {
-  display: block;
-  inline-size: 100%;
-  border: var(--dsn-border-width-thin) solid
-    var(--dsn-color-neutral-border-subtle);
-  border-radius: var(--dsn-border-radius-sm);
 }
 
 /* Contrast pairs of the focus indicator. */

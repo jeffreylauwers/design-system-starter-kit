@@ -6,7 +6,14 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Heading, Stack } from '@dsn-starter-kit/components-react';
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerHeader,
+  DrawerHeading,
+  Heading,
+} from '@dsn-starter-kit/components-react';
 import { focusSurfaces } from '@dsn-starter-kit/theme-engine';
 import type {
   ColorGroupConfig,
@@ -18,8 +25,8 @@ import type {
   SpaceConfig,
   TypographyConfig,
 } from '@dsn-starter-kit/theme-engine';
-import { SegmentedControl } from './candidates/SegmentedControl/SegmentedControl';
-import { Tabs } from './candidates/Tabs/Tabs';
+import { ConfigureDrawer } from './ConfigureDrawer';
+import type { ConfigurePage } from './ConfigureDrawer';
 import { configFromHash, hashFor, parseThemeConfig } from './model/config';
 import { fontInstructions } from './model/fonts';
 import {
@@ -39,19 +46,26 @@ import { AboutSection } from './panel/AboutSection';
 import { ColorPanel } from './panel/ColorPanel';
 import type { DisplayFormat } from './panel/GroupEditor';
 import { ExportSection } from './panel/ExportSection';
+import { ImportSection } from './panel/ImportSection';
 import { InteractionPanel } from './panel/InteractionPanel';
 import { ShadowPanel } from './panel/ShadowPanel';
 import { ShapePanel } from './panel/ShapePanel';
+import { ShareSection } from './panel/ShareSection';
 import { SpacePanel } from './panel/SpacePanel';
 import { TypographyPanel } from './panel/TypographyPanel';
 import { copyText } from './panel/copy';
-import { ComponentStrip } from './preview/ComponentStrip';
-import { Preview } from './preview/Preview';
-import type { ColorMode } from './types';
+import { DEFAULT_VIEW, Preview, PreviewSettings } from './preview/Preview';
+import type { PreviewView } from './preview/Preview';
 import './App.css';
 
 type Groups = ThemeConfig['colors']['groups'];
-type View = 'settings' | 'preview';
+
+/** From lg (64em), the breakpoint of the starter kit, both drawers fit. */
+const LARGE_VIEWPORT = '(min-width: 64em)';
+
+function isLargeViewport(): boolean {
+  return window.matchMedia?.(LARGE_VIEWPORT).matches ?? true;
+}
 
 function withGroups(config: ThemeConfig, groups: Groups): ThemeConfig {
   return { ...config, colors: { ...config.colors, groups } };
@@ -74,10 +88,12 @@ function shareLink(config: ThemeConfig): string {
 }
 
 /**
- * The theme configurator: settings on the left, the preview on the right;
- * on a small screen one of the two, with a switch at the top. The
- * configurator itself is always Start dark (see main.tsx); only the preview
- * shows the theme being configured.
+ * The theme configurator: the preview fills the page; the settings are in
+ * the "Configureren" drawer on the left, how the preview is shown in the
+ * "Weergave" drawer on the right. Both are non-modal, so the preview stays
+ * visible and usable; on a small screen only one of them is open at a time.
+ * The configurator itself is always Start dark, information-dense (see
+ * main.tsx); only the preview shows the theme being configured.
  */
 export function App() {
   // The theme in the link, else the last session, else Start. Read once,
@@ -89,11 +105,17 @@ export function App() {
       (fromLink && fromLink !== 'invalid' ? fromLink : initial?.config) ??
       defaultConfig()
   );
-  const [mode, setMode] = useState<ColorMode>(initial?.mode ?? 'light');
+  const [view, setView] = useState<PreviewView>(() => ({
+    ...DEFAULT_VIEW,
+    mode: initial?.mode ?? DEFAULT_VIEW.mode,
+  }));
+  const { mode } = view;
   const [format, setFormat] = useState<DisplayFormat>(initial?.format ?? 'hex');
   const [showInverse, setShowInverse] = useState(initial?.showInverse ?? false);
-  const [view, setView] = useState<View>('settings');
-  const [tab, setTab] = useState('color');
+  const [configureOpen, setConfigureOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
+  const configureButtonRef = useRef<HTMLButtonElement>(null);
+  const viewButtonRef = useRef<HTMLButtonElement>(null);
   const [announcement, setAnnouncement] = useState(
     fromLink === 'invalid'
       ? 'De link bevat geen bruikbaar thema. Je ziet het thema van je vorige sessie.'
@@ -159,6 +181,29 @@ export function App() {
       window.removeEventListener('hashchange', handleHashChange);
       window.clearTimeout(timer);
     };
+  }, []);
+
+  // On a small screen the drawers take (almost) the whole width: one at a
+  // time. Opening one closes the other, and so does the screen getting
+  // smaller while both are open.
+  function toggleConfigure() {
+    if (!configureOpen && !isLargeViewport()) setViewOpen(false);
+    setConfigureOpen(!configureOpen);
+  }
+
+  function toggleView() {
+    if (!viewOpen && !isLargeViewport()) setConfigureOpen(false);
+    setViewOpen(!viewOpen);
+  }
+
+  useEffect(() => {
+    const query = window.matchMedia?.(LARGE_VIEWPORT);
+    if (!query) return;
+    function handleChange(event: MediaQueryListEvent) {
+      if (!event.matches) setViewOpen(false);
+    }
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
   }, []);
 
   /** Says something through the live region, also when it is the same. */
@@ -355,160 +400,152 @@ export function App() {
       .catch(() => setImportErrors(['Het bestand kon niet gelezen worden.']));
   }
   const settings = themeSettings(config);
-  // A few components with the theme, above the shape and shadow settings;
-  // only rendered on the tab that shows it.
-  const strip = (
-    <ComponentStrip
-      config={deferredConfig}
-      mode={mode}
-      title={`Componenten met het thema, ${mode} mode`}
-    />
-  );
+
+  function renderPage(page: ConfigurePage) {
+    switch (page) {
+      case 'color':
+        return (
+          <ColorPanel
+            config={deferredConfig}
+            intensity={config.colors.intensity}
+            groups={groups}
+            mode={mode}
+            format={format}
+            showInverse={showInverse}
+            onIntensityChange={handleIntensityChange}
+            onFormatChange={setFormat}
+            onShowInverseChange={setShowInverse}
+            onGroupChange={handleGroupChange}
+            onRename={handleRename}
+            onDelete={handleDelete}
+            onAddGroup={handleAddGroup}
+            onCopy={handleCopy}
+          />
+        );
+      case 'typography':
+        return (
+          <TypographyPanel
+            typography={settings.typography}
+            viewport={settings.viewport}
+            onTypographyChange={handleTypographyChange}
+            onViewportChange={handleViewportChange}
+          />
+        );
+      case 'space':
+        return (
+          <SpacePanel
+            space={settings.space}
+            viewport={settings.viewport}
+            onSpaceChange={handleSpaceChange}
+          />
+        );
+      case 'shape':
+        return (
+          <ShapePanel
+            shape={settings.shape}
+            onShapeChange={handleShapeChange}
+          />
+        );
+      case 'shadow':
+        return (
+          <ShadowPanel
+            shadow={settings.shadow}
+            groups={groupNames}
+            onShadowChange={handleShadowChange}
+          />
+        );
+      case 'interaction':
+        return (
+          <InteractionPanel
+            focus={settings.focus}
+            surfaces={surfaces}
+            motion={settings.motion}
+            pointerTarget={settings.pointerTarget}
+            onFocusChange={handleFocusChange}
+            onMotionChange={handleMotionChange}
+            onPointerTargetChange={handlePointerTargetChange}
+          />
+        );
+      case 'export':
+        return (
+          <ExportSection
+            config={config}
+            fonts={fontInstructions(settings.typography)}
+            link={() => shareLink(config)}
+            onNameChange={handleNameChange}
+          />
+        );
+      case 'import':
+        return (
+          <ImportSection onImport={handleImport} importErrors={importErrors} />
+        );
+      case 'share':
+        return <ShareSection onCopyLink={handleCopyLink} />;
+      case 'about':
+        return <AboutSection />;
+    }
+  }
 
   return (
-    <div className="tc-app" data-view={view}>
-      <header className="tc-header">
-        <Heading level={1} appearance="heading-4">
-          Theme configurator
-        </Heading>
-        <SegmentedControl<View>
-          className="tc-view-switch"
-          legend="Weergave"
-          hideLegend
-          options={[
-            { value: 'settings', label: 'Instellen' },
-            { value: 'preview', label: 'Voorbeeld' },
-          ]}
-          value={view}
-          onChange={setView}
-        />
+    <div
+      className="tc-app dsn-density-dense"
+      data-configure-open={configureOpen || undefined}
+      data-view-open={viewOpen || undefined}
+    >
+      <header className="dsn-page-header tc-header">
+        <div className="dsn-page-header__inner">
+          <div className="dsn-page-header__start">
+            <Button
+              ref={configureButtonRef}
+              variant="subtle"
+              onClick={toggleConfigure}
+            >
+              Configureren
+            </Button>
+          </div>
+          <div className="dsn-page-header__logo">
+            <Heading level={1} appearance="heading-4">
+              Thema Configurator
+            </Heading>
+          </div>
+          <div className="dsn-page-header__end">
+            <Button ref={viewButtonRef} variant="subtle" onClick={toggleView}>
+              Weergave
+            </Button>
+          </div>
+        </div>
       </header>
 
       <main className="tc-main">
-        <section className="tc-panel" aria-labelledby="panel-heading">
-          <Heading level={2} id="panel-heading" className="dsn-visually-hidden">
-            Instellen
-          </Heading>
-          <div className="tc-panel__content">
-            <Tabs
-              label="Onderdelen van het thema"
-              selectedId={tab}
-              onSelect={setTab}
-              tabs={[
-                {
-                  id: 'color',
-                  label: 'Kleur',
-                  content: (
-                    <ColorPanel
-                      config={deferredConfig}
-                      intensity={config.colors.intensity}
-                      groups={groups}
-                      mode={mode}
-                      format={format}
-                      showInverse={showInverse}
-                      onIntensityChange={handleIntensityChange}
-                      onFormatChange={setFormat}
-                      onShowInverseChange={setShowInverse}
-                      onGroupChange={handleGroupChange}
-                      onRename={handleRename}
-                      onDelete={handleDelete}
-                      onAddGroup={handleAddGroup}
-                      onCopy={handleCopy}
-                    />
-                  ),
-                },
-                {
-                  id: 'typography',
-                  label: 'Typografie',
-                  content: (
-                    <TypographyPanel
-                      typography={settings.typography}
-                      viewport={settings.viewport}
-                      onTypographyChange={handleTypographyChange}
-                      onViewportChange={handleViewportChange}
-                    />
-                  ),
-                },
-                {
-                  id: 'space',
-                  label: 'Ruimte',
-                  content: (
-                    <SpacePanel
-                      space={settings.space}
-                      viewport={settings.viewport}
-                      onSpaceChange={handleSpaceChange}
-                    />
-                  ),
-                },
-                {
-                  id: 'shape',
-                  label: 'Vorm',
-                  content: (
-                    <Stack space="3xl">
-                      {tab === 'shape' && strip}
-                      <ShapePanel
-                        shape={settings.shape}
-                        onShapeChange={handleShapeChange}
-                      />
-                    </Stack>
-                  ),
-                },
-                {
-                  id: 'shadow',
-                  label: 'Schaduw',
-                  content: (
-                    <Stack space="3xl">
-                      {tab === 'shadow' && strip}
-                      <ShadowPanel
-                        shadow={settings.shadow}
-                        groups={groupNames}
-                        onShadowChange={handleShadowChange}
-                      />
-                    </Stack>
-                  ),
-                },
-                {
-                  id: 'interaction',
-                  label: 'Interactie',
-                  content: (
-                    <InteractionPanel
-                      focus={settings.focus}
-                      surfaces={surfaces}
-                      motion={settings.motion}
-                      pointerTarget={settings.pointerTarget}
-                      onFocusChange={handleFocusChange}
-                      onMotionChange={handleMotionChange}
-                      onPointerTargetChange={handlePointerTargetChange}
-                    />
-                  ),
-                },
-              ]}
-            />
-            <ExportSection
-              config={config}
-              fonts={fontInstructions(settings.typography)}
-              link={() => shareLink(config)}
-              onNameChange={handleNameChange}
-              onCopyLink={handleCopyLink}
-              onImport={handleImport}
-              importErrors={importErrors}
-              onReset={handleReset}
-            />
-            <AboutSection />
-          </div>
-        </section>
-
-        <section className="tc-preview" aria-labelledby="preview-heading">
-          <Heading
-            level={2}
-            id="preview-heading"
-            className="dsn-visually-hidden"
-          >
-            Voorbeeld
-          </Heading>
-          <Preview config={deferredConfig} mode={mode} onModeChange={setMode} />
-        </section>
+        <Heading level={2} className="dsn-visually-hidden">
+          Voorbeeld
+        </Heading>
+        <Preview config={deferredConfig} view={view} />
       </main>
+
+      <ConfigureDrawer
+        isOpen={configureOpen}
+        onClose={() => setConfigureOpen(false)}
+        triggerRef={configureButtonRef}
+        renderPage={renderPage}
+        onReset={handleReset}
+      />
+
+      <Drawer
+        isOpen={viewOpen}
+        onClose={() => setViewOpen(false)}
+        modal={false}
+        side="right"
+        triggerRef={viewButtonRef}
+        className="tc-drawer"
+      >
+        <DrawerHeader>
+          <DrawerHeading>Weergave</DrawerHeading>
+        </DrawerHeader>
+        <DrawerBody>
+          <PreviewSettings view={view} onViewChange={setView} />
+        </DrawerBody>
+      </Drawer>
 
       <div role="status" className="dsn-visually-hidden">
         {announcement}

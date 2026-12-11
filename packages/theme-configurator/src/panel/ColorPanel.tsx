@@ -9,7 +9,7 @@ import {
   Stack,
 } from '@dsn-starter-kit/components-react';
 import type { ColorMode } from '@dsn-starter-kit/theme-engine';
-import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
+import { RadioChoice } from './RadioChoice';
 import { aliasTargets, dependents } from '../model/theme';
 import type { GroupView, ThemeConfig } from '../model/theme';
 import { GroupEditor } from './GroupEditor';
@@ -64,7 +64,7 @@ export function ColorPanel({
     <Stack space="3xl">
       <section aria-labelledby="color-general">
         <Stack space="xl">
-          <Heading level={3} id="color-general">
+          <Heading level={4} id="color-general">
             Algemeen
           </Heading>
           <FormField
@@ -82,7 +82,7 @@ export function ColorPanel({
               onChange={onIntensityChange}
             />
           </FormField>
-          <SegmentedControl<DisplayFormat>
+          <RadioChoice<DisplayFormat>
             legend="Waarden tonen als"
             options={[
               { value: 'hex', label: 'HEX' },
@@ -102,7 +102,7 @@ export function ColorPanel({
 
       <section aria-labelledby="color-groups">
         <Stack space="lg">
-          <Heading level={3} id="color-groups">
+          <Heading level={4} id="color-groups">
             Kleurgroepen
           </Heading>
           <Paragraph>

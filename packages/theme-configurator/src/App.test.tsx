@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -44,6 +44,55 @@ function tokensInMainDocument(): string[] {
   return [...inStyles, ...inline];
 }
 
+/*
+ * jsdom has no Popover API, and hides every [popover]. Like the browser:
+ * showPopover makes the drawer visible, hidePopover hides it again.
+ */
+const POPOVER_OPEN = 'data-test-popover-open';
+function mockPopoverApi() {
+  if (!document.getElementById(POPOVER_OPEN)) {
+    const style = document.createElement('style');
+    style.id = POPOVER_OPEN;
+    style.textContent = `[popover][${POPOVER_OPEN}] { display: block !important; }`;
+    document.head.appendChild(style);
+  }
+  HTMLElement.prototype.showPopover = vi.fn(function (this: HTMLElement) {
+    this.setAttribute(POPOVER_OPEN, '');
+  });
+  HTMLElement.prototype.hidePopover = vi.fn(function (this: HTMLElement) {
+    this.removeAttribute(POPOVER_OPEN);
+  });
+}
+mockPopoverApi();
+
+/** Pretends the viewport is below lg (64em) until the returned cleanup. */
+function smallViewport() {
+  const original = window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+  return () => {
+    window.matchMedia = original;
+  };
+}
+
+/**
+ * Opens a detail page of the "Configureren" drawer: opens the drawer when
+ * it is closed, goes back to the menu when it is on another page.
+ */
+function showPage(name: string) {
+  const drawer = document.querySelector('.tc-configure');
+  if (!drawer?.hasAttribute(POPOVER_OPEN)) {
+    fireEvent.click(screen.getByRole('button', { name: 'Configureren' }));
+  }
+  const back = screen.queryByRole('button', { name: 'Terug' });
+  if (back) fireEvent.click(back);
+  fireEvent.click(screen.getByRole('button', { name }));
+}
+
 /** Opens the details of a color group and waits for its content. */
 async function openGroup(name: string) {
   const summary = screen
@@ -80,6 +129,7 @@ describe('theme configurator', () => {
   it('een wijziging raakt alleen de preview; het paneel blijft Start dark', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    showPage('Kleur');
     // A group renders its content only once it is open.
     await openGroup('accent-1');
     const before = tokensInMainDocument();
@@ -101,18 +151,118 @@ describe('theme configurator', () => {
     expect(document.documentElement.getAttribute('style')).toBeNull();
   });
 
-  it('het paneel laadt Start dark, en alleen dat', () => {
+  it('het paneel laadt Start dark, information-dense, en alleen dat', () => {
     const main = fs.readFileSync(path.join(__dirname, 'main.tsx'), 'utf-8');
     const tokenImports = main.match(/@dsn-starter-kit\/design-tokens[^'"]*/g);
-    expect(tokenImports).toEqual(['@dsn-starter-kit/design-tokens/css/dark']);
+    expect(tokenImports).toEqual([
+      '@dsn-starter-kit/design-tokens/css/dark',
+      '@dsn-starter-kit/design-tokens/css/scoped/density-information-dense',
+    ]);
+    const { container } = render(<App />);
+    expect(container.querySelector('.tc-app')).toHaveClass('dsn-density-dense');
   });
 
-  it('wisselt op een klein scherm tussen Instellen en Voorbeeld', () => {
-    const { container } = render(<App />);
-    const app = container.querySelector('.tc-app');
-    expect(app).toHaveAttribute('data-view', 'settings');
-    fireEvent.click(screen.getByRole('radio', { name: 'Voorbeeld' }));
-    expect(app).toHaveAttribute('data-view', 'preview');
+  it('opent met het voorbeeld; Configureren en Weergave openen elk een zijpaneel', () => {
+    render(<App />);
+    const configure = screen.getByRole('button', { name: 'Configureren' });
+    const view = screen.getByRole('button', { name: 'Weergave' });
+    expect(configure).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    fireEvent.click(configure);
+    expect(configure).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('dialog', { name: 'Configureren' })).toHaveClass(
+      'dsn-drawer--side-left'
+    );
+
+    // From lg both fit next to each other.
+    fireEvent.click(view);
+    expect(screen.getByRole('dialog', { name: 'Weergave' })).toHaveClass(
+      'dsn-drawer--side-right'
+    );
+    expect(configure).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Scène')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeInTheDocument();
+  });
+
+  it('op een klein scherm staat één zijpaneel tegelijk open', () => {
+    const restore = smallViewport();
+    try {
+      render(<App />);
+      const configure = screen.getByRole('button', { name: 'Configureren' });
+      const view = screen.getByRole('button', { name: 'Weergave' });
+      fireEvent.click(configure);
+      fireEvent.click(view);
+      expect(view).toHaveAttribute('aria-expanded', 'true');
+      expect(configure).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.click(configure);
+      expect(view).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      restore();
+    }
+  });
+
+  it('Weergave: een andere scène komt in het voorbeeld', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Weergave' }));
+    fireEvent.change(screen.getByLabelText('Scène'), {
+      target: { value: 'form' },
+    });
+    expect(
+      screen.getByTitle('Voorbeeld van het thema: Formulier')
+    ).toBeInTheDocument();
+  });
+
+  it('navigeert in Configureren naar een detailpagina en terug, met de focus mee', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Configureren' }));
+    expect(
+      screen.getByRole('list', { name: 'Onderdelen van het thema' })
+    ).toBeInTheDocument();
+    const color = screen.getByRole('button', { name: 'Kleur' });
+    fireEvent.click(color);
+
+    const title = screen.getByRole('heading', { level: 3, name: 'Kleur' });
+    expect(title).toHaveFocus();
+    expect(
+      screen.queryByRole('list', { name: 'Onderdelen van het thema' })
+    ).toBeNull();
+    // The drawer keeps its name on a detail page.
+    expect(
+      screen.getByRole('dialog', { name: 'Configureren' })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Terug' }));
+    expect(screen.queryByRole('button', { name: 'Terug' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Kleur' })).toHaveFocus();
+  });
+
+  it('heeft onder het menu Exporteren, Importeren, Delen, Start en Over', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Configureren' }));
+    expect(screen.getByRole('button', { name: 'Exporteren' })).toHaveClass(
+      'dsn-button--strong'
+    );
+    expect(screen.getByRole('button', { name: 'Importeren' })).toHaveClass(
+      'dsn-button--subtle'
+    );
+    expect(
+      screen.getByRole('button', { name: 'Zet terug naar Start-thema' })
+    ).toBeInTheDocument();
+
+    showPage('Delen');
+    expect(screen.getByRole('button', { name: 'Kopieer de link' })).toHaveClass(
+      'dsn-button--strong'
+    );
+
+    showPage('Over de Thema Configurator');
+    expect(
+      screen.getByRole('heading', {
+        level: 3,
+        name: 'Over de Thema Configurator',
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Waarvoor dient deze tool?')).toBeInTheDocument();
   });
 
   it('heeft logische koppen en landmarks', () => {
@@ -120,24 +270,19 @@ describe('theme configurator', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Theme configurator' })
+      screen.getByRole('heading', { level: 1, name: 'Thema Configurator' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('region', { name: 'Instellen' })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('region', { name: 'Voorbeeld' })
+      screen.getByRole('heading', { level: 2, name: 'Voorbeeld' })
     ).toBeInTheDocument();
     expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(
-      screen.getByRole('tablist', { name: 'Onderdelen van het thema' })
-    ).toBeInTheDocument();
   });
 
   it('een ander lettertype komt in het voorbeeld via Fontsource en in de export', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
     const before = tokensInMainDocument();
+    showPage('Exporteren');
     const fontsNote = () =>
       screen.queryByText(
         (_, element) =>
@@ -146,6 +291,7 @@ describe('theme configurator', () => {
       );
     expect(fontsNote()).toBeInTheDocument();
 
+    showPage('Typografie');
     fireEvent.change(document.getElementById('font-body') as HTMLElement, {
       target: { value: 'atkinson-hyperlegible' },
     });
@@ -168,6 +314,7 @@ describe('theme configurator', () => {
           .options,
       ].map((option) => option.value)
     ).toEqual(['400', '700']);
+    showPage('Exporteren');
     expect(document.querySelector('.tc-code')?.textContent).toContain(
       'pnpm add @fontsource/atkinson-hyperlegible'
     );
@@ -179,6 +326,7 @@ describe('theme configurator', () => {
 
   it('meldt een viewport waarvan min niet kleiner is dan max, en houdt de oude waarde', async () => {
     render(<App />);
+    showPage('Typografie');
     const min = screen.getByLabelText('Kleinste viewport (px)');
     fireEvent.change(min, { target: { value: '1600' } });
     expect(min).toHaveAttribute('aria-invalid', 'true');
@@ -200,6 +348,7 @@ describe('theme configurator', () => {
 
   it('geeft een hint als broodtekst een regelhoogte onder 1,5 krijgt', () => {
     render(<App />);
+    showPage('Typografie');
     expect(screen.queryByText('Krappe regelhoogte')).toBeNull();
     fireEvent.change(screen.getByLabelText('Regelhoogte van md'), {
       target: { value: '1,4' },
@@ -210,7 +359,7 @@ describe('theme configurator', () => {
   it('een modulaire schaal rekent de maten uit de basis en de ratio', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
-    fireEvent.click(screen.getByRole('tab', { name: 'Typografie' }));
+    showPage('Typografie');
     fireEvent.click(screen.getByRole('radio', { name: 'Modulair' }));
     fireEvent.change(
       document.getElementById('scale-max-preset') as HTMLElement,
@@ -245,6 +394,7 @@ describe('theme configurator', () => {
   it('een andere groeifactor verandert de ruimte in het voorbeeld', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    showPage('Ruimte');
     fireEvent.change(screen.getByLabelText('Groeifactor'), {
       target: { value: '1.5' },
     });
@@ -256,24 +406,21 @@ describe('theme configurator', () => {
     expect(previewStyle('overrides')).toMatch(/--dsn-space-block-md: clamp\(/);
   });
 
-  it('vorm: een preset zet sm, md en lg, en de strook toont het thema op componenten', async () => {
+  it('vorm: een preset zet sm, md en lg', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
-    fireEvent.click(screen.getByRole('tab', { name: 'Vorm' }));
-    expect(screen.getByTitle(/^Componenten met het thema/)).toBeInTheDocument();
+    showPage('Vorm');
     fireEvent.click(screen.getByRole('radio', { name: 'Rond' }));
     await waitFor(() =>
       expect(previewStyle('overrides')).toContain(
         '--dsn-border-radius-lg: 32px;'
       )
     );
-    // The strip is only on the Shape and Shadow tab.
-    fireEvent.click(screen.getByRole('tab', { name: 'Interactie' }));
-    expect(screen.queryByTitle(/^Componenten met het thema/)).toBeNull();
   });
 
   it('vorm: lijndiktes moeten oplopen', () => {
     render(<App />);
+    showPage('Vorm');
     const thin = screen.getByLabelText('Dun (thin) (px)');
     fireEvent.change(thin, { target: { value: '3' } });
     expect(thin).toHaveAttribute('aria-invalid', 'true');
@@ -283,6 +430,7 @@ describe('theme configurator', () => {
   it('schaduw: intensiteit 0 maakt de schaduwkleuren transparant', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    showPage('Schaduw');
     fireEvent.change(
       screen.getByLabelText('Intensiteit', { selector: '#shadow-intensity' }),
       {
@@ -300,6 +448,7 @@ describe('theme configurator', () => {
   it('focus: past kleuren pas toe als elk paar zijn contrast haalt', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    showPage('Interactie');
     const background = screen.getByLabelText('Achtergrond', {
       selector: '#focus-background',
     });
@@ -325,6 +474,7 @@ describe('theme configurator', () => {
   it('beweging: een andere duur houdt verminderde beweging in het voorbeeld', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
+    showPage('Interactie');
     fireEvent.change(screen.getByLabelText('Normaal (normal)'), {
       target: { value: '400' },
     });
@@ -341,6 +491,7 @@ describe('theme configurator', () => {
 
   it('klikdoel: kan niet kleiner dan 48px', () => {
     render(<App />);
+    showPage('Interactie');
     expect(screen.getByLabelText('Minimale grootte')).toHaveAttribute(
       'min',
       '48'
@@ -358,6 +509,7 @@ describe('exporteren, delen en inlezen', () => {
 
   it('controleert de naam als mapnaam bij een nieuw thema, en vraagt een eigen naam voor de CSS', () => {
     render(<App />);
+    showPage('Exporteren');
     expect(nameField()).toHaveValue('Start');
     expect(
       screen.getByRole('button', { name: 'start.zip' })
@@ -390,6 +542,7 @@ describe('exporteren, delen en inlezen', () => {
   it('zet het thema in de link en laadt het daar weer uit', async () => {
     render(<App />);
     expect(window.location.hash).toBe('');
+    showPage('Exporteren');
     fireEvent.change(nameField(), { target: { value: 'Gemeente' } });
     await waitFor(() => expect(window.location.hash).toMatch(/^#thema=/));
     const link = window.location.hash;
@@ -398,24 +551,33 @@ describe('exporteren, delen en inlezen', () => {
     localStorage.removeItem(STORAGE_KEY);
     window.history.replaceState(null, '', `/${link}`);
     render(<App />);
+    showPage('Exporteren');
     expect(nameField()).toHaveValue('Gemeente');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Terug naar Start' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Terug' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Zet terug naar Start-thema' })
+    );
     await waitFor(() => expect(window.location.hash).toBe(''));
   });
 
   it('leest een theme.config.json in, en meldt een bestand dat niet bruikbaar is', async () => {
     render(<App />);
-    const input = screen.getByLabelText('theme.config.json inlezen');
+    showPage('Importeren');
+    const input = () => screen.getByLabelText('theme.config.json inlezen');
     const config = { ...defaultConfig(), name: 'Ingelezen' };
-    fireEvent.change(input, {
+    fireEvent.change(input(), {
       target: {
         files: [new File([JSON.stringify(config)], 'theme.config.json')],
       },
     });
-    await waitFor(() => expect(nameField()).toHaveValue('Ingelezen'));
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'theme.config.json ingelezen: Ingelezen'
+      )
+    );
 
-    fireEvent.change(input, {
+    fireEvent.change(input(), {
       target: { files: [new File(['{'], 'kapot.json')] },
     });
     await waitFor(() =>
@@ -423,7 +585,8 @@ describe('exporteren, delen en inlezen', () => {
         screen.getByText(/Dit bestand kan de configurator niet gebruiken/)
       ).toBeInTheDocument()
     );
-    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input()).toHaveAttribute('aria-invalid', 'true');
+    showPage('Exporteren');
     expect(nameField()).toHaveValue('Ingelezen');
   });
 });

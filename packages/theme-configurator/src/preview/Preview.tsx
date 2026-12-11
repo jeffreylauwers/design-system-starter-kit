@@ -5,9 +5,10 @@ import {
   PageBody,
   PageLayout,
   Select,
+  Stack,
 } from '@dsn-starter-kit/components-react';
 import type { ColorMode } from '@dsn-starter-kit/theme-engine';
-import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
+import { RadioChoice } from '../panel/RadioChoice';
 import type { ThemeConfig } from '../model/theme';
 import { PreviewFrame } from './PreviewFrame';
 import type { Density } from './previewStyles';
@@ -21,7 +22,7 @@ import { TypographyScene } from './scenes/TypographyScene';
 export type Scene = 'components' | 'page' | 'form' | 'article' | 'typography';
 export type Viewport = '360' | '768' | '1280' | 'fit';
 
-const SCENES: { value: Scene; label: string }[] = [
+export const SCENES: { value: Scene; label: string }[] = [
   { value: 'components', label: 'Componenten' },
   { value: 'page', label: 'Pagina' },
   { value: 'form', label: 'Formulier' },
@@ -69,21 +70,33 @@ function useSize<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
+/** How the preview is shown: chosen in the "Weergave" drawer. */
+export interface PreviewView {
+  scene: Scene;
+  viewport: Viewport;
+  density: Density;
+  mode: ColorMode;
+}
+
+export const DEFAULT_VIEW: PreviewView = {
+  scene: 'components',
+  viewport: 'fit',
+  density: 'default',
+  mode: 'light',
+};
+
 export interface PreviewProps {
   config: ThemeConfig;
-  mode: ColorMode;
-  onModeChange: (mode: ColorMode) => void;
+  view: PreviewView;
 }
 
 /**
- * The preview: a toolbar and a frame that shows a scene with the configured
- * theme. Only the frame gets the theme; the configurator around it stays
- * Start dark.
+ * The preview: a frame that shows a scene with the configured theme. Only
+ * the frame gets the theme; the configurator around it stays Start dark,
+ * information-dense.
  */
-export function Preview({ config, mode, onModeChange }: PreviewProps) {
-  const [scene, setScene] = useState<Scene>('components');
-  const [viewport, setViewport] = useState<Viewport>('fit');
-  const [density, setDensity] = useState<Density>('default');
+export function Preview({ config, view }: PreviewProps) {
+  const { scene, viewport, density, mode } = view;
   const [stageRef, stage] = useSize<HTMLDivElement>();
 
   const { styles, links } = usePreviewDocument(config, mode, density);
@@ -94,76 +107,89 @@ export function Preview({ config, mode, onModeChange }: PreviewProps) {
   const scale = width > stage.width && width > 0 ? stage.width / width : 1;
 
   return (
-    <div className="tc-preview__inner">
-      <div className="tc-preview__toolbar">
-        <FormField label="Scène" htmlFor="preview-scene">
-          <Select
-            id="preview-scene"
-            value={scene}
-            onChange={(event) => setScene(event.target.value as Scene)}
-          >
-            {SCENES.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </FormField>
-        <SegmentedControl
-          legend="Modus"
-          options={[
-            { value: 'light', label: 'Light' },
-            { value: 'dark', label: 'Dark' },
-          ]}
-          value={mode}
-          onChange={onModeChange}
-        />
-        <SegmentedControl<Viewport>
-          legend="Viewport"
-          options={[
-            { value: '360', label: '360' },
-            { value: '768', label: '768' },
-            { value: '1280', label: '1280' },
-            { value: 'fit', label: 'Passend' },
-          ]}
-          value={viewport}
-          onChange={setViewport}
-        />
-        <SegmentedControl<Density>
-          legend="Dichtheid"
-          options={[
-            { value: 'default', label: 'Standaard' },
-            { value: 'information-dense', label: 'Compact' },
-          ]}
-          value={density}
-          onChange={setDensity}
-        />
-      </div>
-      <div ref={stageRef} className="tc-preview__stage">
-        <div
-          className="tc-preview__viewport"
+    <div ref={stageRef} className="tc-preview__stage">
+      <div
+        className="tc-preview__viewport"
+        style={{
+          inlineSize: width * scale || '100%',
+          blockSize: stage.height || '100%',
+        }}
+      >
+        <PreviewFrame
+          title={`Voorbeeld van het thema: ${SCENES.find((item) => item.value === scene)?.label}`}
+          links={links}
+          styles={styles}
+          className="tc-preview__frame"
           style={{
-            inlineSize: width * scale || '100%',
-            blockSize: stage.height || '100%',
+            inlineSize: width || '100%',
+            blockSize: stage.height ? stage.height / scale : '100%',
+            transform: scale === 1 ? undefined : `scale(${scale})`,
           }}
         >
-          <PreviewFrame
-            title={`Voorbeeld van het thema: ${SCENES.find((item) => item.value === scene)?.label}`}
-            links={links}
-            styles={styles}
-            className="tc-preview__frame"
-            style={{
-              inlineSize: width || '100%',
-              blockSize: stage.height ? stage.height / scale : '100%',
-              transform: scale === 1 ? undefined : `scale(${scale})`,
-            }}
-          >
-            <Body>
-              <SceneContent scene={scene} />
-            </Body>
-          </PreviewFrame>
-        </div>
+          <Body>
+            <SceneContent scene={scene} />
+          </Body>
+        </PreviewFrame>
       </div>
     </div>
+  );
+}
+
+export interface PreviewSettingsProps {
+  view: PreviewView;
+  onViewChange: (view: PreviewView) => void;
+}
+
+/** The settings of the preview: scene, mode, viewport and density. */
+export function PreviewSettings({ view, onViewChange }: PreviewSettingsProps) {
+  function set<K extends keyof PreviewView>(key: K, value: PreviewView[K]) {
+    onViewChange({ ...view, [key]: value });
+  }
+
+  return (
+    <Stack space="xl">
+      <FormField label="Scène" htmlFor="preview-scene">
+        <Select
+          id="preview-scene"
+          value={view.scene}
+          onChange={(event) => set('scene', event.target.value as Scene)}
+        >
+          {SCENES.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </FormField>
+      <RadioChoice<ColorMode>
+        legend="Modus"
+        options={[
+          { value: 'light', label: 'Light' },
+          { value: 'dark', label: 'Dark' },
+        ]}
+        value={view.mode}
+        onChange={(mode) => set('mode', mode)}
+      />
+      <RadioChoice<Viewport>
+        legend="Viewport"
+        options={[
+          { value: '360', label: '360' },
+          { value: '768', label: '768' },
+          { value: '1280', label: '1280' },
+          { value: 'fit', label: 'Passend' },
+        ]}
+        value={view.viewport}
+        onChange={(viewport) => set('viewport', viewport)}
+      />
+      <RadioChoice<Density>
+        legend="Dichtheid"
+        options={[
+          { value: 'default', label: 'Standaard' },
+          { value: 'information-dense', label: 'Compact' },
+        ]}
+        value={view.density}
+        onChange={(density) => set('density', density)}
+      />
+    </Stack>
   );
 }

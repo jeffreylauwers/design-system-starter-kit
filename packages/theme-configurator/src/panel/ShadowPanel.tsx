@@ -36,7 +36,7 @@ export const ShadowPanel = memo(function ShadowPanel({
   return (
     <section aria-labelledby="shadow-heading">
       <Stack space="xl">
-        <Heading level={3} id="shadow-heading">
+        <Heading level={4} id="shadow-heading">
           Schaduw
         </Heading>
         <Paragraph>

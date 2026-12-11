@@ -28,7 +28,7 @@ import type {
   TypeScale,
   TypographyConfig,
 } from '@dsn-starter-kit/theme-engine';
-import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
+import { RadioChoice } from './RadioChoice';
 import { NumberField, formatNumber } from './NumberField';
 import { ScaleChart } from './ScaleChart';
 
@@ -247,7 +247,7 @@ export const TypographyPanel = memo(function TypographyPanel({
     <Stack space="3xl">
       <section aria-labelledby="type-fonts">
         <Stack space="xl">
-          <Heading level={3} id="type-fonts">
+          <Heading level={4} id="type-fonts">
             Lettertypen
           </Heading>
           <Paragraph>
@@ -318,7 +318,7 @@ export const TypographyPanel = memo(function TypographyPanel({
 
       <section aria-labelledby="type-scale">
         <Stack space="xl">
-          <Heading level={3} id="type-scale">
+          <Heading level={4} id="type-scale">
             Lettergroottes
           </Heading>
           <Paragraph>
@@ -327,7 +327,7 @@ export const TypographyPanel = memo(function TypographyPanel({
             staat hij vast. In de dichtheid Compact staat elke maat altijd op de
             kleinste waarde.
           </Paragraph>
-          <SegmentedControl<TypeScale['type']>
+          <RadioChoice<TypeScale['type']>
             legend="Schaal"
             options={[
               { value: 'manual', label: 'Handmatig' },
@@ -428,7 +428,7 @@ export const TypographyPanel = memo(function TypographyPanel({
 
       <section aria-labelledby="type-line-height">
         <Stack space="xl">
-          <Heading level={3} id="type-line-height">
+          <Heading level={4} id="type-line-height">
             Regelhoogte
           </Heading>
           <Table caption="Regelhoogte per maat, als factor" scrollable>
@@ -483,7 +483,7 @@ export const TypographyPanel = memo(function TypographyPanel({
 
       <section aria-labelledby="type-viewport">
         <Stack space="xl">
-          <Heading level={3} id="type-viewport">
+          <Heading level={4} id="type-viewport">
             Viewport
           </Heading>
           <Paragraph>
