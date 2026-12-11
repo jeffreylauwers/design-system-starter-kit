@@ -156,7 +156,7 @@ export const SpacePanel = memo(function SpacePanel({
     <Stack space="3xl">
       <section aria-labelledby="space-general">
         <Stack space="xl">
-          <Heading level={3} id="space-general">
+          <Heading level={4} id="space-general">
             Schaal
           </Heading>
           <Paragraph>
@@ -195,7 +195,7 @@ export const SpacePanel = memo(function SpacePanel({
 
       <section aria-labelledby="space-concepts">
         <Stack space="lg">
-          <Heading level={3} id="space-concepts">
+          <Heading level={4} id="space-concepts">
             Per concept
           </Heading>
           <Paragraph>

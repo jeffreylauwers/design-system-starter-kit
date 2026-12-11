@@ -34,7 +34,7 @@ import type {
   FocusSurfaces,
   MotionConfig,
 } from '@dsn-starter-kit/theme-engine';
-import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
+import { RadioChoice } from './RadioChoice';
 import { formatNumber } from './NumberField';
 
 const STYLE_LABELS: Record<FocusStyle, string> = {
@@ -148,7 +148,7 @@ function FocusSection({
   return (
     <section aria-labelledby="focus-heading">
       <Stack space="xl">
-        <Heading level={3} id="focus-heading">
+        <Heading level={4} id="focus-heading">
           Focus
         </Heading>
         <Paragraph>
@@ -200,7 +200,7 @@ function FocusSection({
             </Paragraph>
           </Note>
         )}
-        <SegmentedControl<FocusStyle>
+        <RadioChoice<FocusStyle>
           legend="Stijl van de outline"
           options={Object.entries(STYLE_LABELS).map(([value, label]) => ({
             value: value as FocusStyle,
@@ -334,7 +334,7 @@ function MotionSection({
   return (
     <section aria-labelledby="motion-heading">
       <Stack space="xl">
-        <Heading level={3} id="motion-heading">
+        <Heading level={4} id="motion-heading">
           Beweging
         </Heading>
         <Paragraph>
@@ -466,7 +466,7 @@ export const InteractionPanel = memo(function InteractionPanel({
       <MotionSection motion={motion} onMotionChange={onMotionChange} />
       <section aria-labelledby="pointer-heading">
         <Stack space="xl">
-          <Heading level={3} id="pointer-heading">
+          <Heading level={4} id="pointer-heading">
             Klikdoel
           </Heading>
           <FormField

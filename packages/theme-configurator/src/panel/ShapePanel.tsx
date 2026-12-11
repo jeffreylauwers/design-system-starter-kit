@@ -21,7 +21,7 @@ import type {
   FormControlRadius,
   ShapeConfig,
 } from '@dsn-starter-kit/theme-engine';
-import { SegmentedControl } from '../candidates/SegmentedControl/SegmentedControl';
+import { RadioChoice } from './RadioChoice';
 import { NumberField, formatNumber } from './NumberField';
 
 const RADIUS_LABELS: Record<FormControlRadius, string> = {
@@ -73,7 +73,7 @@ export const ShapePanel = memo(function ShapePanel({
     <Stack space="3xl">
       <section aria-labelledby="shape-radius">
         <Stack space="xl">
-          <Heading level={3} id="shape-radius">
+          <Heading level={4} id="shape-radius">
             Hoekafronding
           </Heading>
           <Paragraph>
@@ -81,7 +81,7 @@ export const ShapePanel = memo(function ShapePanel({
             dubbele; per maat kun je daarna afwijken. square (0) en round
             (volledig rond) liggen vast.
           </Paragraph>
-          <SegmentedControl<string>
+          <RadioChoice<string>
             legend="Preset"
             options={[
               ...RADIUS_PRESETS.map(({ id, label }) => ({ value: id, label })),
@@ -160,7 +160,7 @@ export const ShapePanel = memo(function ShapePanel({
 
       <section aria-labelledby="shape-border">
         <Stack space="xl">
-          <Heading level={3} id="shape-border">
+          <Heading level={4} id="shape-border">
             Lijndiktes
           </Heading>
           <Paragraph>

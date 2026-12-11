@@ -10,6 +10,12 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Thema Configurator: voorbeeld op de hele pagina, instellingen in zijpanelen
+
+De configurator opent nu met alleen het voorbeeld van de scène Componenten. Bovenaan staat een PageHeader met links Configureren, in het midden de titel en rechts Weergave. Configureren opent een niet-modale Drawer van links met een menu (Kleur, Typografie, Ruimte, Vorm, Schaduw, Interactie), daaronder Exporteren, Importeren en Delen, "Zet terug naar Start-thema" en "Over de Thema Configurator". Elk item opent een detailpagina in dezelfde Drawer, met Terug in de header en een schuifanimatie naar rechts en terug naar links. Weergave opent een Drawer van rechts met scène, modus, viewport en dichtheid. Vanaf `lg` schuift het voorbeeld opzij voor een open zijpaneel; op een klein scherm staat er één tegelijk open.
+
+De interface van de configurator is nu Start dark en information-dense; het voorbeeld houdt zijn eigen dichtheid. De tabs en de SegmentedControls zijn vervangen door het menu en door radiobuttons. De kandidaten SegmentedControl en Tabs en de strook met componenten bij Vorm en Schaduw zijn verwijderd. Exporteren, Importeren (voorheen "inlezen") en Delen zijn elk een eigen pagina.
+
 ### Huisstijlkleur vastzetten werkt ook in dark mode
 
 Een vastgezette huisstijlkleur (`lock` in `theme.config.json`) gold alleen in light mode. In dark mode kregen `color-default`, `border-default` en `inverse-bg-default` elk hun eigen afgeleide kleur, en geen daarvan was de huisstijlkleur. Nu komt in dark mode op alle vastgezette rollen één kleur: de basiskleur met dezelfde tint en chroma in OKLCH, zo weinig lichter gemaakt als nodig is voor de strengste eis van die rollen. Dat is 4.5:1 op bg-default als `color-default` erbij zit, anders 3:1. Met `inverse-bg-default` erbij moet ook de donkere inverse tekst leesbaar zijn. Haalt de basiskleur de eis al, dan blijft hij precies gelijk. Hover en active worden van die kleur afgeleid, net als in light mode. Rollen die niet vastgezet zijn, veranderen niet.
