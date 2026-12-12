@@ -5,6 +5,7 @@ import {
   CheckboxGroup,
   CheckboxOption,
   FormFieldset,
+  Paragraph,
 } from '@dsn-starter-kit/components-react';
 import {
   LOCK_ROLES,
@@ -132,12 +133,12 @@ export function LockSection({
                 aria-describedby={`${id}-feedback`}
                 onChange={(event) => toggle(check.role, event.target.checked)}
               />
-              <p className="tc-lock__feedback" id={`${id}-feedback`}>
+              <Paragraph variant="small-print" id={`${id}-feedback`}>
                 {check.ok ? 'Voldoet: ' : 'Haalt de eis niet: '}
                 {describe(check)}.
                 {dark &&
                   ` In dark mode: ${dark.hex} (ΔE ${NUMBER.format(dark.delta)}).`}
-              </p>
+              </Paragraph>
               {suggestion && (
                 <div className="tc-lock__suggestion">
                   <span

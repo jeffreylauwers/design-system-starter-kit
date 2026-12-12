@@ -90,10 +90,10 @@ export function CurveSection({
             aria-describedby={`${id}-linked-description`}
             onChange={(event) => set({}, event.target.checked)}
           />
-          <p className="tc-lock__feedback" id={`${id}-linked-description`}>
+          <Paragraph variant="small-print" id={`${id}-linked-description`}>
             Aan: elk token heeft in elke groep dezelfde lichtheid, dus hetzelfde
             contrast. Uit: je kunt de lichtheid van deze groep verschuiven.
-          </p>
+          </Paragraph>
         </div>
         <FormField
           label="Lichtheid"
