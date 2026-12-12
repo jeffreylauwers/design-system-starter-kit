@@ -71,6 +71,10 @@
       "types": "./css.d.ts",
       "default": "./src/color-input/color-input.css"
     },
+    "./color-swatch": {
+      "types": "./css.d.ts",
+      "default": "./src/color-swatch/color-swatch.css"
+    },
     "./container": {
       "types": "./css.d.ts",
       "default": "./src/container/container.css"

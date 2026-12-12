@@ -231,13 +231,14 @@ Alle componenten zijn volledig getypeerd met TypeScript en hebben uitgebreide JS
 | **PreHeading**    | Ja       | Ja    | Nee           |
 | **UnorderedList** | Ja       | Ja    | Ja            |
 
-**Weergave- en feedbackcomponenten (17)**
+**Weergave- en feedbackcomponenten (18)**
 
 | Component       | HTML/CSS | React | Web Component |
 | --------------- | -------- | ----- | ------------- |
 | **Alert**       | Ja       | Ja    | Nee           |
 | **Backdrop**    | Ja       | Ja    | Nee           |
 | **Card**        | Ja       | Ja    | Nee           |
+| **ColorSwatch** | Ja       | Ja    | Nee           |
 | **DataList**    | Ja       | Ja    | Nee           |
 | **Details**     | Ja       | Ja    | Nee           |
 | **DotBadge**    | Ja       | Ja    | Nee           |

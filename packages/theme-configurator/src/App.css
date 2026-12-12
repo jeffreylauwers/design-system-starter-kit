@@ -254,16 +254,6 @@ code {
   gap: var(--dsn-space-inline-sm);
 }
 
-.tc-lock__chip {
-  inline-size: var(--dsn-pointer-target-min-inline-size);
-  block-size: var(--dsn-pointer-target-min-block-size);
-  border: var(--dsn-border-width-thin) solid
-    var(--dsn-color-neutral-border-default);
-  border-radius: var(--dsn-border-radius-sm);
-  background-color: var(--tc-chip-color);
-  forced-color-adjust: none;
-}
-
 /* ===========================
    Curve charts
    =========================== */

@@ -20,6 +20,7 @@ export * from './HeadingGroup';
 export * from './PreHeading';
 export * from './Paragraph';
 export * from './CodeBlock';
+export * from './ColorSwatch';
 export * from './Link';
 export * from './UnorderedList';
 export * from './OrderedList';

@@ -1100,7 +1100,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 ## Weergave- en feedbackcomponenten
 
-**Status:** Klaar (HTML/CSS, React): 17 components total
+**Status:** Klaar (HTML/CSS, React): 18 components total
 
 ### Backdrop
 
@@ -1397,6 +1397,65 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - Geen eigen afmeting: schaalt mee met de omgevende typografie
 
 **Tests:** React (10 tests)
+
+### ColorSwatch
+
+**Status:** Klaar (HTML/CSS, React)
+
+**Locatie:** `packages/components-html/src/color-swatch/` / `packages/components-react/src/ColorSwatch/`
+
+**Tokens:** `tokens/components/color-swatch.json`
+
+**Props:** `color`, `compact`, `size`, `name`, `value`, `contrast`, `note`, `actionLabel`, plus de native attributen van `<button>`
+
+**Kenmerken:**
+
+- Een `<button>` met kleurvlak, naam en waarde; de aanroeper bepaalt wat activeren doet, meestal de waarde kopiëren
+- De kleur komt binnen via `--dsn-color-swatch-color` (data, geen token); in React via `color`
+- `contrast` (`{ ratio, required, apca? }`): gehaald of niet met een icoon en een getal, niet gehaald ook vet (`dsn-color-swatch__contrast--fail`)
+- De toegankelijke naam is één zin in een visueel verborgen span: naam, waarde, contrast, opmerking en `actionLabel` (standaard "kopieer")
+- `compact`: alleen het kleurvlak, als `<span aria-hidden="true">`, niet interactief (`dsn-color-swatch--compact`). Vierkant en even hoog als een Button van dezelfde `size` (`default` of `small`, `dsn-color-swatch--size-small`); de tokens verwijzen naar de hoogte van Button
+- Het kleurvlak houdt zijn kleur in forced colors (`forced-color-adjust: none`) en heeft een rand van 3:1
+
+**HTML-klassen:**
+
+```html
+<button
+  type="button"
+  class="dsn-color-swatch"
+  style="--dsn-color-swatch-color: #2f3a8c"
+>
+  <span class="dsn-visually-hidden">color-default: #2f3a8c, kopieer</span>
+  <span class="dsn-color-swatch__chip" aria-hidden="true"></span>
+  <span class="dsn-color-swatch__name" aria-hidden="true">color-default</span>
+  <span class="dsn-color-swatch__value" aria-hidden="true">#2f3a8c</span>
+</button>
+
+<!-- Compact: alleen het kleurvlak -->
+<span
+  class="dsn-color-swatch dsn-color-swatch--compact"
+  style="--dsn-color-swatch-color: #2f3a8c"
+  aria-hidden="true"
+></span>
+```
+
+**React:**
+
+```tsx
+<ColorSwatch
+  color="#2f3a8c"
+  name="color-default"
+  value="#2f3a8c"
+  contrast={{ ratio: 7.82, required: 4.5 }}
+  onClick={() => copy('#2f3a8c')}
+/>
+
+<ColorSwatch color="#2f3a8c" compact size="small" />
+```
+
+**Figma:** assen `compact`, `contrast` (`none`, `pass`, `fail`; compact alleen met `none`) en `size` (alleen compact), component properties `name`, `value`, `note` en `showNote`. De kleur is een vaste voorbeeldkleur; hoe een designer die aanpast, staat open in het manifest.
+
+**Tests:** React (16 tests)
 
 ### Spinner
 
@@ -3743,21 +3802,21 @@ defineButton('my-custom-button');
 
 ## Aantallen
 
-**Totaal aantal componenten:** 74 (React)
+**Totaal aantal componenten:** 75 (React)
 
 **Implementaties:**
 
-- **React:** 74 componenten, in `packages/components-react/src/`
-- **HTML/CSS:** 69 CSS-bestanden, in `packages/components-html/src/`, voor alle 74 componenten
+- **React:** 75 componenten, in `packages/components-react/src/`
+- **HTML/CSS:** 70 CSS-bestanden, in `packages/components-html/src/`, voor alle 75 componenten
 - **Web Component:** 7 componenten (Button, Heading, Icon, Link, OrderedList, Paragraph, UnorderedList)
 
-Elk component heeft een HTML/CSS-laag: `manifest.json` registreert alle 74 met
+Elk component heeft een HTML/CSS-laag: `manifest.json` registreert alle 75 met
 `"platforms": ["html-css", "react"]`.
 
 Vijf ervan hebben geen eigen CSS-bestand nodig, omdat ze het block van een ander
 component renderen: EmailInput, NumberInput, PasswordInput en TelephoneInput
 renderen `dsn-text-input`, en FormFieldLegend rendert `dsn-form-field-label`.
-Daardoor zijn 69 bestanden genoeg voor 74 componenten.
+Daardoor zijn 70 bestanden genoeg voor 75 componenten.
 
 Een component dat op een ander leunt, declareert dat met een comment
 `@dsn-depends-on: <component>` in zijn CSS, zodat de build het na zijn afhankelijkheid

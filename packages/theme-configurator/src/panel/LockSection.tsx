@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import type { CSSProperties } from 'react';
 import {
   Button,
   CheckboxGroup,
   CheckboxOption,
+  ColorSwatch,
   FormFieldset,
   Paragraph,
 } from '@dsn-starter-kit/components-react';
@@ -141,11 +141,7 @@ export function LockSection({
               </Paragraph>
               {suggestion && (
                 <div className="tc-lock__suggestion">
-                  <span
-                    className="tc-lock__chip"
-                    aria-hidden="true"
-                    style={{ '--tc-chip-color': suggestion } as CSSProperties}
-                  />
+                  <ColorSwatch color={suggestion} compact size="small" />
                   <Button
                     variant="default"
                     size="small"

@@ -1,0 +1,129 @@
+{
+  "dsn": {
+    "color-swatch": {
+      "background-color": {
+        "$value": "{dsn.color.neutral.bg-document}",
+        "$type": "color",
+        "$description": "Achtergrondkleur van de swatch."
+      },
+      "border-color": {
+        "$value": "{dsn.color.neutral.border-subtle}",
+        "$type": "color",
+        "$description": "Lijnkleur van de rand om de swatch. Decoratief: de swatch is ook zonder rand als knop te herkennen."
+      },
+      "border-radius": {
+        "$value": "{dsn.border.radius.md}",
+        "$type": "dimension",
+        "$description": "Hoekafronding van de swatch."
+      },
+      "border-width": {
+        "$value": "{dsn.border.width.thin}",
+        "$type": "dimension",
+        "$description": "Lijndikte van de rand om de swatch en om het kleurvlak."
+      },
+      "font-size": {
+        "$value": "{dsn.text.font-size.sm}",
+        "$type": "fontSize",
+        "$description": "Lettergrootte."
+      },
+      "line-height": {
+        "$value": "{dsn.text.line-height.sm}",
+        "$type": "lineHeight",
+        "$description": "Regelafstand."
+      },
+      "gap": {
+        "$value": "{dsn.space.text.3xs}",
+        "$type": "dimension",
+        "$description": "Ruimte tussen het kleurvlak, de naam, de waarde en het contrast."
+      },
+      "padding": {
+        "$value": "{dsn.space.inline.md}",
+        "$type": "dimension",
+        "$description": "Ruimte tussen de rand en de inhoud."
+      },
+      "text": {
+        "color": {
+          "$value": "{dsn.color.neutral.color-default}",
+          "$type": "color",
+          "$description": "Tekstkleur van de naam. Haalt 4,5:1 op de achtergrond."
+        }
+      },
+      "chip": {
+        "block-size": {
+          "$value": "{dsn.pointer-target.min-block-size}",
+          "$type": "dimension",
+          "$description": "Hoogte van het kleurvlak."
+        },
+        "border-color": {
+          "$value": "{dsn.color.neutral.border-default}",
+          "$type": "color",
+          "$description": "Lijnkleur van de rand om het kleurvlak, ook in de compacte vorm. Haalt 3:1, zodat een kleur die op de achtergrond lijkt toch een zichtbare rand heeft."
+        },
+        "border-radius": {
+          "$value": "{dsn.border.radius.sm}",
+          "$type": "dimension",
+          "$description": "Hoekafronding van het kleurvlak, ook in de compacte vorm."
+        }
+      },
+      "compact": {
+        "inline-size": {
+          "$value": "{dsn.color-swatch.compact.block-size}",
+          "$type": "dimension",
+          "$description": "Breedte van de compacte vorm, met alleen het kleurvlak. Even breed als hoog."
+        },
+        "block-size": {
+          "$value": "max({dsn.button.min-block-size}, calc({dsn.button.size.default.padding-block} * 2 + {dsn.button.size.default.font-size} * {dsn.button.line-height} + {dsn.button.border-width} * 2))",
+          "$type": "dimension",
+          "$description": "Hoogte van de compacte vorm: dezelfde berekening als de hoogte van een Button in de grootte default (minimaal een klikdoel, of padding, regel en rand als dat meer is), zodat ze naast elkaar op één lijn staan."
+        },
+        "size": {
+          "small": {
+            "inline-size": {
+              "$value": "{dsn.color-swatch.compact.size.small.block-size}",
+              "$type": "dimension",
+              "$description": "Breedte van de compacte vorm in de grootte small. Even breed als hoog."
+            },
+            "block-size": {
+              "$value": "max({dsn.button.size.small.min-block-size}, calc({dsn.button.size.small.padding-block} * 2 + {dsn.button.size.small.font-size} * {dsn.button.line-height} + {dsn.button.border-width} * 2))",
+              "$type": "dimension",
+              "$description": "Hoogte van de compacte vorm in de grootte small: dezelfde berekening als de hoogte van een Button in de grootte small."
+            }
+          }
+        }
+      },
+      "value": {
+        "color": {
+          "$value": "{dsn.color.neutral.color-subtle}",
+          "$type": "color",
+          "$description": "Tekstkleur van de waarde, de APCA-waarde en de opmerking. Haalt 4,5:1 op de achtergrond."
+        },
+        "font-family": {
+          "$value": "{dsn.text.font-family.monospace}",
+          "$type": "fontFamily",
+          "$description": "Lettertype van de waarde, met vaste tekenbreedte."
+        }
+      },
+      "contrast": {
+        "gap": {
+          "$value": "{dsn.space.inline.2xs}",
+          "$type": "dimension",
+          "$description": "Ruimte tussen het icoon en de contrastverhouding."
+        },
+        "pass": {
+          "color": {
+            "$value": "{dsn.color.positive.color-default}",
+            "$type": "color",
+            "$description": "Tekstkleur van het contrast als de eis gehaald wordt. Icoon en getal zeggen hetzelfde, dus de kleur is niet de enige aanwijzing."
+          }
+        },
+        "fail": {
+          "color": {
+            "$value": "{dsn.color.negative.color-default}",
+            "$type": "color",
+            "$description": "Tekstkleur van het contrast als de eis niet gehaald wordt. Icoon, getal en vette letter zeggen hetzelfde."
+          }
+        }
+      }
+    }
+  }
+}

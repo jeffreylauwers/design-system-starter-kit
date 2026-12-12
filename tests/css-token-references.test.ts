@@ -43,6 +43,8 @@ const CSS_DIRS = [
 const NOT_A_TOKEN: Record<string, string> = {
   '--dsn-hero-bg-image':
     'achtergrondafbeelding per Hero, via style of de backgroundImage-prop',
+  '--dsn-color-swatch-color':
+    'de kleur die een ColorSwatch toont, via style of de color-prop',
 };
 
 type TokenTree = { [key: string]: TokenTree | string };
