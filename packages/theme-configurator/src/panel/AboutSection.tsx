@@ -109,15 +109,17 @@ export function AboutSection() {
             Feedback
           </Heading>
           <Paragraph>
-            Werkt iets niet zoals verwacht?{' '}
+            Werkt iets niet zoals verwacht? Maak een issue aan op GitHub met wat
+            je instelde, wat je verwachtte en wat je zag.
+          </Paragraph>
+          <Paragraph>
             <Link
               href={ISSUE_URL}
               external
               iconEnd={<Icon name="external-link" />}
             >
-              Maak een issue aan op GitHub
+              Issue aanmaken op GitHub
             </Link>
-            , met wat je instelde, wat je verwachtte en wat je zag.
           </Paragraph>
         </Stack>
       </section>
