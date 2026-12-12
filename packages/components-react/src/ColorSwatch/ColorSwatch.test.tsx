@@ -117,6 +117,13 @@ describe('ColorSwatch', () => {
     expect(button).toHaveClass('custom');
   });
 
+  it('ignores size without compact', () => {
+    render(<ColorSwatch color="#000" name="a" value="b" size="small" />);
+    expect(screen.getByRole('button')).not.toHaveClass(
+      'dsn-color-swatch--size-small'
+    );
+  });
+
   it('forwards ref to the button', () => {
     const ref = { current: null as HTMLElement | null };
     render(<ColorSwatch ref={ref} color="#000" name="a" value="b" />);
@@ -157,6 +164,19 @@ describe('ColorSwatch', () => {
         />
       );
       expect(container).toHaveTextContent('');
+    });
+
+    it('is the default size unless size is small', () => {
+      const { container, rerender } = render(
+        <ColorSwatch color="#000" compact />
+      );
+      expect(container.firstElementChild).not.toHaveClass(
+        'dsn-color-swatch--size-small'
+      );
+      rerender(<ColorSwatch color="#000" compact size="small" />);
+      expect(container.firstElementChild).toHaveClass(
+        'dsn-color-swatch--size-small'
+      );
     });
 
     it('forwards ref to the span', () => {

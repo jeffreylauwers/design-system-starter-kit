@@ -1095,6 +1095,18 @@
             "figma": [{ "kind": "variant", "property": "compact" }]
           },
           {
+            "name": "size",
+            "values": ["small", "default"],
+            "default": "default",
+            "figma": [
+              {
+                "kind": "variant",
+                "property": "size",
+                "reason": "Alleen in de compacte vorm: even hoog als een Button in dezelfde grootte."
+              }
+            ]
+          },
+          {
             "name": "name",
             "type": "string",
             "figma": [{ "kind": "text", "property": "name" }]

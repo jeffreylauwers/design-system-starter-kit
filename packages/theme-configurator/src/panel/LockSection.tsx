@@ -141,7 +141,7 @@ export function LockSection({
               </Paragraph>
               {suggestion && (
                 <div className="tc-lock__suggestion">
-                  <ColorSwatch color={suggestion} compact />
+                  <ColorSwatch color={suggestion} compact size="small" />
                   <Button
                     variant="default"
                     size="small"

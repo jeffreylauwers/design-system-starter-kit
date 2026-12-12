@@ -1,2 +1,6 @@
 export { ColorSwatch } from './ColorSwatch';
-export type { ColorSwatchProps, ColorSwatchContrast } from './ColorSwatch';
+export type {
+  ColorSwatchProps,
+  ColorSwatchContrast,
+  ColorSwatchSize,
+} from './ColorSwatch';

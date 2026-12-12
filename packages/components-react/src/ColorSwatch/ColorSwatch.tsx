@@ -12,6 +12,8 @@ export interface ColorSwatchContrast {
   apca?: number;
 }
 
+export type ColorSwatchSize = 'small' | 'default';
+
 export interface ColorSwatchProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   'children' | 'value' | 'color'
@@ -29,6 +31,13 @@ export interface ColorSwatchProps extends Omit<
    * @default false
    */
   compact?: boolean;
+
+  /**
+   * Grootte van de compacte vorm: even hoog als een Button van dezelfde
+   * grootte, zodat ze naast elkaar op één lijn staan. Alleen met `compact`.
+   * @default 'default'
+   */
+  size?: ColorSwatchSize;
 
   /**
    * Naam van de kleur, bijvoorbeeld `bg-default`. Nodig zonder `compact`.
@@ -76,7 +85,8 @@ const formatRatio = (ratio: number) => RATIO.format(ratio);
  *
  * With `compact` it is only the color area: a decorative, non-interactive
  * `<span aria-hidden="true">`, for a color next to a button or text that
- * names it. The ref then points to that span.
+ * names it. The ref then points to that span. `size` makes it as high as a
+ * Button of the same size.
  *
  * @example
  * ```tsx
@@ -90,8 +100,8 @@ const formatRatio = (ratio: number) => RATIO.format(ratio);
  * />
  *
  * // Compact: only the color area, next to a button that names the color
- * <ColorSwatch color="#2f3a8c" compact />
- * <Button>Gebruik #2f3a8c</Button>
+ * <ColorSwatch color="#2f3a8c" compact size="small" />
+ * <Button size="small">Gebruik #2f3a8c</Button>
  * ```
  */
 export const ColorSwatch = React.forwardRef<HTMLElement, ColorSwatchProps>(
@@ -99,6 +109,7 @@ export const ColorSwatch = React.forwardRef<HTMLElement, ColorSwatchProps>(
     {
       color,
       compact = false,
+      size = 'default',
       name,
       value,
       contrast,
@@ -124,6 +135,7 @@ export const ColorSwatch = React.forwardRef<HTMLElement, ColorSwatchProps>(
           className={classNames(
             'dsn-color-swatch',
             'dsn-color-swatch--compact',
+            size === 'small' && 'dsn-color-swatch--size-small',
             className
           )}
           style={swatchStyle}

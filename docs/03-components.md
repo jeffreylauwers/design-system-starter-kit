@@ -1406,7 +1406,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 **Tokens:** `tokens/components/color-swatch.json`
 
-**Props:** `color`, `compact`, `name`, `value`, `contrast`, `note`, `actionLabel`, plus de native attributen van `<button>`
+**Props:** `color`, `compact`, `size`, `name`, `value`, `contrast`, `note`, `actionLabel`, plus de native attributen van `<button>`
 
 **Kenmerken:**
 
@@ -1414,7 +1414,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - De kleur komt binnen via `--dsn-color-swatch-color` (data, geen token); in React via `color`
 - `contrast` (`{ ratio, required, apca? }`): gehaald of niet met een icoon en een getal, niet gehaald ook vet (`dsn-color-swatch__contrast--fail`)
 - De toegankelijke naam is één zin in een visueel verborgen span: naam, waarde, contrast, opmerking en `actionLabel` (standaard "kopieer")
-- `compact`: alleen het kleurvlak, als `<span aria-hidden="true">`, niet interactief, even groot als een klikdoel (`dsn-color-swatch--compact`)
+- `compact`: alleen het kleurvlak, als `<span aria-hidden="true">`, niet interactief (`dsn-color-swatch--compact`). Vierkant en even hoog als een Button van dezelfde `size` (`default` of `small`, `dsn-color-swatch--size-small`); de tokens verwijzen naar de hoogte van Button
 - Het kleurvlak houdt zijn kleur in forced colors (`forced-color-adjust: none`) en heeft een rand van 3:1
 
 **HTML-klassen:**
@@ -1450,12 +1450,12 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
   onClick={() => copy('#2f3a8c')}
 />
 
-<ColorSwatch color="#2f3a8c" compact />
+<ColorSwatch color="#2f3a8c" compact size="small" />
 ```
 
-**Figma:** assen `compact` en `contrast` (`none`, `pass`, `fail`; compact alleen met `none`), component properties `name`, `value`, `note` en `showNote`. De kleur is een vaste voorbeeldkleur; hoe een designer die aanpast, staat open in het manifest.
+**Figma:** assen `compact`, `contrast` (`none`, `pass`, `fail`; compact alleen met `none`) en `size` (alleen compact), component properties `name`, `value`, `note` en `showNote`. De kleur is een vaste voorbeeldkleur; hoe een designer die aanpast, staat open in het manifest.
 
-**Tests:** React (14 tests)
+**Tests:** React (16 tests)
 
 ### Spinner
 

@@ -15,12 +15,16 @@
  * measured as a fill. How a designer changes it is an open question in the
  * manifest.
  *
+ * `size` only applies to the compact form: it is as high as a Button of the
+ * same size. The swatch with text only exists with `size=default`.
+ *
  * `name`, `value` and `note` only exist in the swatch with text, so they are
  * `optional`: the compact variant has no layer for them.
  */
 
 import { icon } from '../icons.js';
 import { FLAG } from '../flags.js';
+import { axisValues } from '../manifest.js';
 
 /** Sample color in the color area: the default accent color of Start. */
 const SAMPLE_COLOR = '#2f3a8c';
@@ -53,11 +57,12 @@ export default {
   axes: {
     compact: FLAG,
     contrast: ['none', 'pass', 'fail'],
+    size: axisValues('ColorSwatch', 'size'),
   },
 
-  // The compact form has no contrast.
-  skipVariant: ({ compact, contrast }) =>
-    compact === 'true' && contrast !== 'none',
+  // The compact form has no contrast; only the compact form has a size.
+  skipVariant: ({ compact, contrast, size }) =>
+    compact === 'true' ? contrast !== 'none' : size !== 'default',
 
   componentProperties: [
     { name: 'name', type: 'TEXT', slot: 'name', optional: true },
@@ -72,11 +77,11 @@ export default {
     { name: 'note', type: 'TEXT', slot: 'note', optional: true },
   ],
 
-  render({ compact, contrast }) {
+  render({ compact, contrast, size }) {
     const style = `style="--dsn-color-swatch-color: ${SAMPLE_COLOR}"`;
 
     if (compact === 'true') {
-      return `<span class="dsn-color-swatch dsn-color-swatch--compact" ${style} aria-hidden="true" data-figma-root></span>`;
+      return `<span class="dsn-color-swatch dsn-color-swatch--compact${size === 'small' ? ' dsn-color-swatch--size-small' : ''}" ${style} aria-hidden="true" data-figma-root></span>`;
     }
 
     const shown = CONTRAST[contrast];

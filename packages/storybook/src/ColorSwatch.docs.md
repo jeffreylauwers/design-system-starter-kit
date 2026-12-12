@@ -41,11 +41,13 @@ Met `note` zet je een korte opmerking onder de waarde, bijvoorbeeld dat een kleu
 
 ### De compacte vorm
 
-`compact` toont alleen het kleurvlak, even groot als een klikdoel, zodat het naast een knop of veld op één lijn staat. Hij is geen knop en krijgt geen focus. `name`, `value`, `contrast`, `note` en `actionLabel` doen dan niets.
+`compact` toont alleen het kleurvlak. Hij is geen knop en krijgt geen focus. `name`, `value`, `contrast`, `note` en `actionLabel` doen dan niets.
+
+Het vlak is vierkant en even hoog als een Button van dezelfde grootte, zodat ze naast elkaar op één lijn staan. Kies met `size` dezelfde grootte als de knop ernaast: `default` (standaard) of `small`. Zonder `compact` doet `size` niets.
 
 Omdat het vlak `aria-hidden="true"` is, moet de kleur in de tekst ernaast staan, zoals in "Gebruik #2f3a8c". Wil je dat de gebruiker op de kleur zelf klikt, gebruik dan de gewone swatch.
 
-In HTML is de compacte vorm een `<span class="dsn-color-swatch dsn-color-swatch--compact" aria-hidden="true">` zonder inhoud.
+In HTML is de compacte vorm een `<span class="dsn-color-swatch dsn-color-swatch--compact" aria-hidden="true">` zonder inhoud; voor de kleine maat komt `dsn-color-swatch--size-small` erbij.
 
 ### De kleur
 

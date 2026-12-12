@@ -67,14 +67,28 @@
       },
       "compact": {
         "inline-size": {
-          "$value": "{dsn.pointer-target.min-inline-size}",
+          "$value": "{dsn.color-swatch.compact.block-size}",
           "$type": "dimension",
-          "$description": "Breedte van de compacte vorm, met alleen het kleurvlak."
+          "$description": "Breedte van de compacte vorm, met alleen het kleurvlak. Even breed als hoog."
         },
         "block-size": {
-          "$value": "{dsn.pointer-target.min-block-size}",
+          "$value": "max({dsn.button.min-block-size}, calc({dsn.button.size.default.padding-block} * 2 + {dsn.button.size.default.font-size} * {dsn.button.line-height} + {dsn.button.border-width} * 2))",
           "$type": "dimension",
-          "$description": "Hoogte van de compacte vorm. Even hoog als een klikdoel, zodat het vlak naast een knop of veld op één lijn staat."
+          "$description": "Hoogte van de compacte vorm: dezelfde berekening als de hoogte van een Button in de grootte default (minimaal een klikdoel, of padding, regel en rand als dat meer is), zodat ze naast elkaar op één lijn staan."
+        },
+        "size": {
+          "small": {
+            "inline-size": {
+              "$value": "{dsn.color-swatch.compact.size.small.block-size}",
+              "$type": "dimension",
+              "$description": "Breedte van de compacte vorm in de grootte small. Even breed als hoog."
+            },
+            "block-size": {
+              "$value": "max({dsn.button.size.small.min-block-size}, calc({dsn.button.size.small.padding-block} * 2 + {dsn.button.size.small.font-size} * {dsn.button.line-height} + {dsn.button.border-width} * 2))",
+              "$type": "dimension",
+              "$description": "Hoogte van de compacte vorm in de grootte small: dezelfde berekening als de hoogte van een Button in de grootte small."
+            }
+          }
         }
       },
       "value": {

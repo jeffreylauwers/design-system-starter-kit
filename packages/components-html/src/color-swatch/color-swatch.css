@@ -7,7 +7,9 @@
  *
  * The compact form (dsn-color-swatch--compact) is only the color area,
  * without name, value or contrast. It is not interactive and decorative
- * (aria-hidden="true"): the text or button next to it names the color.
+ * (aria-hidden="true"): the text or button next to it names the color. It is
+ * as high as a Button of the same size (default, or dsn-color-swatch--size-small),
+ * so the two line up.
  *
  * The color itself comes in through --dsn-color-swatch-color on the element:
  * that is data, not a style choice, and so not a token.
@@ -126,4 +128,9 @@
   cursor: default;
   /* Keeps the color visible in forced colors. */
   forced-color-adjust: none;
+}
+
+.dsn-color-swatch--compact.dsn-color-swatch--size-small {
+  inline-size: var(--dsn-color-swatch-compact-size-small-inline-size);
+  block-size: var(--dsn-color-swatch-compact-size-small-block-size);
 }

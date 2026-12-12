@@ -22,6 +22,7 @@ const formatRatio = (ratio: number) =>
 function swatchHtml({
   color = COLOR,
   compact,
+  size,
   name = '',
   value = '',
   contrast,
@@ -30,7 +31,8 @@ function swatchHtml({
 }: Partial<ColorSwatchProps>): string {
   const style = `style="--dsn-color-swatch-color: ${color}"`;
   if (compact) {
-    return `<span class="dsn-color-swatch dsn-color-swatch--compact" ${style} aria-hidden="true"></span>`;
+    const sizeClass = size === 'small' ? ' dsn-color-swatch--size-small' : '';
+    return `<span class="dsn-color-swatch dsn-color-swatch--compact${sizeClass}" ${style} aria-hidden="true"></span>`;
   }
   const pass = contrast ? contrast.ratio >= contrast.required : true;
   const contrastText = contrast
@@ -69,6 +71,7 @@ const meta: Meta<typeof ColorSwatch> = {
   argTypes: {
     color: { control: 'color' },
     compact: { control: 'boolean' },
+    size: { control: 'inline-radio', options: ['small', 'default'] },
     name: { control: 'text' },
     value: { control: 'text' },
     contrast: { control: 'object' },
@@ -134,33 +137,50 @@ export const Compact: Story = {
   args: { compact: true },
 };
 
+export const CompactSmall: Story = {
+  args: { compact: true, size: 'small' },
+};
+
+const rowStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 'var(--dsn-space-inline-sm)',
+};
+
+const rowHtml = (size: 'small' | 'default') =>
+  `<div style="display: flex; align-items: center; gap: var(--dsn-space-inline-sm);">
+  ${swatchHtml({ compact: true, size })}
+  <button type="button" class="dsn-button dsn-button--default dsn-button--size-${size}">
+    <span class="dsn-button__label">Gebruik ${COLOR}</span>
+  </button>
+</div>`;
+
 // The compact swatch is decorative: the button next to it names the color.
+// Per size it is as high as the button, so the two line up.
 export const CompactWithButton: Story = {
   name: 'Compact with button',
   parameters: {
     wide: true,
     dsn: {
-      htmlTemplate:
-        () => `<div style="display: flex; align-items: center; gap: var(--dsn-space-inline-sm);">
-  ${swatchHtml({ compact: true })}
-  <button type="button" class="dsn-button dsn-button--default dsn-button--size-small">
-    <span class="dsn-button__label">Gebruik ${COLOR}</span>
-  </button>
-</div>`,
+      htmlTemplate: () => `${rowHtml('small')}\n${rowHtml('default')}`,
     },
   },
   render: () => (
     <div
       style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 'var(--dsn-space-inline-sm)',
+        display: 'grid',
+        gap: 'var(--dsn-space-block-md)',
+        justifyItems: 'start',
       }}
     >
-      <ColorSwatch color={COLOR} compact />
-      <Button variant="default" size="small">
-        Gebruik {COLOR}
-      </Button>
+      {(['small', 'default'] as const).map((size) => (
+        <div key={size} style={rowStyle}>
+          <ColorSwatch color={COLOR} compact size={size} />
+          <Button variant="default" size={size}>
+            Gebruik {COLOR}
+          </Button>
+        </div>
+      ))}
     </div>
   ),
 };
@@ -210,6 +230,9 @@ export const AllVariants: Story = {
           value={COLOR}
           note="gelijk aan color-default"
         />
+      </li>
+      <li>
+        <ColorSwatch color={COLOR} compact size="small" />
       </li>
       <li>
         <ColorSwatch color={COLOR} compact />

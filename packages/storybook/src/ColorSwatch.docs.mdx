@@ -46,7 +46,7 @@ export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
 
 ## Compacte vorm
 
-Alleen het kleurvlak, naast een knop of tekst die de kleur noemt.
+Alleen het kleurvlak, naast een knop of tekst die de kleur noemt. Per grootte is het vlak even hoog als de Button.
 
 <PreviewFrame>
   <Story of={ColorSwatchStories.CompactWithButton} />
@@ -54,8 +54,13 @@ Alleen het kleurvlak, naast een knop of tekst die de kleur noemt.
 
 <CodeTabs
   of={ColorSwatchStories.CompactWithButton}
-  html={`<span class="dsn-color-swatch dsn-color-swatch--compact" style="--dsn-color-swatch-color: #2f3a8c" aria-hidden="true"></span>
+  html={`<span class="dsn-color-swatch dsn-color-swatch--compact dsn-color-swatch--size-small" style="--dsn-color-swatch-color: #2f3a8c" aria-hidden="true"></span>
 <button type="button" class="dsn-button dsn-button--default dsn-button--size-small">
+  <span class="dsn-button__label">Gebruik #2f3a8c</span>
+</button>
+
+<span class="dsn-color-swatch dsn-color-swatch--compact" style="--dsn-color-swatch-color: #2f3a8c" aria-hidden="true"></span>
+<button type="button" class="dsn-button dsn-button--default dsn-button--size-default">
   <span class="dsn-button__label">Gebruik #2f3a8c</span>
 </button>`}
 />
