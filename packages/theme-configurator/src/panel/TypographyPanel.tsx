@@ -428,8 +428,8 @@ export const TypographyPanel = memo(function TypographyPanel({
           viewport={viewport}
         />
         <Paragraph variant="small-print">
-          Kies de scène Typografie bij het voorbeeld voor een tekstvoorbeeld per
-          maat, en wissel daar van viewport.
+          Kies de scène Kitchen Sink bij het voorbeeld om koppen en tekst in
+          elke maat te zien, en wissel daar van viewport.
         </Paragraph>
       </Stack>
     );

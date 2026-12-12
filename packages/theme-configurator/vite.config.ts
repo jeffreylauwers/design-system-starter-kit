@@ -9,9 +9,11 @@ export default defineConfig(({ mode }) => ({
       : '/',
   build: {
     outDir: 'dist',
-    // One page with React, the components and the color engine: about 570 kB
-    // before gzip, 130 kB after. Start's token CSS per mode and density is
-    // split off and loaded when chosen (src/preview/previewStyles.ts).
-    chunkSizeWarningLimit: 700,
+    // One page with React, the components and the color engine: about 930 kB
+    // before gzip, 175 kB after. The scenes are Storybook's templates, which
+    // between them use nearly every component; each template's own code is
+    // split off and loaded when chosen (src/preview/templateScenes.ts), as is
+    // Start's token CSS per mode and density (src/preview/previewStyles.ts).
+    chunkSizeWarningLimit: 1000,
   },
 }));

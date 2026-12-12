@@ -1,56 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  Body,
-  FormField,
-  PageBody,
-  PageLayout,
-  Select,
-  Stack,
-} from '@dsn-starter-kit/components-react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import { FormField, Select, Stack } from '@dsn-starter-kit/components-react';
 import type { ColorMode } from '@dsn-starter-kit/theme-engine';
 import { RadioChoice } from '../panel/RadioChoice';
 import type { ThemeConfig } from '../model/theme';
 import { PreviewFrame } from './PreviewFrame';
 import type { Density } from './previewStyles';
 import { usePreviewDocument } from './usePreviewDocument';
-import { ArticleScene } from './scenes/ArticleScene';
-import { ComponentsScene } from './scenes/ComponentsScene';
-import { FormScene } from './scenes/FormScene';
-import { PageScene } from './scenes/PageScene';
-import { TypographyScene } from './scenes/TypographyScene';
+import {
+  DEFAULT_SCENE,
+  SCENE_GROUPS,
+  findScene,
+  renderScene,
+} from './templateScenes';
 
-export type Scene = 'components' | 'page' | 'form' | 'article' | 'typography';
 export type Viewport = '360' | '768' | '1280' | 'fit';
 
-export const SCENES: { value: Scene; label: string }[] = [
-  { value: 'components', label: 'Componenten' },
-  { value: 'page', label: 'Pagina' },
-  { value: 'form', label: 'Formulier' },
-  { value: 'article', label: 'Artikel' },
-  { value: 'typography', label: 'Typografie' },
-];
-
-function SceneContent({ scene }: { scene: Scene }) {
-  if (scene === 'page') return <PageScene />;
-  const content = {
-    components: <ComponentsScene />,
-    form: <FormScene />,
-    article: <ArticleScene />,
-    typography: <TypographyScene />,
-  }[scene];
-  return (
-    <PageLayout>
-      <PageBody>
-        <main
-          style={{
-            paddingBlock: 'var(--dsn-space-block-4xl)',
-          }}
-        >
-          {content}
-        </main>
-      </PageBody>
-    </PageLayout>
-  );
+/**
+ * The templates link to pages that do not exist in the frame. Following one
+ * would replace the preview, so links to another page and form submits stay
+ * put. Links within the page, such as the skip link, still work.
+ */
+function preventNavigation(event: MouseEvent) {
+  const target = event.target as Element | null;
+  const href = target?.closest?.('a[href]')?.getAttribute('href');
+  if (href && !href.startsWith('#')) event.preventDefault();
 }
 
 /** Width and height of an element, kept up to date. */
@@ -72,14 +46,15 @@ function useSize<T extends HTMLElement>() {
 
 /** How the preview is shown: chosen in the "Weergave" drawer. */
 export interface PreviewView {
-  scene: Scene;
+  /** The id of a template story in Storybook. */
+  scene: string;
   viewport: Viewport;
   density: Density;
   mode: ColorMode;
 }
 
 export const DEFAULT_VIEW: PreviewView = {
-  scene: 'components',
+  scene: DEFAULT_SCENE,
   viewport: 'fit',
   density: 'default',
   mode: 'light',
@@ -91,7 +66,8 @@ export interface PreviewProps {
 }
 
 /**
- * The preview: a frame that shows a scene with the configured theme. Only
+ * The preview: a frame that shows a template from Storybook with the
+ * configured theme. Only
  * the frame gets the theme; the configurator around it stays Start dark,
  * information-dense.
  */
@@ -100,6 +76,7 @@ export function Preview({ config, view }: PreviewProps) {
   const [stageRef, stage] = useSize<HTMLDivElement>();
 
   const { styles, links } = usePreviewDocument(config, mode, density);
+  const current = findScene(scene);
 
   // A viewport wider than the stage is shown scaled down, so the layout is
   // the one of that viewport, just smaller.
@@ -116,7 +93,7 @@ export function Preview({ config, view }: PreviewProps) {
         }}
       >
         <PreviewFrame
-          title={`Voorbeeld van het thema: ${SCENES.find((item) => item.value === scene)?.label}`}
+          title={`Voorbeeld van het thema: ${current.label}`}
           links={links}
           styles={styles}
           className="tc-preview__frame"
@@ -126,9 +103,14 @@ export function Preview({ config, view }: PreviewProps) {
             transform: scale === 1 ? undefined : `scale(${scale})`,
           }}
         >
-          <Body>
-            <SceneContent scene={scene} />
-          </Body>
+          <div
+            key={current.id}
+            style={{ display: 'contents' }}
+            onClickCapture={preventNavigation}
+            onSubmitCapture={(event) => event.preventDefault()}
+          >
+            <Suspense fallback={null}>{renderScene(current)}</Suspense>
+          </div>
         </PreviewFrame>
       </div>
     </div>
@@ -152,13 +134,22 @@ export function PreviewSettings({ view, onViewChange }: PreviewSettingsProps) {
         <Select
           id="preview-scene"
           value={view.scene}
-          onChange={(event) => set('scene', event.target.value as Scene)}
+          onChange={(event) => set('scene', event.target.value)}
         >
-          {SCENES.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
+          {SCENE_GROUPS.map(({ label, scenes }) => {
+            const options = scenes.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ));
+            return label ? (
+              <optgroup key={label} label={label}>
+                {options}
+              </optgroup>
+            ) : (
+              options
+            );
+          })}
         </Select>
       </FormField>
       <RadioChoice<ColorMode>

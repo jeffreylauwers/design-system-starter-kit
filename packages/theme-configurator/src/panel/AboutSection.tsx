@@ -49,9 +49,9 @@ export function AboutSection() {
               en pas de instellingen aan. Het voorbeeld verandert mee.
             </li>
             <li>
-              Kies onder Weergave een scène (Componenten, Pagina, Formulier,
-              Artikel of Typografie), light of dark mode, een schermbreedte en
-              de dichtheid Standaard of Compact.
+              Kies onder Weergave een scène (de Kitchen Sink of een template uit
+              Storybook: homepage, detailpagina of formulier), light of dark
+              mode, een schermbreedte en de dichtheid Standaard of Compact.
             </li>
             <li>
               Exporteer een zip voor de starter kit (het thema vervangt Start of
