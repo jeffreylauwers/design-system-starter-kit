@@ -655,6 +655,50 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 **Tests:** React (9 tests), Web Component (17 tests)
 
+### CodeBlock
+
+**Status:** Klaar (HTML/CSS, React)
+
+**Locatie:** `packages/components-html/src/code-block/` / `packages/components-react/src/CodeBlock/`
+
+**Tokens:** `tokens/components/code-block.json`
+
+**Kenmerken:**
+
+- `<pre class="dsn-code-block">` met daarin een `<code>` zonder eigen klasse
+- Lettertype met vaste tekenbreedte; witruimte en regeleinden blijven zoals ze zijn
+- Een te lange regel breekt niet af: het blok scrollt horizontaal
+- Code loopt altijd van links naar rechts: React zet standaard `dir="ltr"`
+- Met een naam (`aria-labelledby` of `aria-label`) wordt het blok in React een focusbare regio (`tabIndex={0}`, `role="region"`), zodat je het met het toetsenbord kunt scrollen. Zonder naam blijft het een gewoon `<pre>`, zonder extra tabstop
+
+**HTML-klassen:**
+
+```html
+<pre
+  class="dsn-code-block"
+  dir="ltr"
+><code>pnpm add @fontsource/fira-sans</code></pre>
+
+<!-- Scrollbaar blok met een naam -->
+<pre
+  class="dsn-code-block"
+  dir="ltr"
+  tabindex="0"
+  role="region"
+  aria-labelledby="code-fonts-label"
+><code>...</code></pre>
+```
+
+**React:**
+
+```tsx
+<CodeBlock>{`pnpm add @fontsource/fira-sans`}</CodeBlock>
+
+<CodeBlock aria-labelledby="code-fonts-label">{code}</CodeBlock>
+```
+
+**Tests:** React (11 tests)
+
 ### Link
 
 **Status:** Klaar (HTML/CSS, React, Web Component)
@@ -3699,21 +3743,21 @@ defineButton('my-custom-button');
 
 ## Aantallen
 
-**Totaal aantal componenten:** 73 (React)
+**Totaal aantal componenten:** 74 (React)
 
 **Implementaties:**
 
-- **React:** 73 componenten, in `packages/components-react/src/`
-- **HTML/CSS:** 68 CSS-bestanden, in `packages/components-html/src/`, voor alle 73 componenten
+- **React:** 74 componenten, in `packages/components-react/src/`
+- **HTML/CSS:** 69 CSS-bestanden, in `packages/components-html/src/`, voor alle 74 componenten
 - **Web Component:** 7 componenten (Button, Heading, Icon, Link, OrderedList, Paragraph, UnorderedList)
 
-Elk component heeft een HTML/CSS-laag: `manifest.json` registreert alle 73 met
+Elk component heeft een HTML/CSS-laag: `manifest.json` registreert alle 74 met
 `"platforms": ["html-css", "react"]`.
 
 Vijf ervan hebben geen eigen CSS-bestand nodig, omdat ze het block van een ander
 component renderen: EmailInput, NumberInput, PasswordInput en TelephoneInput
 renderen `dsn-text-input`, en FormFieldLegend rendert `dsn-form-field-label`.
-Daardoor zijn 68 bestanden genoeg voor 73 componenten.
+Daardoor zijn 69 bestanden genoeg voor 74 componenten.
 
 Een component dat op een ander leunt, declareert dat met een comment
 `@dsn-depends-on: <component>` in zijn CSS, zodat de build het na zijn afhankelijkheid

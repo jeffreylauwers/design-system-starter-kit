@@ -10,6 +10,12 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Nieuw component: CodeBlock
+
+CodeBlock (#563) toont een of meer regels code in een eigen blok, in het lettertype met vaste tekenbreedte van het thema, met de witruimte en regeleinden zoals ze zijn ingevoerd. Een regel die te lang is, breekt niet af: het blok scrollt horizontaal. Code loopt altijd van links naar rechts; de React-wrapper zet standaard `dir="ltr"`.
+
+Krijgt het blok een naam (`aria-labelledby` of `aria-label`), dan wordt het in React een focusbare regio (`tabIndex={0}`, `role="region"`), zodat je het met het toetsenbord kunt scrollen. Zonder naam blijft het een gewoon `<pre>`, zonder extra tabstop. In HTML zet je die attributen zelf. De tokens staan in `code-block.json` en nemen de waarden over van de eigen klasse `tc-code` van de Thema Configurator; de configurator gebruikt bij Exporteren nu CodeBlock, en `tc-code` is verwijderd. CodeBlock heeft een Figma-matrix met één variant en een tekst-property `code`.
+
 ### Thema Configurator: uitleg bij Kleur in één Details
 
 De uitleg onder de kleurgroepen (Huisstijlkleur vastzetten, Schakeringen bijsturen, Hoe werkt de kleurafleiding? en de tabel Kleursterkte per spoor) staat nu in één Details met de summary "Informatie kleur opties", standaard dicht. De pagina Kleur opent zo op de kleurgroepen zelf.

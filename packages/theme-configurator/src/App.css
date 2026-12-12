@@ -368,25 +368,6 @@ code {
 }
 
 /* ===========================
-   Code in the export
-   =========================== */
-
-.tc-code {
-  margin: 0;
-  padding-block: var(--dsn-space-block-md);
-  padding-inline: var(--dsn-space-inline-md);
-  overflow-x: auto;
-  border-radius: var(--dsn-border-radius-sm);
-  background-color: var(--dsn-color-neutral-bg-subtle);
-  font-size: var(--dsn-text-font-size-sm);
-  line-height: var(--dsn-text-line-height-sm);
-}
-
-.tc-code code {
-  overflow-wrap: normal;
-}
-
-/* ===========================
    Shape, shadow and interaction
    =========================== */
 

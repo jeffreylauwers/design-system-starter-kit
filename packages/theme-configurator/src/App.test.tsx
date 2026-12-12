@@ -412,7 +412,7 @@ describe('theme configurator', () => {
       ].map((option) => option.value)
     ).toEqual(['400', '700']);
     showPage('Exporteren');
-    expect(document.querySelector('.tc-code')?.textContent).toContain(
+    expect(document.querySelector('.dsn-code-block')?.textContent).toContain(
       'pnpm add @fontsource/atkinson-hyperlegible'
     );
     expect(fontsNote()).toBeNull();
