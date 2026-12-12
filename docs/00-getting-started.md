@@ -265,7 +265,7 @@ startpunt van je applicatie, zoals beschreven in stap 2.
 
 ## Verder lezen
 
-- **[Storybook](https://jeffreylauwers.github.io/design-system-starter-kit/)**: alle 74 componenten met interactieve voorbeelden en richtlijnen
+- **[Storybook](https://jeffreylauwers.github.io/design-system-starter-kit/)**: alle 75 componenten met interactieve voorbeelden en richtlijnen
 - **[Design tokens-referentie](./02-design-tokens-reference.md)**: alle tokenwaarden en schalen, en hoe je ze in je eigen CSS gebruikt
 - **[Componentenreferentie](./03-components.md)**: de API-specificaties van de componenten
 - **[Bijdragen](../CONTRIBUTING.md)**: componenten toevoegen of wijzigen

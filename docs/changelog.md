@@ -10,6 +10,16 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Nieuw component: ColorSwatch, met een compacte vorm
+
+ColorSwatch (#547) is van kandidaat in de Thema Configurator een systeemcomponent geworden. Hij toont één kleur met zijn naam, zijn waarde en eventueel het contrast met een eis. De swatch is een knop: de aanroeper bepaalt wat activeren doet, meestal de waarde kopiëren. Gehaald of niet staat er met een icoon en een getal, nooit alleen met kleur. De toegankelijke naam is één zin in een visueel verborgen span; de Nederlandse teksten daarin ("contrast", "haalt ... niet", standaard "kopieer" via `actionLabel`) blijven, net als bij Spinner, een Nederlandse standaard.
+
+De compacte vorm (#564, `compact`, `dsn-color-swatch--compact`) toont alleen het kleurvlak, zonder naam, waarde en contrast. Hij is geen knop maar een decoratieve `<span aria-hidden="true">`, even groot als een klikdoel, voor een kleur naast een knop of tekst die de kleur noemt. De kleur komt in beide vormen binnen via `--dsn-color-swatch-color`; het kleurvlak houdt zijn kleur in forced colors en heeft een rand van 3:1.
+
+De tokens staan in `color-swatch.json`. Ten opzichte van het voorstel in #547 heet de tekstkleur `text-color` en niet `color`, omdat `--dsn-color-swatch-color` al de getoonde kleur is; het kleurvlak heeft een eigen `chip-border-radius`, die de compacte vorm deelt, en de maat van de compacte vorm komt uit `compact-inline-size` en `compact-block-size`. De Figma-matrix heeft de assen `compact` en `contrast` (`none`, `pass`, `fail`). Hoe een designer de kleur van het vlak aanpast, en of de contrastverhouding een eigen property krijgt, staat als open binding in het manifest.
+
+De configurator gebruikt ColorSwatch nu bij de schakeringen van een kleurgroep en, in de compacte vorm, bij de voorgestelde kleur onder Huisstijlkleur vastzetten. De eigen klasse `tc-lock__chip` en de map `src/candidates/` zijn verwijderd.
+
 ### Nieuw component: CodeBlock
 
 CodeBlock (#563) toont een of meer regels code in een eigen blok, in het lettertype met vaste tekenbreedte van het thema, met de witruimte en regeleinden zoals ze zijn ingevoerd. Een regel die te lang is, breekt niet af: het blok scrollt horizontaal. Code loopt altijd van links naar rechts; de React-wrapper zet standaard `dir="ltr"`.

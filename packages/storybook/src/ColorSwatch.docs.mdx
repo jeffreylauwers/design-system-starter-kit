@@ -1,0 +1,63 @@
+import { Meta, Story, Controls, Markdown } from '@storybook/addon-docs/blocks';
+import * as ColorSwatchStories from './ColorSwatch.stories';
+import docs from './ColorSwatch.docs.md?raw';
+import { PreviewFrame, CodeTabs, DocsMarkdown } from './components';
+
+export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
+
+<Meta of={ColorSwatchStories} />
+
+<Markdown>{intro}</Markdown>
+
+## Voorbeeld
+
+<PreviewFrame>
+  <Story of={ColorSwatchStories.WithContrast} />
+</PreviewFrame>
+
+<CodeTabs
+  of={ColorSwatchStories.WithContrast}
+  html={`<button type="button" class="dsn-color-swatch" style="--dsn-color-swatch-color: #2f3a8c">
+  <span class="dsn-visually-hidden">color-default: #2f3a8c, contrast 7,82:1, haalt 4,5:1, APCA Lc 85, kopieer</span>
+  <span class="dsn-color-swatch__chip" aria-hidden="true"></span>
+  <span class="dsn-color-swatch__name" aria-hidden="true">color-default</span>
+  <span class="dsn-color-swatch__value" aria-hidden="true">#2f3a8c</span>
+  <span class="dsn-color-swatch__contrast" aria-hidden="true">
+    <svg class="dsn-icon dsn-icon--sm" aria-hidden="true"><!-- check --></svg>7,82:1
+    <span class="dsn-color-swatch__apca">Lc 85</span>
+  </span>
+</button>`}
+/>
+
+<Controls of={ColorSwatchStories.Default} />
+
+## Te weinig contrast
+
+<PreviewFrame>
+  <Story of={ColorSwatchStories.FailingContrast} />
+</PreviewFrame>
+
+<CodeTabs
+  of={ColorSwatchStories.FailingContrast}
+  html={`<span class="dsn-color-swatch__contrast dsn-color-swatch__contrast--fail" aria-hidden="true">
+  <svg class="dsn-icon dsn-icon--sm" aria-hidden="true"><!-- alert-triangle --></svg>3,1:1
+</span>`}
+/>
+
+## Compacte vorm
+
+Alleen het kleurvlak, naast een knop of tekst die de kleur noemt.
+
+<PreviewFrame>
+  <Story of={ColorSwatchStories.CompactWithButton} />
+</PreviewFrame>
+
+<CodeTabs
+  of={ColorSwatchStories.CompactWithButton}
+  html={`<span class="dsn-color-swatch dsn-color-swatch--compact" style="--dsn-color-swatch-color: #2f3a8c" aria-hidden="true"></span>
+<button type="button" class="dsn-button dsn-button--default dsn-button--size-small">
+  <span class="dsn-button__label">Gebruik #2f3a8c</span>
+</button>`}
+/>
+
+<DocsMarkdown>{rest}</DocsMarkdown>

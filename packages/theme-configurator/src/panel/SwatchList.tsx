@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { formatColor } from '@dsn-starter-kit/theme-engine';
 import type { SwatchData } from '@dsn-starter-kit/theme-engine';
-import { ColorSwatch } from '../candidates/ColorSwatch/ColorSwatch';
+import { ColorSwatch } from '@dsn-starter-kit/components-react';
 
 export type DisplayFormat = 'hex' | 'oklch';
 

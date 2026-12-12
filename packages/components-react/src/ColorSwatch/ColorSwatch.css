@@ -1,0 +1,6 @@
+/**
+ * ColorSwatch Component Styles for React
+ * Re-exports the base ColorSwatch styles from components-html
+ */
+
+@import '../../../components-html/src/color-swatch/color-swatch.css';

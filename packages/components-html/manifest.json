@@ -1065,6 +1065,94 @@
       }
     },
     {
+      "name": "ColorSwatch",
+      "cssBlock": "dsn-color-swatch",
+      "category": "display-feedback",
+      "purpose": "One color with its name, value and optional contrast, as a button that acts on the color; or, compact, only the color area as decoration.",
+      "platforms": ["html-css", "react"],
+      "primaryProps": [
+        { "name": "color", "type": "string", "required": true },
+        { "name": "compact", "type": "boolean", "default": false }
+      ],
+      "api": {
+        "props": [
+          {
+            "name": "color",
+            "type": "string",
+            "required": true,
+            "figma": [
+              {
+                "kind": "none",
+                "open": true,
+                "reason": "De kleur is data, geen token: hij staat als vaste voorbeeldkleur in het vlak. Hoe past een designer hem aan, als fill op de laag of als property?"
+              }
+            ]
+          },
+          {
+            "name": "compact",
+            "type": "boolean",
+            "default": false,
+            "figma": [{ "kind": "variant", "property": "compact" }]
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "figma": [{ "kind": "text", "property": "name" }]
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "figma": [{ "kind": "text", "property": "value" }]
+          },
+          {
+            "name": "contrast",
+            "type": "object",
+            "figma": [
+              {
+                "kind": "variant",
+                "property": "contrast",
+                "values": ["none", "pass", "fail"],
+                "open": true,
+                "reason": "Zonder contrast, gehaald of niet gehaald: dat verandert de layout en de kleur, dus een as. De verhouding zelf is tekst op de laag; moet die een eigen property krijgen?"
+              }
+            ]
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "figma": [
+              { "kind": "boolean", "property": "showNote" },
+              { "kind": "text", "property": "note" }
+            ]
+          },
+          {
+            "name": "actionLabel",
+            "type": "string",
+            "default": "kopieer",
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "Tekst voor schermlezers; niet zichtbaar."
+              }
+            ]
+          }
+        ],
+        "slots": [],
+        "states": [
+          {
+            "name": "focus-visible",
+            "selector": ":focus-visible",
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "In Figma kun je niet met de tabtoets door een prototype; Figma is voor het snel uitwerken van ideeën, niet voor toetsenbordgedrag."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "Container",
       "cssBlock": "dsn-container",
       "category": "layout",
