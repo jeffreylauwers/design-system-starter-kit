@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Thema Configurator: uitleg bij Kleur in één Details
+
+De uitleg onder de kleurgroepen (Huisstijlkleur vastzetten, Schakeringen bijsturen, Hoe werkt de kleurafleiding? en de tabel Kleursterkte per spoor) staat nu in één Details met de summary "Informatie kleur opties", standaard dicht. De pagina Kleur opent zo op de kleurgroepen zelf.
+
 ### Thema Configurator: de scènes zijn de templates uit Storybook
 
 De scènes in Weergave zijn nu de templates uit Storybook, in deze volgorde: de Kitchen Sink, de homepages, de detailpagina's en de pagina's van de formulierflow (introductie, de stappen, controle en bevestiging). De Select groepeert ze met een optgroup per soort. Het voorbeeld rendert de stories uit `packages/storybook/src/templates` zelf, dus wat je in Storybook ziet, zie je in de configurator met je eigen thema. De waarde van een scène is het id van de story in Storybook. Elke template wordt pas geladen als je hem kiest. Links en formulieren in het voorbeeld navigeren niet. De eigen scènes Componenten, Pagina, Formulier, Artikel en Typografie zijn verwijderd; de configurator opent met de Kitchen Sink.
