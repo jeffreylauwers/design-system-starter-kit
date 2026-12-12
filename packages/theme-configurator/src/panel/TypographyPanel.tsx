@@ -2,7 +2,6 @@ import { memo, useState } from 'react';
 import {
   FormField,
   FormFieldset,
-  Heading,
   Note,
   Paragraph,
   Select,
@@ -162,7 +161,19 @@ function RatioField({
   );
 }
 
+/** A part of the typography, each on a page of its own. */
+export type TypographyPart = 'fonts' | 'scale' | 'line-height' | 'viewport';
+
+export const TYPOGRAPHY_PARTS: { part: TypographyPart; label: string }[] = [
+  { part: 'fonts', label: 'Lettertypen' },
+  { part: 'scale', label: 'Lettergroottes' },
+  { part: 'line-height', label: 'Regelhoogte' },
+  { part: 'viewport', label: 'Viewport' },
+];
+
 export interface TypographyPanelProps {
+  /** The part shown; its title is the page title. */
+  part: TypographyPart;
   typography: TypographyConfig;
   viewport: FluidViewport;
   onTypographyChange: (typography: TypographyConfig) => void;
@@ -170,10 +181,12 @@ export interface TypographyPanelProps {
 }
 
 /**
- * Fonts per role, the type scale (manual or modular), line heights and the
- * viewport range of the fluid scale, with a table and a chart of the sizes.
+ * One part of the typography: fonts per role, the type scale (manual or
+ * modular, with a table and a chart of the sizes), line heights, or the
+ * viewport range of the fluid scale.
  */
 export const TypographyPanel = memo(function TypographyPanel({
+  part,
   typography,
   viewport,
   onTypographyChange,
@@ -243,283 +256,268 @@ export const TypographyPanel = memo(function TypographyPanel({
     (size) => lineHeights[size] < BODY_LINE_HEIGHT
   );
 
-  return (
-    <Stack space="3xl">
-      <section aria-labelledby="type-fonts">
-        <Stack space="xl">
-          <Heading level={4} id="type-fonts">
-            Lettertypen
-          </Heading>
-          <Paragraph>
-            Open-source fonts uit Fontsource, met alleen de gewichten die de
-            font echt heeft. Het voorbeeld laadt ze van jsDelivr; de export
-            noemt het npm-package.
-          </Paragraph>
-          <FormFieldset legend="Broodtekst">
-            <Stack space="md">
-              <FontSelect
-                id="font-body"
-                label="Lettertype"
-                value={fonts.body.font}
-                categories={['sans-serif', 'serif', 'monospace']}
-                onChange={setBodyFont}
-              />
-              <WeightSelect
-                id="font-body-weight"
-                label="Gewicht"
-                font={fonts.body.font}
-                value={fonts.body.weight}
-                onChange={(weight) =>
-                  setFonts({ body: { ...fonts.body, weight } })
-                }
-              />
-              <WeightSelect
-                id="font-body-bold"
-                label="Gewicht vet"
-                font={fonts.body.font}
-                value={fonts.body.boldWeight}
-                onChange={(boldWeight) =>
-                  setFonts({ body: { ...fonts.body, boldWeight } })
-                }
-              />
-            </Stack>
-          </FormFieldset>
-          <FormFieldset legend="Koppen">
-            <Stack space="md">
-              <FontSelect
-                id="font-heading"
-                label="Lettertype"
-                value={fonts.heading.font}
-                categories={['sans-serif', 'serif', 'monospace']}
-                onChange={setHeadingFont}
-              />
-              <WeightSelect
-                id="font-heading-weight"
-                label="Gewicht"
-                font={fonts.heading.font}
-                value={fonts.heading.weight}
-                onChange={(weight) =>
-                  setFonts({ heading: { ...fonts.heading, weight } })
-                }
-              />
-            </Stack>
-          </FormFieldset>
-          <FormFieldset legend="Monospace">
+  if (part === 'fonts') {
+    return (
+      <Stack space="xl">
+        <Paragraph>
+          Open-source fonts uit Fontsource, met alleen de gewichten die de font
+          echt heeft. Het voorbeeld laadt ze van jsDelivr; de export noemt het
+          npm-package.
+        </Paragraph>
+        <FormFieldset legend="Broodtekst">
+          <Stack space="md">
             <FontSelect
-              id="font-monospace"
+              id="font-body"
               label="Lettertype"
-              value={fonts.monospace.font}
-              categories={['monospace']}
-              onChange={(font) => setFonts({ monospace: { font } })}
+              value={fonts.body.font}
+              categories={['sans-serif', 'serif', 'monospace']}
+              onChange={setBodyFont}
             />
-          </FormFieldset>
-        </Stack>
-      </section>
-
-      <section aria-labelledby="type-scale">
-        <Stack space="xl">
-          <Heading level={4} id="type-scale">
-            Lettergroottes
-          </Heading>
-          <Paragraph>
-            Elke maat heeft een grootte op de kleinste en op de grootste
-            viewport. Daartussen groeit hij in een rechte lijn mee, daarbuiten
-            staat hij vast. In de dichtheid Compact staat elke maat altijd op de
-            kleinste waarde.
-          </Paragraph>
-          <RadioChoice<TypeScale['type']>
-            legend="Schaal"
-            options={[
-              { value: 'manual', label: 'Handmatig' },
-              { value: 'modular', label: 'Modulair' },
-            ]}
-            value={scale.type}
-            onChange={setScaleType}
+            <WeightSelect
+              id="font-body-weight"
+              label="Gewicht"
+              font={fonts.body.font}
+              value={fonts.body.weight}
+              onChange={(weight) =>
+                setFonts({ body: { ...fonts.body, weight } })
+              }
+            />
+            <WeightSelect
+              id="font-body-bold"
+              label="Gewicht vet"
+              font={fonts.body.font}
+              value={fonts.body.boldWeight}
+              onChange={(boldWeight) =>
+                setFonts({ body: { ...fonts.body, boldWeight } })
+              }
+            />
+          </Stack>
+        </FormFieldset>
+        <FormFieldset legend="Koppen">
+          <Stack space="md">
+            <FontSelect
+              id="font-heading"
+              label="Lettertype"
+              value={fonts.heading.font}
+              categories={['sans-serif', 'serif', 'monospace']}
+              onChange={setHeadingFont}
+            />
+            <WeightSelect
+              id="font-heading-weight"
+              label="Gewicht"
+              font={fonts.heading.font}
+              value={fonts.heading.weight}
+              onChange={(weight) =>
+                setFonts({ heading: { ...fonts.heading, weight } })
+              }
+            />
+          </Stack>
+        </FormFieldset>
+        <FormFieldset legend="Monospace">
+          <FontSelect
+            id="font-monospace"
+            label="Lettertype"
+            value={fonts.monospace.font}
+            categories={['monospace']}
+            onChange={(font) => setFonts({ monospace: { font } })}
           />
-          {scale.type === 'manual' ? (
+        </FormFieldset>
+      </Stack>
+    );
+  }
+
+  if (part === 'scale') {
+    return (
+      <Stack space="xl">
+        <Paragraph>
+          Elke maat heeft een grootte op de kleinste en op de grootste viewport.
+          Daartussen groeit hij in een rechte lijn mee, daarbuiten staat hij
+          vast. In de dichtheid Compact staat elke maat altijd op de kleinste
+          waarde.
+        </Paragraph>
+        <RadioChoice<TypeScale['type']>
+          legend="Schaal"
+          options={[
+            { value: 'manual', label: 'Handmatig' },
+            { value: 'modular', label: 'Modulair' },
+          ]}
+          value={scale.type}
+          onChange={setScaleType}
+        />
+        {scale.type === 'manual' ? (
+          <Paragraph>
+            Handmatig: je kiest elke maat zelf, op beide viewports. Zo werkt
+            Start: een eigen reeks op de kleinste viewport, en op de grootste
+            alles 1,25 keer zo groot.
+          </Paragraph>
+        ) : (
+          <>
             <Paragraph>
-              Handmatig: je kiest elke maat zelf, op beide viewports. Zo werkt
-              Start: een eigen reeks op de kleinste viewport, en op de grootste
-              alles 1,25 keer zo groot.
+              Modulair: elke maat is de vorige maal de ratio, vanaf de basis
+              (md). Met een grotere ratio op de grootste viewport groeien koppen
+              sterker mee dan broodtekst.
             </Paragraph>
-          ) : (
-            <>
-              <Paragraph>
-                Modulair: elke maat is de vorige maal de ratio, vanaf de basis
-                (md). Met een grotere ratio op de grootste viewport groeien
-                koppen sterker mee dan broodtekst.
-              </Paragraph>
-              {(['min', 'max'] as const).map((end) => (
-                <FormFieldset
-                  key={end}
-                  legend={
-                    end === 'min'
-                      ? `Kleinste viewport (${viewport.min}px)`
-                      : `Grootste viewport (${viewport.max}px)`
-                  }
-                >
-                  <Stack space="md">
-                    <NumberField
-                      id={`scale-${end}-base`}
-                      label="Basis (px)"
-                      description="De grootte van md, de broodtekst."
-                      value={scale[end].base}
-                      min={LIMITS.fontSize.min}
-                      max={LIMITS.fontSize.max}
-                      onChange={(base) => setModular(end, { base })}
-                    />
-                    <RatioField
-                      id={`scale-${end}`}
-                      step={scale[end]}
-                      onChange={(ratio) => setModular(end, { ratio })}
-                    />
-                  </Stack>
-                </FormFieldset>
-              ))}
-            </>
-          )}
-          <Table caption="Lettergroottes in px" scrollable>
-            <thead>
-              <tr>
-                <th scope="col">Maat</th>
-                <th scope="col">{viewport.min}px</th>
-                <th scope="col">{viewport.max}px</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FONT_SIZES.map((size) => (
-                <tr key={size}>
-                  <th scope="row">{size}</th>
-                  {(['min', 'max'] as const).map((end) => (
-                    <td key={end}>
-                      {scale.type === 'manual' ? (
-                        <NumberField
-                          id={`size-${size}-${end}`}
-                          label={`${size} op ${end === 'min' ? viewport.min : viewport.max}px`}
-                          hideLabel
-                          value={scale.sizes[size][end]}
-                          min={LIMITS.fontSize.min}
-                          max={LIMITS.fontSize.max}
-                          onChange={(px) => setManualSize(size, end, px)}
-                        />
-                      ) : (
-                        formatNumber(sizes[size][end], 2)
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-          <ScaleChart
-            title="Lettergroottes per viewport"
-            sizes={FONT_SIZES.map((size) => ({
-              name: size,
-              range: sizes[size],
-            }))}
-            viewport={viewport}
-          />
-          <Paragraph variant="small-print">
-            Kies de scène Typografie bij het voorbeeld voor een tekstvoorbeeld
-            per maat, en wissel daar van viewport.
-          </Paragraph>
-        </Stack>
-      </section>
-
-      <section aria-labelledby="type-line-height">
-        <Stack space="xl">
-          <Heading level={4} id="type-line-height">
-            Regelhoogte
-          </Heading>
-          <Table caption="Regelhoogte per maat, als factor" scrollable>
-            <thead>
-              <tr>
-                <th scope="col">Maat</th>
-                <th scope="col">Regelhoogte</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FONT_SIZES.map((size) => (
-                <tr key={size}>
-                  <th scope="row">{size}</th>
-                  <td>
-                    <NumberField
-                      id={`line-height-${size}`}
-                      label={`Regelhoogte van ${size}`}
-                      hideLabel
-                      value={lineHeights[size]}
-                      min={LIMITS.lineHeight.min}
-                      max={LIMITS.lineHeight.max}
-                      decimals={3}
-                      onChange={(lineHeight) =>
-                        onTypographyChange({
-                          ...typography,
-                          lineHeights: { ...lineHeights, [size]: lineHeight },
-                        })
-                      }
-                    />
+            {(['min', 'max'] as const).map((end) => (
+              <FormFieldset
+                key={end}
+                legend={
+                  end === 'min'
+                    ? `Kleinste viewport (${viewport.min}px)`
+                    : `Grootste viewport (${viewport.max}px)`
+                }
+              >
+                <Stack space="md">
+                  <NumberField
+                    id={`scale-${end}-base`}
+                    label="Basis (px)"
+                    description="De grootte van md, de broodtekst."
+                    value={scale[end].base}
+                    min={LIMITS.fontSize.min}
+                    max={LIMITS.fontSize.max}
+                    onChange={(base) => setModular(end, { base })}
+                  />
+                  <RatioField
+                    id={`scale-${end}`}
+                    step={scale[end]}
+                    onChange={(ratio) => setModular(end, { ratio })}
+                  />
+                </Stack>
+              </FormFieldset>
+            ))}
+          </>
+        )}
+        <Table caption="Lettergroottes in px" scrollable>
+          <thead>
+            <tr>
+              <th scope="col">Maat</th>
+              <th scope="col">{viewport.min}px</th>
+              <th scope="col">{viewport.max}px</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FONT_SIZES.map((size) => (
+              <tr key={size}>
+                <th scope="row">{size}</th>
+                {(['min', 'max'] as const).map((end) => (
+                  <td key={end}>
+                    {scale.type === 'manual' ? (
+                      <NumberField
+                        id={`size-${size}-${end}`}
+                        label={`${size} op ${end === 'min' ? viewport.min : viewport.max}px`}
+                        hideLabel
+                        value={scale.sizes[size][end]}
+                        min={LIMITS.fontSize.min}
+                        max={LIMITS.fontSize.max}
+                        onChange={(px) => setManualSize(size, end, px)}
+                      />
+                    ) : (
+                      formatNumber(sizes[size][end], 2)
+                    )}
                   </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-          {tightBody.length > 0 && (
-            <Note
-              variant="warning"
-              heading="Krappe regelhoogte"
-              headingLevel={4}
-            >
-              <Paragraph>
-                {tightBody.join(' en ')}{' '}
-                {tightBody.length === 1 ? 'is' : 'zijn'} maten voor lopende
-                tekst en staan onder 1,5. WCAG 1.4.8 (AAA) noemt 1,5 als minimum
-                voor alinea’s, en volgens 1.4.12 moet tekst ook met regelhoogte
-                1,5 nog passen.
-              </Paragraph>
-            </Note>
-          )}
-        </Stack>
-      </section>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+        <ScaleChart
+          title="Lettergroottes per viewport"
+          sizes={FONT_SIZES.map((size) => ({
+            name: size,
+            range: sizes[size],
+          }))}
+          viewport={viewport}
+        />
+        <Paragraph variant="small-print">
+          Kies de scène Typografie bij het voorbeeld voor een tekstvoorbeeld per
+          maat, en wissel daar van viewport.
+        </Paragraph>
+      </Stack>
+    );
+  }
 
-      <section aria-labelledby="type-viewport">
-        <Stack space="xl">
-          <Heading level={4} id="type-viewport">
-            Viewport
-          </Heading>
-          <Paragraph>
-            Tussen deze breedtes groeien tekst en ruimte mee. Het bereik geldt
-            ook voor de ruimte.
-          </Paragraph>
-          <NumberField
-            id="viewport-min"
-            label="Kleinste viewport (px)"
-            value={viewport.min}
-            min={LIMITS.viewport.min}
-            max={LIMITS.viewport.max}
-            decimals={0}
-            check={(min) =>
-              min < viewport.max
-                ? null
-                : `Moet kleiner zijn dan de grootste viewport (${viewport.max}px).`
-            }
-            onChange={(min) => onViewportChange({ ...viewport, min })}
-          />
-          <NumberField
-            id="viewport-max"
-            label="Grootste viewport (px)"
-            value={viewport.max}
-            min={LIMITS.viewport.min}
-            max={LIMITS.viewport.max}
-            decimals={0}
-            check={(max) =>
-              max > viewport.min
-                ? null
-                : `Moet groter zijn dan de kleinste viewport (${viewport.min}px).`
-            }
-            onChange={(max) => onViewportChange({ ...viewport, max })}
-          />
-        </Stack>
-      </section>
+  if (part === 'line-height') {
+    return (
+      <Stack space="xl">
+        <Table caption="Regelhoogte per maat, als factor" scrollable>
+          <thead>
+            <tr>
+              <th scope="col">Maat</th>
+              <th scope="col">Regelhoogte</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FONT_SIZES.map((size) => (
+              <tr key={size}>
+                <th scope="row">{size}</th>
+                <td>
+                  <NumberField
+                    id={`line-height-${size}`}
+                    label={`Regelhoogte van ${size}`}
+                    hideLabel
+                    value={lineHeights[size]}
+                    min={LIMITS.lineHeight.min}
+                    max={LIMITS.lineHeight.max}
+                    decimals={3}
+                    onChange={(lineHeight) =>
+                      onTypographyChange({
+                        ...typography,
+                        lineHeights: { ...lineHeights, [size]: lineHeight },
+                      })
+                    }
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+        {tightBody.length > 0 && (
+          <Note variant="warning" heading="Krappe regelhoogte" headingLevel={4}>
+            <Paragraph>
+              {tightBody.join(' en ')} {tightBody.length === 1 ? 'is' : 'zijn'}{' '}
+              maten voor lopende tekst en staan onder 1,5. WCAG 1.4.8 (AAA)
+              noemt 1,5 als minimum voor alinea’s, en volgens 1.4.12 moet tekst
+              ook met regelhoogte 1,5 nog passen.
+            </Paragraph>
+          </Note>
+        )}
+      </Stack>
+    );
+  }
+
+  return (
+    <Stack space="xl">
+      <Paragraph>
+        Tussen deze breedtes groeien tekst en ruimte mee. Het bereik geldt ook
+        voor de ruimte.
+      </Paragraph>
+      <NumberField
+        id="viewport-min"
+        label="Kleinste viewport (px)"
+        value={viewport.min}
+        min={LIMITS.viewport.min}
+        max={LIMITS.viewport.max}
+        decimals={0}
+        check={(min) =>
+          min < viewport.max
+            ? null
+            : `Moet kleiner zijn dan de grootste viewport (${viewport.max}px).`
+        }
+        onChange={(min) => onViewportChange({ ...viewport, min })}
+      />
+      <NumberField
+        id="viewport-max"
+        label="Grootste viewport (px)"
+        value={viewport.max}
+        min={LIMITS.viewport.min}
+        max={LIMITS.viewport.max}
+        decimals={0}
+        check={(max) =>
+          max > viewport.min
+            ? null
+            : `Moet groter zijn dan de kleinste viewport (${viewport.min}px).`
+        }
+        onChange={(max) => onViewportChange({ ...viewport, max })}
+      />
     </Stack>
   );
 });

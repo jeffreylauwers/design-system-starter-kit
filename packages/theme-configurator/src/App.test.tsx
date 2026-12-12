@@ -80,31 +80,23 @@ function smallViewport() {
 }
 
 /**
- * Opens a detail page of the "Configureren" drawer: opens the drawer when
- * it is closed, goes back to the menu when it is on another page.
+ * Opens a page of the "Configureren" drawer along its path, such as
+ * ('Kleur', 'accent-1'): opens the drawer when it is closed, and goes back
+ * to the menu first.
  */
-function showPage(name: string) {
+function showPage(...path: string[]) {
   const drawer = document.querySelector('.tc-configure');
   if (!drawer?.hasAttribute(POPOVER_OPEN)) {
     fireEvent.click(screen.getByRole('button', { name: 'Configureren' }));
   }
-  const back = screen.queryByRole('button', { name: 'Terug' });
-  if (back) fireEvent.click(back);
-  fireEvent.click(screen.getByRole('button', { name }));
-}
-
-/** Opens the details of a color group and waits for its content. */
-async function openGroup(name: string) {
-  const summary = screen
-    .getAllByText(name, { selector: '.dsn-details__summary-label' })
-    .find((element) => element.textContent === name);
-  const details = summary?.closest('details');
-  if (!details) throw new Error(`Geen groep ${name}`);
-  details.open = true;
-  fireEvent(details, new Event('toggle'));
-  await waitFor(() =>
-    expect(document.getElementById(`group-${name}`)).not.toBeNull()
-  );
+  for (;;) {
+    const back = screen.queryByRole('button', { name: 'Terug' });
+    if (!back) break;
+    fireEvent.click(back);
+  }
+  for (const name of path) {
+    fireEvent.click(screen.getByRole('button', { name }));
+  }
 }
 
 describe('theme configurator', () => {
@@ -129,9 +121,7 @@ describe('theme configurator', () => {
   it('een wijziging raakt alleen de preview; het paneel blijft Start dark', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
-    showPage('Kleur');
-    // A group renders its content only once it is open.
-    await openGroup('accent-1');
+    showPage('Kleur', 'accent-1');
     const before = tokensInMainDocument();
 
     fireEvent.change(
@@ -237,6 +227,87 @@ describe('theme configurator', () => {
     expect(screen.getByRole('button', { name: 'Kleur' })).toHaveFocus();
   });
 
+  it('kleur: elke kleurgroep is een pagina, drie niveaus diep, en terug naar de knop', () => {
+    render(<App />);
+    showPage('Kleur');
+    const groups = screen.getByRole('list', { name: 'Kleurgroepen' });
+    expect(groups).toHaveTextContent('accent-2 (volgt accent-1)');
+    // Adding a group stays under the menu.
+    expect(
+      screen.getByRole('button', { name: 'Kleurgroep toevoegen' })
+    ).toBeInTheDocument();
+    // The explanation is written out on the color page.
+    expect(
+      screen.getByRole('heading', {
+        level: 4,
+        name: 'Huisstijlkleur vastzetten',
+      })
+    ).toBeVisible();
+    expect(
+      screen.getByRole('heading', {
+        level: 4,
+        name: 'Hoe werkt de kleurafleiding?',
+      })
+    ).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'accent-1' }));
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'accent-1' })
+    ).toHaveFocus();
+    expect(screen.getByLabelText('Basiskleur')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Terug' }));
+    expect(screen.getByRole('button', { name: 'accent-1' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Terug' }));
+    expect(screen.getByRole('button', { name: 'Kleur' })).toHaveFocus();
+  });
+
+  it('kleur: een eigen groep hernoemen houdt de pagina, verwijderen gaat terug', () => {
+    render(<App />);
+    showPage('Kleur');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Kleurgroep toevoegen' })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'color-1' }));
+    const name = screen.getByLabelText('Naam');
+    fireEvent.change(name, { target: { value: 'brand' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Naam wijzigen' }));
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'brand' })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Naam')).toHaveValue('brand');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Groep verwijderen' }));
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Kleur' })
+    ).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'brand' })).toBeNull();
+  });
+
+  it('ruimte en interactie: onderdelen zijn pagina’s in een menu', () => {
+    render(<App />);
+    showPage('Ruimte');
+    expect(screen.getByLabelText('Groeifactor')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Inline' }));
+    expect(
+      screen.getByLabelText('Vermenigvuldiger van inline md')
+    ).toBeInTheDocument();
+
+    showPage('Interactie');
+    expect(
+      screen.getByRole('list', { name: 'Onderdelen van interactie' })
+    ).toHaveTextContent('FocusBewegingKlikdoel');
+  });
+
+  it('de titel staat op twee regels te stapelen, met één naam', () => {
+    render(<App />);
+    const title = screen.getByRole('heading', {
+      level: 1,
+      name: 'Thema Configurator',
+    });
+    expect(title.querySelectorAll('.tc-title__line')).toHaveLength(2);
+  });
+
   it('heeft onder het menu Exporteren, Importeren, Delen, Start en Over', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Configureren' }));
@@ -246,9 +317,14 @@ describe('theme configurator', () => {
     expect(screen.getByRole('button', { name: 'Importeren' })).toHaveClass(
       'dsn-button--subtle'
     );
-    expect(
-      screen.getByRole('button', { name: 'Zet terug naar Start-thema' })
-    ).toHaveClass('dsn-link-button');
+    // In the action group, away from the link below it.
+    const reset = screen.getByRole('button', {
+      name: 'Zet terug naar Start-thema',
+    });
+    expect(reset).toHaveClass('dsn-button--subtle');
+    expect(reset.closest('.dsn-action-group')).toBe(
+      screen.getByRole('button', { name: 'Delen' }).closest('.dsn-action-group')
+    );
     expect(
       screen.getByRole('button', { name: 'Over de Thema Configurator' })
     ).toHaveClass('dsn-link-button');
@@ -265,7 +341,14 @@ describe('theme configurator', () => {
         name: 'Over de Thema Configurator',
       })
     ).toBeInTheDocument();
-    expect(screen.getByText('Waarvoor dient deze tool?')).toBeInTheDocument();
+    // Written out, not in details.
+    expect(
+      screen.getByRole('heading', {
+        level: 4,
+        name: 'Waarvoor dient de Thema Configurator?',
+      })
+    ).toBeVisible();
+    expect(document.querySelector('.tc-configure details')).toBeNull();
   });
 
   it('heeft logische koppen en landmarks', () => {
@@ -294,7 +377,7 @@ describe('theme configurator', () => {
       );
     expect(fontsNote()).toBeInTheDocument();
 
-    showPage('Typografie');
+    showPage('Typografie', 'Lettertypen');
     fireEvent.change(document.getElementById('font-body') as HTMLElement, {
       target: { value: 'atkinson-hyperlegible' },
     });
@@ -329,7 +412,7 @@ describe('theme configurator', () => {
 
   it('meldt een viewport waarvan min niet kleiner is dan max, en houdt de oude waarde', async () => {
     render(<App />);
-    showPage('Typografie');
+    showPage('Typografie', 'Viewport');
     const min = screen.getByLabelText('Kleinste viewport (px)');
     fireEvent.change(min, { target: { value: '1600' } });
     expect(min).toHaveAttribute('aria-invalid', 'true');
@@ -351,7 +434,7 @@ describe('theme configurator', () => {
 
   it('geeft een hint als broodtekst een regelhoogte onder 1,5 krijgt', () => {
     render(<App />);
-    showPage('Typografie');
+    showPage('Typografie', 'Regelhoogte');
     expect(screen.queryByText('Krappe regelhoogte')).toBeNull();
     fireEvent.change(screen.getByLabelText('Regelhoogte van md'), {
       target: { value: '1,4' },
@@ -362,7 +445,7 @@ describe('theme configurator', () => {
   it('een modulaire schaal rekent de maten uit de basis en de ratio', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
-    showPage('Typografie');
+    showPage('Typografie', 'Lettergroottes');
     fireEvent.click(screen.getByRole('radio', { name: 'Modulair' }));
     fireEvent.change(
       document.getElementById('scale-max-preset') as HTMLElement,
@@ -451,7 +534,7 @@ describe('theme configurator', () => {
   it('focus: past kleuren pas toe als elk paar zijn contrast haalt', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
-    showPage('Interactie');
+    showPage('Interactie', 'Focus');
     const background = screen.getByLabelText('Achtergrond', {
       selector: '#focus-background',
     });
@@ -477,7 +560,7 @@ describe('theme configurator', () => {
   it('beweging: een andere duur houdt verminderde beweging in het voorbeeld', async () => {
     render(<App />);
     await waitFor(() => expect(previewStyle('tokens')).not.toBe(''));
-    showPage('Interactie');
+    showPage('Interactie', 'Beweging');
     fireEvent.change(screen.getByLabelText('Normaal (normal)'), {
       target: { value: '400' },
     });
@@ -494,7 +577,7 @@ describe('theme configurator', () => {
 
   it('klikdoel: kan niet kleiner dan 48px', () => {
     render(<App />);
-    showPage('Interactie');
+    showPage('Interactie', 'Klikdoel');
     expect(screen.getByLabelText('Minimale grootte')).toHaveAttribute(
       'min',
       '48'
@@ -557,7 +640,7 @@ describe('exporteren, delen en inlezen', () => {
     showPage('Exporteren');
     expect(nameField()).toHaveValue('Gemeente');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Terug' }));
+    showPage();
     fireEvent.click(
       screen.getByRole('button', { name: 'Zet terug naar Start-thema' })
     );

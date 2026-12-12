@@ -8,12 +8,11 @@ import {
   RangeInput,
   Stack,
 } from '@dsn-starter-kit/components-react';
-import type { ColorMode } from '@dsn-starter-kit/theme-engine';
-import { RadioChoice } from './RadioChoice';
-import { aliasTargets, dependents } from '../model/theme';
-import type { GroupView, ThemeConfig } from '../model/theme';
-import { GroupEditor } from './GroupEditor';
+import { PageMenu } from '../navigation';
+import type { GroupView } from '../model/theme';
+import { ColorInfo } from './ColorInfo';
 import type { DisplayFormat } from './GroupEditor';
+import { RadioChoice } from './RadioChoice';
 
 export const INTENSITY_MIN = 0.3;
 export const INTENSITY_MAX = 2;
@@ -21,47 +20,49 @@ export const INTENSITY_MAX = 2;
 const NUMBER = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2 });
 
 export interface ColorPanelProps {
-  /**
-   * The config the groups are shown from. It may lag behind a little (see
-   * App: useDeferredValue); `intensity` is the current value for the slider.
-   */
-  config: ThemeConfig;
+  /** The current value for the slider; the groups may lag behind a little. */
   intensity: number;
   groups: GroupView[];
-  mode: ColorMode;
   format: DisplayFormat;
   showInverse: boolean;
   onIntensityChange: (intensity: number) => void;
   onFormatChange: (format: DisplayFormat) => void;
   onShowInverseChange: (show: boolean) => void;
-  onGroupChange: GroupEditorChange;
-  onRename: (name: string, newName: string) => string | null;
-  onDelete: (name: string) => void;
   onAddGroup: () => void;
-  onCopy: (value: string) => void;
 }
 
-type GroupEditorChange = Parameters<typeof GroupEditor>[0]['onGroupChange'];
+/** The page id of a color group. */
+export function groupPage(name: string): string {
+  return `color/group/${name}`;
+}
 
-/** The color settings: intensity, display, and every color group. */
+/** A group's name in the menu: with the group it follows. */
+export function groupLabel(group: GroupView): string {
+  return group.aliasOf ? `${group.name} (volgt ${group.aliasOf})` : group.name;
+}
+
+/**
+ * The color page: intensity and display, a menu with a page per color
+ * group, and how the colors are derived.
+ */
 export function ColorPanel({
-  config,
   intensity,
   groups,
-  mode,
   format,
   showInverse,
   onIntensityChange,
   onFormatChange,
   onShowInverseChange,
-  onGroupChange,
-  onRename,
-  onDelete,
   onAddGroup,
-  onCopy,
 }: ColorPanelProps) {
   return (
     <Stack space="3xl">
+      <Paragraph>
+        Per kleurgroep kies je één basiskleur, waaruit een volledig semantisch
+        palet volgt. Elke tint wordt gecontroleerd volgens WCAG 2: tekst en
+        iconen halen minimaal 4,5:1 op hun achtergrond, randen minimaal 3:1.
+      </Paragraph>
+
       <section aria-labelledby="color-general">
         <Stack space="xl">
           <Heading level={4} id="color-general">
@@ -101,32 +102,23 @@ export function ColorPanel({
       </section>
 
       <section aria-labelledby="color-groups">
-        <Stack space="lg">
+        <Stack space="xl">
           <Heading level={4} id="color-groups">
             Kleurgroepen
           </Heading>
           <Paragraph>
-            De schakeringen zijn die van {mode} mode; wissel bij het voorbeeld.
-            Activeer een kleur om de waarde te kopiëren.
+            Kies een basiskleur per groep, of laat een groep een andere volgen.
+            Een eigen groep krijgt een naam die de tokennaam wordt, bijvoorbeeld{' '}
+            <code>dsn.color.brand.*</code>. De tien groepen van Start horen bij
+            de tokenstructuur en blijven staan.
           </Paragraph>
-          <div className="tc-groups">
-            {groups.map((group) => (
-              <GroupEditor
-                key={group.name}
-                group={group}
-                source={config.colors.groups[group.name]}
-                intensity={config.colors.intensity}
-                targets={aliasTargets(config, group.name)}
-                dependents={dependents(config, group.name)}
-                format={format}
-                showInverse={showInverse}
-                onGroupChange={onGroupChange}
-                onRename={onRename}
-                onDelete={onDelete}
-                onCopy={onCopy}
-              />
-            ))}
-          </div>
+          <PageMenu
+            label="Kleurgroepen"
+            items={groups.map((group) => ({
+              page: groupPage(group.name),
+              label: groupLabel(group),
+            }))}
+          />
           <div>
             <Button
               variant="default"
@@ -138,6 +130,8 @@ export function ColorPanel({
           </div>
         </Stack>
       </section>
+
+      <ColorInfo />
     </Stack>
   );
 }
