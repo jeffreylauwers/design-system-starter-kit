@@ -5,6 +5,8 @@ import {
   ColorInput,
   FormField,
   FormFieldset,
+  IconList,
+  IconListItem,
   Note,
   Paragraph,
   RangeInput,
@@ -175,18 +177,26 @@ function FocusSection({
           {modeField('inverseOutline', 'dark', 'Inverse ring, dark')}
         </Stack>
       </FormFieldset>
-      <div>
-        <ul className="tc-checks">
-          {checks.map((check) => (
-            <li key={check.id} className="tc-checks__item">
-              {check.label}: {formatNumber(check.ratio, 2)}:1,{' '}
-              {check.ok
-                ? `voldoet (minimaal ${formatNumber(check.required)}:1)`
-                : `haalt ${formatNumber(check.required)}:1 niet`}
-            </li>
-          ))}
-        </ul>
-      </div>
+      <IconList>
+        {checks.map((check) => (
+          <IconListItem
+            key={check.id}
+            icon={check.ok ? 'circle-check' : 'exclamation-circle'}
+            style={
+              {
+                '--dsn-icon-list-icon-color': check.ok
+                  ? 'var(--dsn-color-positive-color-default)'
+                  : 'var(--dsn-color-negative-color-default)',
+              } as CSSProperties
+            }
+          >
+            {check.label}: {formatNumber(check.ratio, 2)}:1,{' '}
+            {check.ok
+              ? `voldoet (minimaal ${formatNumber(check.required)}:1)`
+              : `haalt ${formatNumber(check.required)}:1 niet`}
+          </IconListItem>
+        ))}
+      </IconList>
       {!passes && (
         <Note variant="warning" heading="Nog niet toegepast" headingLevel={4}>
           <Paragraph>

@@ -247,13 +247,6 @@ code {
   gap: var(--dsn-space-text-2xs);
 }
 
-.tc-lock__feedback {
-  margin: 0;
-  color: var(--dsn-color-neutral-color-subtle);
-  font-size: var(--dsn-text-font-size-sm);
-  line-height: var(--dsn-text-line-height-sm);
-}
-
 .tc-lock__suggestion {
   display: flex;
   flex-wrap: wrap;
@@ -406,17 +399,6 @@ code {
 
 .tc-actions--end {
   align-items: flex-end;
-}
-
-/* Contrast pairs of the focus indicator. */
-.tc-checks {
-  display: grid;
-  gap: var(--dsn-space-text-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--dsn-text-font-size-sm);
-  line-height: var(--dsn-text-line-height-sm);
 }
 
 /* Motion example: a dot per easing that crosses its track. */
