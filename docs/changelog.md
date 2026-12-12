@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Thema Configurator: de scènes zijn de templates uit Storybook
+
+De scènes in Weergave zijn nu de templates uit Storybook, in deze volgorde: de Kitchen Sink, de homepages, de detailpagina's en de pagina's van de formulierflow (introductie, de stappen, controle en bevestiging). De Select groepeert ze met een optgroup per soort. Het voorbeeld rendert de stories uit `packages/storybook/src/templates` zelf, dus wat je in Storybook ziet, zie je in de configurator met je eigen thema. De waarde van een scène is het id van de story in Storybook. Elke template wordt pas geladen als je hem kiest. Links en formulieren in het voorbeeld navigeren niet. De eigen scènes Componenten, Pagina, Formulier, Artikel en Typografie zijn verwijderd; de configurator opent met de Kitchen Sink.
+
 ### Thema Configurator: onderdelen als menu met detailpagina's
 
 In de Drawer Configureren hebben de onderdelen zelf ook een menu met MenuButtons naar een detailpagina. Kleur heeft een pagina per kleurgroep, in plaats van uitklappers; daaronder staan de knop "Kleurgroep toevoegen" en de uitleg over vastzetten, bijsturen en de kleurafleiding, uitgeschreven. Typografie heeft Lettertypen, Lettergroottes, Regelhoogte en Viewport, Ruimte een pagina per concept, Interactie Focus, Beweging en Klikdoel. "Over de Thema Configurator" gaat nu over de hele configurator en staat uitgeschreven, zonder Details. "Zet terug naar Start-thema" is een Subtle Button in de ActionGroup, ver van de LinkButton "Over de Thema Configurator". Onder `lg` staat de titel in de PageHeader op twee regels.

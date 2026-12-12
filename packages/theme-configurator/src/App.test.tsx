@@ -113,8 +113,11 @@ describe('theme configurator', () => {
     ).toHaveAttribute('rel', 'stylesheet');
     // Start's own config: nothing to override.
     expect(previewStyle('overrides')).toBe('');
-    expect(frameDocument().querySelector('h1')?.textContent).toBe(
-      'Componenten'
+    // The Kitchen Sink template from Storybook, loaded when shown.
+    await waitFor(() =>
+      expect(frameDocument().querySelector('h1')?.textContent).toBe(
+        'Kitchen sink'
+      )
     );
   });
 
@@ -196,10 +199,10 @@ describe('theme configurator', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Weergave' }));
     fireEvent.change(screen.getByLabelText('Scène'), {
-      target: { value: 'form' },
+      target: { value: 'templates-form-flow-review-page--example' },
     });
     expect(
-      screen.getByTitle('Voorbeeld van het thema: Formulier')
+      screen.getByTitle('Voorbeeld van het thema: Controlepagina')
     ).toBeInTheDocument();
   });
 
