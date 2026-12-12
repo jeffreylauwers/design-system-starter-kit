@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Thema Configurator: uitleg bij Kleur in één Details
+
+De uitleg onder de kleurgroepen (Huisstijlkleur vastzetten, Schakeringen bijsturen, Hoe werkt de kleurafleiding? en de tabel Kleursterkte per spoor) staat nu in één Details met de summary "Informatie kleur opties", standaard dicht. De pagina Kleur opent zo op de kleurgroepen zelf.
+
 ### Thema Configurator: minder eigen UI
 
 De toelichting onder de checkboxen bij Huisstijlkleur vastzetten en Gekoppelde lichtheid is nu een `Paragraph` met variant `small-print`, in plaats van de eigen klasse `tc-lock__feedback`. De contrastparen van de focusindicator staan in een `IconList`, met een groen vinkje of een rood uitroepteken naast de tekst, in plaats van de eigen lijst `tc-checks`.

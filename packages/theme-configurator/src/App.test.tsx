@@ -239,7 +239,15 @@ describe('theme configurator', () => {
     expect(
       screen.getByRole('button', { name: 'Kleurgroep toevoegen' })
     ).toBeInTheDocument();
-    // The explanation is written out on the color page.
+    // The explanation is folded into one Details on the color page.
+    const info = screen.getByText('Informatie kleur opties');
+    expect(
+      screen.getByRole('heading', {
+        level: 4,
+        name: 'Huisstijlkleur vastzetten',
+      })
+    ).not.toBeVisible();
+    fireEvent.click(info);
     expect(
       screen.getByRole('heading', {
         level: 4,
