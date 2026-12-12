@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import {
   ActionGroup,
@@ -10,115 +10,118 @@ import {
   Heading,
   Icon,
   LinkButton,
-  Menu,
-  MenuButton,
   Stack,
 } from '@dsn-starter-kit/components-react';
+import { NavigationContext, PageMenu } from './navigation';
+import type { Navigation, PageId } from './navigation';
 
-/** A detail page of the drawer; 'menu' is the first level. */
-export type ConfigurePage =
-  | 'color'
-  | 'typography'
-  | 'space'
-  | 'shape'
-  | 'shadow'
-  | 'interaction'
-  | 'export'
-  | 'import'
-  | 'share'
-  | 'about';
+/** A page: its title, and the content under it. */
+export interface PageSpec {
+  title: string;
+  content: ReactNode;
+}
 
-export const PAGE_TITLES: Record<ConfigurePage, string> = {
-  color: 'Kleur',
-  typography: 'Typografie',
-  space: 'Ruimte',
-  shape: 'Vorm',
-  shadow: 'Schaduw',
-  interaction: 'Interactie',
-  export: 'Exporteren',
-  import: 'Importeren',
-  share: 'Delen',
-  about: 'Over de Thema Configurator',
-};
-
-const THEME_PAGES: ConfigurePage[] = [
-  'color',
-  'typography',
-  'space',
-  'shape',
-  'shadow',
-  'interaction',
+const THEME_PAGES: { page: PageId; label: string }[] = [
+  { page: 'color', label: 'Kleur' },
+  { page: 'typography', label: 'Typografie' },
+  { page: 'space', label: 'Ruimte' },
+  { page: 'shape', label: 'Vorm' },
+  { page: 'shadow', label: 'Schaduw' },
+  { page: 'interaction', label: 'Interactie' },
 ];
 
-type Page = ConfigurePage | 'menu';
 type Direction = 'forward' | 'back';
 
 export interface ConfigureDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
-  /** The content of a detail page, under its title. */
-  renderPage: (page: ConfigurePage) => ReactNode;
+  /** The page with this id, or null when it no longer exists. */
+  resolvePage: (page: PageId) => PageSpec | null;
   onReset: () => void;
 }
 
 /**
  * The "Configureren" drawer: a menu with the parts of the theme and the
- * actions, and a detail page per item in the same drawer. Going to a detail
- * page slides in from the inline end, going back from the inline start.
+ * actions, and detail pages in the same drawer, as deep as they go (Kleur,
+ * then a color group). Going deeper slides in from the inline end, going
+ * back from the inline start.
  *
- * Focus follows the navigation: to the title of a detail page, and back to
- * the button that opened it.
+ * Focus follows the navigation: to the title of the new page, and back to
+ * the button that opened the page that was left.
  */
 export function ConfigureDrawer({
   isOpen,
   onClose,
   triggerRef,
-  renderPage,
+  resolvePage,
   onReset,
 }: ConfigureDrawerProps) {
-  const [page, setPage] = useState<Page>('menu');
+  // The pages from the menu down to the one shown; empty is the menu.
+  const [stack, setStack] = useState<PageId[]>([]);
   const [direction, setDirection] = useState<Direction | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  // What gets focus once the new page is rendered.
-  const focusTargetRef = useRef<'title' | ConfigurePage | null>(null);
+  // What gets focus once the new page is rendered: the title, or the button
+  // that opened the page that was left.
+  const focusTargetRef = useRef<'title' | PageId | null>(null);
   const wasOpenRef = useRef(false);
 
-  function goTo(next: ConfigurePage) {
-    focusTargetRef.current = 'title';
-    setDirection('forward');
-    setPage(next);
-  }
+  const current = stack.length ? stack[stack.length - 1] : null;
+  const spec = current ? resolvePage(current) : null;
 
-  function goBack() {
-    if (page === 'menu') return;
-    focusTargetRef.current = page;
-    setDirection('back');
-    setPage('menu');
-  }
+  const navigation = useMemo<Navigation>(
+    () => ({
+      goTo: (page) => {
+        focusTargetRef.current = 'title';
+        setDirection('forward');
+        setStack((prev) => [...prev, page]);
+      },
+      back: () => {
+        setStack((prev) => {
+          if (!prev.length) return prev;
+          focusTargetRef.current = prev[prev.length - 1];
+          return prev.slice(0, -1);
+        });
+        setDirection('back');
+      },
+      replace: (page) =>
+        setStack((prev) => (prev.length ? [...prev.slice(0, -1), page] : prev)),
+    }),
+    []
+  );
+
+  // A page that no longer exists (a color group that was deleted) is left.
+  useEffect(() => {
+    if (current && !spec) navigation.back();
+  }, [current, spec, navigation]);
 
   useLayoutEffect(() => {
-    if (bodyRef.current) bodyRef.current.scrollTop = 0;
     const target = focusTargetRef.current;
+    if (!target) return;
     focusTargetRef.current = null;
-    if (target === 'title') titleRef.current?.focus();
-    else if (target)
-      bodyRef.current
-        ?.querySelector<HTMLButtonElement>(`[data-page="${target}"]`)
-        ?.focus();
-  }, [page]);
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+    const opener =
+      target === 'title'
+        ? null
+        : bodyRef.current?.querySelector<HTMLElement>(
+            `[data-page="${target}"]`
+          );
+    // The button that opened the page scrolls into view as it gets focus.
+    // Without one (a deleted group), the title of the page.
+    (opener ?? titleRef.current)?.focus();
+  }, [stack]);
 
   // The drawer puts focus on its heading when it opens. On a detail page
   // that heading is hidden, so focus goes on to the visible page title.
   // This effect runs after the drawer's own; only when the drawer opens, not
   // on every page change.
   useEffect(() => {
-    if (isOpen && !wasOpenRef.current && page !== 'menu') {
+    if (isOpen && !wasOpenRef.current && current) {
       titleRef.current?.focus();
     }
     wasOpenRef.current = isOpen;
-  }, [isOpen, page]);
+  }, [isOpen, current]);
 
   return (
     <Drawer
@@ -130,91 +133,88 @@ export function ConfigureDrawer({
       className="tc-drawer tc-configure"
     >
       <DrawerHeader>
-        {page !== 'menu' && (
+        {current && (
           <Button
             variant="subtle"
             size="small"
             className="tc-configure__back"
             iconStart={<Icon name="chevron-left" aria-hidden />}
-            onClick={goBack}
+            onClick={navigation.back}
           >
             Terug
           </Button>
         )}
-        <DrawerHeading
-          className={page === 'menu' ? undefined : 'dsn-visually-hidden'}
-        >
+        <DrawerHeading className={current ? 'dsn-visually-hidden' : undefined}>
           Configureren
         </DrawerHeading>
       </DrawerHeader>
       <DrawerBody ref={bodyRef}>
-        <div
-          key={page}
-          className="tc-nav-page"
-          data-direction={direction ?? undefined}
-        >
-          {page === 'menu' ? (
-            // The same spacing between sections as the drawer of PageHeader.
-            <Stack space="5xl">
-              <Menu aria-label="Onderdelen van het thema">
-                {THEME_PAGES.map((name) => (
-                  <MenuButton
-                    key={name}
-                    data-page={name}
-                    iconEnd={<Icon name="chevron-right" aria-hidden />}
-                    onClick={() => goTo(name)}
+        <NavigationContext.Provider value={navigation}>
+          <div
+            // Per level, not per page: a rename replaces the page without
+            // losing the field that has focus.
+            key={stack.length}
+            className="tc-nav-page"
+            data-direction={direction ?? undefined}
+          >
+            {spec ? (
+              <Stack space="xl">
+                <Heading
+                  level={3}
+                  appearance="heading-2"
+                  ref={titleRef}
+                  tabIndex={-1}
+                  className="tc-nav-page__title"
+                >
+                  {spec.title}
+                </Heading>
+                {spec.content}
+              </Stack>
+            ) : (
+              // The same spacing between sections as the drawer of PageHeader.
+              <Stack space="5xl">
+                <PageMenu
+                  label="Onderdelen van het thema"
+                  items={THEME_PAGES}
+                />
+                <ActionGroup direction="vertical">
+                  <Button
+                    data-page="export"
+                    variant="strong"
+                    onClick={() => navigation.goTo('export')}
                   >
-                    {PAGE_TITLES[name]}
-                  </MenuButton>
-                ))}
-              </Menu>
-              <ActionGroup direction="vertical">
-                <Button
-                  data-page="export"
-                  variant="strong"
-                  onClick={() => goTo('export')}
-                >
-                  Exporteren
-                </Button>
-                <Button
-                  data-page="import"
-                  variant="subtle"
-                  onClick={() => goTo('import')}
-                >
-                  Importeren
-                </Button>
-                <Button
-                  data-page="share"
-                  variant="subtle"
-                  onClick={() => goTo('share')}
-                >
-                  Delen
-                </Button>
-              </ActionGroup>
-              <ActionGroup direction="vertical">
-                <LinkButton onClick={onReset}>
-                  Zet terug naar Start-thema
-                </LinkButton>
-                <LinkButton data-page="about" onClick={() => goTo('about')}>
-                  Over de Thema Configurator
-                </LinkButton>
-              </ActionGroup>
-            </Stack>
-          ) : (
-            <Stack space="xl">
-              <Heading
-                level={3}
-                appearance="heading-2"
-                ref={titleRef}
-                tabIndex={-1}
-                className="tc-nav-page__title"
-              >
-                {PAGE_TITLES[page]}
-              </Heading>
-              {renderPage(page)}
-            </Stack>
-          )}
-        </div>
+                    Exporteren
+                  </Button>
+                  <Button
+                    data-page="import"
+                    variant="subtle"
+                    onClick={() => navigation.goTo('import')}
+                  >
+                    Importeren
+                  </Button>
+                  <Button
+                    data-page="share"
+                    variant="subtle"
+                    onClick={() => navigation.goTo('share')}
+                  >
+                    Delen
+                  </Button>
+                  <Button variant="subtle" onClick={onReset}>
+                    Zet terug naar Start-thema
+                  </Button>
+                </ActionGroup>
+                <div>
+                  <LinkButton
+                    data-page="about"
+                    onClick={() => navigation.goTo('about')}
+                  >
+                    Over de Thema Configurator
+                  </LinkButton>
+                </div>
+              </Stack>
+            )}
+          </div>
+        </NavigationContext.Provider>
       </DrawerBody>
     </Drawer>
   );

@@ -5,7 +5,6 @@ import {
   ColorInput,
   FormField,
   FormFieldset,
-  Heading,
   Note,
   Paragraph,
   RangeInput,
@@ -146,97 +145,92 @@ function FocusSection({
   );
 
   return (
-    <section aria-labelledby="focus-heading">
-      <Stack space="xl">
-        <Heading level={4} id="focus-heading">
-          Focus
-        </Heading>
-        <Paragraph>
-          Een gefocust element krijgt een gekleurde achtergrond met een outline,
-          en daarachter een ring in de inverse kleur. Zo is de focus op elke
-          ondergrond te zien.
-        </Paragraph>
-        <ColorField
-          id="focus-background"
-          label="Achtergrond"
-          value={draft.background}
-          onChange={(background) => change({ background })}
+    <Stack space="xl">
+      <Paragraph>
+        Een gefocust element krijgt een gekleurde achtergrond met een outline,
+        en daarachter een ring in de inverse kleur. Zo is de focus op elke
+        ondergrond te zien.
+      </Paragraph>
+      <ColorField
+        id="focus-background"
+        label="Achtergrond"
+        value={draft.background}
+        onChange={(background) => change({ background })}
+      />
+      <ColorField
+        id="focus-text"
+        label="Tekst"
+        value={draft.text}
+        onChange={(text) => change({ text })}
+      />
+      <FormFieldset legend="Outline">
+        <Stack space="md">
+          {modeField('outline', 'light', 'Outline, light')}
+          {modeField('outline', 'dark', 'Outline, dark')}
+        </Stack>
+      </FormFieldset>
+      <FormFieldset legend="Inverse ring">
+        <Stack space="md">
+          {modeField('inverseOutline', 'light', 'Inverse ring, light')}
+          {modeField('inverseOutline', 'dark', 'Inverse ring, dark')}
+        </Stack>
+      </FormFieldset>
+      <div>
+        <ul className="tc-checks">
+          {checks.map((check) => (
+            <li key={check.id} className="tc-checks__item">
+              {check.label}: {formatNumber(check.ratio, 2)}:1,{' '}
+              {check.ok
+                ? `voldoet (minimaal ${formatNumber(check.required)}:1)`
+                : `haalt ${formatNumber(check.required)}:1 niet`}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {!passes && (
+        <Note variant="warning" heading="Nog niet toegepast" headingLevel={4}>
+          <Paragraph>
+            Het voorbeeld houdt de vorige focuskleuren tot elk paar zijn
+            contrast haalt.
+          </Paragraph>
+        </Note>
+      )}
+      <RadioChoice<FocusStyle>
+        legend="Stijl van de outline"
+        options={Object.entries(STYLE_LABELS).map(([value, label]) => ({
+          value: value as FocusStyle,
+          label,
+        }))}
+        value={draft.style}
+        onChange={(style) => change({ style })}
+      />
+      <FormField
+        label="Dikte van de outline"
+        htmlFor="focus-width"
+        description="Minimaal 2px (WCAG 2.4.13)."
+      >
+        <RangeInput
+          id="focus-width"
+          value={draft.width}
+          min={FOCUS_LIMITS.width.min}
+          max={FOCUS_LIMITS.width.max}
+          step={1}
+          formatValue={(value) => `${value}px`}
+          onChange={(width) => change({ width })}
         />
-        <ColorField
-          id="focus-text"
-          label="Tekst"
-          value={draft.text}
-          onChange={(text) => change({ text })}
+      </FormField>
+      <FormField label="Afstand tot het element" htmlFor="focus-offset">
+        <RangeInput
+          id="focus-offset"
+          value={draft.offset}
+          min={FOCUS_LIMITS.offset.min}
+          max={FOCUS_LIMITS.offset.max}
+          step={1}
+          formatValue={(value) => `${value}px`}
+          onChange={(offset) => change({ offset })}
         />
-        <FormFieldset legend="Outline">
-          <Stack space="md">
-            {modeField('outline', 'light', 'Outline, light')}
-            {modeField('outline', 'dark', 'Outline, dark')}
-          </Stack>
-        </FormFieldset>
-        <FormFieldset legend="Inverse ring">
-          <Stack space="md">
-            {modeField('inverseOutline', 'light', 'Inverse ring, light')}
-            {modeField('inverseOutline', 'dark', 'Inverse ring, dark')}
-          </Stack>
-        </FormFieldset>
-        <div>
-          <ul className="tc-checks">
-            {checks.map((check) => (
-              <li key={check.id} className="tc-checks__item">
-                {check.label}: {formatNumber(check.ratio, 2)}:1,{' '}
-                {check.ok
-                  ? `voldoet (minimaal ${formatNumber(check.required)}:1)`
-                  : `haalt ${formatNumber(check.required)}:1 niet`}
-              </li>
-            ))}
-          </ul>
-        </div>
-        {!passes && (
-          <Note variant="warning" heading="Nog niet toegepast" headingLevel={4}>
-            <Paragraph>
-              Het voorbeeld houdt de vorige focuskleuren tot elk paar zijn
-              contrast haalt.
-            </Paragraph>
-          </Note>
-        )}
-        <RadioChoice<FocusStyle>
-          legend="Stijl van de outline"
-          options={Object.entries(STYLE_LABELS).map(([value, label]) => ({
-            value: value as FocusStyle,
-            label,
-          }))}
-          value={draft.style}
-          onChange={(style) => change({ style })}
-        />
-        <FormField
-          label="Dikte van de outline"
-          htmlFor="focus-width"
-          description="Minimaal 2px (WCAG 2.4.13)."
-        >
-          <RangeInput
-            id="focus-width"
-            value={draft.width}
-            min={FOCUS_LIMITS.width.min}
-            max={FOCUS_LIMITS.width.max}
-            step={1}
-            formatValue={(value) => `${value}px`}
-            onChange={(width) => change({ width })}
-          />
-        </FormField>
-        <FormField label="Afstand tot het element" htmlFor="focus-offset">
-          <RangeInput
-            id="focus-offset"
-            value={draft.offset}
-            min={FOCUS_LIMITS.offset.min}
-            max={FOCUS_LIMITS.offset.max}
-            step={1}
-            formatValue={(value) => `${value}px`}
-            onChange={(offset) => change({ offset })}
-          />
-        </FormField>
-      </Stack>
-    </section>
+      </FormField>
+    </Stack>
   );
 }
 
@@ -332,110 +326,116 @@ function MotionSection({
   const [exampleDuration, setExampleDuration] = useState<Duration>('slow');
 
   return (
-    <section aria-labelledby="motion-heading">
-      <Stack space="xl">
-        <Heading level={4} id="motion-heading">
-          Beweging
-        </Heading>
-        <Paragraph>
-          De duur en het snelheidsverloop van overgangen. instant (0 ms) en
-          linear liggen vast. Met verminderde beweging in het systeem zijn alle
-          duren 0 ms, wat je hier ook instelt.
-        </Paragraph>
-        {DURATIONS.map((duration) => (
-          <FormField
-            key={duration}
-            label={DURATION_LABELS[duration]}
-            htmlFor={`motion-duration-${duration}`}
-          >
-            <RangeInput
-              id={`motion-duration-${duration}`}
-              value={motion.durations[duration]}
-              min={0}
-              max={1000}
-              step={10}
-              formatValue={(value) => `${value} ms`}
-              onChange={(ms) =>
-                onMotionChange({
-                  ...motion,
-                  durations: { ...motion.durations, [duration]: ms },
-                })
-              }
-            />
-          </FormField>
-        ))}
-        {EASINGS.map((easing) => (
-          <EasingField
-            key={easing}
-            easing={easing}
-            value={motion.easings[easing]}
-            onChange={(value) =>
+    <Stack space="xl">
+      <Paragraph>
+        De duur en het snelheidsverloop van overgangen. instant (0 ms) en linear
+        liggen vast. Met verminderde beweging in het systeem zijn alle duren 0
+        ms, wat je hier ook instelt.
+      </Paragraph>
+      {DURATIONS.map((duration) => (
+        <FormField
+          key={duration}
+          label={DURATION_LABELS[duration]}
+          htmlFor={`motion-duration-${duration}`}
+        >
+          <RangeInput
+            id={`motion-duration-${duration}`}
+            value={motion.durations[duration]}
+            min={0}
+            max={1000}
+            step={10}
+            formatValue={(value) => `${value} ms`}
+            onChange={(ms) =>
               onMotionChange({
                 ...motion,
-                easings: { ...motion.easings, [easing]: value },
+                durations: { ...motion.durations, [duration]: ms },
               })
             }
           />
-        ))}
+        </FormField>
+      ))}
+      {EASINGS.map((easing) => (
+        <EasingField
+          key={easing}
+          easing={easing}
+          value={motion.easings[easing]}
+          onChange={(value) =>
+            onMotionChange({
+              ...motion,
+              easings: { ...motion.easings, [easing]: value },
+            })
+          }
+        />
+      ))}
 
-        <FormFieldset legend="Voorbeeld">
-          <Stack space="md">
-            {reduced ? (
-              <Paragraph>
-                Je systeem vraagt om minder beweging. Het voorbeeld beweegt
-                daarom niet, net als de componenten.
-              </Paragraph>
-            ) : (
-              <div className="tc-actions tc-actions--end">
-                <FormField
-                  label="Duur van het voorbeeld"
-                  htmlFor="motion-example-duration"
+      <FormFieldset legend="Voorbeeld">
+        <Stack space="md">
+          {reduced ? (
+            <Paragraph>
+              Je systeem vraagt om minder beweging. Het voorbeeld beweegt daarom
+              niet, net als de componenten.
+            </Paragraph>
+          ) : (
+            <div className="tc-actions tc-actions--end">
+              <FormField
+                label="Duur van het voorbeeld"
+                htmlFor="motion-example-duration"
+              >
+                <Select
+                  id="motion-example-duration"
+                  value={exampleDuration}
+                  onChange={(event) =>
+                    setExampleDuration(event.target.value as Duration)
+                  }
                 >
-                  <Select
-                    id="motion-example-duration"
-                    value={exampleDuration}
-                    onChange={(event) =>
-                      setExampleDuration(event.target.value as Duration)
-                    }
-                  >
-                    {DURATIONS.map((duration) => (
-                      <option key={duration} value={duration}>
-                        {DURATION_LABELS[duration]},{' '}
-                        {motion.durations[duration]} ms
-                      </option>
-                    ))}
-                  </Select>
-                </FormField>
-                <Button variant="default" onClick={() => setPlayed(!played)}>
-                  {played ? 'Terug' : 'Afspelen'}
-                </Button>
-              </div>
-            )}
-            <ul className="tc-motion" aria-hidden="true">
-              {EASINGS.map((easing) => (
-                <li key={easing} className="tc-motion__track">
-                  <span className="tc-motion__label">{easing}</span>
-                  <span
-                    className="tc-motion__dot"
-                    data-played={played && !reduced}
-                    style={
-                      {
-                        '--tc-motion-duration': `${motion.durations[exampleDuration]}ms`,
-                        '--tc-motion-easing': motion.easings[easing],
-                      } as CSSProperties
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          </Stack>
-        </FormFieldset>
-      </Stack>
-    </section>
+                  {DURATIONS.map((duration) => (
+                    <option key={duration} value={duration}>
+                      {DURATION_LABELS[duration]}, {motion.durations[duration]}{' '}
+                      ms
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <Button variant="default" onClick={() => setPlayed(!played)}>
+                {played ? 'Terug' : 'Afspelen'}
+              </Button>
+            </div>
+          )}
+          <ul className="tc-motion" aria-hidden="true">
+            {EASINGS.map((easing) => (
+              <li key={easing} className="tc-motion__track">
+                <span className="tc-motion__label">{easing}</span>
+                <span
+                  className="tc-motion__dot"
+                  data-played={played && !reduced}
+                  style={
+                    {
+                      '--tc-motion-duration': `${motion.durations[exampleDuration]}ms`,
+                      '--tc-motion-easing': motion.easings[easing],
+                    } as CSSProperties
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </Stack>
+      </FormFieldset>
+    </Stack>
   );
 }
 
+/** A part of interaction, each on a page of its own. */
+export type InteractionPart = 'focus' | 'motion' | 'pointer-target';
+
+export const INTERACTION_PARTS: { part: InteractionPart; label: string }[] = [
+  { part: 'focus', label: 'Focus' },
+  { part: 'motion', label: 'Beweging' },
+  { part: 'pointer-target', label: 'Klikdoel' },
+];
+
 export interface InteractionPanelProps {
+  /** The part shown; its title is the page title. */
+  part: InteractionPart;
   focus: FocusConfig;
   /** The page and inverse surfaces of the theme, per mode. */
   surfaces: FocusSurfaces;
@@ -446,8 +446,9 @@ export interface InteractionPanelProps {
   onPointerTargetChange: (size: number) => void;
 }
 
-/** Focus, motion and the smallest pointer target. */
+/** One part of interaction: focus, motion or the smallest pointer target. */
 export const InteractionPanel = memo(function InteractionPanel({
+  part,
   focus,
   surfaces,
   motion,
@@ -456,38 +457,35 @@ export const InteractionPanel = memo(function InteractionPanel({
   onMotionChange,
   onPointerTargetChange,
 }: InteractionPanelProps) {
-  return (
-    <Stack space="3xl">
+  if (part === 'focus') {
+    return (
       <FocusSection
         focus={focus}
         surfaces={surfaces}
         onFocusChange={onFocusChange}
       />
-      <MotionSection motion={motion} onMotionChange={onMotionChange} />
-      <section aria-labelledby="pointer-heading">
-        <Stack space="xl">
-          <Heading level={4} id="pointer-heading">
-            Klikdoel
-          </Heading>
-          <FormField
-            label="Minimale grootte"
-            htmlFor="pointer-target"
-            description="Hoogte en breedte van knoppen, links in menu's en andere klikdoelen. Kan alleen groter worden dan 3rem (48px)."
-          >
-            <RangeInput
-              id="pointer-target"
-              value={pointerTarget}
-              min={POINTER_TARGET_MIN}
-              max={POINTER_TARGET_MAX}
-              step={4}
-              formatValue={(value) =>
-                `${value}px (${formatNumber(value / 16, 3)}rem)`
-              }
-              onChange={onPointerTargetChange}
-            />
-          </FormField>
-        </Stack>
-      </section>
-    </Stack>
+    );
+  }
+  if (part === 'motion') {
+    return <MotionSection motion={motion} onMotionChange={onMotionChange} />;
+  }
+  return (
+    <FormField
+      label="Minimale grootte"
+      htmlFor="pointer-target"
+      description="Hoogte en breedte van knoppen, links in menu's en andere klikdoelen. Kan alleen groter worden dan 3rem (48px)."
+    >
+      <RangeInput
+        id="pointer-target"
+        value={pointerTarget}
+        min={POINTER_TARGET_MIN}
+        max={POINTER_TARGET_MAX}
+        step={4}
+        formatValue={(value) =>
+          `${value}px (${formatNumber(value / 16, 3)}rem)`
+        }
+        onChange={onPointerTargetChange}
+      />
+    </FormField>
   );
 });
