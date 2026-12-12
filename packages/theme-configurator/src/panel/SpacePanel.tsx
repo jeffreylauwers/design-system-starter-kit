@@ -1,7 +1,6 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import type { CSSProperties } from 'react';
 import {
-  Details,
   FormField,
   Heading,
   Paragraph,
@@ -21,9 +20,13 @@ import type {
   SpaceConcept,
   SpaceConfig,
 } from '@dsn-starter-kit/theme-engine';
+import { PageMenu } from '../navigation';
 import { NumberField, formatNumber } from './NumberField';
 
-const CONCEPTS: Record<SpaceConcept, { label: string; description: string }> = {
+export const CONCEPTS: Record<
+  SpaceConcept,
+  { label: string; description: string }
+> = {
   block: {
     label: 'Block',
     description:
@@ -58,8 +61,6 @@ function ConceptTable({
   concept: SpaceConcept;
   onChange: (space: SpaceConfig) => void;
 }) {
-  // Like a color group: the table is only rendered while it is open.
-  const [open, setOpen] = useState(false);
   const { label, description } = CONCEPTS[concept];
   const sizes = spaceSizes(space, concept);
   const largest = Math.max(...Object.values(sizes).map(({ max }) => max), 1);
@@ -75,83 +76,93 @@ function ConceptTable({
   }
 
   return (
-    <Details summary={label} onToggle={setOpen}>
-      {open && (
-        <Stack space="md">
-          <Paragraph>{description}</Paragraph>
-          <Table
-            caption={`${label}: vermenigvuldiger en waarde in px`}
-            scrollable
-          >
-            <thead>
-              <tr>
-                <th scope="col">Maat</th>
-                <th scope="col">× basis en px</th>
+    <Stack space="md">
+      <Paragraph>{description}</Paragraph>
+      <Paragraph>
+        Het felle deel van een balk is de maat op de kleinste viewport, het
+        gedempte deel wat erbij komt tot de grootste.
+      </Paragraph>
+      <Table caption={`${label}: vermenigvuldiger en waarde in px`} scrollable>
+        <thead>
+          <tr>
+            <th scope="col">Maat</th>
+            <th scope="col">× basis en px</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SPACE_SIZES[concept].map((size) => {
+            const { min, max } = sizes[size];
+            return (
+              <tr key={size}>
+                <th scope="row">{size}</th>
+                <td>
+                  <div className="tc-space-cell">
+                    <NumberField
+                      id={`space-${concept}-${size}`}
+                      label={`Vermenigvuldiger van ${concept} ${size}`}
+                      hideLabel
+                      value={space.multipliers[concept][size]}
+                      min={SPACE_LIMITS.multiplier.min}
+                      max={SPACE_LIMITS.multiplier.max}
+                      decimals={3}
+                      onChange={(multiplier) => setMultiplier(size, multiplier)}
+                    />
+                    <span>
+                      {min === max
+                        ? `${formatNumber(min, 2)}px, vast`
+                        : `${formatNumber(min, 2)} tot ${formatNumber(max, 2)}px`}
+                    </span>
+                    <span
+                      className="tc-space-bar"
+                      aria-hidden="true"
+                      style={
+                        {
+                          '--tc-bar-max': `${(max / largest) * 100}%`,
+                          '--tc-bar-min': `${(min / largest) * 100}%`,
+                        } as CSSProperties
+                      }
+                    />
+                  </div>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {SPACE_SIZES[concept].map((size) => {
-                const { min, max } = sizes[size];
-                return (
-                  <tr key={size}>
-                    <th scope="row">{size}</th>
-                    <td>
-                      <div className="tc-space-cell">
-                        <NumberField
-                          id={`space-${concept}-${size}`}
-                          label={`Vermenigvuldiger van ${concept} ${size}`}
-                          hideLabel
-                          value={space.multipliers[concept][size]}
-                          min={SPACE_LIMITS.multiplier.min}
-                          max={SPACE_LIMITS.multiplier.max}
-                          decimals={3}
-                          onChange={(multiplier) =>
-                            setMultiplier(size, multiplier)
-                          }
-                        />
-                        <span>
-                          {min === max
-                            ? `${formatNumber(min, 2)}px, vast`
-                            : `${formatNumber(min, 2)} tot ${formatNumber(max, 2)}px`}
-                        </span>
-                        <span
-                          className="tc-space-bar"
-                          aria-hidden="true"
-                          style={
-                            {
-                              '--tc-bar-max': `${(max / largest) * 100}%`,
-                              '--tc-bar-min': `${(min / largest) * 100}%`,
-                            } as CSSProperties
-                          }
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
-        </Stack>
-      )}
-    </Details>
+            );
+          })}
+        </tbody>
+      </Table>
+    </Stack>
   );
 }
 
+/** The page id of a space concept. */
+export function conceptPage(concept: SpaceConcept): string {
+  return `space/${concept}`;
+}
+
 export interface SpacePanelProps {
+  /** One concept on a page of its own, or the scale with a menu of them. */
+  concept?: SpaceConcept;
   space: SpaceConfig;
   viewport: FluidViewport;
   onSpaceChange: (space: SpaceConfig) => void;
 }
 
 /**
- * The space scale: the base unit, the growth factor and per concept a
- * table with multipliers, the values in px and a bar per size.
+ * The space scale: the base unit and the growth factor, with a menu of the
+ * concepts. A concept's page has a table with multipliers, the values in px
+ * and a bar per size.
  */
 export const SpacePanel = memo(function SpacePanel({
+  concept,
   space,
   viewport,
   onSpaceChange,
 }: SpacePanelProps) {
+  if (concept) {
+    return (
+      <ConceptTable space={space} concept={concept} onChange={onSpaceChange} />
+    );
+  }
+
   return (
     <Stack space="3xl">
       <section aria-labelledby="space-general">
@@ -199,20 +210,15 @@ export const SpacePanel = memo(function SpacePanel({
             Per concept
           </Heading>
           <Paragraph>
-            Open een concept om de vermenigvuldigers per maat te zien en aan te
-            passen. Het felle deel van een balk is de maat op de kleinste
-            viewport, het gedempte deel wat erbij komt tot de grootste.
+            Per concept een vermenigvuldiger per maat, met de waarden in px.
           </Paragraph>
-          <div className="tc-groups">
-            {SPACE_CONCEPTS.map((concept) => (
-              <ConceptTable
-                key={concept}
-                space={space}
-                concept={concept}
-                onChange={onSpaceChange}
-              />
-            ))}
-          </div>
+          <PageMenu
+            label="Concepten"
+            items={SPACE_CONCEPTS.map((name) => ({
+              page: conceptPage(name),
+              label: CONCEPTS[name].label,
+            }))}
+          />
         </Stack>
       </section>
     </Stack>

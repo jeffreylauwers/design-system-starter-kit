@@ -17,6 +17,7 @@ import {
 import { focusSurfaces } from '@dsn-starter-kit/theme-engine';
 import type {
   ColorGroupConfig,
+  SpaceConcept,
   FluidViewport,
   FocusConfig,
   MotionConfig,
@@ -26,10 +27,14 @@ import type {
   TypographyConfig,
 } from '@dsn-starter-kit/theme-engine';
 import { ConfigureDrawer } from './ConfigureDrawer';
-import type { ConfigurePage } from './ConfigureDrawer';
+import type { PageSpec } from './ConfigureDrawer';
+import { PageMenu } from './navigation';
+import type { PageId } from './navigation';
 import { configFromHash, hashFor, parseThemeConfig } from './model/config';
 import { fontInstructions } from './model/fonts';
 import {
+  aliasTargets,
+  dependents,
   themeSettings,
   defaultConfig,
   groupNameProblem,
@@ -43,16 +48,19 @@ import {
 import type { ThemeConfig } from './model/theme';
 import { clearSession, loadSession, saveSession } from './model/storage';
 import { AboutSection } from './panel/AboutSection';
-import { ColorPanel } from './panel/ColorPanel';
+import { ColorPanel, groupPage } from './panel/ColorPanel';
+import { GroupEditor } from './panel/GroupEditor';
 import type { DisplayFormat } from './panel/GroupEditor';
 import { ExportSection } from './panel/ExportSection';
 import { ImportSection } from './panel/ImportSection';
-import { InteractionPanel } from './panel/InteractionPanel';
+import { INTERACTION_PARTS, InteractionPanel } from './panel/InteractionPanel';
+import type { InteractionPart } from './panel/InteractionPanel';
 import { ShadowPanel } from './panel/ShadowPanel';
 import { ShapePanel } from './panel/ShapePanel';
 import { ShareSection } from './panel/ShareSection';
-import { SpacePanel } from './panel/SpacePanel';
-import { TypographyPanel } from './panel/TypographyPanel';
+import { CONCEPTS, SpacePanel } from './panel/SpacePanel';
+import { TYPOGRAPHY_PARTS, TypographyPanel } from './panel/TypographyPanel';
+import type { TypographyPart } from './panel/TypographyPanel';
 import { copyText } from './panel/copy';
 import { DEFAULT_VIEW, Preview, PreviewSettings } from './preview/Preview';
 import type { PreviewView } from './preview/Preview';
@@ -401,88 +409,196 @@ export function App() {
   }
   const settings = themeSettings(config);
 
-  function renderPage(page: ConfigurePage) {
-    switch (page) {
-      case 'color':
-        return (
-          <ColorPanel
-            config={deferredConfig}
-            intensity={config.colors.intensity}
-            groups={groups}
-            mode={mode}
-            format={format}
-            showInverse={showInverse}
-            onIntensityChange={handleIntensityChange}
-            onFormatChange={setFormat}
-            onShowInverseChange={setShowInverse}
-            onGroupChange={handleGroupChange}
-            onRename={handleRename}
-            onDelete={handleDelete}
-            onAddGroup={handleAddGroup}
-            onCopy={handleCopy}
-          />
-        );
-      case 'typography':
-        return (
-          <TypographyPanel
-            typography={settings.typography}
-            viewport={settings.viewport}
-            onTypographyChange={handleTypographyChange}
-            onViewportChange={handleViewportChange}
-          />
-        );
-      case 'space':
-        return (
-          <SpacePanel
-            space={settings.space}
-            viewport={settings.viewport}
-            onSpaceChange={handleSpaceChange}
-          />
-        );
+  /** Every page of the "Configureren" drawer, by its id. */
+  function resolvePage(page: PageId): PageSpec | null {
+    const [section, ...rest] = page.split('/');
+    const sub = rest.join('/');
+
+    switch (section) {
+      case 'color': {
+        if (!sub) {
+          return {
+            title: 'Kleur',
+            content: (
+              <ColorPanel
+                intensity={config.colors.intensity}
+                // The groups follow the deferred config; one that was just
+                // deleted is left out at once, so focus never lands on it.
+                groups={groups.filter(
+                  (group) => group.name in config.colors.groups
+                )}
+                format={format}
+                showInverse={showInverse}
+                onIntensityChange={handleIntensityChange}
+                onFormatChange={setFormat}
+                onShowInverseChange={setShowInverse}
+                onAddGroup={handleAddGroup}
+              />
+            ),
+          };
+        }
+        // Gone from the config: deleted, so the page is left.
+        const name = page.slice(groupPage('').length);
+        if (!(name in config.colors.groups)) return null;
+        // The content follows the deferred config, like the rest of the
+        // colors; right after a rename or an addition it may not have the
+        // group yet.
+        const group = groups.find((item) => item.name === name);
+        const source = group && deferredConfig.colors.groups[group.name];
+        if (!group || !source) return { title: name, content: null };
+        return {
+          title: group.name,
+          content: (
+            <GroupEditor
+              group={group}
+              source={source}
+              intensity={config.colors.intensity}
+              targets={aliasTargets(deferredConfig, group.name)}
+              dependents={dependents(deferredConfig, group.name)}
+              mode={mode}
+              format={format}
+              showInverse={showInverse}
+              onGroupChange={handleGroupChange}
+              onRename={handleRename}
+              onDelete={handleDelete}
+              onCopy={handleCopy}
+            />
+          ),
+        };
+      }
+      case 'typography': {
+        if (!sub) {
+          return {
+            title: 'Typografie',
+            content: (
+              <PageMenu
+                label="Onderdelen van de typografie"
+                items={TYPOGRAPHY_PARTS.map(({ part, label }) => ({
+                  page: `typography/${part}`,
+                  label,
+                }))}
+              />
+            ),
+          };
+        }
+        const part = TYPOGRAPHY_PARTS.find((item) => item.part === sub);
+        if (!part) return null;
+        return {
+          title: part.label,
+          content: (
+            <TypographyPanel
+              part={sub as TypographyPart}
+              typography={settings.typography}
+              viewport={settings.viewport}
+              onTypographyChange={handleTypographyChange}
+              onViewportChange={handleViewportChange}
+            />
+          ),
+        };
+      }
+      case 'space': {
+        if (sub && !(sub in CONCEPTS)) return null;
+        const concept = sub ? (sub as SpaceConcept) : undefined;
+        return {
+          title: concept ? CONCEPTS[concept].label : 'Ruimte',
+          content: (
+            <SpacePanel
+              concept={concept}
+              space={settings.space}
+              viewport={settings.viewport}
+              onSpaceChange={handleSpaceChange}
+            />
+          ),
+        };
+      }
       case 'shape':
-        return (
-          <ShapePanel
-            shape={settings.shape}
-            onShapeChange={handleShapeChange}
-          />
-        );
+        return {
+          title: 'Vorm',
+          content: (
+            <ShapePanel
+              shape={settings.shape}
+              onShapeChange={handleShapeChange}
+            />
+          ),
+        };
       case 'shadow':
-        return (
-          <ShadowPanel
-            shadow={settings.shadow}
-            groups={groupNames}
-            onShadowChange={handleShadowChange}
-          />
-        );
-      case 'interaction':
-        return (
-          <InteractionPanel
-            focus={settings.focus}
-            surfaces={surfaces}
-            motion={settings.motion}
-            pointerTarget={settings.pointerTarget}
-            onFocusChange={handleFocusChange}
-            onMotionChange={handleMotionChange}
-            onPointerTargetChange={handlePointerTargetChange}
-          />
-        );
+        return {
+          title: 'Schaduw',
+          content: (
+            <ShadowPanel
+              shadow={settings.shadow}
+              groups={groupNames}
+              onShadowChange={handleShadowChange}
+            />
+          ),
+        };
+      case 'interaction': {
+        if (!sub) {
+          return {
+            title: 'Interactie',
+            content: (
+              <PageMenu
+                label="Onderdelen van interactie"
+                items={INTERACTION_PARTS.map(({ part, label }) => ({
+                  page: `interaction/${part}`,
+                  label,
+                }))}
+              />
+            ),
+          };
+        }
+        const part = INTERACTION_PARTS.find((item) => item.part === sub);
+        if (!part) return null;
+        return {
+          title: part.label,
+          content: (
+            <InteractionPanel
+              part={sub as InteractionPart}
+              focus={settings.focus}
+              surfaces={surfaces}
+              motion={settings.motion}
+              pointerTarget={settings.pointerTarget}
+              onFocusChange={handleFocusChange}
+              onMotionChange={handleMotionChange}
+              onPointerTargetChange={handlePointerTargetChange}
+            />
+          ),
+        };
+      }
       case 'export':
-        return (
-          <ExportSection
-            config={config}
-            fonts={fontInstructions(settings.typography)}
-            link={() => shareLink(config)}
-            onNameChange={handleNameChange}
-          />
-        );
+        return {
+          title: 'Exporteren',
+          content: (
+            <ExportSection
+              config={config}
+              fonts={fontInstructions(settings.typography)}
+              link={() => shareLink(config)}
+              onNameChange={handleNameChange}
+            />
+          ),
+        };
       case 'import':
-        return (
-          <ImportSection onImport={handleImport} importErrors={importErrors} />
-        );
+        return {
+          title: 'Importeren',
+          content: (
+            <ImportSection
+              onImport={handleImport}
+              importErrors={importErrors}
+            />
+          ),
+        };
       case 'share':
-        return <ShareSection onCopyLink={handleCopyLink} />;
+        return {
+          title: 'Delen',
+          content: <ShareSection onCopyLink={handleCopyLink} />,
+        };
       case 'about':
-        return <AboutSection />;
+        return {
+          title: 'Over de Thema Configurator',
+          content: <AboutSection />,
+        };
+      default:
+        return null;
     }
   }
 
@@ -504,8 +620,11 @@ export function App() {
             </Button>
           </div>
           <div className="dsn-page-header__logo">
-            <Heading level={1} appearance="heading-4">
-              Thema Configurator
+            <Heading level={1} appearance="heading-4" className="tc-title">
+              <span className="tc-title__line">Thema</span>{' '}
+              <span className="tc-title__line tc-title__line--second">
+                Configurator
+              </span>
             </Heading>
           </div>
           <div className="dsn-page-header__end">
@@ -527,7 +646,7 @@ export function App() {
         isOpen={configureOpen}
         onClose={() => setConfigureOpen(false)}
         triggerRef={configureButtonRef}
-        renderPage={renderPage}
+        resolvePage={resolvePage}
         onReset={handleReset}
       />
 

@@ -46,6 +46,23 @@ code {
   white-space: nowrap;
 }
 
+/* Below lg the title takes two lines, the second one smaller, so it fits
+   between the two buttons. */
+@media not (min-width: 64em) {
+  .tc-title {
+    text-align: center;
+  }
+
+  .tc-title__line {
+    display: block;
+  }
+
+  .tc-title__line--second {
+    font-size: var(--dsn-text-font-size-md);
+    line-height: var(--dsn-text-line-height-md);
+  }
+}
+
 /* ===========================
    Main: the preview
    =========================== */

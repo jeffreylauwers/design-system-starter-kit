@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Thema Configurator: onderdelen als menu met detailpagina's
+
+In de Drawer Configureren hebben de onderdelen zelf ook een menu met MenuButtons naar een detailpagina. Kleur heeft een pagina per kleurgroep, in plaats van uitklappers; daaronder staan de knop "Kleurgroep toevoegen" en de uitleg over vastzetten, bijsturen en de kleurafleiding, uitgeschreven. Typografie heeft Lettertypen, Lettergroottes, Regelhoogte en Viewport, Ruimte een pagina per concept, Interactie Focus, Beweging en Klikdoel. "Over de Thema Configurator" gaat nu over de hele configurator en staat uitgeschreven, zonder Details. "Zet terug naar Start-thema" is een Subtle Button in de ActionGroup, ver van de LinkButton "Over de Thema Configurator". Onder `lg` staat de titel in de PageHeader op twee regels.
+
 ### Thema Configurator: voorbeeld op de hele pagina, instellingen in zijpanelen
 
 De configurator opent nu met alleen het voorbeeld van de scène Componenten. Bovenaan staat een PageHeader met links Configureren, in het midden de titel en rechts Weergave. Configureren opent een niet-modale Drawer van links met een menu (Kleur, Typografie, Ruimte, Vorm, Schaduw, Interactie), daaronder Exporteren, Importeren en Delen, en als LinkButtons "Zet terug naar Start-thema" en "Over de Thema Configurator". Tussen de drie secties zit dezelfde ruimte als in de Drawer van de PageHeader. Elk item opent een detailpagina in dezelfde Drawer, met Terug in de header en een schuifanimatie naar rechts en terug naar links. Weergave opent een Drawer van rechts met scène, modus, viewport en dichtheid. Vanaf `lg` schuift het voorbeeld opzij voor een open zijpaneel; op een klein scherm staat er één tegelijk open.
