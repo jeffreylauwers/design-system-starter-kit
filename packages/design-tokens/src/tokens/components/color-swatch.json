@@ -37,7 +37,7 @@
         "$description": "Ruimte tussen het kleurvlak, de naam, de waarde en het contrast."
       },
       "padding": {
-        "$value": "{dsn.space.inline.xs}",
+        "$value": "{dsn.space.inline.md}",
         "$type": "dimension",
         "$description": "Ruimte tussen de rand en de inhoud."
       },
