@@ -1,0 +1,42 @@
+import { Meta, Story, Controls, Markdown } from '@storybook/addon-docs/blocks';
+import * as CodeBlockStories from './CodeBlock.stories';
+import docs from './CodeBlock.docs.md?raw';
+import { PreviewFrame, CodeTabs, DocsMarkdown } from './components';
+
+export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
+
+<Meta of={CodeBlockStories} />
+
+<Markdown>{intro}</Markdown>
+
+## Voorbeeld
+
+<PreviewFrame>
+  <Story of={CodeBlockStories.MultipleLines} />
+</PreviewFrame>
+
+<CodeTabs
+  of={CodeBlockStories.MultipleLines}
+  html={`<pre class="dsn-code-block" dir="ltr"><code>pnpm add @fontsource/fira-sans
+
+import '@fontsource/fira-sans/400.css';
+import '@fontsource/fira-sans/700.css';</code></pre>`}
+/>
+
+<Controls of={CodeBlockStories.Default} />
+
+## Scrollbaar blok met een naam
+
+Een regel die te lang is, breekt niet af: het blok scrollt horizontaal. Geef het blok dan een naam, zodat je het ook met het toetsenbord kunt scrollen.
+
+<PreviewFrame>
+  <Story of={CodeBlockStories.LongLine} />
+</PreviewFrame>
+
+<CodeTabs
+  of={CodeBlockStories.LongLine}
+  html={`<p id="code-long-line-label" class="dsn-paragraph">Installeer de lettertypen</p>
+<pre class="dsn-code-block" dir="ltr" tabindex="0" role="region" aria-labelledby="code-long-line-label"><code>pnpm add @fontsource/fira-sans @fontsource/fira-mono ...</code></pre>`}
+/>
+
+<DocsMarkdown>{rest}</DocsMarkdown>

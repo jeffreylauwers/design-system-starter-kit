@@ -63,6 +63,10 @@
       "types": "./css.d.ts",
       "default": "./src/checkbox-option/checkbox-option.css"
     },
+    "./code-block": {
+      "types": "./css.d.ts",
+      "default": "./src/code-block/code-block.css"
+    },
     "./color-input": {
       "types": "./css.d.ts",
       "default": "./src/color-input/color-input.css"

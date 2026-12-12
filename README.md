@@ -212,12 +212,13 @@ Alle componenten zijn volledig getypeerd met TypeScript en hebben uitgebreide JS
 | **PageLayout**      | Ja       | Ja    | Nee           |
 | **Stack**           | Ja       | Ja    | Nee           |
 
-**Contentcomponenten (13)**
+**Contentcomponenten (14)**
 
 | Component         | HTML/CSS | React | Web Component |
 | ----------------- | -------- | ----- | ------------- |
 | **Button**        | Ja       | Ja    | Ja            |
 | **ButtonLink**    | Ja       | Ja    | Nee           |
+| **CodeBlock**     | Ja       | Ja    | Nee           |
 | **Heading**       | Ja       | Ja    | Ja            |
 | **HeadingGroup**  | Ja       | Ja    | Nee           |
 | **Icon**          | Ja       | Ja    | Ja            |

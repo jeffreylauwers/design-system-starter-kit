@@ -923,6 +923,51 @@
       }
     },
     {
+      "name": "CodeBlock",
+      "cssBlock": "dsn-code-block",
+      "category": "content",
+      "purpose": "A block of preformatted code in a monospace font that scrolls horizontally.",
+      "platforms": ["html-css", "react"],
+      "primaryProps": [{ "name": "children", "type": "ReactNode" }],
+      "api": {
+        "props": [
+          {
+            "name": "dir",
+            "type": "string",
+            "default": "ltr",
+            "native": true,
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "Code loopt altijd van links naar rechts; er is niets dat per richting verschilt."
+              }
+            ]
+          },
+          { "name": "children", "type": "ReactNode", "slots": ["code"] }
+        ],
+        "slots": [
+          {
+            "name": "code",
+            "element": "dsn-code-block",
+            "description": "De code. Witruimte en regeleinden blijven zoals ze zijn.",
+            "figma": [{ "kind": "text", "property": "code" }]
+          }
+        ],
+        "states": [
+          {
+            "name": "focus-visible",
+            "selector": ":focus-visible",
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "In Figma kun je niet met de tabtoets door een prototype; Figma is voor het snel uitwerken van ideeën, niet voor toetsenbordgedrag."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "ColorInput",
       "cssBlock": "dsn-color-input",
       "category": "form-input",

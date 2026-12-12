@@ -1,0 +1,51 @@
+{
+  "dsn": {
+    "code-block": {
+      "background-color": {
+        "$value": "{dsn.color.neutral.bg-subtle}",
+        "$type": "color",
+        "$description": "Achtergrondkleur van het blok."
+      },
+      "color": {
+        "$value": "{dsn.color.neutral.color-default}",
+        "$type": "color",
+        "$description": "Tekstkleur. Haalt 4,5:1 op de achtergrond."
+      },
+      "font-family": {
+        "$value": "{dsn.text.font-family.monospace}",
+        "$type": "fontFamily",
+        "$description": "Lettertype, met vaste tekenbreedte."
+      },
+      "font-size": {
+        "$value": "{dsn.text.font-size.sm}",
+        "$type": "fontSize",
+        "$description": "Lettergrootte."
+      },
+      "line-height": {
+        "$value": "{dsn.text.line-height.sm}",
+        "$type": "lineHeight",
+        "$description": "Regelafstand."
+      },
+      "padding-block": {
+        "$value": "{dsn.space.block.md}",
+        "$type": "spacing",
+        "$description": "Ruimte binnenin, boven en onder."
+      },
+      "padding-inline": {
+        "$value": "{dsn.space.inline.md}",
+        "$type": "spacing",
+        "$description": "Ruimte binnenin, aan het begin en eind van de regel."
+      },
+      "border-radius": {
+        "$value": "{dsn.border.radius.sm}",
+        "$type": "borderRadius",
+        "$description": "Afronding van de hoeken."
+      },
+      "margin-block-end": {
+        "$value": "{dsn.space.row.lg}",
+        "$type": "spacing",
+        "$description": "Ruimte onder het component."
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+/**
+ * CodeBlock Component
+ * One or more lines of code in a monospace font, with whitespace and line
+ * breaks kept as written. A line that is too long does not wrap: the block
+ * scrolls horizontally.
+ *
+ * Code always runs left to right. Set dir="ltr" on the <pre>, also on a page in
+ * a right-to-left language; the React wrapper does this by default.
+ *
+ * A block that can scroll must be reachable by keyboard (WCAG 2.1.1): give it
+ * tabindex="0", role="region" and a name (aria-labelledby).
+ */
+
+.dsn-code-block {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  margin-block-start: 0;
+  margin-block-end: var(--dsn-code-block-margin-block-end);
+  margin-inline: 0;
+  padding-block: var(--dsn-code-block-padding-block);
+  padding-inline: var(--dsn-code-block-padding-inline);
+  overflow-x: auto;
+  border-radius: var(--dsn-code-block-border-radius);
+  background-color: var(--dsn-code-block-background-color);
+  color: var(--dsn-code-block-color);
+  font-family: var(--dsn-code-block-font-family);
+  font-size: var(--dsn-code-block-font-size);
+  line-height: var(--dsn-code-block-line-height);
+  text-align: start;
+  white-space: pre;
+}
+
+.dsn-code-block code {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  white-space: inherit;
+  overflow-wrap: normal;
+}
+
+/* A focusable block (tabindex="0") shows the same focus ring as other blocks. */
+.dsn-code-block:focus {
+  outline: none;
+}
+
+.dsn-code-block:focus-visible {
+  outline: var(--dsn-focus-outline-width) var(--dsn-focus-outline-style)
+    var(--dsn-focus-outline-color);
+  outline-offset: var(--dsn-focus-outline-offset);
+  box-shadow: 0 0 0
+    calc(var(--dsn-focus-outline-offset) + var(--dsn-focus-outline-width))
+    var(--dsn-focus-inverse-outline-color);
+}

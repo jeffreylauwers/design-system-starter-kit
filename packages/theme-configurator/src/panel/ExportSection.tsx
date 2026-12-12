@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Button,
+  CodeBlock,
   FormField,
   Heading,
   Icon,
@@ -177,17 +178,15 @@ export function ExportSection({
                 gewichten; de README in de zip en de kop van de CSS zeggen het
                 ook:
               </Paragraph>
-              <pre className="tc-code">
-                <code>
-                  {[
-                    `pnpm add ${fonts.map((font) => font.package).join(' ')}`,
-                    '',
-                    ...fonts.flatMap((font) =>
-                      font.imports.map((file) => `import '${file}';`)
-                    ),
-                  ].join('\n')}
-                </code>
-              </pre>
+              <CodeBlock aria-label="Installeren en importeren">
+                {[
+                  `pnpm add ${fonts.map((font) => font.package).join(' ')}`,
+                  '',
+                  ...fonts.flatMap((font) =>
+                    font.imports.map((file) => `import '${file}';`)
+                  ),
+                ].join('\n')}
+              </CodeBlock>
             </>
           ) : (
             <Paragraph>

@@ -79,6 +79,7 @@ design-system-starter-kit/
 │   │               ├── checkbox.json
 │   │               ├── checkbox-group.json
 │   │               ├── checkbox-option.json
+│   │               ├── code-block.json
 │   │               ├── date-input.json
 │   │               ├── date-input-group.json
 │   │               ├── form-field.json

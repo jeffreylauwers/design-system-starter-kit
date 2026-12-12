@@ -19,6 +19,7 @@ export * from './Heading';
 export * from './HeadingGroup';
 export * from './PreHeading';
 export * from './Paragraph';
+export * from './CodeBlock';
 export * from './Link';
 export * from './UnorderedList';
 export * from './OrderedList';
