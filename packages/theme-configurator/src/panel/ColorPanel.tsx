@@ -42,8 +42,9 @@ export function groupLabel(group: GroupView): string {
 }
 
 /**
- * The color page: intensity and display, a menu with a page per color
- * group, and how the colors are derived.
+ * The color page: an introduction with how the colors are derived folded
+ * under it, then intensity and display, and a menu with a page per color
+ * group.
  */
 export function ColorPanel({
   intensity,
@@ -57,11 +58,14 @@ export function ColorPanel({
 }: ColorPanelProps) {
   return (
     <Stack space="3xl">
-      <Paragraph>
-        Per kleurgroep kies je één basiskleur, waaruit een volledig semantisch
-        palet volgt. Elke tint wordt gecontroleerd volgens WCAG 2: tekst en
-        iconen halen minimaal 4,5:1 op hun achtergrond, randen minimaal 3:1.
-      </Paragraph>
+      <Stack space="lg">
+        <Paragraph>
+          Per kleurgroep kies je één basiskleur, waaruit een volledig semantisch
+          palet volgt. Elke tint wordt gecontroleerd volgens WCAG 2: tekst en
+          iconen halen minimaal 4,5:1 op hun achtergrond, randen minimaal 3:1.
+        </Paragraph>
+        <ColorInfo />
+      </Stack>
 
       <section aria-labelledby="color-general">
         <Stack space="xl">
@@ -130,8 +134,6 @@ export function ColorPanel({
           </div>
         </Stack>
       </section>
-
-      <ColorInfo />
     </Stack>
   );
 }

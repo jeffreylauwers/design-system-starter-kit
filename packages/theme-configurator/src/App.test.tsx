@@ -240,7 +240,9 @@ describe('theme configurator', () => {
       screen.getByRole('button', { name: 'Kleurgroep toevoegen' })
     ).toBeInTheDocument();
     // The explanation is folded into one Details on the color page.
-    const info = screen.getByText('Informatie kleur opties');
+    const info = screen.getByText(
+      'Uitleg over vastzetten, bijsturen en kleurafleiding'
+    );
     expect(
       screen.getByRole('heading', {
         level: 4,
