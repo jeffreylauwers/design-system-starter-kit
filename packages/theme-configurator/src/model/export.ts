@@ -237,7 +237,7 @@ function resolveVars(
  * Light colors in a Hero with an image, also in dark mode: what the build
  * writes per theme in css/scoped/{theme}-light-hero-image.css.
  */
-function heroRule(id: string, light: ResolvedToken[]): string {
+function heroRule(selector: string, light: ResolvedToken[]): string {
   const declarations = asDeclarations(light);
   const lines = light
     .filter(
@@ -249,7 +249,19 @@ function heroRule(id: string, light: ResolvedToken[]): string {
     .map(
       (token) => `  ${token.name}: ${resolveVars(token.value, declarations)};`
     );
-  return `/* Light-kleuren in een Hero met een afbeelding, ook in dark mode. */\n.dsn-theme-${id} .dsn-hero--image {\n${lines.join('\n')}\n}\n`;
+  return `/* Light-kleuren in een Hero met een afbeelding, ook in dark mode. */\n${selector} {\n${lines.join('\n')}\n}\n`;
+}
+
+/**
+ * The same rule for the preview. Its document has no theme class (it loads
+ * one theme on :root), so the rule needs no theme in its selector, and it
+ * holds the light colors of the config being edited, not those of Start.
+ */
+export function previewHeroCss(config: ThemeConfig): string {
+  return heroRule(
+    '.dsn-hero--image',
+    fullTokens(baseTokens(config), colorTokens(config, 'light'), 'default')
+  );
 }
 
 /**
@@ -354,7 +366,10 @@ export function themeCss(
       header,
       light.css,
       fileOf('dark').css,
-      heroRule(id, tokensOf(id, 'light', 'default')),
+      heroRule(
+        `.dsn-theme-${id} .dsn-hero--image`,
+        tokensOf(id, 'light', 'default')
+      ),
     ].join('\n') + reducedMotionRule(id, names)
   );
 }
