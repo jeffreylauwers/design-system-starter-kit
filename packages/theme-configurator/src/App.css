@@ -37,7 +37,12 @@ code {
    the title in the middle, Weergave on the inline end.
    =========================== */
 
+/* The header spans the full viewport, like the full-width templates: the
+   buttons sit at the edges instead of inside the page's max width. Scoped to
+   the header, so the preview keeps its own page width. */
 .tc-header {
+  --dsn-page-max-inline-size: none;
+
   flex-shrink: 0;
 }
 
