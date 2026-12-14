@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ColorMode } from '@dsn-starter-kit/theme-engine';
+import { previewHeroCss } from '../model/export';
 import { fontLinks } from '../model/fonts';
 import { changedTokens, themeSettings } from '../model/theme';
 import type { ThemeConfig } from '../model/theme';
@@ -48,12 +49,21 @@ export function usePreviewDocument(
     };
   }, [mode, density]);
 
+  // In light mode :root already has these colors.
+  const heroCss = useMemo(
+    () => (mode === 'dark' ? previewHeroCss(config) : ''),
+    [config, mode]
+  );
   const styles = useMemo(
     () => [
       { id: 'base', css: baseCss },
-      ...previewStyles(tokensCss, changedTokens(config, mode, density)),
+      ...previewStyles(
+        tokensCss,
+        changedTokens(config, mode, density),
+        heroCss
+      ),
     ],
-    [config, mode, density, tokensCss, baseCss]
+    [config, mode, density, tokensCss, baseCss, heroCss]
   );
   const links = useMemo(
     () => [...PREVIEW_LINKS, ...fontLinks(themeSettings(config).typography)],

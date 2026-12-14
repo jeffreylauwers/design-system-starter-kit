@@ -8,6 +8,7 @@ import {
   FIGMA_THEME_LIMIT,
   figmaNote,
   fullTokens,
+  previewHeroCss,
   themeCss,
   themeId,
   themeIdProblem,
@@ -185,6 +186,14 @@ describe('CSS-export', () => {
       ...rules(themeCss({ ...config, typography }, 'eigen', LINK)).keys(),
     ];
     expect(selectors).toContain('.dsn-theme-eigen:where(.dsn-density-dense)');
+  });
+
+  it('geeft de preview dezelfde Hero-regel zonder themaklasse, met de kleuren van de config', () => {
+    const preview = rules(previewHeroCss(defaultConfig()));
+    expect([...preview.keys()]).toEqual(['.dsn-hero--image']);
+    expect([...preview.values()][0]).toEqual(
+      scoped('start-light-hero-image.css')
+    );
   });
 
   it('weigert een thema van de starter kit als naam', () => {

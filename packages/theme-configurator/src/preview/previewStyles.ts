@@ -98,13 +98,19 @@ export const PREVIEW_LINKS = [
   { id: 'components', href: componentsCssUrl },
 ];
 
-/** The preview document's own styles, in cascade order. */
+/**
+ * The preview document's own styles, in cascade order. `heroCss` keeps the
+ * light colors in a Hero with an image: the component CSS does that only
+ * under a theme class, which the preview document does not have.
+ */
 export function previewStyles(
   tokensCss: string,
-  overrides: ResolvedToken[]
+  overrides: ResolvedToken[],
+  heroCss = ''
 ): { id: string; css: string }[] {
   return [
     { id: 'tokens', css: tokensCss },
     { id: 'overrides', css: overridesCss(overrides) },
+    { id: 'hero-image', css: heroCss },
   ];
 }
