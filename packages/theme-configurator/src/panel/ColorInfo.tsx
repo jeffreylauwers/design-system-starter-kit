@@ -16,12 +16,13 @@ const CHROMA_FACTORS = [
 ];
 
 /**
- * How locking, curves and the color derivation work, under the groups,
- * folded into one Details so the page opens on the groups themselves.
+ * How locking, curves and the color derivation work, under the page's
+ * introduction, folded into one Details so it does not push the settings
+ * down.
  */
 export function ColorInfo() {
   return (
-    <Details summary="Informatie kleur opties">
+    <Details summary="Uitleg over vastzetten, bijsturen en kleurafleiding">
       <Stack space="2xl">
         <section aria-labelledby="color-lock">
           <Stack space="md">

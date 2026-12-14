@@ -92,6 +92,19 @@ code {
     );
   }
 
+  /* The preview moves aside at the drawer's pace: without this it narrows
+     at once and the drawer slides into an empty strip, which flickers. */
+  .tc-main {
+    transition: padding-inline var(--dsn-transition-duration-normal)
+      var(--dsn-transition-easing-default);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tc-main {
+      transition: none;
+    }
+  }
+
   .tc-app[data-configure-open] .tc-main {
     padding-inline-start: var(--tc-drawer-inline-size);
   }
