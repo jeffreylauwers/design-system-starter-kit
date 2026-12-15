@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Storybook: Controls van ColorSwatch en CodeBlock sturen weer het voorbeeld
+
+Op de docs-pagina's van ColorSwatch en CodeBlock deed het Controls-paneel niets zichtbaars: het stuurde de story `Default`, terwijl het voorbeeld erboven `WithContrast` en `MultipleLines` toont. `<Controls of={...}>` wijst nu naar de story in het voorbeeld. De nieuwe test `tests/docs-controls.test.ts` controleert op elke `.docs.mdx` dat Controls dezelfde story sturen als de `<Story>` direct erboven.
+
 ### Nieuw component: ColorSwatch, met een compacte vorm
 
 ColorSwatch (#547) is van kandidaat in de Thema Configurator een systeemcomponent geworden. Hij toont één kleur met zijn naam, zijn waarde en eventueel het contrast met een eis. De swatch is een knop: de aanroeper bepaalt wat activeren doet, meestal de waarde kopiëren. Gehaald of niet staat er met een icoon en een getal, nooit alleen met kleur. De toegankelijke naam is één zin in een visueel verborgen span; de Nederlandse teksten daarin ("contrast", "haalt ... niet", standaard "kopieer" via `actionLabel`) blijven, net als bij Spinner, een Nederlandse standaard.
