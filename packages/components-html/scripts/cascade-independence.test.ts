@@ -46,8 +46,6 @@ import { describe, expect, it } from 'vitest';
  */
 const KNOWN_ORDER_DEPENDENT = new Set([
   'dsn-progress-bar__description',
-  'dsn-breadcrumb-navigation__separator',
-  'dsn-breadcrumb-navigation__back-icon',
   'dsn-checkbox__icon',
   'dsn-details__icon',
   'dsn-file__status-icon',

@@ -134,8 +134,11 @@
 
 /* ===========================
    Separator icon
+   The separator and the back icon also carry .dsn-icon, which sets display,
+   width and height. Both rules include .dsn-icon, so they win on specificity
+   and not on the order of the two files in a bundle.
    =========================== */
-.dsn-breadcrumb-navigation__separator {
+.dsn-icon.dsn-breadcrumb-navigation__separator {
   flex-shrink: 0;
   width: var(--dsn-breadcrumb-navigation-separator-size);
   height: var(--dsn-breadcrumb-navigation-separator-size);
@@ -151,7 +154,7 @@
 /* ===========================
    Back icon (compact variant)
    =========================== */
-.dsn-breadcrumb-navigation__back-icon {
+.dsn-icon.dsn-breadcrumb-navigation__back-icon {
   display: none;
   flex-shrink: 0;
   width: var(--dsn-breadcrumb-navigation-icon-size);
