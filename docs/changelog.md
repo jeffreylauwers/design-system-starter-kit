@@ -10,6 +10,12 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### BreadcrumbNavigation: terug-pijl van de compacte variant niet meer zichtbaar op brede schermen
+
+In de Thema Configurator toonde de compacte BreadcrumbNavigation (scènes Niveau 2, 3 en 4) de terug-pijl ook als er genoeg ruimte was. Het icoon draagt zowel `dsn-icon` als `dsn-breadcrumb-navigation__back-icon`, en beide regels hadden dezelfde specificiteit. Welke won, hing af van de volgorde in de gebundelde `dist/index.css`, en die verschilt per build. In de gepubliceerde configurator kwam `.dsn-icon { display: inline-block }` als laatste en won hij. Storybook had er geen last van, omdat het de broncode laadt in een volgorde waarin Icon eerst komt.
+
+De regels van de terug-pijl en het scheidingsteken heten nu `.dsn-icon.dsn-breadcrumb-navigation__back-icon` en `.dsn-icon.dsn-breadcrumb-navigation__separator`, zodat ze op specificiteit winnen. Daarmee kloppen ook hun breedte en hoogte altijd. Beide stonden als bekende uitzondering in `scripts/cascade-independence.test.ts` en zijn daar weggehaald, zodat de test ze nu bewaakt.
+
 ### Storybook: Controls van ColorSwatch en CodeBlock sturen weer het voorbeeld
 
 Op de docs-pagina's van ColorSwatch en CodeBlock deed het Controls-paneel niets zichtbaars: het stuurde de story `Default`, terwijl het voorbeeld erboven `WithContrast` en `MultipleLines` toont. `<Controls of={...}>` wijst nu naar de story in het voorbeeld. De nieuwe test `tests/docs-controls.test.ts` controleert op elke `.docs.mdx` dat Controls dezelfde story sturen als de `<Story>` direct erboven.
