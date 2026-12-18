@@ -67,7 +67,7 @@
 /* ===== Wrapper (verouderd) ===== */
 
 /*
- * Deprecated, will be removed in the next major. Relatively positioned
+ * Deprecated, removed in 8.0.0. Relatively positioned
  * container for a panel without the popover attribute, which hangs absolutely
  * on it (see the placement modifiers at the bottom). A popover with the
  * popover attribute does not need it: it is in the top layer and positions

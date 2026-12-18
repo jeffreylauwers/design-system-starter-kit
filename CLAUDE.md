@@ -7,18 +7,19 @@ Het bevat de projectregels, architectuurpatronen en navigatiekaart naar de volle
 
 ## Documentatie: waar staat wat?
 
-| Vraag                                              | Lees dit                             |
-| -------------------------------------------------- | ------------------------------------ |
-| Hoe is het project opgebouwd?                      | `docs/01-architecture.md`            |
-| Welke tokens bestaan er en wat zijn de waarden?    | `docs/02-design-tokens-reference.md` |
-| Welke componenten bestaan er en wat zijn de specs? | `docs/03-components.md`              |
-| Hoe werkt het development workflow / git / CI?     | `docs/04-development-workflow.md`    |
-| Hoe werken CSS-klassen en token-namen?             | `docs/06-css-naming-conventions.md`  |
-| Hoe werkt Storybook?                               | `docs/05-storybook-configuration.md` |
-| Wat is er recent veranderd?                        | `docs/changelog.md`                  |
-| Hoe werken formulierflows en -patronen?            | `docs/07-form-flow-patterns.md`      |
-| Hoe komen tokens en componenten in Figma?          | `packages/figma-sync/README.md`      |
-| Waarom is een architectuurkeuze zo gemaakt?        | `docs/decisions/`                    |
+| Vraag                                                       | Lees dit                                                                   |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Hoe is het project opgebouwd?                               | `docs/01-architecture.md`                                                  |
+| Welke tokens bestaan er en wat zijn de waarden?             | `docs/02-design-tokens-reference.md`                                       |
+| Welke componenten bestaan er en wat zijn de specs?          | `docs/03-components.md`                                                    |
+| Hoe werkt het development workflow / git / CI?              | `docs/04-development-workflow.md`                                          |
+| Hoe faseer ik iets uit, hoe schrijf ik een breaking change? | `docs/04-development-workflow.md`, sectie "Uitfaseren en breaking changes" |
+| Hoe werken CSS-klassen en token-namen?                      | `docs/06-css-naming-conventions.md`                                        |
+| Hoe werkt Storybook?                                        | `docs/05-storybook-configuration.md`                                       |
+| Wat is er recent veranderd?                                 | `docs/changelog.md`                                                        |
+| Hoe werken formulierflows en -patronen?                     | `docs/07-form-flow-patterns.md`                                            |
+| Hoe komen tokens en componenten in Figma?                   | `packages/figma-sync/README.md`                                            |
+| Waarom is een architectuurkeuze zo gemaakt?                 | `docs/decisions/`                                                          |
 
 **Voor een nieuw component:** lees altijd `docs/06-css-naming-conventions.md` en `docs/03-components.md` eerst.
 
@@ -423,6 +424,13 @@ Commit-prefixes: `feat` / `fix` / `docs` / `chore` / `refactor` / `test`
 
 ---
 
-## Huidige staat: zie MEMORY.md
+## Huidige staat: changelog en issues
 
-De actuele staat van het project (welke componenten af zijn, recente PRs, openstaande issues) staat in MEMORY.md. CLAUDE.md bevat de permanente projectregels; MEMORY.md bevat de actuele sessie-context.
+CLAUDE.md bevat de permanente projectregels. De actuele staat van het project staat in de repository zelf, zodat elke sessie hem kan lezen, ook in de cloud:
+
+- **Wat er recent is veranderd en nog niet is uitgebracht:** `docs/changelog.md`, sectie `## Unreleased`
+- **Welke componenten er zijn:** `packages/components-html/manifest.json` en `docs/03-components.md`
+- **Waarom iets zo is:** `docs/decisions/`
+- **Wat er openstaat:** de open issues op GitHub
+
+Er is geen `MEMORY.md` in de repository. Een lokaal geheugen van Claude Code mag bestaan, maar hoort niet bij de Definition of Done van een issue: een cloudsessie kan het niet lezen. Wat blijvend is, hoort in een van de bestanden hierboven.

@@ -44,7 +44,7 @@ Als [gebruiker/ontwikkelaar] wil ik [wat] zodat [waarom].
 
 ### Documentatie
 
-- [ ] `MEMORY.md` bijgewerkt indien nieuw patroon of architectuurkeuze
+- [ ] Decision record in `docs/decisions/` bij een nieuwe architectuurkeuze, `CLAUDE.md` bij een nieuwe projectregel
 - [ ] Relevante `.docs.md` bijgewerkt
 
 ### Oplevering

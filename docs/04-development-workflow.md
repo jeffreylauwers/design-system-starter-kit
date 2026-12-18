@@ -1,6 +1,6 @@
 # Ontwikkelworkflow
 
-**Laatst bijgewerkt:** 5 maart 2026
+**Laatst bijgewerkt:** 18 december 2026
 
 Richtlijnen en werkwijzen voor het ontwikkelen van en bijdragen aan de Design System Starter Kit.
 
@@ -10,10 +10,11 @@ Richtlijnen en werkwijzen voor het ontwikkelen van en bijdragen aan de Design Sy
 
 1. [Scripts](#scripts)
 2. [Versiebeheer](#versiebeheer)
-3. [Tokens wijzigen](#tokens-wijzigen)
-4. [CSS-werkwijze](#css-werkwijze)
-5. [Teststrategie](#teststrategie)
-6. [Codekwaliteit](#codekwaliteit)
+3. [Uitfaseren en breaking changes](#uitfaseren-en-breaking-changes)
+4. [Tokens wijzigen](#tokens-wijzigen)
+5. [CSS-werkwijze](#css-werkwijze)
+6. [Teststrategie](#teststrategie)
+7. [Codekwaliteit](#codekwaliteit)
 
 ---
 
@@ -144,6 +145,9 @@ Alle publiceerbare packages (`@dsn-starter-kit/design-tokens`, `@dsn-starter-kit
 | Bugfix, alleen docs, interne refactor                      | `patch` | Een kapotte token-verwijzing herstellen, een CSS-regressie oplossen |
 | Nieuw component, nieuwe prop, nieuw token, iets toegevoegd | `minor` | Een nieuw component, een nieuwe prop bij een bestaand component     |
 | Breaking change in de API                                  | `major` | Een component hernoemen, een prop weghalen, een tokennaam wijzigen  |
+| Iets uitfaseren, met het alternatief erbij                 | `minor` | Een nieuwe naam naast de oude, de oude gemarkeerd als uitgefaseerd  |
+
+Een breaking change komt niet zomaar in een major: eerst wordt het oude in een minor uitgefaseerd. Zie [Uitfaseren en breaking changes](#uitfaseren-en-breaking-changes).
 
 ### Hoe je de versie ophoogt
 
@@ -248,6 +252,71 @@ ongeluk makkelijk ongedaan te maken:
 2. **Niets in `dist/` wijst naar een bestand buiten het package.** Daarom worden de
    SVG's van de iconen inline gegenereerd in plaats van geïmporteerd. Een test in `Icon.test.tsx` controleert
    dat de gegenereerde registry niets anders importeert dan `react`.
+
+## Uitfaseren en breaking changes
+
+Iets weghalen of hernoemen gaat in twee stappen: aankondigen in een minor, en minstens 8 weken later verwijderen in een major. Zo weet een afnemer vooraf wat verdwijnt, en kan hij migreren terwijl oud en nieuw allebei werken. Waarom het zo is, en welke alternatieven zijn overwogen, staat in [DR-2026-20](decisions/DR-2026-20-uitfaseren-in-een-minor-verwijderen-in-een-major.md).
+
+### Stap 1: uitfaseren in een minor
+
+De minor levert het alternatief mee, en het oude blijft werken. Markeer het oude op elke laag die een afnemer leest:
+
+| Laag      | Hoe                                                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Manifest  | `"deprecated": { "since": "7.1.0", "removal": "8.0.0", "replacement": "..." }` op het component of op de prop in `api.props` |
+| React     | `@deprecated` in de JSDoc van het component of de prop, met het alternatief                                                  |
+| HTML/CSS  | Een comment boven de selector: `/* Deprecated since 7.1.0, removed in 8.0.0: use ... */`                                     |
+| Tokens    | `"$deprecated": "..."` op de token, en een `$description` die begint met "Uitgefaseerd:"                                     |
+| Docs      | Een waarschuwing in de `.docs.md`, bij het component, de prop of de variant, met het alternatief                             |
+| Changelog | Een item met `(uitgefaseerd)` aan het eind van de kop, volgens het sjabloon hieronder                                        |
+
+Het schema van de manifest eist `replacement`, en `since` moet een minor zijn (`x.y.0`) en `removal` een major (`x.0.0`). Comments en het veld `replacement` zijn Engels; `$description`, de docs en de changelog Nederlands.
+
+Voeg het item ook toe aan de GitHub-milestone van de major die het verwijdert (`8.0.0`). Bestaat die nog niet, maak hem dan aan. Zet in de beschrijving van het item de datum vanaf wanneer het weg mag: de releasedatum van de minor plus 8 weken.
+
+### Stap 2: verwijderen in de eerste major na 8 weken
+
+Een item verdwijnt in de eerste major die minstens 8 weken na de aankondigende minor komt. Staat het nog korter, dan schuift het door naar de volgende major: verplaats het naar die milestone en pas `removal` in de manifest en "Verdwijnt in" in de changelog en de docs aan.
+
+De major haalt alles weg wat in zijn milestone staat, en schrijft per item een changelog-item met `(breaking)`. De intro van de major (de tekst van de GitHub Release) noemt elk item. Een uitgefaseerd item dat je toch wilt houden: haal de markeringen weg en zeg dat in de changelog, in plaats van het een major te laten overleven.
+
+### Majors bundelen
+
+- **Hooguit één major per maand**, en alleen als er uitgefaseerde items klaarstaan die hun 8 weken hebben gehad. Een enkel item is geen reden voor een major: het wacht op de volgende.
+- **Geen `next`-branch.** Alles gebeurt op `main`, met korte feature branches. Het bundelen gebeurt doordat het oude tot de major blijft staan.
+- **Uitzonderingen**, breaking zonder voorafgaande minor: een afhankelijkheid met een eigen major die de API raakt (zoals React 19), of een fout die alleen met een andere API op te lossen is. Ook die volgen de bundeling en het sjabloon.
+
+### Sjabloon voor een changelog-item
+
+Elk item `(breaking)` en `(uitgefaseerd)` is een eigen `###`-kop, geen bullet onder een andere kop. Het heeft drie vaste onderdelen, en na **Migratie.** een voor/na-voorbeeld als codeblok, of een tabel oud/nieuw bij een hernoeming.
+
+````markdown
+### Button: `variant="link"` verdwijnt (uitgefaseerd)
+
+**Wat verandert.** De variant `link` van Button is uitgefaseerd. Verdwijnt in 8.0.0.
+
+**Waarom.** Een knop die eruitziet als een link is voor de gebruiker een link: hij verwacht dat er een pagina opent.
+
+**Migratie.** Gebruik ButtonLink voor navigatie.
+
+Voor:
+
+```tsx
+<Button variant="link" onClick={() => navigate('/meer')}>
+  Lees meer
+</Button>
+```
+
+Na:
+
+```tsx
+<ButtonLink href="/meer">Lees meer</ButtonLink>
+```
+````
+
+In de major wordt de kop `(breaking)` en wordt de eerste zin "De variant `link` van Button bestaat niet meer." Raakt het item meer lagen, geef dan een voorbeeld per laag (HTML en React). Bestaat er een codemod (#581), link die dan onder **Migratie.**
+
+`tests/release-notes.test.ts` controleert dit voor `## Unreleased` en elke release na 7.0.0, met `breakingItemProblems()` uit `scripts/release-notes.mjs`. Hij meldt een ontbrekend onderdeel, een **Migratie.** zonder codeblok of tabel, een `(uitgefaseerd)` zonder "Verdwijnt in x.0.0", en een bullet `- **Breaking:**`, `- **Verouderd:**` of `- **Uitgefaseerd:**` onder een andere kop.
 
 ---
 

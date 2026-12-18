@@ -434,3 +434,43 @@ describe('build-manifest', () => {
     expect(kebabCase('Button')).toBe('button');
   });
 });
+
+describe('validateComponent: deprecated', () => {
+  const deprecation = {
+    since: '7.1.0',
+    removal: '8.0.0',
+    replacement: 'Use size="large".',
+  };
+
+  it('accepts a deprecated component and a deprecated prop', () => {
+    const errors = withComponent((draft) => {
+      draft.deprecated = deprecation;
+      (draft.api.props[0] as Record<string, unknown>).deprecated = {
+        ...deprecation,
+        reason: 'Nobody used it.',
+      };
+    });
+
+    expect(errors).toEqual([]);
+  });
+
+  it('requires a replacement, so there is always a migration path', () => {
+    const errors = withComponent((draft) => {
+      draft.deprecated = { since: '7.1.0', removal: '8.0.0' };
+    });
+
+    expect(errors).toEqual([
+      "example.manifest.json/deprecated: mist verplicht veld 'replacement'",
+    ]);
+  });
+
+  it('announces in a minor and removes in a major', () => {
+    const errors = withComponent((draft) => {
+      draft.deprecated = { ...deprecation, since: '7.1.1', removal: '8.1.0' };
+    });
+
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toContain('"7.1.1" matcht niet');
+    expect(errors[1]).toContain('"8.1.0" matcht niet');
+  });
+});

@@ -282,7 +282,7 @@ De default export is getypeerd als `Manifest`, dus `component.category` en
 `component.platforms` zijn de smalle union types `Category` en `Platform` in plaats
 van een gewone `string`. De types staan in `manifest.d.ts` en worden geëxporteerd
 via hetzelfde pad `./manifest`: `Manifest`, `ComponentEntry`, `PropDefinition`,
-`Category` en `Platform`. Zowel `moduleResolution: "nodenext"` als `"bundler"` lost
+`Category`, `Platform` en `Deprecation`. Zowel `moduleResolution: "nodenext"` als `"bundler"` lost
 ze op.
 
 `manifest-schema.json` beschrijft dezelfde structuur als JSON Schema, voor editors en
@@ -402,6 +402,26 @@ pnpm --filter @dsn-starter-kit/components-html report:figma-open
 Elk component heeft een `api`-blok; het schema eist dat. Een component zonder
 Figma-set (Body, Icon, de layoutcomponenten, ButtonLink en dergelijke) koppelt elk
 onderdeel aan `none`, met de reden waarom het geen set heeft.
+
+### Uitgefaseerd: `deprecated`
+
+Een component, of een prop in `api.props`, die nog werkt maar in de volgende major
+verdwijnt, krijgt een veld `deprecated`:
+
+```json
+"deprecated": {
+  "since": "7.1.0",
+  "removal": "8.0.0",
+  "replacement": "Use ButtonLink for navigation.",
+  "reason": "A button that looks like a link is a link to the user."
+}
+```
+
+`since` is de minor die het aankondigde (`x.y.0`), `removal` de major die het
+verwijdert (`x.0.0`). `replacement` is verplicht: een uitfasering zonder
+migratiepad kan niet. Tooling leest het veld uit de manifest, het type heet
+`Deprecation`. De werkwijze staat in `docs/04-development-workflow.md`, sectie
+"Uitfaseren en breaking changes", en in DR-2026-20.
 
 ## Assets
 

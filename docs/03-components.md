@@ -2324,18 +2324,18 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **CSS-klassen:**
 
-| Klasse                          | Element | Beschrijving                                                                                   |
-| ------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
-| `dsn-popover`                   | `<div>` | Root: `popover="auto"`; `role="dialog"`; animaties en stijl                                    |
-| `dsn-popover--placement-bottom` | `<div>` | Onder de trigger (default), via Anchor Positioning                                             |
-| `dsn-popover--placement-top`    | `<div>` | Boven de trigger, via Anchor Positioning                                                       |
-| `dsn-popover--placement-end`    | `<div>` | Rechts (LTR) / links (RTL), via Anchor Positioning                                             |
-| `dsn-popover--placement-start`  | `<div>` | Links (LTR) / rechts (RTL), via Anchor Positioning                                             |
-| `dsn-popover-wrapper`           | `<div>` | **Verouderd**, weg in de volgende major: alleen nog voor een paneel zonder `popover`-attribuut |
-| `dsn-popover__header`           | `<div>` | Flexbox header met heading + sluitknop; border-block-end                                       |
-| `dsn-popover-heading`           | `<h2>`  | Heading sub-component; `flex: 1`; typografie via eigen tokens                                  |
-| `dsn-popover__body`             | `<div>` | Inhoudssectie; padding via tokens                                                              |
-| `dsn-popover__footer`           | `<div>` | Actiesectie; border-block-start; `flex-shrink: 0`                                              |
+| Klasse                          | Element | Beschrijving                                                                                |
+| ------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| `dsn-popover`                   | `<div>` | Root: `popover="auto"`; `role="dialog"`; animaties en stijl                                 |
+| `dsn-popover--placement-bottom` | `<div>` | Onder de trigger (default), via Anchor Positioning                                          |
+| `dsn-popover--placement-top`    | `<div>` | Boven de trigger, via Anchor Positioning                                                    |
+| `dsn-popover--placement-end`    | `<div>` | Rechts (LTR) / links (RTL), via Anchor Positioning                                          |
+| `dsn-popover--placement-start`  | `<div>` | Links (LTR) / rechts (RTL), via Anchor Positioning                                          |
+| `dsn-popover-wrapper`           | `<div>` | **Uitgefaseerd**, verdwijnt in 8.0.0: alleen nog voor een paneel zonder `popover`-attribuut |
+| `dsn-popover__header`           | `<div>` | Flexbox header met heading + sluitknop; border-block-end                                    |
+| `dsn-popover-heading`           | `<h2>`  | Heading sub-component; `flex: 1`; typografie via eigen tokens                               |
+| `dsn-popover__body`             | `<div>` | Inhoudssectie; padding via tokens                                                           |
+| `dsn-popover__footer`           | `<div>` | Actiesectie; border-block-start; `flex-shrink: 0`                                           |
 
 **Props (React: Popover):**
 
@@ -2747,11 +2747,11 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **CSS-klassen:**
 
-| Klasse                                    | Element         | Beschrijving                                                                                   |
-| ----------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
-| `dsn-popover-menu`                        | `<div popover>` | Paneel: stijl, animatie; geen rol                                                              |
-| `dsn-popover-menu--placement-{placement}` | `<div popover>` | Plaatsing via Anchor Positioning: `bottom`, `top`, `end`, `start`                              |
-| `dsn-popover-menu-wrapper`                | `<div>`         | **Verouderd**, weg in de volgende major: alleen nog voor een paneel zonder `popover`-attribuut |
+| Klasse                                    | Element         | Beschrijving                                                                                |
+| ----------------------------------------- | --------------- | ------------------------------------------------------------------------------------------- |
+| `dsn-popover-menu`                        | `<div popover>` | Paneel: stijl, animatie; geen rol                                                           |
+| `dsn-popover-menu--placement-{placement}` | `<div popover>` | Plaatsing via Anchor Positioning: `bottom`, `top`, `end`, `start`                           |
+| `dsn-popover-menu-wrapper`                | `<div>`         | **Uitgefaseerd**, verdwijnt in 8.0.0: alleen nog voor een paneel zonder `popover`-attribuut |
 
 **Props (React: PopoverMenu):**
 

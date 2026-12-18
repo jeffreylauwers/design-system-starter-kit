@@ -10,6 +10,19 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Uitfaseren en breaking changes: proces, sjabloon en controle
+
+Er was geen geschreven werkwijze voor het uitfaseren (#576). Tussen 2.0.0 en 7.0.0 kwamen vijf majors, en wat verdween werd zelden vooraf aangekondigd. `default-fixed-space` kwam in 4.3.0 en verdween in 7.0.0, zonder waarschuwing ertussen. [DR-2026-20](decisions/DR-2026-20-uitfaseren-in-een-minor-verwijderen-in-een-major.md) legt de werkwijze vast, `docs/04-development-workflow.md` beschrijft hem in de sectie "Uitfaseren en breaking changes".
+
+- **Uitfaseren in een minor, minstens 8 weken later verwijderen in een major.** Het nieuwe komt naast het oude, het oude blijft werken tot de major en heeft altijd een migratiepad. Komt de volgende major eerder, dan schuift het item door.
+- **Majors bundelen:** hooguit één per maand, alleen als er uitgefaseerde items klaarstaan die hun 8 weken hebben gehad, verzameld in een GitHub-milestone per major. Geen `next`-branch.
+- **Markeren op elke laag:** `deprecated` in de manifest, `@deprecated` in JSDoc, een CSS-comment, `$deprecated` op een token, een waarschuwing in de docs en een changelog-item.
+- **Manifest:** het schema kent nu een optioneel veld `deprecated` op een component en op een prop in `api.props`, met `since` (een minor), `removal` (een major), `replacement` (verplicht) en `reason`. Het type `Deprecation` staat in `manifest.d.ts`. De wrappers van Popover zijn CSS-klassen zonder eigen entry, dus `manifest.json` is ongewijzigd.
+- **Changelog-sjabloon:** elk item `(breaking)` of `(uitgefaseerd)` is een eigen kop met **Wat verandert.**, **Waarom.** en **Migratie.**, en daarna een voor/na-codevoorbeeld of een tabel. `breakingItemProblems()` in `scripts/release-notes.mjs` controleert dat in `tests/release-notes.test.ts`, voor Unreleased en elke release na 7.0.0.
+- **Eerste toepassing:** de wrappers van Popover en PopoverMenu, al uitgefaseerd in #425, hebben een eigen item volgens het sjabloon gekregen, met "Verdwijnt in 8.0.0" in de CSS-comments en `docs/03-components.md`. De controle meldt nu ook een bullet `- **Verouderd:**` of `- **Uitgefaseerd:**`.
+- **Geen MEMORY.md meer in de Definition of Done:** CLAUDE.md verwees voor de actuele staat naar `MEMORY.md`, dat nooit in de repository heeft gestaan, zodat een cloudsessie het niet kon lezen of bijwerken. CLAUDE.md wijst nu naar de changelog, de manifest, de decision records en de open issues. In het issue-sjabloon en de skills `new-issue` en `new-component-issue` is het punt vervangen door een decision record of een regel in CLAUDE.md, waar dat past.
+- **Engels:** de testnamen in `tests/release-notes.test.ts` en de foutmeldingen van `scripts/release-notes.mjs` zijn vertaald naar het Engels.
+
 ### FormFieldLegend en Container: eigen tests
 
 `FormFieldLegend` en `Container` waren de enige React-componenten zonder `.test.tsx` (#578). `FormFieldLegend.test.tsx` controleert dat er een `<legend>` met `dsn-form-field-label` rendert die de fieldset een naam geeft, dat de `suffix` als `dsn-form-field-label-suffix` binnen de legend staat, en dat `className`, overige attributen en `ref` worden doorgegeven. `Container.test.tsx` dekt de basisrender, de elementen via `as`, de modifier `elevated`, en het doorgeven van `className`, attributen en `ref`. De prop-JSDoc van `FormFieldLegend` is vertaald naar het Nederlands, zodat de Controls-tabel in Storybook Nederlands toont.
@@ -140,9 +153,51 @@ Popover en PopoverMenu zetten zich nu met CSS Anchor Positioning bij hun trigger
 - **CSS:** een popover die opent via `popovertarget` (of `commandfor`, of `showPopover({ source })`) heeft zijn trigger als impliciet anker. Per `placement`-modifier zet `position-area` hem in het juiste vak, met `self-*`-waarden zodat `start` en `end` ook in een RTL-blok op een LTR-pagina spiegelen. Met `position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline` klapt hij om als er geen ruimte is. De afstand tot de trigger is een marge van `--dsn-space-block-sm` of `--dsn-space-inline-sm`. Zonder ondersteuning (Safari vóór 26, Firefox vóór 147) staat hij midden in beeld.
 - **React:** `usePopover` opent met `showPopover({ source: trigger })` als de browser Anchor Positioning en de optie `source` kent (Chrome 137, Safari 26, Firefox 147); de popover schuift dan mee bij scrollen, wat de JS-plaatsing niet deed. Anders zet `positionPopover()` hem zoals voorheen met JavaScript neer. Geen wijziging in de React-API.
 - **Gemeten:** in Chrome 158 en Safari 27.2 alle gevallen goed (vier plaatsingen, LTR en RTL, omklappen bij de randen, `source`), ook met een RTL-blok op een LTR-pagina. Firefox 161 klopt op een pagina die helemaal LTR of helemaal RTL is, maar zet de popover verkeerd neer als zijn schrijfrichting afwijkt van die van `<html>`. Dat staat als bekend probleem in de docs.
-- **Verouderd:** `dsn-popover-wrapper` en `dsn-popover-menu-wrapper`, plus de placement-regels binnen de wrapper. Ze werken nog, alleen voor een paneel zonder `popover`-attribuut, en verdwijnen in de volgende major. Voorbeelden, docs en de Figma-matrices gebruiken ze niet meer; de gegenereerde Figma-sets zijn gelijk gebleven.
+- **Wrappers:** de wrappers van Popover en PopoverMenu zijn uitgefaseerd, zie het item hieronder.
 - **Tests:** `supportsAnchoredPopover()` (detectie) en per pad of `usePopover` `source` meegeeft of inline `top` en `left` zet. jsdom kent Anchor Positioning niet, dus de plaatsing zelf is in de browser nagemeten.
 - **Docs:** "Plaatsing" en "Zonder JavaScript" bij Popover en PopoverMenu, `docs/03-components.md`, en DR-2026-19.
+
+### Popover, PopoverMenu: `dsn-popover-wrapper` en `dsn-popover-menu-wrapper` verdwijnen (uitgefaseerd)
+
+**Wat verandert.** `dsn-popover-wrapper` en `dsn-popover-menu-wrapper` zijn uitgefaseerd, samen met de placement-regels voor een paneel zonder `popover`-attribuut binnen zo'n wrapper. Ze werken nog. Verdwijnt in 8.0.0. Alleen de HTML/CSS-laag is geraakt: de React-componenten gebruiken de wrappers niet. Voorbeelden, docs en de Figma-matrices gebruiken ze niet meer; de gegenereerde Figma-sets zijn gelijk gebleven.
+
+**Waarom.** Met het `popover`-attribuut staat het paneel in de top layer en zet CSS Anchor Positioning het bij de trigger (#425, DR-2026-19). Een wrapper is dan overbodig, en een paneel dat absoluut aan een wrapper hangt valt weg achter `overflow` en stacking contexts.
+
+**Migratie.** Haal de wrapper weg, geef het paneel `popover` en een `id`, en zet `popovertarget` op de trigger. De `placement`-modifier blijft.
+
+Voor:
+
+```html
+<div class="dsn-popover-wrapper">
+  <button type="button" class="dsn-button dsn-button--default">
+    <span class="dsn-button__label">Filters</span>
+  </button>
+  <div class="dsn-popover dsn-popover--placement-bottom" role="dialog">...</div>
+</div>
+```
+
+Na:
+
+```html
+<button
+  type="button"
+  class="dsn-button dsn-button--default"
+  popovertarget="popover-filters"
+>
+  <span class="dsn-button__label">Filters</span>
+</button>
+<div
+  id="popover-filters"
+  class="dsn-popover dsn-popover--placement-bottom"
+  popover="auto"
+  role="dialog"
+  aria-labelledby="popover-filters-heading"
+>
+  ...
+</div>
+```
+
+Voor PopoverMenu is het hetzelfde, met `dsn-popover-menu-wrapper` en `dsn-popover-menu`.
 
 ### ci: GitHub Release bij elke tag
 
