@@ -53,7 +53,7 @@
 /* ===== Wrapper (verouderd) ===== */
 
 /*
- * Deprecated, removed in 8.0.0. Only for a panel without the
+ * Deprecated since 7.1.0, removed in 8.0.0. Only for a panel without the
  * popover attribute; see popover.css.
  */
 .dsn-popover-menu-wrapper {

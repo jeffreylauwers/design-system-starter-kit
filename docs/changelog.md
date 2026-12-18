@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+## Version 7.1.0 (December 18, 2026)
+
+Minor release, zonder breaking changes. Uitgefaseerd: `dsn-popover-wrapper` en `dsn-popover-menu-wrapper` in de HTML/CSS-laag. Ze werken nog en verdwijnen in 8.0.0, op zijn vroegst 8 weken na deze release (12 februari 2027); het item hieronder heeft een voor/na-voorbeeld. Popover en PopoverMenu zetten zich nu met CSS Anchor Positioning bij hun trigger, ook zonder JavaScript. Nieuwe componenten: ColorInput, RangeInput, ColorSwatch en CodeBlock. Zichtbaar anders: een uitgeschakelde TextInput, TextArea of Select toont weer de disabled-stijl, de compacte BreadcrumbNavigation toont op brede schermen geen terug-pijl meer, en de Hero heeft een minimale hoogte in `rem`. Nieuw basistoken `dsn.text.underline-offset`. Verder: een vastgezette huisstijlkleur werkt ook in dark mode, de theme configurator is opnieuw ingedeeld met het voorbeeld op de hele pagina, toegankelijkheidsfouten laten de Storybook-tests falen, en er is een vastgelegd proces voor uitfaseren en breaking changes (DR-2026-20).
+
 ### Design tokens: vaste maten in componenttokens nagelopen
 
 In `components/` hadden 23 tokens een vaste maat in plaats van een verwijzing naar een basistoken (#579). De gegenereerde CSS is functioneel gelijk.
@@ -30,7 +34,7 @@ Er was geen geschreven werkwijze voor het uitfaseren (#576). Tussen 2.0.0 en 7.0
 - **Markeren op elke laag:** `deprecated` in de manifest, `@deprecated` in JSDoc, een CSS-comment, `$deprecated` op een token, een waarschuwing in de docs en een changelog-item.
 - **Manifest:** het schema kent nu een optioneel veld `deprecated` op een component en op een prop in `api.props`, met `since` (een minor), `removal` (een major), `replacement` (verplicht) en `reason`. Het type `Deprecation` staat in `manifest.d.ts`. De wrappers van Popover zijn CSS-klassen zonder eigen entry, dus `manifest.json` is ongewijzigd.
 - **Changelog-sjabloon:** elk item `(breaking)` of `(uitgefaseerd)` is een eigen kop met **Wat verandert.**, **Waarom.** en **Migratie.**, en daarna een voor/na-codevoorbeeld of een tabel. `breakingItemProblems()` in `scripts/release-notes.mjs` controleert dat in `tests/release-notes.test.ts`, voor Unreleased en elke release na 7.0.0.
-- **Eerste toepassing:** de wrappers van Popover en PopoverMenu, al uitgefaseerd in #425, hebben een eigen item volgens het sjabloon gekregen, met "Verdwijnt in 8.0.0" in de CSS-comments en `docs/03-components.md`. De controle meldt nu ook een bullet `- **Verouderd:**` of `- **Uitgefaseerd:**`.
+- **Eerste toepassing:** de wrappers van Popover en PopoverMenu, al uitgefaseerd in #425, hebben een eigen item volgens het sjabloon gekregen, met "Verdwijnt in 8.0.0" in de CSS-comments en `docs/03-components.md`. De CSS-comments noemen ook de versie van uitfaseren: "Deprecated since 7.1.0, removed in 8.0.0". De controle meldt nu ook een bullet `- **Verouderd:**` of `- **Uitgefaseerd:**`.
 - **Geen MEMORY.md meer in de Definition of Done:** CLAUDE.md verwees voor de actuele staat naar `MEMORY.md`, dat nooit in de repository heeft gestaan, zodat een cloudsessie het niet kon lezen of bijwerken. CLAUDE.md wijst nu naar de changelog, de manifest, de decision records en de open issues. In het issue-sjabloon en de skills `new-issue` en `new-component-issue` is het punt vervangen door een decision record of een regel in CLAUDE.md, waar dat past.
 - **Engels:** de testnamen in `tests/release-notes.test.ts` en de foutmeldingen van `scripts/release-notes.mjs` zijn vertaald naar het Engels.
 
@@ -170,7 +174,7 @@ Popover en PopoverMenu zetten zich nu met CSS Anchor Positioning bij hun trigger
 
 ### Popover, PopoverMenu: `dsn-popover-wrapper` en `dsn-popover-menu-wrapper` verdwijnen (uitgefaseerd)
 
-**Wat verandert.** `dsn-popover-wrapper` en `dsn-popover-menu-wrapper` zijn uitgefaseerd, samen met de placement-regels voor een paneel zonder `popover`-attribuut binnen zo'n wrapper. Ze werken nog. Verdwijnt in 8.0.0. Alleen de HTML/CSS-laag is geraakt: de React-componenten gebruiken de wrappers niet. Voorbeelden, docs en de Figma-matrices gebruiken ze niet meer; de gegenereerde Figma-sets zijn gelijk gebleven.
+**Wat verandert.** `dsn-popover-wrapper` en `dsn-popover-menu-wrapper` zijn uitgefaseerd, samen met de placement-regels voor een paneel zonder `popover`-attribuut binnen zo'n wrapper. Uitgefaseerd in 7.1.0; ze werken nog. Verdwijnt in 8.0.0, op zijn vroegst 12 februari 2027. Alleen de HTML/CSS-laag is geraakt: de React-componenten gebruiken de wrappers niet. Voorbeelden, docs en de Figma-matrices gebruiken ze niet meer; de gegenereerde Figma-sets zijn gelijk gebleven.
 
 **Waarom.** Met het `popover`-attribuut staat het paneel in de top layer en zet CSS Anchor Positioning het bij de trigger (#425, DR-2026-19). Een wrapper is dan overbodig, en een paneel dat absoluut aan een wrapper hangt valt weg achter `overflow` en stacking contexts.
 
