@@ -14,6 +14,12 @@ import './preview-body.css';
 
 const preview: Preview = {
   parameters: {
+    // Fail the test-runner (and so CI) on every axe violation. addon-a11y
+    // defaults to 'todo', which only logs a warning. For an exception, switch
+    // off only the rule that does not apply (see story-helpers.tsx), or
+    // temporarily set `test: 'todo'` on the story, with a comment why.
+    // docs/05-storybook-configuration.md, "Toegankelijkheid testen".
+    a11y: { test: 'error' },
     backgrounds: { disabled: true },
     controls: {
       matchers: {

@@ -5,11 +5,13 @@ import {
   FormFieldLabel,
 } from '@dsn-starter-kit/components-react';
 import DocsPage from './FileInput.docs.mdx';
+import { BARE_FORM_CONTROL_A11Y } from './story-helpers';
 
 const meta: Meta<typeof FileInput> = {
   title: 'Components/FileInput',
   component: FileInput,
   parameters: {
+    a11y: BARE_FORM_CONTROL_A11Y,
     docs: {
       page: DocsPage,
     },

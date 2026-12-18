@@ -30,3 +30,42 @@ export const rtlDecorator: Decorator = (Story) => (
     <Story />
   </div>
 );
+
+// =============================================================================
+// ACCESSIBILITY TEST EXCEPTIONS
+// =============================================================================
+
+/**
+ * `a11y` parameter for stories of a bare form control (TextInput, Select, …).
+ * These stories show the control on its own, without a label: the label
+ * comes from FormField, which has its own stories. Only the rules about a
+ * missing label are switched off; every other axe rule still fails the test.
+ *
+ * @example
+ * ```tsx
+ * parameters: { a11y: BARE_FORM_CONTROL_A11Y }
+ * ```
+ */
+export const BARE_FORM_CONTROL_A11Y = {
+  options: {
+    rules: {
+      label: { enabled: false },
+      'select-name': { enabled: false },
+    },
+  },
+};
+
+/**
+ * `a11y` parameter for an overview story that renders the same landmark more
+ * than once (several PageFooters, several TableOfContents). On a real page
+ * each landmark appears once, so only the rules about duplicate landmarks are
+ * switched off.
+ */
+export const REPEATED_LANDMARK_A11Y = {
+  options: {
+    rules: {
+      'landmark-unique': { enabled: false },
+      'landmark-no-duplicate-contentinfo': { enabled: false },
+    },
+  },
+};

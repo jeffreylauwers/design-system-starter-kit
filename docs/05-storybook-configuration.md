@@ -111,6 +111,7 @@ export default config;
 - Toolbar-knoppen voor thema, modus en density
 - Decorator die tokens dynamisch laadt: zet ook `dsn-body` op `document.body`, zodat alle story-previews de basisstijlen van het document erven
 - Sortering van stories
+- `a11y: { test: 'error' }`: elke axe-overtreding laat de story falen in de test-runner, zie [Toegankelijkheid testen](#toegankelijkheid-testen)
 
 De thema's komen uit `@dsn-starter-kit/design-tokens/themes.json`, de lijst die de token-build schrijft: elke map in `design-tokens/src/tokens/themes/`, met Start voorop en de naam uit `theme.config.json`. Een nieuw thema verschijnt zo zonder wijziging in Storybook in de toolbar en in de themakeuze van `TokenControls`.
 
@@ -672,7 +673,7 @@ Uitleg wat het component doet.
 
 **Locatie:** `packages/storybook/src/story-helpers.tsx`
 
-Vaste tekstconstanten en decorators, voor consistente inhoud van stories:
+Vaste tekstconstanten, decorators en `a11y`-parameters, voor consistente inhoud van stories:
 
 ```tsx
 import {
@@ -685,15 +686,17 @@ import {
 } from './story-helpers';
 ```
 
-| Export            | Type        | Gebruik                                    |
-| ----------------- | ----------- | ------------------------------------------ |
-| `TEKST`           | `string`    | Default tekst voor de meeste stories       |
-| `WEINIG_TEKST`    | `string`    | Korte tekst voor ShortText stories         |
-| `VEEL_TEKST`      | `string`    | Lange tekst voor LongText stories          |
-| `TEKST_AR`        | `string`    | Arabische tekst voor RTL stories           |
-| `WEINIG_TEKST_AR` | `string`    | Korte Arabische tekst                      |
-| `VEEL_TEKST_AR`   | `string`    | Lange Arabische tekst                      |
-| `rtlDecorator`    | `Decorator` | Voegt RTL richting toe aan de story iframe |
+| Export                   | Type        | Gebruik                                                                                                        |
+| ------------------------ | ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `TEKST`                  | `string`    | Default tekst voor de meeste stories                                                                           |
+| `WEINIG_TEKST`           | `string`    | Korte tekst voor ShortText stories                                                                             |
+| `VEEL_TEKST`             | `string`    | Lange tekst voor LongText stories                                                                              |
+| `TEKST_AR`               | `string`    | Arabische tekst voor RTL stories                                                                               |
+| `WEINIG_TEKST_AR`        | `string`    | Korte Arabische tekst                                                                                          |
+| `VEEL_TEKST_AR`          | `string`    | Lange Arabische tekst                                                                                          |
+| `rtlDecorator`           | `Decorator` | Voegt RTL richting toe aan de story iframe                                                                     |
+| `BARE_FORM_CONTROL_A11Y` | `object`    | `a11y`-parameter voor stories van een los formulierveld, zie [Een uitzondering maken](#een-uitzondering-maken) |
+| `REPEATED_LANDMARK_A11Y` | `object`    | `a11y`-parameter voor een overzichtsstory met hetzelfde landmark meer dan eens                                 |
 
 ### Docs vooraan
 
@@ -777,12 +780,51 @@ pnpm --filter storybook exec tsc --noEmit 2>&1 | grep "TS2304\|TS6133"
 
 ### Toegankelijkheid testen
 
-Elke story krijgt automatisch toegankelijkheidscontroles via `@storybook/addon-a11y`:
+Elke story krijgt automatisch toegankelijkheidscontroles van axe via `@storybook/addon-a11y`: ontbrekende namen en labels, kleurcontrast, ARIA-attributen, landmarks en meer. In Storybook zie je de uitkomst in het paneel Accessibility.
 
-- Overtredingen van WCAG 2.2 niveau AA
-- Problemen met kleurcontrast
-- Ontbrekende ARIA-attributen
-- Problemen met toetsenbordnavigatie
+#### In CI: elke overtreding is een fout
+
+`preview.ts` zet globaal `parameters: { a11y: { test: 'error' } }`. De CI-job "Storybook tests" draait `@storybook/test-runner` over alle stories, en een story met een axe-overtreding faalt dan, net als een story die een fout gooit. Zonder deze instelling geldt de standaard van de addon, `'todo'`: dan staat er alleen een waarschuwing in de output en blijft de job groen.
+
+| Waarde    | Gevolg in de test-runner               |
+| --------- | -------------------------------------- |
+| `'error'` | De story faalt (de globale instelling) |
+| `'todo'`  | Alleen een waarschuwing in de output   |
+| `'off'`   | axe draait niet in de test-runner      |
+
+Lokaal draai je hetzelfde zo, met een gebouwde Storybook:
+
+```bash
+pnpm build
+npx http-server packages/storybook/dist --port 6006 --silent &
+pnpm --filter @dsn-starter-kit/storybook test-storybook --url http://localhost:6006
+```
+
+De test-runner meet alleen de standaardinstellingen van de toolbar: thema Start, lichte modus, density `default`. Contrast in de donkere modus of een ander thema valt er dus buiten.
+
+#### Een uitzondering maken
+
+Los een overtreding bij voorkeur op in het component of de story. Is de overtreding inherent aan wat de story laat zien, zet dan alleen de regel uit die niet van toepassing is, op het kleinste niveau (story vóór meta), met een comment waarom. De andere regels blijven dan gewoon meetellen.
+
+```tsx
+// Shows both footers side by side; on a page there is only one.
+export const AllVariants: Story = {
+  parameters: {
+    a11y: {
+      options: { rules: { 'landmark-unique': { enabled: false } } },
+    },
+  },
+};
+```
+
+Voor twee terugkerende gevallen staan kant-en-klare parameters in `story-helpers.tsx`:
+
+| Constante                | Wanneer                                                                                                                                       | Regels uit                                             |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `BARE_FORM_CONTROL_A11Y` | Stories van een los formulierveld (TextInput, Select, …) zonder label. Het label komt van FormField, dat eigen stories heeft. Op meta-niveau. | `label`, `select-name`                                 |
+| `REPEATED_LANDMARK_A11Y` | Een overzichtsstory die hetzelfde landmark meer dan eens toont, zoals AllVariants van PageFooter of TableOfContents.                          | `landmark-unique`, `landmark-no-duplicate-contentinfo` |
+
+Kun je een overtreding niet meteen oplossen en is er geen regel die terecht uit kan, zet de story dan tijdelijk op `a11y: { test: 'todo' }`, met een comment dat naar een issue verwijst. Zet nooit `test: 'off'` of `disable: true` om een rode build groen te krijgen.
 
 ---
 

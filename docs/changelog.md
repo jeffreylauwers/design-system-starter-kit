@@ -10,6 +10,19 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### CI: toegankelijkheidsfouten laten de Storybook-tests falen
+
+De CI-job "Storybook tests" draaide axe al op elke story, maar een overtreding gaf alleen een waarschuwing: de standaard van `@storybook/addon-a11y` is `test: 'todo'`. `preview.ts` zet nu globaal `a11y: { test: 'error' }` (#575), zodat een overtreding de story en daarmee de build laat falen.
+
+Bij het aanzetten faalden 113 van de 684 stories. Opgelost:
+
+- **RangeInput:** met `editable` kreeg de regelaar zijn naam (`aria-labelledby`) pas in een `useEffect` na de eerste paint. Dat is nu een `useLayoutEffect`, zodat de regelaar nooit even zonder naam is.
+- **KitchenSinkPage:** elf losse formuliervelden zonder naam hebben een `aria-label` gekregen, zoals de Checkbox daar al had.
+- **CodeBlock:** de stories LongText en RTL long text scrollen, en krijgen nu een naam. Het blok wordt dan een focusbare regio, zoals de documentatie van CodeBlock voorschrijft.
+- **With Sidebar Page:** in de varianten met inhoudsopgave waren er twee naamloze `<aside>`-elementen. De `<aside>` van de inhoudsopgave heet nu "Inhoudsopgave"; de documentatie van het template zegt dat ook.
+
+Twee groepen overtredingen horen bij wat de story laat zien. Daarvoor staan in `story-helpers.tsx` twee parameters die alleen de betreffende axe-regels uitzetten, alle andere regels tellen mee: `BARE_FORM_CONTROL_A11Y` (`label`, `select-name`) voor de stories van losse formuliervelden zonder FormField, en `REPEATED_LANDMARK_A11Y` voor AllVariants van PageFooter en TableOfContents. Een tijdelijke story met een `<img>` zonder `alt` liet de test-runner aantoonbaar falen. `docs/05-storybook-configuration.md` beschrijft de instelling en hoe je een uitzondering maakt.
+
 ### BreadcrumbNavigation: terug-pijl van de compacte variant niet meer zichtbaar op brede schermen
 
 In de Thema Configurator toonde de compacte BreadcrumbNavigation (scènes Niveau 2, 3 en 4) de terug-pijl ook als er genoeg ruimte was. Het icoon draagt zowel `dsn-icon` als `dsn-breadcrumb-navigation__back-icon`, en beide regels hadden dezelfde specificiteit. Welke won, hing af van de volgorde in de gebundelde `dist/index.css`, en die verschilt per build. In de gepubliceerde configurator kwam `.dsn-icon { display: inline-block }` als laatste en won hij. Storybook had er geen last van, omdat het de broncode laadt in een volgorde waarin Icon eerst komt.

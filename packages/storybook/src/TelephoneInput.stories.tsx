@@ -7,12 +7,14 @@ import {
   TEKST_AR,
   VEEL_TEKST_AR,
   rtlDecorator,
+  BARE_FORM_CONTROL_A11Y,
 } from './story-helpers';
 
 const meta: Meta<typeof TelephoneInput> = {
   title: 'Components/TelephoneInput',
   component: TelephoneInput,
   parameters: {
+    a11y: BARE_FORM_CONTROL_A11Y,
     docs: {
       page: DocsPage,
     },

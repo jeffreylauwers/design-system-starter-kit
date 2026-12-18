@@ -510,7 +510,10 @@ export const WithToc: Story = {
             >
               <MainContentWithToc pageName="Level 1a" />
             </main>
-            <aside className="dsn-sidebar-layout__toc">
+            <aside
+              className="dsn-sidebar-layout__toc"
+              aria-label="Inhoudsopgave"
+            >
               <TableOfContents appearance="plain" items={tocItems} />
             </aside>
           </div>
@@ -601,7 +604,10 @@ export const FullWidthWithToc: Story = {
             >
               <MainContentWithToc pageName="Level 1a" />
             </main>
-            <aside className="dsn-sidebar-layout__toc">
+            <aside
+              className="dsn-sidebar-layout__toc"
+              aria-label="Inhoudsopgave"
+            >
               <TableOfContents appearance="plain" items={tocItems} />
             </aside>
           </div>
