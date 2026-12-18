@@ -8,12 +8,14 @@ import {
   TEKST_AR,
   VEEL_TEKST_AR,
   rtlDecorator,
+  BARE_FORM_CONTROL_A11Y,
 } from './story-helpers';
 
 const meta: Meta<typeof SearchInput> = {
   title: 'Components/SearchInput',
   component: SearchInput,
   parameters: {
+    a11y: BARE_FORM_CONTROL_A11Y,
     docs: {
       page: DocsPage,
     },

@@ -109,5 +109,6 @@ De breedtes van zijbalk en inhoudsopgave zijn design tokens. Pas ze aan in het t
 ## Toegankelijkheid
 
 - De `<aside>` bevat een `<nav>` met een beschrijvend `aria-label` (bijv. `"Sub-navigatie"`).
+- Staat er naast de sidebar ook een inhoudsopgave in een `<aside class="dsn-sidebar-layout__toc">`, geef die tweede `<aside>` dan een eigen naam (bijv. `aria-label="Inhoudsopgave"`). Twee naamloze `<aside>`-elementen zijn voor een screenreader niet van elkaar te onderscheiden.
 - De sidebar-inhoud is alleen zichtbaar op large viewport. Zorg dat de subnavigatie op small/medium viewports op een andere manier bereikbaar is als dat inhoudelijk noodzakelijk is.
 - De `<main>` heeft `id="main-content"` en `tabIndex={-1}` voor de SkipLink focus.

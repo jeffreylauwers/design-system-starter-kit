@@ -6,6 +6,7 @@ import {
   VEEL_TEKST,
   TEKST_AR,
   VEEL_TEKST_AR,
+  REPEATED_LANDMARK_A11Y,
   rtlDecorator,
 } from './story-helpers';
 
@@ -91,6 +92,7 @@ export const Plain: Story = {
 
 export const AllVariants: Story = {
   name: 'All variants',
+  parameters: { a11y: REPEATED_LANDMARK_A11Y },
   render: () => (
     <div style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start' }}>
       <TableOfContents items={demoItems} />

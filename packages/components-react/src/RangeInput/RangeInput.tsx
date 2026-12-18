@@ -121,8 +121,10 @@ export const RangeInput = React.forwardRef<HTMLInputElement, RangeInputProps>(
 
     // One visible label names both inputs. It points at one of them with
     // `for`; the other gets `aria-labelledby`, so no `aria-label` is needed.
+    // A layout effect, so the second input has its name before the first
+    // paint: assistive technology and axe never see it without one.
     const [sharedLabel, setSharedLabel] = React.useState<SharedLabel>(null);
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {
       const numberLabel = editable ? numberRef.current?.labels?.[0] : undefined;
       const rangeLabel = editable ? rangeRef.current?.labels?.[0] : undefined;
       const label = numberLabel ?? rangeLabel;

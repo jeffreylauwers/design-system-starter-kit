@@ -749,7 +749,7 @@ export const Default: Story = {
                 name="DateInput"
                 docPath="?path=/docs/components-dateinput--docs"
               >
-                <DateInput />
+                <DateInput aria-label="DateInput" />
               </Section>
 
               {/* DateInputGroup */}
@@ -828,7 +828,7 @@ export const Default: Story = {
                 name="EmailInput"
                 docPath="?path=/docs/components-emailinput--docs"
               >
-                <EmailInput />
+                <EmailInput aria-label="EmailInput" />
               </Section>
 
               {/* File */}
@@ -846,7 +846,7 @@ export const Default: Story = {
                 name="FileInput"
                 docPath="?path=/docs/components-fileinput--docs"
               >
-                <FileInput />
+                <FileInput aria-label="FileInput" />
               </Section>
 
               {/* FormField */}
@@ -1112,7 +1112,7 @@ export const Default: Story = {
                 name="NumberInput"
                 docPath="?path=/docs/components-numberinput--docs"
               >
-                <NumberInput />
+                <NumberInput aria-label="NumberInput" />
               </Section>
 
               {/* OptionLabel */}
@@ -1152,7 +1152,10 @@ export const Default: Story = {
                 name="PasswordInput"
                 docPath="?path=/docs/components-passwordinput--docs"
               >
-                <PasswordInput passwordAutocomplete="current-password" />
+                <PasswordInput
+                  aria-label="PasswordInput"
+                  passwordAutocomplete="current-password"
+                />
               </Section>
 
               {/* Popover */}
@@ -1216,7 +1219,7 @@ export const Default: Story = {
                 name="SearchInput"
                 docPath="?path=/docs/components-searchinput--docs"
               >
-                <SearchInput />
+                <SearchInput aria-label="SearchInput" />
               </Section>
 
               {/* Select */}
@@ -1224,7 +1227,7 @@ export const Default: Story = {
                 name="Select"
                 docPath="?path=/docs/components-select--docs"
               >
-                <Select>
+                <Select aria-label="Select">
                   <option value="">Tekst</option>
                   <option value="a">Tekst</option>
                   <option value="b">Tekst</option>
@@ -1333,7 +1336,7 @@ export const Default: Story = {
                 name="TelephoneInput"
                 docPath="?path=/docs/components-telephoneinput--docs"
               >
-                <TelephoneInput />
+                <TelephoneInput aria-label="TelephoneInput" />
               </Section>
 
               {/* TextArea */}
@@ -1341,7 +1344,7 @@ export const Default: Story = {
                 name="TextArea"
                 docPath="?path=/docs/components-textarea--docs"
               >
-                <TextArea />
+                <TextArea aria-label="TextArea" />
               </Section>
 
               {/* TextInput */}
@@ -1349,7 +1352,7 @@ export const Default: Story = {
                 name="TextInput"
                 docPath="?path=/docs/components-textinput--docs"
               >
-                <TextInput />
+                <TextInput aria-label="TextInput" />
               </Section>
 
               {/* TimeInput */}
@@ -1357,7 +1360,7 @@ export const Default: Story = {
                 name="TimeInput"
                 docPath="?path=/docs/components-timeinput--docs"
               >
-                <TimeInput />
+                <TimeInput aria-label="TimeInput" />
               </Section>
 
               {/* UnorderedList */}

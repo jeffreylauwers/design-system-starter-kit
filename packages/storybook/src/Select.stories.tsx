@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Select } from '@dsn-starter-kit/components-react';
 import DocsPage from './Select.docs.mdx';
-import { rtlDecorator } from './story-helpers';
+import { BARE_FORM_CONTROL_A11Y, rtlDecorator } from './story-helpers';
 
 const OPTIONS = (
   <>
@@ -29,6 +29,7 @@ const meta: Meta<typeof Select> = {
   title: 'Components/Select',
   component: Select,
   parameters: {
+    a11y: BARE_FORM_CONTROL_A11Y,
     docs: {
       page: DocsPage,
     },

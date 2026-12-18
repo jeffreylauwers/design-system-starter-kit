@@ -6,7 +6,7 @@ import {
   Paragraph,
   UnorderedList,
 } from '@dsn-starter-kit/components-react';
-import { rtlDecorator } from './story-helpers';
+import { REPEATED_LANDMARK_A11Y, rtlDecorator } from './story-helpers';
 
 // =============================================================================
 // META
@@ -205,7 +205,7 @@ export const Inverse: Story = {
 };
 
 export const AllVariants: Story = {
-  name: 'Alle varianten',
+  name: 'All variants',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       <PageFooter slot1={slot1} slot2={slot2} slot3={slot3} slot4={slot4} />
@@ -219,6 +219,7 @@ export const AllVariants: Story = {
     </div>
   ),
   parameters: {
+    a11y: REPEATED_LANDMARK_A11Y,
     docs: {
       description: {
         story:

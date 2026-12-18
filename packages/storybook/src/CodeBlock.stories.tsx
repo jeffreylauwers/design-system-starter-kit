@@ -33,10 +33,15 @@ const meta: Meta<typeof CodeBlock> = {
     },
     dsn: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      htmlTemplate: (args: any) =>
-        `<pre class="dsn-code-block" dir="ltr"><code>${escapeHtml(
+      htmlTemplate: (args: any) => {
+        // A named block can scroll, so it becomes a focusable region.
+        const region = args['aria-label']
+          ? ` tabindex="0" role="region" aria-label="${args['aria-label']}"`
+          : '';
+        return `<pre class="dsn-code-block" dir="ltr"${region}><code>${escapeHtml(
           String(args.children ?? COMMAND)
-        )}</code></pre>`,
+        )}</code></pre>`;
+      },
     },
   },
   argTypes: {
@@ -93,8 +98,9 @@ export const ShortText: Story = {
   args: { children: WEINIG_TEKST },
 };
 
+// Long text scrolls, so the block gets a name (WCAG 2.1.1).
 export const LongText: Story = {
-  args: { children: VEEL_TEKST },
+  args: { children: VEEL_TEKST, 'aria-label': 'Voorbeeldcode' },
 };
 
 // =============================================================================
@@ -110,5 +116,8 @@ export const RTL: Story = {
 export const RTLLongText: Story = {
   name: 'RTL long text',
   decorators: [rtlDecorator],
-  args: { children: `const label = '${VEEL_TEKST_AR}';` },
+  args: {
+    children: `const label = '${VEEL_TEKST_AR}';`,
+    'aria-label': 'Voorbeeldcode',
+  },
 };
