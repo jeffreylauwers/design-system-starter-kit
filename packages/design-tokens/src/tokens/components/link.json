@@ -32,8 +32,8 @@
         "$description": "Lijndikte van de onderstreping."
       },
       "text-underline-offset": {
-        "$value": "4px",
-        "$type": "string",
+        "$value": "{dsn.text.underline-offset}",
+        "$type": "dimension",
         "$description": "Afstand tussen tekst en onderstreping."
       },
       "active": {

@@ -23,7 +23,7 @@
           "$description": "Tekstdecoratie, zoals onderstreping, van de klikbare samenvatting."
         },
         "text-underline-offset": {
-          "$value": "4px",
+          "$value": "{dsn.text.underline-offset}",
           "$type": "dimension",
           "$description": "Afstand tussen tekst en onderstreping van de klikbare samenvatting."
         },

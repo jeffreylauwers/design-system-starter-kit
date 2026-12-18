@@ -29,12 +29,12 @@
       "max-width": {
         "$value": "25rem",
         "$type": "dimension",
-        "$description": "Maximale breedte."
+        "$description": "Maximale breedte. Vaste componentmaat: de breedte van de popover, los van de ruimteschaal."
       },
       "min-width": {
         "$value": "12.5rem",
         "$type": "dimension",
-        "$description": "Minimale breedte."
+        "$description": "Minimale breedte. Vaste componentmaat: de breedte van de popover, los van de ruimteschaal."
       },
       "z-index": {
         "$value": "{dsn.z-index.350}",

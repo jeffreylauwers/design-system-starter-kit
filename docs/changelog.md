@@ -10,6 +10,17 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Design tokens: vaste maten in componenttokens nagelopen
+
+In `components/` hadden 23 tokens een vaste maat in plaats van een verwijzing naar een basistoken (#579). De gegenereerde CSS is functioneel gelijk.
+
+- **Nieuw basistoken `dsn.text.underline-offset`** in `base.json` van Start en Wireframe. De `text-underline-offset` van Link, Details en BreadcrumbNavigation verwijzen er nu naar, in plaats van elk een eigen vaste waarde te hebben. Het token van Link heeft daarbij `$type` `dimension` gekregen in plaats van `string`.
+- **Hero:** `min-block-size` is `25rem` in plaats van `400px`, zodat het vlak meegroeit met de lettergrootte van de gebruiker. Bij de standaard lettergrootte is dat dezelfde hoogte.
+- **Grid:** `padding-inline` verwijst naar `{dsn.space.none}`, en `max-width` heeft een `$type` gekregen.
+- **Bewuste componentmaten:** de overige vaste maten (onder meer de breedtes van ModalDialog, Drawer, Popover, SidebarLayout en Card-groep, de paginabreedte en de hoogte van ProgressBar) blijven staan. Hun `$description` zegt nu "Vaste componentmaat" met de reden.
+- **Design Tokens-pagina:** Storybook toont het nieuwe token onder Typography, in een tabel Underline.
+- **Test:** `tests/component-token-dimensions.test.ts` laat een nieuwe vaste maat in een componenttoken falen als de `$description` die markering mist. `docs/02-design-tokens-reference.md` beschrijft de regel onder "Vaste maten in componenttokens".
+
 ### Uitfaseren en breaking changes: proces, sjabloon en controle
 
 Er was geen geschreven werkwijze voor het uitfaseren (#576). Tussen 2.0.0 en 7.0.0 kwamen vijf majors, en wat verdween werd zelden vooraf aangekondigd. `default-fixed-space` kwam in 4.3.0 en verdween in 7.0.0, zonder waarschuwing ertussen. [DR-2026-20](decisions/DR-2026-20-uitfaseren-in-een-minor-verwijderen-in-een-major.md) legt de werkwijze vast, `docs/04-development-workflow.md` beschrijft hem in de sectie "Uitfaseren en breaking changes".

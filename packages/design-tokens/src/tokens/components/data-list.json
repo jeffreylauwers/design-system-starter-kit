@@ -37,7 +37,7 @@
         "basis": {
           "$value": "30%",
           "$type": "dimension",
-          "$description": "Breedte van de kolom met keys."
+          "$description": "Breedte van de kolom met keys. Vaste componentmaat: een deel van de breedte van de lijst."
         }
       },
       "value": {

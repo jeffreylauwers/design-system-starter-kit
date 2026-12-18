@@ -26,6 +26,11 @@
         "$type": "sizing",
         "$description": "Maximale regellengte voor goed leesbare lopende tekst."
       },
+      "underline-offset": {
+        "$value": "4px",
+        "$type": "dimension",
+        "$description": "Afstand tussen tekst en onderstreping, voor links en andere onderstreepte tekst."
+      },
       "line-height": {
         "sm": {
           "$value": "1.5",

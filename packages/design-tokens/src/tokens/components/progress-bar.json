@@ -16,7 +16,7 @@
       "block-size": {
         "$value": "8px",
         "$type": "dimension",
-        "$description": "Hoogte."
+        "$description": "Hoogte. Vaste componentmaat in pixels, zodat de balk niet meegroeit met de lettergrootte."
       },
       "border-radius": {
         "$value": "{dsn.border.radius.round}",

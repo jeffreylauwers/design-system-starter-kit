@@ -4,12 +4,12 @@
       "opacity": {
         "$value": "50%",
         "$type": "opacity",
-        "$description": "Dekking van de verduistering."
+        "$description": "Dekking van de verduistering. Vaste componentmaat: alleen de verduistering gebruikt een dekking."
       },
       "blur": {
         "$value": "4px",
         "$type": "dimension",
-        "$description": "Vervaging van de pagina achter de verduistering."
+        "$description": "Vervaging van de pagina achter de verduistering. Vaste componentmaat: alleen de verduistering gebruikt vervaging."
       },
       "z-index": {
         "$value": "{dsn.z-index.400}",
