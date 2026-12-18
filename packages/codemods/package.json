@@ -1,0 +1,28 @@
+{
+  "name": "@dsn-starter-kit/codemods",
+  "version": "7.1.0",
+  "private": true,
+  "description": "Codemods die breaking changes in klassen, tokens en importpaden doorvoeren in de code van een afnemer",
+  "type": "module",
+  "bin": {
+    "dsn-codemods": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "codemod": "node src/cli.ts",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": [
+    "design-system",
+    "codemod",
+    "migration"
+  ],
+  "author": "Jeffrey Lauwers",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.19.2"
+  }
+}

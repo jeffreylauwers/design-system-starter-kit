@@ -133,6 +133,7 @@ design-system-starter-kit/
 │   │       ├── contract.js      # Wat de JSON betekent, gedeeld met de generators
 │   │       └── components.js    # Import van een component set (volgorde van de stappen)
 │   ├── theme-engine/            # Kleurgroepen in OKLCH, contrastregels, fluid-schaal (privé, geen build)
+│   ├── codemods/                # Codemods voor breaking changes in klassen, tokens, importpaden (privé, geen build)
 │   ├── theme-configurator/      # Themaconfigurator (Vite + React), op GitHub Pages
 │   └── storybook/               # Documentatiesite
 │       ├── .storybook/

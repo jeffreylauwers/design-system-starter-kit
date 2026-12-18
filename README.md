@@ -20,6 +20,7 @@ Interne packages (niet gepubliceerd op npm):
 - **[@dsn-starter-kit/figma-sync](./packages/figma-sync)**: genereert Figma node specs uit de HTML/CSS-laag
 - **[@dsn-starter-kit/figma-plugin](./packages/figma-plugin)**: Figma-plugin die de gegenereerde variables en componentspecs in Figma zet
 - **[@dsn-starter-kit/theme-engine](./packages/theme-engine)**: de berekeningen achter de thema's: kleurgroepen in OKLCH met de contrastregels van WCAG, en het genereren van de kleur-tokens van een thema uit zijn `theme.config.json`
+- **[@dsn-starter-kit/codemods](./packages/codemods)**: codemods die een breaking change in klassen, tokens en importpaden doorvoeren in de code van een afnemer (`pnpm codemod`)
 - **[@dsn-starter-kit/theme-configurator](./packages/theme-configurator)**: interactieve themaconfigurator voor white-label thema's, live op [/theme-configurator/](https://jeffreylauwers.github.io/design-system-starter-kit/theme-configurator/)
 
 ## Snel aan de slag
