@@ -214,6 +214,16 @@ De heading staat nu vóór de afbeelding.
     ]);
   });
 
+  it('reports a deprecation hidden in a bullet', () => {
+    const item = `### Popover
+
+- **Verouderd:** \`dsn-popover-wrapper\` verdwijnt in de volgende major.
+`;
+    expect(breakingItemProblems(withUnreleased(item), { after })).toEqual([
+      'Unreleased: deprecation in a bullet ("- **Verouderd:** `dsn-popover-wrapper` verdwijnt in de volge"); give it its own heading ending in (uitgefaseerd)',
+    ]);
+  });
+
   it('ignores a heading inside a code block', () => {
     const item = goodBreaking.replace(
       '<Button variant="link">',

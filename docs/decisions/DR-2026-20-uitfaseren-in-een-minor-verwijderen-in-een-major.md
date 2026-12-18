@@ -1,4 +1,4 @@
-# DR-2026-20: Uitfaseren in een minor, verwijderen in de volgende major, en majors gebundeld
+# DR-2026-20: Uitfaseren in een minor, minstens 8 weken later verwijderen in een major
 
 **ID:** DR-2026-20
 **Datum:** December 2026
@@ -49,21 +49,25 @@ Het nieuwe komt in een minor naast het oude. Het oude wordt in die minor uitgefa
 
 ## Beslissing
 
-**Een breaking change wordt eerst in een minor uitgefaseerd en pas in de eerstvolgende major verwijderd. Elk uitgefaseerd en elk breaking item heeft een migratiepad met een voor/na-voorbeeld. Majors bundelen: hooguit één per kwartaal.**
+**Een breaking change wordt eerst in een minor uitgefaseerd en pas verwijderd in een major die minstens 8 weken later komt. Elk uitgefaseerd en elk breaking item heeft een migratiepad met een voor/na-voorbeeld. Majors bundelen: hooguit één per maand.**
 
 ### 1. Uitfaseren in een minor
 
 De minor die iets uitfaseert, levert het alternatief mee. Het oude blijft werken. De changelog krijgt een item met de kop `(uitgefaseerd)` volgens het sjabloon in `docs/04-development-workflow.md`, met "Verdwijnt in x.0.0".
 
-### 2. Verwijderen in de eerstvolgende major
+### 2. Verwijderen in de eerste major na 8 weken
 
-Niet eerder, en ook niet later zonder reden: een uitgefaseerd item dat een major overleeft, verliest zijn betekenis als waarschuwing. Wil je het toch houden, haal dan de markering weg en schrijf dat in de changelog.
+Een uitgefaseerd item verdwijnt in de eerste major die minstens 8 weken na de minor komt die het aankondigde. Komt de volgende major eerder, dan blijft het item staan en schuift het door naar de major daarna: de milestone, `removal` in de manifest en "Verdwijnt in" in de changelog en de docs gaan mee.
 
-### 3. Majors bundelen, hooguit één per kwartaal
+De termijn staat vast, het ritme van de majors niet. Een team dat per sprint of per kwartaal plant en één release overslaat, krijgt zo nooit de waarschuwing en de verwijdering in dezelfde update. Acht weken zijn vier sprints van twee weken: genoeg om de migratie in te plannen.
 
-Een major komt pas als er uitgefaseerde items klaarstaan, en hooguit één keer per kwartaal. Er komt geen `next`-branch. De uitgefaseerde items voor een major staan in een GitHub-milestone met het versienummer (`8.0.0`), zodat de lijst op één plek staat. De intro van de major in de changelog noemt elk item.
+Niet later zonder reden: een uitgefaseerd item dat zijn eerste mogelijke major overleeft, verliest zijn betekenis als waarschuwing. Wil je het toch houden, haal dan de markering weg en schrijf dat in de changelog.
 
-Het snelle ritme tot nu toe hoort bij de opbouw van de kit en is daarmee afgesloten: vanaf 7.0.0 geldt dit proces.
+### 3. Majors bundelen, hooguit één per maand
+
+Een major komt pas als er uitgefaseerde items klaarstaan die hun 8 weken hebben gehad, en hooguit één keer per maand. Een kwartaalritme is overwogen; het is rustiger voor afnemers, maar de kit is jong en moet nog kunnen bewegen. De termijn van 8 weken beschermt afnemers al, ook bij een maandelijkse major. Er komt geen `next`-branch. De uitgefaseerde items voor een major staan in een GitHub-milestone met het versienummer (`8.0.0`), zodat de lijst op één plek staat. De intro van de major in de changelog noemt elk item.
+
+Het ritme tot nu toe, een major per vier à vijf weken zonder aankondiging, hoort bij de opbouw van de kit en is daarmee afgesloten: vanaf 7.0.0 geldt dit proces.
 
 ### 4. Uitzonderingen: breaking zonder uitfaseren
 
@@ -107,13 +111,13 @@ Issue #581 onderzoekt codemods voor hernoemingen van klassen, props en tokens. B
 | Veld `deprecated` in de manifest     | `components-html/manifest-schema.json`, `manifest.d.ts`             |
 | Controle van de changelog            | `scripts/release-notes.mjs`, `tests/release-notes.test.ts`          |
 
-Er is op dit moment niets uitgefaseerd. De eerste minor die iets uitfaseert, gebruikt het veld en het sjabloon.
+De eerste toepassing staat in Unreleased: `dsn-popover-wrapper` en `dsn-popover-menu-wrapper` (uitgefaseerd sinds DR-2026-19) hebben een item volgens het sjabloon gekregen en verdwijnen in 8.0.0. Het veld in de manifest gebruiken ze niet: de wrappers zijn CSS-klassen zonder eigen component of prop.
 
 ---
 
 ## Gevolgen
 
-- Afnemers krijgen minstens één minor waarschuwing voordat iets verdwijnt, behalve in de twee uitzonderingen.
+- Afnemers krijgen minstens 8 weken en één minor waarschuwing voordat iets verdwijnt, behalve in de twee uitzonderingen.
 - Een PR die iets uitfaseert, wordt groter: hij bevat het nieuwe, de markeringen op alle lagen en het changelog-item. De PR die het later verwijdert, is klein.
 - Tussen twee majors bevat de kit oud en nieuw naast elkaar. Tests dekken beide tot de major.
 

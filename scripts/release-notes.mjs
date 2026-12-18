@@ -91,8 +91,8 @@ const REQUIRED_PARTS = ['**Wat verandert.**', '**Waarom.**', '**Migratie.**'];
  * An item is a `###` heading ending in `(breaking)` or `(uitgefaseerd)`. It
  * needs the three parts above, and after `**Migratie.**` a code block or a
  * table: the before and after. A deprecation also names its removal
- * (`Verdwijnt in 8.0.0`). A breaking change in a bullet under another heading
- * is reported too: it would get no migration example.
+ * (`Verdwijnt in 8.0.0`). A breaking change or deprecation in a bullet under
+ * another heading is reported too: it would get no migration example.
  *
  * @param {string} changelog the contents of `docs/changelog.md`
  * @param {{ after: string }} options the last release before the template
@@ -132,6 +132,10 @@ export function breakingItemProblems(changelog, { after }) {
     } else if (/^\s*[-*] \*\*Breaking/i.test(line)) {
       problems.push(
         `${section}: breaking change in a bullet ("${line.trim().slice(0, 60)}"); give it its own heading ending in (breaking)`
+      );
+    } else if (/^\s*[-*] \*\*(Verouderd|Uitgefaseerd)\b/i.test(line)) {
+      problems.push(
+        `${section}: deprecation in a bullet ("${line.trim().slice(0, 60)}"); give it its own heading ending in (uitgefaseerd)`
       );
     }
   }

@@ -169,7 +169,7 @@ Vraag daarna aan de gebruiker of de commit rechtstreeks naar main gepusht moet w
 ## Regels
 
 - Wijzig **nooit** code-bestanden (`.ts`, `.tsx`, `.css`, `.json` tokens, Storybook stories)
-- Wijzig **nooit** `MEMORY.md` of bestanden in `.claude/`: dat is Claude's eigen domein
+- Wijzig **nooit** bestanden in `.claude/`: dat is Claude's eigen domein
 - Voeg **geen** verzonnen statistieken toe: haal testaantal en componenttelling altijd uit de werkelijke codebase
 - Houd de **bestaande schrijfstijl** aan: toon, taal (Nederlands of Engels per bestand), opmaak, sectienamen
 - Update **alleen wat daadwerkelijk veranderd is**: niet elk bestand hoeft bij elke sessie te wijzigen

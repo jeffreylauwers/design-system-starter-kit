@@ -424,6 +424,13 @@ Commit-prefixes: `feat` / `fix` / `docs` / `chore` / `refactor` / `test`
 
 ---
 
-## Huidige staat: zie MEMORY.md
+## Huidige staat: changelog en issues
 
-De actuele staat van het project (welke componenten af zijn, recente PRs, openstaande issues) staat in MEMORY.md. CLAUDE.md bevat de permanente projectregels; MEMORY.md bevat de actuele sessie-context.
+CLAUDE.md bevat de permanente projectregels. De actuele staat van het project staat in de repository zelf, zodat elke sessie hem kan lezen, ook in de cloud:
+
+- **Wat er recent is veranderd en nog niet is uitgebracht:** `docs/changelog.md`, sectie `## Unreleased`
+- **Welke componenten er zijn:** `packages/components-html/manifest.json` en `docs/03-components.md`
+- **Waarom iets zo is:** `docs/decisions/`
+- **Wat er openstaat:** de open issues op GitHub
+
+Er is geen `MEMORY.md` in de repository. Een lokaal geheugen van Claude Code mag bestaan, maar hoort niet bij de Definition of Done van een issue: een cloudsessie kan het niet lezen. Wat blijvend is, hoort in een van de bestanden hierboven.
