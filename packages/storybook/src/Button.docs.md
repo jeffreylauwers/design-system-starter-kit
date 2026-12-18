@@ -35,3 +35,14 @@ De Button component biedt een consistente, toegankelijke manier om acties te tri
 ## Design tokens
 
 <!-- tokens: button --dsn-focus-background-color --dsn-focus-color --dsn-focus-outline-width --dsn-focus-outline-style --dsn-focus-outline-color --dsn-focus-outline-offset --dsn-focus-inverse-outline-color -->
+
+## Toegankelijkheid
+
+- **De toegankelijke naam komt altijd uit `dsn-button__label`.** De tekst in de `<span class="dsn-button__label">` is de naam die schermlezers voorlezen. Gebruik nooit `aria-label` op de button: browser-vertaaltools vertalen dat attribuut niet, en de naam wijkt dan af van wat er visueel staat of zou moeten staan.
+- **Icon-only buttons houden hun label.** `dsn-button--icon-only` (`iconOnly` in React) verbergt het label visueel, maar laat het beschikbaar voor schermlezers. Het icoon zelf krijgt `aria-hidden="true"`, zodat alleen het label wordt voorgelezen. Kies een label dat de actie beschrijft ("Sluiten", "Instellingen"), niet het icoon ("Kruisje").
+- **Geef herhaalde acties context mee.** Staat dezelfde icon-only button in elke rij van een tabel of lijst, zet dan binnen het label een `<span class="dsn-visually-hidden">` met de rij-context, bijvoorbeeld "Toon acties" plus "voor product: Laptop Pro". Ziende gebruikers halen die context uit de rij; schermlezergebruikers horen zo welke rij de knop bedient, ook als ze de knoppen los opvragen.
+- **Disabled gebruikt het native `disabled` attribuut.** De button valt daarmee uit de tab-volgorde, reageert niet op klik of toetsenbord, en schermlezers melden hem als niet beschikbaar. Omdat een disabled button niet focusbaar is, ontdekken toetsenbordgebruikers hem soms niet: leg daarom in de tekst eromheen uit waarom een actie nog niet kan, of laat de button actief en toon een foutmelding na activeren.
+- **Loading is ook disabled.** Met `loading` is de button `disabled` en krijgt hij `aria-busy="true"`. Het label blijft staan, zodat de naam van de button niet verandert terwijl de actie loopt.
+- **Gebruik het juiste `type`.** De React-component gebruikt standaard `type="button"`. Zet `type="submit"` alleen op de knop die een formulier verstuurt.
+- **Toetsenbord en focus.** De button is bereikbaar met Tab en te activeren met Enter en Spatie. De focus state heeft een duidelijke outline met een tweede, inverse rand, zodat hij op elke achtergrond zichtbaar is.
+- **Aanraakdoel.** In de maten `default` en `large` is de button minimaal 48×48px (WCAG 2.5.5), ook in de icon-only variant. De maat `small` is minimaal 40px hoog en 48px breed: dat haalt WCAG 2.5.8 (24×24px), maar niet 2.5.5. Gebruik `small` daarom alleen waar de ruimte echt beperkt is.

@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Button: sectie Toegankelijkheid in de documentatie
+
+`Button.docs.md` is het referentiebestand voor een `.docs.md`, maar stopte na Design tokens (#577). De sectie Toegankelijkheid beschrijft nu de naam via `dsn-button__label` in plaats van `aria-label`, het icon-only patroon, rij-context met `dsn-visually-hidden`, het gedrag bij `disabled` en `loading`, en het aanraakdoel per maat. Daarbij staat dat de maat `small` 40px hoog is en dus WCAG 2.5.8 haalt, maar niet 2.5.5.
+
 ### CI: toegankelijkheidsfouten laten de Storybook-tests falen
 
 De CI-job "Storybook tests" draaide axe al op elke story, maar een overtreding gaf alleen een waarschuwing: de standaard van `@storybook/addon-a11y` is `test: 'todo'`. `preview.ts` zet nu globaal `a11y: { test: 'error' }` (#575), zodat een overtreding de story en daarmee de build laat falen.
