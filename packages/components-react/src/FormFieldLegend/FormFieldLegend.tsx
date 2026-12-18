@@ -4,17 +4,17 @@ import './FormFieldLegend.css';
 
 export interface FormFieldLegendProps extends React.HTMLAttributes<HTMLLegendElement> {
   /**
-   * Optional suffix text displayed after the legend (e.g., "(niet verplicht)")
+   * Optionele tekst na de legend, bijvoorbeeld "(niet verplicht)" of "(verplicht)"
    */
   suffix?: string;
 
   /**
-   * Additional CSS class names
+   * Extra CSS-klassen, naast `dsn-form-field-label`
    */
   className?: string;
 
   /**
-   * Legend content
+   * Inhoud van de legend
    */
   children?: React.ReactNode;
 }

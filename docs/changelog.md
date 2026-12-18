@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### FormFieldLegend en Container: eigen tests
+
+`FormFieldLegend` en `Container` waren de enige React-componenten zonder `.test.tsx` (#578). `FormFieldLegend.test.tsx` controleert dat er een `<legend>` met `dsn-form-field-label` rendert die de fieldset een naam geeft, dat de `suffix` als `dsn-form-field-label-suffix` binnen de legend staat, en dat `className`, overige attributen en `ref` worden doorgegeven. `Container.test.tsx` dekt de basisrender, de elementen via `as`, de modifier `elevated`, en het doorgeven van `className`, attributen en `ref`. De prop-JSDoc van `FormFieldLegend` is vertaald naar het Nederlands, zodat de Controls-tabel in Storybook Nederlands toont.
+
 ### Button: sectie Toegankelijkheid in de documentatie
 
 `Button.docs.md` is het referentiebestand voor een `.docs.md`, maar stopte na Design tokens (#577). De sectie Toegankelijkheid beschrijft nu de naam via `dsn-button__label` in plaats van `aria-label`, het icon-only patroon, rij-context met `dsn-visually-hidden`, het gedrag bij `disabled` en `loading`, en het aanraakdoel per maat. Daarbij staat dat de maat `small` 40px hoog is en dus WCAG 2.5.8 haalt, maar niet 2.5.5. De zinnen in Doel en Goed gebruik die voor alle maten 48×48px beloofden, zijn daarop aangepast.
