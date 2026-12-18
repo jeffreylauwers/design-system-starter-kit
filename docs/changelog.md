@@ -12,7 +12,7 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 ### Button: sectie Toegankelijkheid in de documentatie
 
-`Button.docs.md` is het referentiebestand voor een `.docs.md`, maar stopte na Design tokens (#577). De sectie Toegankelijkheid beschrijft nu de naam via `dsn-button__label` in plaats van `aria-label`, het icon-only patroon, rij-context met `dsn-visually-hidden`, het gedrag bij `disabled` en `loading`, en het aanraakdoel per maat. Daarbij staat dat de maat `small` 40px hoog is en dus WCAG 2.5.8 haalt, maar niet 2.5.5.
+`Button.docs.md` is het referentiebestand voor een `.docs.md`, maar stopte na Design tokens (#577). De sectie Toegankelijkheid beschrijft nu de naam via `dsn-button__label` in plaats van `aria-label`, het icon-only patroon, rij-context met `dsn-visually-hidden`, het gedrag bij `disabled` en `loading`, en het aanraakdoel per maat. Daarbij staat dat de maat `small` 40px hoog is en dus WCAG 2.5.8 haalt, maar niet 2.5.5. De zinnen in Doel en Goed gebruik die voor alle maten 48×48px beloofden, zijn daarop aangepast.
 
 ### CI: toegankelijkheidsfouten laten de Storybook-tests falen
 

@@ -4,7 +4,7 @@ Een interactief besturingselement dat een actie triggert wanneer het wordt geact
 
 ## Doel
 
-De Button component biedt een consistente, toegankelijke manier om acties te triggeren binnen de interface. Hij ondersteunt meerdere visuele varianten om hiërarchie en intentie uit te drukken, drie formaten voor verschillende contexten, en optionele iconen voor extra visuele ondersteuning. De button garandeert een minimale touch target van 48×48px (WCAG 2.5.5) en biedt volledige keyboard- en screenreader-ondersteuning.
+De Button component biedt een consistente, toegankelijke manier om acties te triggeren binnen de interface. Hij ondersteunt meerdere visuele varianten om hiërarchie en intentie uit te drukken, drie formaten voor verschillende contexten, en optionele iconen voor extra visuele ondersteuning. In de maten `default` en `large` is de button minimaal 48×48px (WCAG 2.5.5), en hij biedt volledige keyboard- en screenreader-ondersteuning.
 
 <!-- VOORBEELD -->
 
@@ -30,7 +30,7 @@ De Button component biedt een consistente, toegankelijke manier om acties te tri
 - **Iconen verduidelijken, niet versieren.** Voeg alleen een icoon toe als het de betekenis van de actie versterkt. Gebruik `iconStart` voor acties (bijv. prullenbak + "Verwijderen") en `iconEnd` voor richtingen (bijv. "Volgende" + pijl).
 - **Icon-only buttons vereisen een toegankelijke tekstlabel.** Geef de tekst mee als `children`: de button verbergt dit visueel via `dsn-button__label`, maar schermlezers lezen het voor. Gebruik `iconStart` of `iconEnd` voor het icoon. Gebruik geen `aria-label` op de button: dit wordt niet vertaald door browser-vertaaltools.
 - **Gebruik `loading` voor asynchrone acties.** Toon de loading state wanneer de actie tijd kost (bijv. formulier versturen). De button wordt automatisch `disabled` tijdens loading.
-- **Respecteer minimale aanraakdoelen.** De button garandeert een minimale touch target van 48×48px (WCAG 2.5.5).
+- **Respecteer minimale aanraakdoelen.** Kies standaard de maat `default` of `large`: die zijn minimaal 48×48px (WCAG 2.5.5). De maat `small` is 40px hoog; gebruik hem alleen waar de ruimte echt beperkt is.
 
 ## Design tokens
 
