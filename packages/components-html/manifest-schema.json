@@ -92,6 +92,9 @@
         },
         "api": {
           "$ref": "#/$defs/api"
+        },
+        "deprecated": {
+          "$ref": "#/$defs/deprecation"
         }
       }
     },
@@ -226,6 +229,9 @@
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
           "description": "The attribute of the web component, when it is not the kebab-case form of the prop name (label for aria-label on Icon)."
+        },
+        "deprecated": {
+          "$ref": "#/$defs/deprecation"
         }
       }
     },
@@ -341,6 +347,34 @@
         "open": {
           "type": "boolean",
           "description": "Something about this binding is not known yet: why the part is not in Figma (kind none), or what is missing from it (a subset of an enum). The reason says what. pnpm --filter @dsn-starter-kit/components-html report:figma-open lists every open binding."
+        }
+      }
+    },
+    "deprecation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["since", "removal", "replacement"],
+      "description": "Marks a component or prop as deprecated: it still works, and disappears in the next major. See docs/decisions/DR-2026-20.",
+      "properties": {
+        "since": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.0$",
+          "description": "The minor release that announced the deprecation, e.g. 7.1.0."
+        },
+        "removal": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.0\\.0$",
+          "description": "The major release that removes it, e.g. 8.0.0."
+        },
+        "replacement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What to use instead, in one sentence. The migration example itself is in docs/changelog.md."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why it goes away."
         }
       }
     }

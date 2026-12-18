@@ -7,18 +7,19 @@ Het bevat de projectregels, architectuurpatronen en navigatiekaart naar de volle
 
 ## Documentatie: waar staat wat?
 
-| Vraag                                              | Lees dit                             |
-| -------------------------------------------------- | ------------------------------------ |
-| Hoe is het project opgebouwd?                      | `docs/01-architecture.md`            |
-| Welke tokens bestaan er en wat zijn de waarden?    | `docs/02-design-tokens-reference.md` |
-| Welke componenten bestaan er en wat zijn de specs? | `docs/03-components.md`              |
-| Hoe werkt het development workflow / git / CI?     | `docs/04-development-workflow.md`    |
-| Hoe werken CSS-klassen en token-namen?             | `docs/06-css-naming-conventions.md`  |
-| Hoe werkt Storybook?                               | `docs/05-storybook-configuration.md` |
-| Wat is er recent veranderd?                        | `docs/changelog.md`                  |
-| Hoe werken formulierflows en -patronen?            | `docs/07-form-flow-patterns.md`      |
-| Hoe komen tokens en componenten in Figma?          | `packages/figma-sync/README.md`      |
-| Waarom is een architectuurkeuze zo gemaakt?        | `docs/decisions/`                    |
+| Vraag                                                       | Lees dit                                                                   |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Hoe is het project opgebouwd?                               | `docs/01-architecture.md`                                                  |
+| Welke tokens bestaan er en wat zijn de waarden?             | `docs/02-design-tokens-reference.md`                                       |
+| Welke componenten bestaan er en wat zijn de specs?          | `docs/03-components.md`                                                    |
+| Hoe werkt het development workflow / git / CI?              | `docs/04-development-workflow.md`                                          |
+| Hoe faseer ik iets uit, hoe schrijf ik een breaking change? | `docs/04-development-workflow.md`, sectie "Uitfaseren en breaking changes" |
+| Hoe werken CSS-klassen en token-namen?                      | `docs/06-css-naming-conventions.md`                                        |
+| Hoe werkt Storybook?                                        | `docs/05-storybook-configuration.md`                                       |
+| Wat is er recent veranderd?                                 | `docs/changelog.md`                                                        |
+| Hoe werken formulierflows en -patronen?                     | `docs/07-form-flow-patterns.md`                                            |
+| Hoe komen tokens en componenten in Figma?                   | `packages/figma-sync/README.md`                                            |
+| Waarom is een architectuurkeuze zo gemaakt?                 | `docs/decisions/`                                                          |
 
 **Voor een nieuw component:** lees altijd `docs/06-css-naming-conventions.md` en `docs/03-components.md` eerst.
 

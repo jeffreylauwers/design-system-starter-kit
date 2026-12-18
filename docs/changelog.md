@@ -10,6 +10,17 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Uitfaseren en breaking changes: proces, sjabloon en controle
+
+Er was geen geschreven werkwijze voor het uitfaseren (#576). Tussen 2.0.0 en 7.0.0 kwamen vijf majors, en wat verdween werd zelden vooraf aangekondigd. `default-fixed-space` kwam in 4.3.0 en verdween in 7.0.0, zonder waarschuwing ertussen. [DR-2026-20](decisions/DR-2026-20-uitfaseren-in-een-minor-verwijderen-in-een-major.md) legt de werkwijze vast, `docs/04-development-workflow.md` beschrijft hem in de sectie "Uitfaseren en breaking changes".
+
+- **Uitfaseren in een minor, verwijderen in de volgende major.** Het nieuwe komt naast het oude, het oude blijft werken tot de major en heeft altijd een migratiepad.
+- **Majors bundelen:** hooguit één per kwartaal, alleen als er uitgefaseerde items klaarstaan, verzameld in een GitHub-milestone per major. Geen `next`-branch.
+- **Markeren op elke laag:** `deprecated` in de manifest, `@deprecated` in JSDoc, een CSS-comment, `$deprecated` op een token, een waarschuwing in de docs en een changelog-item.
+- **Manifest:** het schema kent nu een optioneel veld `deprecated` op een component en op een prop in `api.props`, met `since` (een minor), `removal` (een major), `replacement` (verplicht) en `reason`. Het type `Deprecation` staat in `manifest.d.ts`. Er is nog niets uitgefaseerd, dus `manifest.json` is ongewijzigd.
+- **Changelog-sjabloon:** elk item `(breaking)` of `(uitgefaseerd)` is een eigen kop met **Wat verandert.**, **Waarom.** en **Migratie.**, en daarna een voor/na-codevoorbeeld of een tabel. `breakingItemProblems()` in `scripts/release-notes.mjs` controleert dat in `tests/release-notes.test.ts`, voor Unreleased en elke release na 7.0.0.
+- **Engels:** de testnamen in `tests/release-notes.test.ts` en de foutmeldingen van `scripts/release-notes.mjs` zijn vertaald naar het Engels.
+
 ### FormFieldLegend en Container: eigen tests
 
 `FormFieldLegend` en `Container` waren de enige React-componenten zonder `.test.tsx` (#578). `FormFieldLegend.test.tsx` controleert dat er een `<legend>` met `dsn-form-field-label` rendert die de fieldset een naam geeft, dat de `suffix` als `dsn-form-field-label-suffix` binnen de legend staat, en dat `className`, overige attributen en `ref` worden doorgegeven. `Container.test.tsx` dekt de basisrender, de elementen via `as`, de modifier `elevated`, en het doorgeven van `className`, attributen en `ref`. De prop-JSDoc van `FormFieldLegend` is vertaald naar het Nederlands, zodat de Controls-tabel in Storybook Nederlands toont.

@@ -109,6 +109,21 @@ export interface FigmaBinding {
   reason?: string;
 }
 
+/**
+ * A component or prop that still works but disappears in the next major.
+ * See docs/decisions/DR-2026-20.
+ */
+export interface Deprecation {
+  /** The minor release that announced it, e.g. `7.1.0`. */
+  since: string;
+  /** The major release that removes it, e.g. `8.0.0`. */
+  removal: string;
+  /** What to use instead, in one sentence. */
+  replacement: string;
+  /** Why it goes away. */
+  reason?: string;
+}
+
 export interface ApiProp extends PropDefinition {
   /**
    * Inherited from the element's React attributes (`disabled`, `checked`,
@@ -125,6 +140,8 @@ export interface ApiProp extends PropDefinition {
   slots?: string[];
   /** Present on every prop that does not fill a slot. */
   figma?: FigmaBinding[];
+  /** Set while the prop is deprecated, until the major that removes it. */
+  deprecated?: Deprecation;
 }
 
 export interface ApiSlot {
@@ -178,6 +195,8 @@ export interface ComponentEntry {
   primaryProps: PropDefinition[];
   /** The complete API, with Figma bindings. */
   api: ComponentApi;
+  /** Set while the component is deprecated, until the major that removes it. */
+  deprecated?: Deprecation;
 }
 
 export interface Manifest {
