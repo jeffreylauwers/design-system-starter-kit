@@ -99,7 +99,7 @@ De manifest is de plek waar tooling het leest, omdat hij al de gecontroleerde AP
 
 ### 7. Codemods
 
-Issue #581 onderzoekt codemods voor hernoemingen van klassen, props en tokens. Bestaat er een codemod voor een item, dan linkt de **Migratie.** ernaar, naast het voor/na-voorbeeld. Of een codemod verplicht wordt, beslist #581.
+Issue #581 onderzocht codemods voor hernoemingen van klassen, props en tokens. Bestaat er een codemod voor een item, dan linkt de **Migratie.** ernaar, naast het voor/na-voorbeeld. Wanneer een codemod verplicht is, staat in [DR-2026-21](DR-2026-21-codemods-voor-mechanische-hernoemingen.md): bij elke hernoeming van een klasse, token of importpad, geschreven in de minor die uitfaseert.
 
 ---
 
@@ -126,3 +126,4 @@ De eerste toepassing staat in Unreleased: `dsn-popover-wrapper` en `dsn-popover-
 ## Gerelateerde records
 
 - [DR-2026-16](DR-2026-16-manifest-als-gecontroleerde-api-beschrijving.md): de manifest als gecontroleerde API-beschrijving, waar het veld `deprecated` in komt
+- [DR-2026-21](DR-2026-21-codemods-voor-mechanische-hernoemingen.md): codemods voor hernoemingen, en wanneer ze verplicht zijn

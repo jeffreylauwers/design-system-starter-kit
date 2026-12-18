@@ -41,6 +41,9 @@ pnpm test:figma-plugin       # Smoke test against a mock of the Figma Plugin API
 pnpm figma:snapshot          # Builds the Figma chain and records a baseline
 pnpm figma:snapshot:compare  # Builds again and compares with that baseline
 
+# Apply the codemods of a major to a consumer's code (see "Codemods")
+pnpm codemod v7 ../my-app/src --dry
+
 # Watch design tokens for changes
 pnpm --filter @dsn-starter-kit/design-tokens watch
 
@@ -314,9 +317,26 @@ Na:
 ```
 ````
 
-In de major wordt de kop `(breaking)` en wordt de eerste zin "De variant `link` van Button bestaat niet meer." Raakt het item meer lagen, geef dan een voorbeeld per laag (HTML en React). Bestaat er een codemod (#581), link die dan onder **Migratie.**
+In de major wordt de kop `(breaking)` en wordt de eerste zin "De variant `link` van Button bestaat niet meer." Raakt het item meer lagen, geef dan een voorbeeld per laag (HTML en React). Bestaat er een codemod, noem die dan onder **Migratie.**, zie hieronder.
 
 `tests/release-notes.test.ts` controleert dit voor `## Unreleased` en elke release na 7.0.0, met `breakingItemProblems()` uit `scripts/release-notes.mjs`. Hij meldt een ontbrekend onderdeel, een **Migratie.** zonder codeblok of tabel, een `(uitgefaseerd)` zonder "Verdwijnt in x.0.0", en een bullet `- **Breaking:**`, `- **Verouderd:**` of `- **Uitgefaseerd:**` onder een andere kop.
+
+### Codemods
+
+Hernoemt een item een klasse, een modifier, een custom property, een exportpad of een bestandsnaam, dan krijgt het een codemod in `packages/codemods` ([DR-2026-21](decisions/DR-2026-21-codemods-voor-mechanische-hernoemingen.md)). Schrijf hem in de minor die uitfaseert, zodat afnemers kunnen migreren terwijl oud en nieuw allebei werken, en geef hem de naam van de major die het oude verwijdert: `v8/{wijziging}`. Niet nodig bij andere markup of compositie, bij verwijderen zonder opvolger, en (voorlopig) bij een React-prop.
+
+Een codemod is een lijst regels oud/nieuw, met voor/na-tests per laag. Hoe je er een toevoegt, staat in de README van `packages/codemods`. In het changelog-item komt hij onder **Migratie.**, vóór het voor/na-voorbeeld:
+
+```markdown
+**Migratie.** Draai `pnpm codemod v8/{wijziging} src`, of pas het met de hand aan:
+```
+
+Afnemers draaien bij een major eerst alles voor die major, als voorbeeld:
+
+```bash
+pnpm codemod v7 ../my-app/src --dry   # report only
+pnpm codemod v7 ../my-app/src         # write
+```
 
 ---
 
