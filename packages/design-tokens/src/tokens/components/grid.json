@@ -12,13 +12,14 @@
         "$description": "Verticale ruimte tussen de rijen."
       },
       "padding-inline": {
-        "$value": "0px",
+        "$value": "{dsn.space.none}",
         "$type": "dimension",
         "$description": "Ruimte aan begin en eind van de inhoud."
       },
       "max-width": {
         "$value": "74rem",
-        "$description": "Maximale breedte."
+        "$type": "dimension",
+        "$description": "Maximale breedte. Vaste componentmaat: de breedte van het raster, los van de ruimteschaal."
       }
     }
   }

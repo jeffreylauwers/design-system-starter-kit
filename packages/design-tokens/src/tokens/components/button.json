@@ -601,7 +601,7 @@
           "min-block-size": {
             "$value": "2.5rem",
             "$type": "dimension",
-            "$description": "Minimale hoogte in maat ‘small’."
+            "$description": "Minimale hoogte in maat ‘small’. Vaste componentmaat: kleiner dan het pointer target, voor compacte interfaces."
           },
           "padding-block": {
             "$value": "{dsn.space.block.sm}",

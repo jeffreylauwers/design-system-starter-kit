@@ -29,7 +29,7 @@
       "max-width": {
         "$value": "40rem",
         "$type": "dimension",
-        "$description": "Maximale breedte."
+        "$description": "Maximale breedte. Vaste componentmaat: de breedte van de dialoog, los van de ruimteschaal."
       },
       "heading": {
         "font-family": {

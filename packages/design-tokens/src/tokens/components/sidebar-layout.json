@@ -4,12 +4,12 @@
       "sidebar-inline-size": {
         "$value": "20rem",
         "$type": "dimension",
-        "$description": "Breedte van de zijbalk met subnavigatie naast de inhoud."
+        "$description": "Breedte van de zijbalk met subnavigatie naast de inhoud. Vaste componentmaat: de breedte van de kolom, los van de ruimteschaal."
       },
       "toc-inline-size": {
         "$value": "16rem",
         "$type": "dimension",
-        "$description": "Breedte van de kolom met de inhoudsopgave naast de inhoud."
+        "$description": "Breedte van de kolom met de inhoudsopgave naast de inhoud. Vaste componentmaat: de breedte van de kolom, los van de ruimteschaal."
       }
     }
   }

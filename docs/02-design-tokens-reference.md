@@ -120,6 +120,14 @@ Bewust niet geschaald: ruimtematen van 1px en 2px (min = max), het pointer targe
 | `3xl` | 125%   | Displaytekst  |
 | `4xl` | 110%   | Hero-tekst    |
 
+### Onderstreping
+
+| Token                       | CSS-variabele                 | Waarde | Doel                                                                    |
+| --------------------------- | ----------------------------- | ------ | ----------------------------------------------------------------------- |
+| `dsn.text.underline-offset` | `--dsn-text-underline-offset` | 4px    | Afstand tussen tekst en onderstreping, voor Link, Details en Breadcrumb |
+
+De componenttokens `text-underline-offset` van Link, Details en BreadcrumbNavigation verwijzen hiernaar. Pas de afstand dus hier aan, niet per component.
+
 ---
 
 ## Ruimte
@@ -217,6 +225,12 @@ Vaste breedtes op basis van het verwachte aantal tekens, en een standaard maxima
 | `dsn.form-control.inline-size.lg`   | `--dsn-form-control-inline-size-lg`   | 32ch   | Standaardvelden (naam, e-mail), de standaard            |
 | `dsn.form-control.inline-size.xl`   | `--dsn-form-control-inline-size-xl`   | 48ch   | Langere velden (URL)                                    |
 | `dsn.form-control.inline-size.full` | `--dsn-form-control-inline-size-full` | 100%   | Volle breedte, volgt de container                       |
+
+### Vaste maten in componenttokens
+
+Een componenttoken verwijst naar een basistoken als er een gedeelde maat bestaat. Een vaste maat (`px`, `rem`, `em` of `%`) mag alleen als de maat bij dat ene component hoort, zoals de breedte van een dialoog of de hoogte van een voortgangsbalk. De `$description` bevat dan "Vaste componentmaat", met de reden erachter. `tests/component-token-dimensions.test.ts` laat een vaste maat zonder die markering falen.
+
+Gebruik voor een nieuwe vaste maat `rem`, zodat het component meegroeit met de lettergrootte van de gebruiker. Kies alleen `px` als dat meegroeien niet gewenst is, en zet dat in de `$description`.
 
 ---
 

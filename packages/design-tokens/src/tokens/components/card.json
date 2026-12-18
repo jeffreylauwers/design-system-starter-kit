@@ -263,7 +263,7 @@
         "item-min-width": {
           "$value": "17.5rem",
           "$type": "dimension",
-          "$description": "Minimale breedte van een item in een groep; daaronder schuiven de items onder elkaar."
+          "$description": "Minimale breedte van een item in een groep; daaronder schuiven de items onder elkaar. Vaste componentmaat: bepaalt hoeveel items naast elkaar passen."
         }
       }
     }

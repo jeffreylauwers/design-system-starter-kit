@@ -7,9 +7,9 @@
         "$description": "Hoogte."
       },
       "min-block-size": {
-        "$value": "400px",
+        "$value": "25rem",
         "$type": "dimension",
-        "$description": "Minimale hoogte, zodat het vlak bij weinig inhoud niet te klein wordt."
+        "$description": "Minimale hoogte, zodat het vlak bij weinig inhoud niet te klein wordt. Vaste componentmaat in rem, zodat het vlak meegroeit met de lettergrootte van de gebruiker."
       },
       "padding-block": {
         "$value": "{dsn.space.block.4xl}",

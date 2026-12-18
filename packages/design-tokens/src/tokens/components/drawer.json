@@ -24,12 +24,12 @@
       "max-width": {
         "$value": "25rem",
         "$type": "dimension",
-        "$description": "Maximale breedte."
+        "$description": "Maximale breedte. Vaste componentmaat: de breedte van het paneel, los van de ruimteschaal."
       },
       "min-gap": {
         "$value": "3rem",
         "$type": "dimension",
-        "$description": "Minimale ruimte naast het paneel waarin de pagina erachter zichtbaar blijft."
+        "$description": "Minimale ruimte naast het paneel waarin de pagina erachter zichtbaar blijft. Vaste componentmaat, zodat ook op een smal scherm een strook pagina zichtbaar blijft."
       },
       "heading": {
         "font-family": {

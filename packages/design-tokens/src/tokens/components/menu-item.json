@@ -54,7 +54,7 @@
       "indicator-width": {
         "$value": "3px",
         "$type": "dimension",
-        "$description": "Lijndikte van de indicator die ‘hover’ status en de huidige pagina markeert. Is er altijd, zodat de inhoud niet verspringt."
+        "$description": "Lijndikte van de indicator die ‘hover’ status en de huidige pagina markeert. Is er altijd, zodat de inhoud niet verspringt. Vaste componentmaat, tussen de randdiktes ‘medium’ en ‘thick’ in."
       },
       "indicator-color": {
         "$value": "{dsn.color.transparent}",

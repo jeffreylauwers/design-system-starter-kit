@@ -35,7 +35,7 @@
         "max-block-size": {
           "$value": "2rem",
           "$type": "dimension",
-          "$description": "Maximale hoogte van het logo."
+          "$description": "Maximale hoogte van het logo. Vaste componentmaat, afgestemd op de hoogte van de paginavoet."
         }
       }
     }

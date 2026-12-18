@@ -4,7 +4,7 @@
       "max-inline-size": {
         "$value": "75rem",
         "$type": "dimension",
-        "$description": "Maximale breedte van de paginainhoud. Achtergronden lopen door over de volle breedte."
+        "$description": "Maximale breedte van de paginainhoud. Achtergronden lopen door over de volle breedte. Vaste componentmaat: de breedte van de paginalayout."
       }
     }
   }
