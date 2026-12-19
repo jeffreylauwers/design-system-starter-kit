@@ -17,9 +17,9 @@ De CheckboxOption component combineert een Checkbox en OptionLabel in een klikba
 
 ## Niet gebruiken als...
 
-- Je alleen het checkbox vierkantje nodig hebt zonder label: gebruik dan [Checkbox](/docs/components-checkbox--docs).
-- Je een groep checkboxes met een gezamenlijk label nodig hebt: gebruik dan [CheckboxGroup](/docs/components-checkboxgroup--docs).
-- Je maar één optie tegelijk wilt selecteren: gebruik dan [RadioOption](/docs/components-radiooption--docs).
+- Je alleen het checkbox vierkantje nodig hebt zonder label: gebruik dan [Checkbox](?path=/docs/components-checkbox--docs).
+- Je een groep checkboxes met een gezamenlijk label nodig hebt: gebruik dan [CheckboxGroup](?path=/docs/components-checkboxgroup--docs).
+- Je maar één optie tegelijk wilt selecteren: gebruik dan [RadioOption](?path=/docs/components-radiooption--docs).
 - Je een aan/uit toggle nodig hebt: overweeg een toggle/switch component (indien beschikbaar).
 
 ## Goed gebruik
@@ -35,7 +35,7 @@ De CheckboxOption component combineert een Checkbox en OptionLabel in een klikba
 
 <!-- tokens: checkbox-option -->
 
-Plus alle tokens van [Checkbox](/docs/components-checkbox--docs) en [OptionLabel](/docs/components-optionlabel--docs).
+Plus alle tokens van [Checkbox](?path=/docs/components-checkbox--docs) en [OptionLabel](?path=/docs/components-optionlabel--docs).
 
 ## Toegankelijkheid
 

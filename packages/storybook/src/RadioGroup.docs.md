@@ -18,9 +18,9 @@ De RadioGroup component is een simpele container die meerdere RadioOption compon
 
 ## Niet gebruiken als...
 
-- Je een complete form field met label nodig hebt: wrap dan RadioGroup in [FormFieldset](/docs/components-formfieldset--docs).
+- Je een complete form field met label nodig hebt: wrap dan RadioGroup in [FormFieldset](?path=/docs/components-formfieldset--docs).
 - Je maar één radio button hebt: een enkele radio button is zinloos, minimaal 2 opties nodig.
-- Je meerdere opties tegelijk wilt selecteren: gebruik dan [CheckboxGroup](/docs/components-checkboxgroup--docs).
+- Je meerdere opties tegelijk wilt selecteren: gebruik dan [CheckboxGroup](?path=/docs/components-checkboxgroup--docs).
 
 ## Goed gebruik
 

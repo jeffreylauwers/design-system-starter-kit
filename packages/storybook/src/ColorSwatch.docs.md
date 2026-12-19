@@ -19,8 +19,8 @@ De compacte vorm is alleen het kleurvlak. Hij is geen knop en is decoratief: je 
 
 ## Niet gebruiken als...
 
-- De gebruiker een kleur moet invoeren: gebruik dan [ColorInput](/docs/components-colorinput--docs).
-- Je een status wilt tonen: gebruik dan [StatusBadge](/docs/components-statusbadge--docs).
+- De gebruiker een kleur moet invoeren: gebruik dan [ColorInput](?path=/docs/components-colorinput--docs).
+- Je een status wilt tonen: gebruik dan [StatusBadge](?path=/docs/components-statusbadge--docs).
 - De kleur zelf informatie draagt die nergens anders staat: zet die informatie dan in tekst, en gebruik de compacte vorm hooguit als aanvulling.
 
 ## Goed gebruik

@@ -16,7 +16,7 @@ De SearchInput component is een gespecialiseerd invoerveld voor zoekfunctionalit
 
 ## Niet gebruiken als...
 
-- Het om filtering gaat zonder echte zoekfunctionaliteit: gebruik dan [TextInput](/docs/components-textinput--docs).
+- Het om filtering gaat zonder echte zoekfunctionaliteit: gebruik dan [TextInput](?path=/docs/components-textinput--docs).
 - Je een complexe zoekinterface bouwt met filters en facetten: combineer dan met andere componenten.
 
 ## Goed gebruik
@@ -56,4 +56,4 @@ Een SearchInput bestaat uit:
 
 <!-- tokens: search-input -->
 
-SearchInput erft verder alle tokens van [TextInput](/docs/components-textinput--docs).
+SearchInput erft verder alle tokens van [TextInput](?path=/docs/components-textinput--docs).

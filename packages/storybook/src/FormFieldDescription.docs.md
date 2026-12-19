@@ -19,17 +19,17 @@ Schrijf een description als lopende tekst. Een screenreader leest de inhoud van 
 
 ## Niet gebruiken als...
 
-- Je een foutmelding wilt tonen: gebruik [FormFieldErrorMessage](/docs/components-formfielderrormessage--docs).
-- Je status feedback wilt geven: gebruik [FormFieldStatus](/docs/components-formfieldstatus--docs).
+- Je een foutmelding wilt tonen: gebruik [FormFieldErrorMessage](?path=/docs/components-formfielderrormessage--docs).
+- Je status feedback wilt geven: gebruik [FormFieldStatus](?path=/docs/components-formfieldstatus--docs).
 - Je een echte lijst of een link wilt tonen: zet die buiten de description, zie [Goed gebruik](#goed-gebruik).
 - De informatie essentieel is: voeg het toe aan het label zelf.
-- Je een label nodig hebt: gebruik [FormFieldLabel](/docs/components-formfieldlabel--docs).
+- Je een label nodig hebt: gebruik [FormFieldLabel](?path=/docs/components-formfieldlabel--docs).
 
 ## Goed gebruik
 
 - **Houd het kort.** Descriptions moeten bondig zijn (1-2 zinnen meestal).
 - **Wees specifiek.** Geef concrete voorbeelden of requirements ("Minimaal 8 tekens" in plaats van "Kies een sterk wachtwoord").
-- **Gebruik aria-describedby.** Geef de description een `id` en koppel het aan de form control. Binnen [FormField](/docs/components-formfield--docs) of [FormFieldset](/docs/components-formfieldset--docs) gebeurt dat automatisch: die genereren het ID en zetten `aria-describedby`.
+- **Gebruik aria-describedby.** Geef de description een `id` en koppel het aan de form control. Binnen [FormField](?path=/docs/components-formfield--docs) of [FormFieldset](?path=/docs/components-formfieldset--docs) gebeurt dat automatisch: die genereren het ID en zetten `aria-describedby`.
 - **Alleen tekst.** Een screenreader leest de inhoud van `aria-describedby` voor als één platte tekst. Opmaak, lijststructuur en links gaan daarbij verloren. Alleen tekstknopen komen betrouwbaar over, eventueel opgedeeld met een `<br>` (zie hieronder).
 - **Geen lijst in een description.** VoiceOver in Safari leest een lijst in een description helemaal niet voor: de items ontbreken volledig in wat de gebruiker hoort. Andere screenreaders lezen de items wel, maar zonder lijstsemantiek.
 - **Meerdere eisen scanbaar maken: `<br>`.** Staan er meerdere eisen in een description, zet ze dan met een `<br>` op eigen regels. De description blijft één `<p>` met alleen tekst, dus er valt niets weg in de aankondiging. Twee regels om je aan te houden:

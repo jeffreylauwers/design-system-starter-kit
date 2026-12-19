@@ -16,8 +16,8 @@ CodeBlock toont code die iemand leest of overneemt, zoals een installatiecommand
 
 ## Niet gebruiken als...
 
-- Het om een los woord of een kort stukje code in een zin gaat: gebruik dan `<code>` binnen een [Paragraph](/docs/components-paragraph--docs).
-- Het om gewone tekst gaat die toevallig lang is: gebruik dan [Paragraph](/docs/components-paragraph--docs).
+- Het om een los woord of een kort stukje code in een zin gaat: gebruik dan `<code>` binnen een [Paragraph](?path=/docs/components-paragraph--docs).
+- Het om gewone tekst gaat die toevallig lang is: gebruik dan [Paragraph](?path=/docs/components-paragraph--docs).
 
 ## Goed gebruik
 

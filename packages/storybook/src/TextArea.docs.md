@@ -16,7 +16,7 @@ De TextArea component is een gestandaardiseerd invoerveld voor multi-line tekst.
 
 ## Niet gebruiken als...
 
-- Je single-line tekst invoer nodig hebt: gebruik dan [TextInput](/docs/components-textinput--docs).
+- Je single-line tekst invoer nodig hebt: gebruik dan [TextInput](?path=/docs/components-textinput--docs).
 - Je rich text editing nodig hebt: overweeg een rich text editor component.
 - Je alleen een label nodig hebt: gebruik FormFieldLabel.
 
@@ -34,7 +34,7 @@ De TextArea component is een gestandaardiseerd invoerveld voor multi-line tekst.
 - **Labels zijn verplicht.** Wrap in FormField met FormFieldLabel voor accessibility.
 - **Resize gedrag.** Standaard vertical resizing, automatisch disabled bij disabled state.
 - **Invalid state alleen na interactie.** Toon invalid state alleen na blur of submit.
-- **Vermijd placeholders.** Placeholder tekst verdwijnt zodra de gebruiker begint te typen: daarna is de informatie niet meer zichtbaar. Bovendien kan de lage contrast van placeholders het veld er ingevuld laten uitzien. Gebruik [FormFieldDescription](/docs/components-formfielddescription--docs) voor hints over het verwachte formaat of inhoud.
+- **Vermijd placeholders.** Placeholder tekst verdwijnt zodra de gebruiker begint te typen: daarna is de informatie niet meer zichtbaar. Bovendien kan de lage contrast van placeholders het veld er ingevuld laten uitzien. Gebruik [FormFieldDescription](?path=/docs/components-formfielddescription--docs) voor hints over het verwachte formaat of inhoud.
 - **Character/word limits.** Overweeg een character counter te tonen bij lange teksten.
 
 ## Richtlijnen voor rijhoogte

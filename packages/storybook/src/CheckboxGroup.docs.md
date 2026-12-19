@@ -18,8 +18,8 @@ De CheckboxGroup component is een simpele container die meerdere CheckboxOption 
 
 ## Niet gebruiken als...
 
-- Je een complete form field met label nodig hebt: wrap dan CheckboxGroup in [FormFieldset](/docs/components-formfieldset--docs).
-- Je maar één checkbox hebt: gebruik dan gewoon [CheckboxOption](/docs/components-checkboxoption--docs).
+- Je een complete form field met label nodig hebt: wrap dan CheckboxGroup in [FormFieldset](?path=/docs/components-formfieldset--docs).
+- Je maar één checkbox hebt: gebruik dan gewoon [CheckboxOption](?path=/docs/components-checkboxoption--docs).
 - Je geen gerelateerde opties hebt: gebruik losse CheckboxOptions.
 
 ## Goed gebruik

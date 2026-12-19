@@ -19,7 +19,7 @@ De FormFieldset component is de fieldset/legend variant van FormField. Het combi
 
 ## Niet gebruiken als...
 
-- Je een enkel tekst invoerveld hebt: gebruik [FormField](/docs/components-formfield--docs).
+- Je een enkel tekst invoerveld hebt: gebruik [FormField](?path=/docs/components-formfield--docs).
 - Je een enkele textarea hebt: gebruik FormField.
 - Je een enkel select dropdown hebt: gebruik FormField.
 

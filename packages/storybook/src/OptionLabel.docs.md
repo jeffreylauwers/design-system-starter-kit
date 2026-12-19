@@ -16,8 +16,8 @@ De OptionLabel component is een gespecialiseerd label element voor gebruik met c
 
 ## Niet gebruiken als...
 
-- Je een checkbox met label nodig hebt: gebruik dan [CheckboxOption](/docs/components-checkboxoption--docs).
-- Je een radio button met label nodig hebt: gebruik dan [RadioOption](/docs/components-radiooption--docs).
+- Je een checkbox met label nodig hebt: gebruik dan [CheckboxOption](?path=/docs/components-checkboxoption--docs).
+- Je een radio button met label nodig hebt: gebruik dan [RadioOption](?path=/docs/components-radiooption--docs).
 - Je een label voor andere form inputs nodig hebt: gebruik dan FormFieldLabel.
 
 ## Goed gebruik

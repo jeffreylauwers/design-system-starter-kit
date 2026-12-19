@@ -1,5 +1,5 @@
 import { isValidElement, type ComponentProps, type ReactNode } from 'react';
-import { Markdown, Source } from '@storybook/addon-docs/blocks';
+import { AnchorMdx, Markdown, Source } from '@storybook/addon-docs/blocks';
 import './DocsMarkdown.css';
 import tokenDocs from '@dsn-starter-kit/design-tokens/token-docs.json';
 
@@ -134,8 +134,15 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   );
 }
 
+/**
+ * Our `options` replace the `overrides` of Storybook's Markdown block, its
+ * own link handling included. So `a` is passed again: without `AnchorMdx` a
+ * link such as `?path=/docs/components-link--docs` stays a plain `<a>` inside
+ * the preview iframe and does not open the page in Storybook.
+ */
 const markdownOptions = {
   overrides: {
+    a: { component: AnchorMdx },
     table: { component: ScrollableTable },
     pre: { component: CodeBlock },
   },

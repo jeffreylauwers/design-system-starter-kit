@@ -17,8 +17,8 @@ Het tonen en verbergen van het ingevulde wachtwoord is bewust **niet** ingebouwd
 
 ## Niet gebruiken als...
 
-- Het om een pincode of numerieke code gaat: gebruik dan [NumberInput](/docs/components-numberinput--docs).
-- Het om vrije tekst gaat: gebruik dan [TextInput](/docs/components-textinput--docs).
+- Het om een pincode of numerieke code gaat: gebruik dan [NumberInput](?path=/docs/components-numberinput--docs).
+- Het om vrije tekst gaat: gebruik dan [TextInput](?path=/docs/components-textinput--docs).
 
 ## Goed gebruik
 
@@ -45,4 +45,4 @@ Het tonen en verbergen van het ingevulde wachtwoord is bewust **niet** ingebouwd
 
 ## Design tokens
 
-PasswordInput erft alle tokens van [TextInput](/docs/components-textinput--docs).
+PasswordInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).

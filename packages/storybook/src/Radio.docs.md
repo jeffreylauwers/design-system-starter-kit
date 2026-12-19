@@ -17,9 +17,9 @@ De Radio component is een standalone radio button zonder label - alleen het rond
 
 ## Niet gebruiken als...
 
-- Je een radio button met label nodig hebt: gebruik dan [RadioOption](/docs/components-radiooption--docs).
-- Je een groep gerelateerde radio buttons hebt: gebruik dan [RadioGroup](/docs/components-radiogroup--docs).
-- Je meerdere opties tegelijk wilt selecteren: gebruik dan [Checkbox](/docs/components-checkbox--docs).
+- Je een radio button met label nodig hebt: gebruik dan [RadioOption](?path=/docs/components-radiooption--docs).
+- Je een groep gerelateerde radio buttons hebt: gebruik dan [RadioGroup](?path=/docs/components-radiogroup--docs).
+- Je meerdere opties tegelijk wilt selecteren: gebruik dan [Checkbox](?path=/docs/components-checkbox--docs).
 - Je een aan/uit toggle nodig hebt: overweeg een toggle/switch (indien beschikbaar).
 
 ## Goed gebruik

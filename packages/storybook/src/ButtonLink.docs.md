@@ -1,10 +1,10 @@
 # ButtonLink
 
-Een link die semantisch een `<a>` is, maar visueel het uiterlijk van een [Button](/docs/components-button--docs) heeft.
+Een link die semantisch een `<a>` is, maar visueel het uiterlijk van een [Button](?path=/docs/components-button--docs) heeft.
 
 ## Doel
 
-`ButtonLink` verhoogt de attentiewaarde van een navigatieactie op plekken waar een gewone [Link](/docs/components-link--docs) te weinig prominentie heeft. Gebruik het wanneer een actie naar een andere pagina of URL navigeert: dus een echte `<a href>` nodig is: maar de visuele prominentie van een Button beter aansluit bij de context.
+`ButtonLink` verhoogt de attentiewaarde van een navigatieactie op plekken waar een gewone [Link](?path=/docs/components-link--docs) te weinig prominentie heeft. Gebruik het wanneer een actie naar een andere pagina of URL navigeert: dus een echte `<a href>` nodig is: maar de visuele prominentie van een Button beter aansluit bij de context.
 
 <!-- VOORBEELD -->
 
@@ -16,10 +16,9 @@ Een link die semantisch een `<a>` is, maar visueel het uiterlijk van een [Button
 
 ## Niet gebruiken als...
 
-- De actie een JavaScript-handler of form-submit vereist en niet navigeert: gebruik dan de [Button](/docs/components-button--docs) component.
-- Je een knop wilt met een lage attentiewaarde die navigeert: gebruik dan de [Link](/docs/components-link--docs) component.
-- Je JS-acties met een lage visuele prominentie wilt: gebruik dan de [LinkButton](/docs/components-linkbutton--docs) component.
-- Je een echte `<button>` nodig hebt maar het eruit wil laten zien als een link: gebruik dan `LinkButton`, nooit een `<button>` met `href`.
+- De actie iets op de pagina doet (opslaan, versturen, een dialoog openen) en niet navigeert: gebruik dan [Button](?path=/docs/components-button--docs).
+- De navigatie geen knop-uiterlijk nodig heeft, of in lopende tekst staat: gebruik dan [Link](?path=/docs/components-link--docs).
+- De actie iets op de pagina doet en eruit moet zien als een link: gebruik dan [LinkButton](?path=/docs/components-linkbutton--docs).
 
 ## Goed gebruik
 
@@ -39,4 +38,4 @@ Een link die semantisch een `<a>` is, maar visueel het uiterlijk van een [Button
 
 ## Design tokens
 
-`ButtonLink` erft alle `--dsn-button-*` tokens van het [Button](/docs/components-button--docs) component via de `dsn-button` en `dsn-button--{variant}` klassen. Er zijn geen eigen componenttokens.
+`ButtonLink` erft alle `--dsn-button-*` tokens van het [Button](?path=/docs/components-button--docs) component via de `dsn-button` en `dsn-button--{variant}` klassen. Er zijn geen eigen componenttokens.

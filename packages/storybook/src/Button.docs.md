@@ -17,9 +17,10 @@ De Button component biedt een consistente, toegankelijke manier om acties te tri
 
 ## Niet gebruiken als...
 
-- De actie puur navigatie is zonder bijeffecten: gebruik dan de [Link](/docs/components-link--docs) component.
-- Het element inline in een tekst staat: gebruik dan de `link` variant of de Link component.
-- Je een toggle of selectie nodig hebt: overweeg een checkbox, switch of toggle button pattern.
+- De gebruiker naar een andere pagina of URL gaat en het eruit moet zien als een knop: gebruik dan [ButtonLink](?path=/docs/components-buttonlink--docs).
+- De gebruiker naar een andere pagina of URL gaat en een tekstlink volstaat: gebruik dan [Link](?path=/docs/components-link--docs).
+- De actie iets op de pagina doet, maar minder nadruk moet krijgen en eruit mag zien als een link: gebruik dan [LinkButton](?path=/docs/components-linkbutton--docs).
+- De gebruiker een keuze maakt uit een aantal opties: gebruik dan [RadioGroup](?path=/docs/components-radiogroup--docs).
 - De pagina meer dan twee `strong` buttons naast elkaar bevat: dit verzwakt de visuele hiërarchie.
 
 ## Goed gebruik

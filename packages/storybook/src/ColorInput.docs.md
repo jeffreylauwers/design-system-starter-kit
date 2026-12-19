@@ -4,7 +4,7 @@ Een kleur intypen in elk CSS-formaat, of kiezen met de kleurkiezer van de browse
 
 ## Doel
 
-ColorInput is een tekstveld voor een kleur, met de kleurkiezer van de browser ernaast. Een gewone `input type="color"` kent alleen `#rrggbb`, en een tekstveld alleen laat de kleur niet zien. Met ColorInput typt de gebruiker een kleur in elk CSS-formaat, zoals `#0057b0` of `oklch(0.47 0.16 256)`, of kiest hij er een. Het tekstveld is een gewone [TextInput](/docs/components-textinput--docs): label, beschrijving, foutmelding en toestanden komen van FormField en TextInput.
+ColorInput is een tekstveld voor een kleur, met de kleurkiezer van de browser ernaast. Een gewone `input type="color"` kent alleen `#rrggbb`, en een tekstveld alleen laat de kleur niet zien. Met ColorInput typt de gebruiker een kleur in elk CSS-formaat, zoals `#0057b0` of `oklch(0.47 0.16 256)`, of kiest hij er een. Het tekstveld is een gewone [TextInput](?path=/docs/components-textinput--docs): label, beschrijving, foutmelding en toestanden komen van FormField en TextInput.
 
 <!-- VOORBEELD -->
 
@@ -16,14 +16,14 @@ ColorInput is een tekstveld voor een kleur, met de kleurkiezer van de browser er
 
 ## Niet gebruiken als...
 
-- De gebruiker kiest uit een vaste set kleuren: gebruik dan [RadioGroup](/docs/components-radiogroup--docs) met de kleuren als opties.
-- De kleur alleen getoond wordt, zonder dat de gebruiker hem verandert: toon dan de waarde als tekst, bijvoorbeeld in een [DataList](/docs/components-datalist--docs).
+- De gebruiker kiest uit een vaste set kleuren: gebruik dan [RadioGroup](?path=/docs/components-radiogroup--docs) met de kleuren als opties.
+- De kleur alleen getoond wordt, zonder dat de gebruiker hem verandert: toon dan de waarde als tekst, bijvoorbeeld in een [DataList](?path=/docs/components-datalist--docs).
 
 ## Goed gebruik
 
 ### Altijd in een FormField
 
-Zet ColorInput in een [FormField](/docs/components-formfield--docs). Het label van FormField wijst met `htmlFor` naar het tekstveld, en FormField koppelt beschrijving en foutmelding aan dat veld. Zet in de beschrijving welke formaten mogen, bijvoorbeeld "Elke CSS-kleur, bijvoorbeeld #0057b0 of oklch(0.47 0.16 256)".
+Zet ColorInput in een [FormField](?path=/docs/components-formfield--docs). Het label van FormField wijst met `htmlFor` naar het tekstveld, en FormField koppelt beschrijving en foutmelding aan dat veld. Zet in de beschrijving welke formaten mogen, bijvoorbeeld "Elke CSS-kleur, bijvoorbeeld #0057b0 of oklch(0.47 0.16 256)".
 
 ### De kleurkiezer en `pickerValue`
 

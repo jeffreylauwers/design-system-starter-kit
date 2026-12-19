@@ -15,12 +15,12 @@ De TelephoneInput component is een gespecialiseerd invoerveld voor telefoonnumme
 
 ## Niet gebruiken als...
 
-- Het om een vrij tekstveld gaat: gebruik dan [TextInput](/docs/components-textinput--docs).
+- Het om een vrij tekstveld gaat: gebruik dan [TextInput](?path=/docs/components-textinput--docs).
 - Je strikte format-validatie wilt afdwingen: doe dit via formuliervalidatie, niet via het inputtype.
 
 ## Goed gebruik
 
-- **Gebruik FormFieldDescription voor formaathints.** Als je het verwachte formaat wilt toelichten (bijv. `06 12345678` of `+31 6 12345678`), gebruik dan [FormFieldDescription](/docs/components-formfielddescription--docs): niet een placeholder. Placeholder tekst verdwijnt bij typen en is daarna niet meer zichtbaar.
+- **Gebruik FormFieldDescription voor formaathints.** Als je het verwachte formaat wilt toelichten (bijv. `06 12345678` of `+31 6 12345678`), gebruik dan [FormFieldDescription](?path=/docs/components-formfielddescription--docs): niet een placeholder. Placeholder tekst verdwijnt bij typen en is daarna niet meer zichtbaar.
 - **Dwing geen specifiek formaat af.** Gebruikers typen telefoonnummers op verschillende manieren. Valideer lengte en tekens, maar accepteer variaties in opmaak.
 - **Laat browser-autocomplete aan.** De standaard `autocomplete="tel"` helpt gebruikers snel invullen.
 - **Combineer met FormField.** Gebruik altijd een label via `FormField` of `FormFieldLabel` voor toegankelijkheid.
@@ -45,4 +45,4 @@ De TelephoneInput component is een gespecialiseerd invoerveld voor telefoonnumme
 
 ## Design tokens
 
-TelephoneInput erft alle tokens van [TextInput](/docs/components-textinput--docs).
+TelephoneInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).

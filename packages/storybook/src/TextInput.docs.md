@@ -16,7 +16,7 @@ De TextInput component is een gestandaardiseerd invoerveld voor single-line teks
 
 ## Niet gebruiken als...
 
-- Je multi-line tekst invoer nodig hebt: gebruik dan [TextArea](/docs/components-textarea--docs).
+- Je multi-line tekst invoer nodig hebt: gebruik dan [TextArea](?path=/docs/components-textarea--docs).
 - Je gespecialiseerde inputs nodig hebt: gebruik NumberInput, EmailInput, etc.
 - Je alleen een label nodig hebt: gebruik FormFieldLabel.
 
@@ -30,7 +30,7 @@ De TextInput component is een gestandaardiseerd invoerveld voor single-line teks
   - `xl` (48ch) - Langere tekst (URL)
   - `full` (100%) - Responsive, neemt volledige inline-size
 - **Gebruik het juiste type.** Gebruik native input types: `email`, `url`, `tel`, `search`, etc.
-- **Vermijd placeholders.** Placeholder tekst verdwijnt zodra de gebruiker begint te typen: daarna is de informatie niet meer zichtbaar. Bovendien kan de lage contrast van placeholders het veld er ingevuld laten uitzien. Gebruik [FormFieldDescription](/docs/components-formfielddescription--docs) voor hints over het verwachte formaat of type data.
+- **Vermijd placeholders.** Placeholder tekst verdwijnt zodra de gebruiker begint te typen: daarna is de informatie niet meer zichtbaar. Bovendien kan de lage contrast van placeholders het veld er ingevuld laten uitzien. Gebruik [FormFieldDescription](?path=/docs/components-formfielddescription--docs) voor hints over het verwachte formaat of type data.
 - **Labels zijn verplicht.** Wrap in FormField met FormFieldLabel voor accessibility.
 - **Invalid state alleen na interactie.** Toon invalid state alleen na blur of submit, niet direct.
 - **Disabled vs read-only.** Gebruik `disabled` als veld niet beschikbaar is, `readOnly` als waarde niet aangepast mag worden.
