@@ -793,12 +793,12 @@
           "$description": "Standaard neutrale achtergrondkleur voor omgekeerde getinte componenten (donker in light mode, licht in dark mode) die sterk moeten opvallen, in standaardstatus."
         },
         "bg-hover": {
-          "$value": "oklch(0.625 0 0)",
+          "$value": "oklch(0.655 0 0)",
           "$type": "color",
           "$description": "Neutrale achtergrondkleur bij ‘hover’ status van omgekeerde getinte of transparante componenten."
         },
         "bg-active": {
-          "$value": "oklch(0.665 0 0)",
+          "$value": "oklch(0.725 0 0)",
           "$type": "color",
           "$description": "Neutrale achtergrondkleur bij ‘active’ of ‘selected’ status van omgekeerde getinte of transparante componenten."
         },
@@ -870,12 +870,12 @@
           "$description": "Standaard achtergrondkleur in de sterke primaire merkkleur (donker in light mode, licht in dark mode) voor getinte componenten die merkuitstraling benadrukken zonder een actie of status aan te duiden, in standaardstatus."
         },
         "bg-hover": {
-          "$value": "oklch(0.625 0.148 255.8)",
+          "$value": "oklch(0.655 0.148 255.8)",
           "$type": "color",
           "$description": "Achtergrondkleur in de sterke primaire merkkleur bij ‘hover’ status van getinte of transparante componenten die merkuitstraling benadrukken zonder een actie of status aan te duiden."
         },
         "bg-active": {
-          "$value": "oklch(0.665 0.148 255.8)",
+          "$value": "oklch(0.725 0.145 255.8)",
           "$type": "color",
           "$description": "Achtergrondkleur in de sterke primaire merkkleur bij ‘active’ of ‘selected’ status van getinte of transparante componenten die merkuitstraling benadrukken zonder een actie of status aan te duiden."
         },
@@ -1332,12 +1332,12 @@
           "$description": "Standaard achtergrondkleur met sterke fout-tint (donker in light mode, licht in dark mode) voor getinte componenten die een fout of destructieve actie benadrukken, in standaardstatus."
         },
         "bg-hover": {
-          "$value": "oklch(0.645 0.217 29.2)",
+          "$value": "oklch(0.675 0.213 29.2)",
           "$type": "color",
           "$description": "Achtergrondkleur met sterke fout-tint bij ‘hover’ status van getinte of transparante componenten die een fout of destructieve actie benadrukken."
         },
         "bg-active": {
-          "$value": "oklch(0.685 0.204 29.2)",
+          "$value": "oklch(0.745 0.155 29.2)",
           "$type": "color",
           "$description": "Achtergrondkleur met sterke fout-tint bij ‘active’ of ‘selected’ status van getinte of transparante componenten die een fout of destructieve actie benadrukken."
         },
@@ -1409,12 +1409,12 @@
           "$description": "Standaard achtergrondkleur met sterke succes-tint (donker in light mode, licht in dark mode) voor getinte componenten die succes of een bevestiging benadrukken, in standaardstatus."
         },
         "bg-hover": {
-          "$value": "oklch(0.62 0.158 148.2)",
+          "$value": "oklch(0.65 0.158 148.2)",
           "$type": "color",
           "$description": "Achtergrondkleur met sterke succes-tint bij ‘hover’ status van getinte of transparante componenten die succes of een bevestiging benadrukken."
         },
         "bg-active": {
-          "$value": "oklch(0.66 0.158 148.2)",
+          "$value": "oklch(0.72 0.158 148.2)",
           "$type": "color",
           "$description": "Achtergrondkleur met sterke succes-tint bij ‘active’ of ‘selected’ status van getinte of transparante componenten die succes of een bevestiging benadrukken."
         },
@@ -1486,12 +1486,12 @@
           "$description": "Standaard achtergrondkleur met sterke waarschuwings-tint (donker in light mode, licht in dark mode) voor getinte componenten die een waarschuwing benadrukken, in standaardstatus."
         },
         "bg-hover": {
-          "$value": "oklch(0.705 0.168 58.3)",
+          "$value": "oklch(0.735 0.175 58.3)",
           "$type": "color",
           "$description": "Achtergrondkleur met sterke waarschuwings-tint bij ‘hover’ status van getinte of transparante componenten die een waarschuwing benadrukken."
         },
         "bg-active": {
-          "$value": "oklch(0.745 0.178 58.3)",
+          "$value": "oklch(0.805 0.134 58.3)",
           "$type": "color",
           "$description": "Achtergrondkleur met sterke waarschuwings-tint bij ‘active’ of ‘selected’ status van getinte of transparante componenten die een waarschuwing benadrukken."
         },

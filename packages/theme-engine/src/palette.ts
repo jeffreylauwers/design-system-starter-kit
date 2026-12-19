@@ -62,6 +62,24 @@ const INVERSE_BG_STEPS: InverseTokenStep[] = [
 ];
 
 const INVERSE_TEXT_MIN_CONTRAST = 4.5;
+
+/**
+ * Lightness step from inverse bg-default to bg-hover, and from bg-hover to
+ * bg-active. Larger than the step of the light backgrounds, so a hover or
+ * press on a strong inverse surface stays clearly visible.
+ */
+export const INVERSE_BG_STATE_STEP = 0.07;
+
+/**
+ * The step for hover and active from a given inverse bg-default. Near black
+ * (light mode) or white (dark mode) there is less room than two full steps;
+ * the step then shrinks so hover and active stay apart instead of both ending
+ * on the edge.
+ */
+function inverseStateStep(defaultL: number, direction: 'darken' | 'lighten') {
+  const room = direction === 'darken' ? defaultL : 1 - defaultL;
+  return Math.max(0, Math.min(INVERSE_BG_STATE_STEP, room / 2));
+}
 const INVERSE_SHIFT_STEP = 0.005;
 const INVERSE_SHIFT_MAX_STEPS = 100;
 
@@ -290,8 +308,9 @@ function generateLightPalette({
     const invBgSubtle = tone(invBgDefault.l - 0.08, C(baseC * 0.7));
     const invBgDocument = tone(invBgSubtle.l + 0.04, C(baseC * 0.6));
     const invBgElevated = invBgDocument;
-    const invBgHover = tone(invBgDefault.l - 0.04, C(invBgDefault.c * 1.0));
-    const invBgActive = tone(invBgHover.l - 0.04, C(invBgHover.c * 1.0));
+    const stateStep = inverseStateStep(invBgDefault.l, 'darken');
+    const invBgHover = tone(invBgDefault.l - stateStep, C(invBgDefault.c));
+    const invBgActive = tone(invBgHover.l - stateStep, C(invBgHover.c));
 
     // Inverse borders (lighter = more visible on dark bg)
     let invBorderDefault = tone(invBgDefault.l + 0.25, C(baseC * 0.55));
@@ -477,8 +496,9 @@ function generateDarkPalette({
     const invBgSubtle = tone(invBgDefault.l + 0.06, C(baseC * 0.75));
     const invBgDocument = tone(invBgSubtle.l - 0.03, C(baseC * 0.65));
     const invBgElevated = tone(invBgDocument.l + 0.04, C(baseC * 0.6));
-    const invBgHover = tone(invBgDefault.l + 0.04, C(invBgDefault.c));
-    const invBgActive = tone(invBgHover.l + 0.04, C(invBgHover.c));
+    const stateStep = inverseStateStep(invBgDefault.l, 'lighten');
+    const invBgHover = tone(invBgDefault.l + stateStep, C(invBgDefault.c));
+    const invBgActive = tone(invBgHover.l + stateStep, C(invBgHover.c));
 
     // Inverse borders on light inverse backgrounds
     let invBorderDefault = tone(invBgDefault.l - 0.25, C(baseC * 0.6));
