@@ -57,7 +57,7 @@ export function findOrCreateCanvasFrame(page, name) {
  *
  * Variants below each other with space in between, on the document background of the
  * design system instead of on Figma's gray. That background is bound to
- * its variable, so a designer who switches the `dsn/Primitives` mode to
+ * its variable, so a designer who switches the `dsn/Semantic` mode to
  * `start-dark` does not look at dark components on a light plate.
  *
  * Without a canvas in the spec the behavior from before this step stays: only the

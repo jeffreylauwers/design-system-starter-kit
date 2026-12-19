@@ -10,6 +10,14 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Figma: de collection met de semantische tokens heet `dsn/Semantic`
+
+De Figma-plugin zette de `dsn.*`-tokens in een collection `dsn/Primitives`. Volgens de [token-architectuur](01-architecture.md#token-architectuur) bestaat er geen primitief niveau: die tokens zijn semantisch. De collection heet nu `dsn/Semantic`; zie de herziening in [DR-2026-05](decisions/DR-2026-05-figma-genereren-uit-code-via-plugin.md#herziening-dsnsemantic-in-plaats-van-dsnprimitives).
+
+- **Alleen de naam:** dezelfde variables, modes en aliassen. Component-bindingen in `figma-sync` (`dsn/Semantic → color/neutral/bg-document`, de kleur van de iconen, de kleuren in de effect styles) wijzen naar de nieuwe naam.
+- **Bestaande Figma-bestanden:** `variables.json` geeft bij de collection `renamedFrom: ["dsn/Primitives"]` mee. De plugin hernoemt een bestaande `dsn/Primitives` in plaats van een tweede collection aan te maken, zodat de variables hun id en de bindingen van designers behouden. Een collection die al met de hand is hernoemd, wordt gewoon gebruikt.
+- **Test:** de smoke test van de plugin begint met een bestand met `dsn/Primitives` en controleert dat er daarna precies één `dsn/Semantic` is, met dezelfde id en dezelfde variable.
+
 ### codemods: breaking changes in klassen, tokens en importpaden met één commando
 
 Een afnemer paste een hernoemde klasse, token of importpad tot nu toe met de hand aan (#581). Het nieuwe package `packages/codemods` doet dat met één commando, als proof of concept voor de breaking change `default-fixed-space` uit 7.0.0. [DR-2026-21](decisions/DR-2026-21-codemods-voor-mechanische-hernoemingen.md) legt vast wanneer een codemod verplicht is.

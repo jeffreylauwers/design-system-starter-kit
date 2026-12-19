@@ -41,7 +41,7 @@ const outputDir = path.join(packageRoot, 'dist');
  * here, because there is no measurement to check against.
  */
 const COLOR = {
-  collection: 'dsn/Primitives',
+  collection: 'dsn/Semantic',
   name: 'color/neutral/color-default',
 };
 

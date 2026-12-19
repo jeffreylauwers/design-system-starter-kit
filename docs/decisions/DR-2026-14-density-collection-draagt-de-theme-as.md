@@ -3,6 +3,7 @@
 **ID:** DR-2026-14
 **Datum:** November 2026
 **Status:** Accepted
+**Herzien:** December 2026, `dsn/Primitives` heet nu `dsn/Semantic` (zie [DR-2026-05](DR-2026-05-figma-genereren-uit-code-via-plugin.md#herziening-dsnsemantic-in-plaats-van-dsnprimitives))
 **Auteurs:** Jeffrey Lauwers
 
 ---
@@ -13,7 +14,7 @@ In Figma kan een variable alleen variëren over de modes van zijn eigen collecti
 
 | Collection       | Modes                                      | As                      |
 | ---------------- | ------------------------------------------ | ----------------------- |
-| `dsn/Primitives` | `start-light`, `start-dark`, `wireframe-…` | theme × light/dark      |
+| `dsn/Semantic`   | `start-light`, `start-dark`, `wireframe-…` | theme × light/dark      |
 | `dsn/Density`    | `default-mobile`, `default-desktop`, …     | project-type × viewport |
 | `dsn/Components` | `default`                                  | geen, alleen aliassen   |
 
@@ -51,7 +52,7 @@ Een vierde collection naast Density, alleen voor deze waarden.
 De modes worden `start-default-vp-small`, `start-default-vp-large`, …, `wireframe-information-dense`. Alle fluid waarden, ook de theme-afhankelijke, komen in deze collection.
 
 **Voordeel:** Exact in elke combinatie, geen vierde collection, en de designer houdt twee schakelaars.
-**Nadeel:** De theme staat op twee plekken (`dsn/Primitives` en `dsn/Density`) en die moeten overeenkomen. Tien modes is precies het maximum van Figma Professional, dus een derde theme of density past niet meer zonder een duurder plan of een andere indeling.
+**Nadeel:** De theme staat op twee plekken (`dsn/Semantic` en `dsn/Density`) en die moeten overeenkomen. Tien modes is precies het maximum van Figma Professional, dus een derde theme of density past niet meer zonder een duurder plan of een andere indeling.
 
 ---
 

@@ -147,10 +147,10 @@ heeft wel een standaard `strokeWeight`, dus daar zou een lijn ontstaan.
 ## Effect styles
 
 `variables.json` bevat naast de collections ook `effectStyles`: de
-schaduwprimitieven `box-shadow/sm`, `md` en `lg`. De variables-import maakt ze
+semantische schaduwtokens `box-shadow/sm`, `md` en `lg`. De variables-import maakt ze
 aan, of werkt ze bij op naam. Een style blijft dus dezelfde style (zelfde id),
 en een laag die een designer eraan hing, blijft eraan hangen. De kleur van elke
-laag in de style hangt aan `color/shadow/*` in `dsn/Primitives`; zo volgt een
+laag in de style hangt aan `color/shadow/*` in `dsn/Semantic`; zo volgt een
 style zonder eigen modes toch de theme- en light/dark-schakelaar. Zie
 [DR-2026-15](../../docs/decisions/DR-2026-15-schaduwen-als-effect-styles-met-gebonden-kleur.md).
 
@@ -184,7 +184,7 @@ zet daarna terug wat er openstond.
 
 De component set krijgt verticale auto layout met 48px ruimte eromheen en
 ertussen, en als achtergrond de documentachtergrond van het design system,
-gebonden aan `dsn/Primitives → color/neutral/bg-document`.
+gebonden aan `dsn/Semantic → color/neutral/bg-document`.
 
 Zonder die binding staat de set op het grijs van Figma: schakelt een designer
 de mode naar `start-dark`, dan worden de componenten donker terwijl de plaat
@@ -271,7 +271,7 @@ Twee dingen die anders gaan dan bij een component set:
   dan belandde een Button tussen de iconen.
 
 De iconen krijgen de neutrale tekstkleur, gebonden aan
-`dsn/Primitives → color/neutral/color-default`, zodat ze de theme-schakelaar
+`dsn/Semantic → color/neutral/color-default`, zodat ze de theme-schakelaar
 volgen. Een instance mag die kleur overschrijven; dat is het Figma-equivalent
 van `currentColor`. Het verschil tussen een gevuld en een lijn-icoon zit na het
 omzetten naar vlakken in de vórm, niet meer in het veld waar de kleur op staat.
@@ -406,6 +406,12 @@ worden hergebruikt en bijgewerkt, niet gedupliceerd. Dat is een harde eis:
 dupliceren zou de bindingen en de instances verbreken die designers al gelegd
 hebben. De smoke test controleert dit expliciet door élke import twee keer te
 draaien en de node-ids te vergelijken.
+
+Een hernoemde collection valt daar ook onder. Geeft de payload bij een
+collection `renamedFrom` mee, en bestaat de collection in het bestand alleen
+nog onder een oude naam, dan hernoemt de plugin hem in plaats van een nieuwe
+aan te maken. Zo werd `dsn/Primitives` `dsn/Semantic` zonder dat er een
+binding losraakte.
 
 ### Slots
 

@@ -6,7 +6,7 @@
  *
  * Why a separate platform and not a Style Dictionary format?
  * Figma variables are not flat: they live in collections with modes, and a
- * component token becomes an *alias* to a primitive variable. That requires
+ * component token becomes an *alias* to a semantic variable. That requires
  * multiple builds (one per theme x mode x density) that are merged
  * afterwards, and that does not fit in a single format callback.
  *
@@ -71,7 +71,9 @@ export const FIGMA_MODE_LIMIT = 10;
 export const FIGMA_MODE_NAME_LIMIT = 40;
 
 export const COLLECTIONS = {
-  primitives: 'dsn/Primitives',
+  // The dsn.* tokens are the semantic level of the token architecture (see
+  // docs/01-architecture.md): there is no primitive level.
+  semantic: 'dsn/Semantic',
   density: 'dsn/Density',
   components: 'dsn/Components',
 };
@@ -362,13 +364,13 @@ export function referenceToVariableName(originalValue) {
 // =============================================================================
 
 /**
- * A shadow primitive (`dsn.box-shadow.md`). The component tokens
+ * A semantic shadow token (`dsn.box-shadow.md`). The component tokens
  * (`dsn.card.box-shadow-hover`) only refer to it; an effect style cannot refer
  * to another style in Figma, so a separate style per component token would be
  * a copy that does not change along. The generator follows the var() chain of
- * a component down to these primitives.
+ * a component down to these semantic tokens.
  */
-function isShadowPrimitive(token) {
+function isShadowToken(token) {
   return token.path[1] === 'box-shadow' && token.path.length === 3;
 }
 
@@ -380,10 +382,10 @@ function sameColor(a, b) {
 }
 
 /**
- * Converts the shadow primitives to Figma effect styles.
+ * Converts the semantic shadow tokens to Figma effect styles.
  *
  * An effect style has no modes, a variable does. The colour of every layer is
- * therefore bound to the Primitives variable the token refers to
+ * therefore bound to the Semantic variable the token refers to
  * (`color/shadow/direct`), and that follows the theme and light/dark switch.
  * What cannot vary is the geometry: offset, blur and spread are numbers in
  * the style. They must therefore be the same in every mode, otherwise the
@@ -395,7 +397,7 @@ function sameColor(a, b) {
  * variable bindings in figma-sync: a style that does not reproduce the CSS in
  * every mode is not created.
  */
-export function buildEffectStyles({ shadows, modes, primitives }) {
+export function buildEffectStyles({ shadows, modes, semantic }) {
   const effectStyles = [];
   const skipped = [];
   const skip = (name, reason) => skipped.push({ style: name, reason });
@@ -470,7 +472,7 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
       const [variableName] = references;
       const variable =
         references.size === 1 && variableName
-          ? primitives.get(variableName)
+          ? semantic.get(variableName)
           : undefined;
 
       const colorIn = (mode) => {
@@ -507,7 +509,7 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
         // Without a variable the colour is fixed, and then it must be the same everywhere.
         const colors = modes.map(colorIn);
         if (!colors.every((color) => sameColor(color, colors[0]))) {
-          failure = `laag ${index + 1}: de kleur verschilt per mode maar is geen Primitives-variable${variableName ? ` (${variableName} bestaat niet in Figma)` : ''}`;
+          failure = `laag ${index + 1}: de kleur verschilt per mode maar is geen Semantic-variable${variableName ? ` (${variableName} bestaat niet in Figma)` : ''}`;
           break;
         }
       }
@@ -521,7 +523,7 @@ export function buildEffectStyles({ shadows, modes, primitives }) {
         color: colorIn(modes[0]),
         ...(variable && {
           boundVariables: {
-            color: { collection: COLLECTIONS.primitives, name: variableName },
+            color: { collection: COLLECTIONS.semantic, name: variableName },
           },
         }),
       });
@@ -550,12 +552,12 @@ function collectionForToken(token) {
   const file = token.filePath.replace(/\\/g, '/');
   if (file.includes('/tokens/project-types/')) return COLLECTIONS.density;
   if (file.includes('/tokens/components/')) return COLLECTIONS.components;
-  return COLLECTIONS.primitives;
+  return COLLECTIONS.semantic;
 }
 
 /** Where the modes of a collection come from per theme. */
 const MODES_PER_THEME = {
-  [COLLECTIONS.primitives]: 'een per light/dark',
+  [COLLECTIONS.semantic]: 'een per light/dark',
   [COLLECTIONS.density]:
     'een per density en viewport, zie DR-2026-14 in docs/decisions/',
 };
@@ -628,26 +630,26 @@ export async function buildFigmaVariables({
   const viewportPinned = [];
 
   // ---------------------------------------------------------------------------
-  // 1. Primitives: one mode per theme x light/dark combination.
+  // 1. Semantic: one mode per theme x light/dark combination.
   // ---------------------------------------------------------------------------
-  const primitiveModes = [];
-  const primitives = new Map();
-  // The shadow primitives per mode, for the effect styles.
+  const semanticModes = [];
+  const semantic = new Map();
+  // The semantic shadow tokens per mode, for the effect styles.
   const shadows = new Map();
 
   for (const theme of themes) {
     for (const mode of modes) {
       const modeName = `${theme}-${mode}`;
-      primitiveModes.push(modeName);
+      semanticModes.push(modeName);
 
       const tokens = await loadTokens(theme, mode, densities[0]);
       for (const token of tokens) {
         const collection = collectionForToken(token);
         if (collection === COLLECTIONS.density) continue;
 
-        if (collection !== COLLECTIONS.primitives) continue;
+        if (collection !== COLLECTIONS.semantic) continue;
 
-        if (isShadowPrimitive(token)) {
+        if (isShadowToken(token)) {
           const name = toVariableName(token);
           if (!shadows.has(name)) {
             shadows.set(name, {
@@ -664,12 +666,12 @@ export async function buildFigmaVariables({
         const mapped = mapTokenValue(token);
         const name = toVariableName(token);
         if (mapped.skip) {
-          if (modeName === primitiveModes[0]) noteSkip(token, mapped.skip);
+          if (modeName === semanticModes[0]) noteSkip(token, mapped.skip);
           continue;
         }
 
-        if (!primitives.has(name)) {
-          primitives.set(name, {
+        if (!semantic.has(name)) {
+          semantic.set(name, {
             name,
             type: mapped.figmaType,
             description: token.$description ?? token.comment ?? '',
@@ -677,7 +679,7 @@ export async function buildFigmaVariables({
             valuesByMode: {},
           });
         }
-        primitives.get(name).valuesByMode[modeName] = mapped.value;
+        semantic.get(name).valuesByMode[modeName] = mapped.value;
       }
     }
   }
@@ -690,7 +692,7 @@ export async function buildFigmaVariables({
   // form-control/padding-block-* refers to a different spacing size per
   // theme. A Figma variable only varies over the modes of its own
   // collection, so this collection carries the whole cross product. The
-  // theme axis is therefore in two places (here and in Primitives); that is
+  // theme axis is therefore in two places (here and in Semantic); that is
   // the price for values that are correct on every artboard (#328).
   // ---------------------------------------------------------------------------
   const density = new Map();
@@ -744,7 +746,7 @@ export async function buildFigmaVariables({
   // Fluid values outside the project types, such as form-control/padding-*
   // (via space), the icon sizes (via the typography scale) and component
   // tokens that calculate with them. They get a value per mode in Density
-  // instead of a pinned value in Primitives or Components. A component token
+  // instead of a pinned value in Semantic or Components. A component token
   // that already points as an alias to a fluid variable stays where it is:
   // the alias already follows the mode.
   const baseValues = measured.get(
@@ -786,12 +788,12 @@ export async function buildFigmaVariables({
     }
   }
 
-  for (const name of movedToDensity) primitives.delete(name);
-  for (const variable of primitives.values()) {
+  for (const name of movedToDensity) semantic.delete(name);
+  for (const variable of semantic.values()) {
     if (!variable.fluidSource) continue;
     viewportPinned.push({
       variable: variable.name,
-      collection: COLLECTIONS.primitives,
+      collection: COLLECTIONS.semantic,
       source: variable.fluidSource,
     });
   }
@@ -926,7 +928,7 @@ export async function buildFigmaVariables({
   // Second pass: convert references to aliases. An alias keeps the
   // delegation chain intact in Figma, exactly as in the token JSON.
   const locate = (variableName) => {
-    if (primitives.has(variableName)) return COLLECTIONS.primitives;
+    if (semantic.has(variableName)) return COLLECTIONS.semantic;
     if (density.has(variableName)) return COLLECTIONS.density;
     if (components.has(variableName)) return COLLECTIONS.components;
     return null;
@@ -979,7 +981,7 @@ export async function buildFigmaVariables({
     }
   };
 
-  dropIncomplete(primitives, primitiveModes, COLLECTIONS.primitives);
+  dropIncomplete(semantic, semanticModes, COLLECTIONS.semantic);
   dropIncomplete(density, densityModes, COLLECTIONS.density);
 
   // Aliases that pointed to a variable that was just removed are no longer possible.
@@ -995,8 +997,8 @@ export async function buildFigmaVariables({
   for (const [name, variable] of [...components]) {
     if (!variable.alias) continue;
     const target =
-      variable.alias.collection === COLLECTIONS.primitives
-        ? primitives
+      variable.alias.collection === COLLECTIONS.semantic
+        ? semantic
         : variable.alias.collection === COLLECTIONS.density
           ? density
           : components;
@@ -1011,18 +1013,18 @@ export async function buildFigmaVariables({
 
   checkModes(
     [
-      [COLLECTIONS.primitives, primitiveModes],
+      [COLLECTIONS.semantic, semanticModes],
       [COLLECTIONS.density, densityModes],
     ],
     themes.length
   );
 
-  // Only after the cleanup: an effect style binds its colours to Primitives
+  // Only after the cleanup: an effect style binds its colours to Semantic
   // variables, and only what remained there exists in Figma.
   const { effectStyles, skipped: effectStylesSkipped } = buildEffectStyles({
     shadows,
-    modes: primitiveModes,
-    primitives,
+    modes: semanticModes,
+    semantic,
   });
 
   return {
@@ -1034,9 +1036,13 @@ export async function buildFigmaVariables({
     },
     collections: [
       {
-        name: COLLECTIONS.primitives,
-        modes: primitiveModes,
-        variables: [...primitives.values()],
+        name: COLLECTIONS.semantic,
+        // This collection used to be called `dsn/Primitives`. The plugin
+        // renames it in an existing file instead of creating a second one,
+        // so the bindings designers made keep working.
+        renamedFrom: ['dsn/Primitives'],
+        modes: semanticModes,
+        variables: [...semantic.values()],
       },
       {
         name: COLLECTIONS.density,

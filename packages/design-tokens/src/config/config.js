@@ -357,7 +357,7 @@ function createHeroImageForceLightConfigForTheme(theme) {
           {
             destination: `${theme}-light-hero-image.css`,
             format: 'css/variables-scoped',
-            // Primitive colour scale (dsn.color.*) + hero-specific tokens (dsn.hero.*).
+            // Semantic colour scale (dsn.color.*) + hero-specific tokens (dsn.hero.*).
             // Generic component tokens such as --dsn-heading-* and --dsn-button-* are
             // excluded — hero.css manages those itself through var(--dsn-hero-color-*).
             filter: (token) =>
