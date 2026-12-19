@@ -16,7 +16,8 @@
 
     <!-- Web Component -->
     <script type="module">
-      import { defineButton } from './Button.js';
+      // Run `pnpm build` first, and serve the repository over HTTP.
+      import { defineButton } from '../../dist/index.mjs';
       defineButton();
     </script>
 
@@ -116,16 +117,6 @@
       </div>
       <div class="code-example">
         &lt;dsn-button variant="subtle"&gt;Edit&lt;/dsn-button&gt;
-      </div>
-
-      <div class="demo-label">Link (Text-style button)</div>
-      <div class="demo-row">
-        <dsn-button variant="link">Learn more</dsn-button>
-        <dsn-button variant="link">View details</dsn-button>
-        <dsn-button variant="link">Skip</dsn-button>
-      </div>
-      <div class="code-example">
-        &lt;dsn-button variant="link"&gt;Learn more&lt;/dsn-button&gt;
       </div>
 
       <h3>Negative Sentiment</h3>
@@ -235,6 +226,7 @@
       <div class="demo-row">
         <dsn-button variant="strong">
           <svg
+            slot="icon-start"
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -253,6 +245,7 @@
 
         <dsn-button variant="default">
           <svg
+            slot="icon-start"
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -272,6 +265,7 @@
 
         <dsn-button variant="strong-negative">
           <svg
+            slot="icon-start"
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -294,8 +288,9 @@
 
       <div class="demo-label">Icon Only</div>
       <div class="demo-row">
-        <dsn-button variant="strong" icon-only aria-label="Add">
+        <dsn-button variant="strong" icon-only>
           <svg
+            slot="icon-start"
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -304,14 +299,17 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <path d="M12 5l0 14" />
             <path d="M5 12l14 0" />
           </svg>
+          Add
         </dsn-button>
 
-        <dsn-button variant="default" icon-only aria-label="Settings">
+        <dsn-button variant="default" icon-only>
           <svg
+            slot="icon-start"
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -320,16 +318,19 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <path
               d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"
             />
             <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
           </svg>
+          Settings
         </dsn-button>
 
-        <dsn-button variant="subtle" icon-only aria-label="Close">
+        <dsn-button variant="subtle" icon-only>
           <svg
+            slot="icon-start"
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -338,14 +339,17 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <path d="M18 6l-12 12" />
             <path d="M6 6l12 12" />
           </svg>
+          Close
         </dsn-button>
 
-        <dsn-button variant="strong-negative" icon-only aria-label="Delete">
+        <dsn-button variant="strong-negative" icon-only>
           <svg
+            slot="icon-start"
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -354,6 +358,7 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <path d="M4 7l16 0" />
             <path d="M10 11l0 6" />
@@ -361,11 +366,11 @@
             <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
             <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
           </svg>
+          Delete
         </dsn-button>
       </div>
       <div class="code-example">
-        &lt;dsn-button variant="strong" icon-only
-        aria-label="Add"&gt;<br />&nbsp;&nbsp;&lt;svg ...&gt;...&lt;/svg&gt;<br />&lt;/dsn-button&gt;
+        &lt;dsn-button variant="strong" icon-only&gt;<br />&nbsp;&nbsp;&lt;svg slot="icon-start" aria-hidden="true"&gt;...&lt;/svg&gt;<br />&nbsp;&nbsp;Add<br />&lt;/dsn-button&gt;
       </div>
     </div>
 

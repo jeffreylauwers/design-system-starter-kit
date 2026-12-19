@@ -18,3 +18,15 @@
 
 /* Shared button styles - single source of truth */
 @import '../../../components-html/src/button/button.css';
+
+/* The label wraps the default slot. It has no box of its own, so slotted text
+   and icons stay direct flex items of the button. */
+.dsn-button__label {
+  display: contents;
+}
+
+/* Only hide the label when there is an icon to show instead. The hiding itself
+   is in button.css, and needs a box to work on. */
+.dsn-button--icon-only[data-has-icon] .dsn-button__label {
+  display: block;
+}

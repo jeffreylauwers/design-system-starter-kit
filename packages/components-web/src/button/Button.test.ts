@@ -70,6 +70,45 @@ describe('DsnButton', () => {
       expect(slots[1].getAttribute('name')).toBeNull();
       expect(slots[2].getAttribute('name')).toBe('icon-end');
     });
+
+    it('wraps only the default slot in the label span', () => {
+      const btn = getInternalButton(createElement());
+      const slots = btn.querySelectorAll('.dsn-button__label slot');
+      expect(slots).toHaveLength(1);
+      expect(slots[0].getAttribute('name')).toBeNull();
+    });
+  });
+
+  // The accessible name and the visual hiding are measured in a real browser
+  // in tests/web-button-name.test.ts. The icon is a span here: jsdom does not
+  // assign an svg to a slot.
+  describe('icon detection', () => {
+    it.each(['icon-start', 'icon-end'])('detects an icon in %s', (name) => {
+      const el = document.createElement('dsn-button') as DsnButton;
+      el.innerHTML = `<span slot="${name}"></span>Close`;
+      document.body.appendChild(el);
+      expect(getInternalButton(el).hasAttribute('data-has-icon')).toBe(true);
+    });
+
+    it('does not count an icon in the default slot', () => {
+      const el = document.createElement('dsn-button') as DsnButton;
+      el.innerHTML = '<svg></svg>';
+      document.body.appendChild(el);
+      expect(getInternalButton(el).hasAttribute('data-has-icon')).toBe(false);
+    });
+
+    it('follows an icon that is added and removed later', async () => {
+      const el = createElement();
+      const btn = getInternalButton(el);
+      el.innerHTML = '<span slot="icon-start"></span>Close';
+      await vi.waitFor(() =>
+        expect(btn.hasAttribute('data-has-icon')).toBe(true)
+      );
+      el.innerHTML = 'Close';
+      await vi.waitFor(() =>
+        expect(btn.hasAttribute('data-has-icon')).toBe(false)
+      );
+    });
   });
 
   describe('default values', () => {
