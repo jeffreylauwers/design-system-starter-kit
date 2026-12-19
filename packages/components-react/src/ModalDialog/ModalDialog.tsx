@@ -283,7 +283,7 @@ export const ModalDialogHeading = React.forwardRef<
     <Tag
       ref={setRef}
       id={headingId}
-      className={classNames('dsn-modal-dialog-heading', className)}
+      className={classNames('dsn-modal-dialog__heading', className)}
       tabIndex={-1}
       {...props}
     >

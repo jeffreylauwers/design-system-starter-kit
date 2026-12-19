@@ -36,7 +36,7 @@
         "figma": [
           {
             "kind": "none",
-            "reason": "Alleen het HTML-element van de kop; het uiterlijk volgt de appearance van TableOfContents (heading-3 of heading-5)."
+            "reason": "Alleen het HTML-element van de kop; het uiterlijk komt uit de eigen tokens van TableOfContents (dsn-table-of-contents__heading) en hangt alleen af van de appearance."
           }
         ]
       },

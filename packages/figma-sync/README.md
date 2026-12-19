@@ -968,8 +968,8 @@ Spinner is de viewBox twee keer zo groot getekend, en staat er een lijn van
 
 ### Geneste componenten worden instances
 
-Een CheckboxOption bevat een Checkbox, een Alert een Heading en een Paragraph,
-een ModalDialog een Button. Zolang die subbomen opnieuw gemeten en nagebouwd
+Een CheckboxOption bevat een Checkbox, een Alert een Paragraph, een
+ModalDialog een Button. Zolang die subbomen opnieuw gemeten en nagebouwd
 worden, kunnen ze stil uit elkaar lopen met het component dat ze voorstellen:
 bij Checkbox gebeurde dat al met een overgetypt vinkje. Als instance volgt de
 laag zijn set, en werkt een wijziging aan Heading overal door. Het patroon is
@@ -993,6 +993,12 @@ een `dsn-card__image-placeholder` blijft daarom ook een gemeten laag. De
 layoutcomponenten en `dsn-icon` doen niet mee: de eerste hebben bewust geen
 set, en een icoon heeft al zijn eigen route via `data-icon`.
 
+De kop van een component is geen instance van Heading. Hij is een element
+van dat component met eigen tokens (`dsn-alert__heading`, `dsn-modal-dialog__heading`,
+zie [DR-2026-22](../../docs/decisions/DR-2026-22-headings-in-componenten-als-eigen-element.md)),
+en wordt dus een tekstlaag gebonden aan `alert/heading/*` enzovoort, met een
+tekstproperty op de set. Een BEM-element matcht niet, dus dat volgt vanzelf.
+
 Wat niet in de klassen te zien is, wijst de matrix aan:
 
 | Attribuut                                   | Wanneer                                                                 |
@@ -1010,8 +1016,8 @@ daarom `data-figma-instance` op een span om de tekst.
 verandert: zes varianten per appearance zien er hetzelfde uit. Vergelijken
 kiest daar niet, en tussen identieke varianten pakt de build stil de eerste.
 De Heading-matrix zegt daarom met `variantFromTag` welke as uit de tag van het
-element volgt: een `<h3 class="dsn-heading …">` in Note wordt een instance met
-`level=3`, en de meting kiest daarbinnen de appearance. Is het element geen
+element volgt: een `<h3 class="dsn-heading …">` in lopende tekst wordt een
+instance met `level=3`, en de meting kiest daarbinnen de appearance. Is het element geen
 `<h*>`, zoals de span in HeadingGroup, dan stopt de build tot de host het level
 aanwijst met `data-figma-variant="level=2"`. Een `data-figma-variant` die de
 as zelf al noemt, wint van de tag.

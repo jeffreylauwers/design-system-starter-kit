@@ -8,9 +8,11 @@
  * The `dsn-visually-hidden` variant labels in the heading are skipped by the
  * extractor: they have no counterpart in Figma.
  *
- * The heading and the text are instances of `dsn-heading` and `dsn-paragraph`. The
- * generator recognises them by their class and chooses the variant itself; what the Alert
- * changes about them goes along as an override.
+ * The text is an instance of `dsn-paragraph`. The generator recognises it by
+ * its class and chooses the variant itself. The heading is not an instance of
+ * Heading: it is an element of the Alert with its own tokens (DR-2026-22), so
+ * it becomes a text layer bound to the `alert/heading/*` variables, with a
+ * `heading` text property on the set.
  */
 
 import { icon as renderIcon } from '../icons.js';
@@ -44,10 +46,11 @@ export default {
   css: [
     '@dsn-starter-kit/design-tokens/dist/css/start-light-default.css',
     '@dsn-starter-kit/components-html/src/icon/icon.css',
-    '@dsn-starter-kit/components-html/src/heading/heading.css',
     '@dsn-starter-kit/components-html/src/paragraph/paragraph.css',
     '@dsn-starter-kit/components-html/src/alert/alert.css',
   ],
+
+  componentProperties: [{ name: 'heading', type: 'TEXT', slot: 'heading' }],
 
   axes: {
     variant: axisValues('Alert', 'variant'),
@@ -78,7 +81,7 @@ export default {
 
     return `<div class="${classes}" role="alert" data-figma-root>
       ${iconMarkup}
-      <h2 class="dsn-heading dsn-heading--heading-3 dsn-alert__heading"><span class="dsn-visually-hidden">${LABELS[variant]}</span>${HEADING}</h2>
+      <h2 class="dsn-alert__heading" data-figma-slot="heading"><span class="dsn-visually-hidden">${LABELS[variant]}</span>${HEADING}</h2>
       <div class="dsn-alert__content">
         <p class="dsn-paragraph">${TEKST}</p>
       </div>

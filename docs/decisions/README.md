@@ -29,6 +29,7 @@ Een decision record documenteert **waarom** iets is zoals het is — niet alleen
 | [DR-2026-19](DR-2026-19-popover-plaatsing-met-css-anchor-positioning.md)     | Popover en PopoverMenu plaatsen zich met CSS Anchor Positioning, JS als terugval           | Accepted |
 | [DR-2026-20](DR-2026-20-uitfaseren-in-een-minor-verwijderen-in-een-major.md) | Uitfaseren in een minor, minstens 8 weken later verwijderen; hooguit één major per maand   | Accepted |
 | [DR-2026-21](DR-2026-21-codemods-voor-mechanische-hernoemingen.md)           | Een codemod bij elke hernoeming van een klasse, token of importpad, met de hand geschreven | Accepted |
+| [DR-2026-22](DR-2026-22-headings-in-componenten-als-eigen-element.md)        | Headings in componenten zijn een eigen element met eigen tokens, geen `dsn-heading`        | Accepted |
 
 ## Een nieuw record toevoegen
 

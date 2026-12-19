@@ -14,7 +14,7 @@
  *   <span class="dsn-alert__icon" aria-hidden="true">
  *     <svg class="dsn-icon dsn-icon--xl" aria-hidden="true"><!-- info-circle --></svg>
  *   </span>
- *   <h2 class="dsn-heading dsn-heading--heading-3 dsn-alert__heading"><span class="dsn-visually-hidden">Informatie: </span>Heading</h2>
+ *   <h2 class="dsn-alert__heading"><span class="dsn-visually-hidden">Informatie: </span>Heading</h2>
  *   <div class="dsn-alert__content">
  *     <p>Body text or any content.</p>
  *   </div>
@@ -25,7 +25,7 @@
  *   <span class="dsn-alert__icon" aria-hidden="true">
  *     <svg class="dsn-icon dsn-icon--xl" aria-hidden="true"><!-- circle-check --></svg>
  *   </span>
- *   <h2 class="dsn-heading dsn-heading--heading-3 dsn-alert__heading"><span class="dsn-visually-hidden">Succes: </span>Gelukt</h2>
+ *   <h2 class="dsn-alert__heading"><span class="dsn-visually-hidden">Succes: </span>Gelukt</h2>
  *   <div class="dsn-alert__content">
  *     <p>Uw aanvraag is succesvol ingediend.</p>
  *   </div>
@@ -36,7 +36,7 @@
  *   <span class="dsn-alert__icon" aria-hidden="true">
  *     <svg class="dsn-icon dsn-icon--xl" aria-hidden="true"><!-- exclamation-circle --></svg>
  *   </span>
- *   <h2 class="dsn-heading dsn-heading--heading-3 dsn-alert__heading"><span class="dsn-visually-hidden">Foutmelding: </span>Er is een fout opgetreden</h2>
+ *   <h2 class="dsn-alert__heading"><span class="dsn-visually-hidden">Foutmelding: </span>Er is een fout opgetreden</h2>
  *   <div class="dsn-alert__content">
  *     <p>Controleer uw gegevens en probeer het opnieuw.</p>
  *   </div>
@@ -47,7 +47,7 @@
  *   <span class="dsn-alert__icon" aria-hidden="true">
  *     <svg class="dsn-icon dsn-icon--xl" aria-hidden="true"><!-- alert-triangle --></svg>
  *   </span>
- *   <h2 class="dsn-heading dsn-heading--heading-3 dsn-alert__heading"><span class="dsn-visually-hidden">Let op: </span>Uw sessie verloopt binnenkort</h2>
+ *   <h2 class="dsn-alert__heading"><span class="dsn-visually-hidden">Let op: </span>Uw sessie verloopt binnenkort</h2>
  *   <div class="dsn-alert__content">
  *     <p>Sla uw werk op om gegevensverlies te voorkomen.</p>
  *   </div>
@@ -55,7 +55,7 @@
  *
  * <!-- Without icon: keep the visually hidden variant label -->
  * <div class="dsn-alert dsn-alert--no-icon" role="alert">
- *   <h2 class="dsn-heading dsn-heading--heading-3 dsn-alert__heading"><span class="dsn-visually-hidden">Informatie: </span>Heading</h2>
+ *   <h2 class="dsn-alert__heading"><span class="dsn-visually-hidden">Informatie: </span>Heading</h2>
  *   <div class="dsn-alert__content">
  *     <p>Body text without an icon.</p>
  *   </div>
@@ -124,12 +124,22 @@
 
 /* ===========================
    Heading
+   Own element with own tokens, not dsn-heading: the heading level depends on
+   the page, the appearance does not, and inverse overrides of the page
+   headings (Hero, PageFooter) must not reach a component with its own
+   background. See DR-2026-22.
    =========================== */
 .dsn-alert__heading {
   grid-column: 2;
   grid-row: 1;
   align-self: center;
-  margin-block-end: 0;
+  margin-block: 0;
+  font-family: var(--dsn-alert-heading-font-family);
+  font-weight: var(--dsn-alert-heading-font-weight);
+  font-size: var(--dsn-alert-heading-font-size);
+  line-height: var(--dsn-alert-heading-line-height);
+  color: var(--dsn-alert-heading-color);
+  text-wrap: balance;
 }
 
 /* ===========================

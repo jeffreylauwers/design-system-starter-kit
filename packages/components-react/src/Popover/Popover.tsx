@@ -244,7 +244,7 @@ export const PopoverHeading = React.forwardRef<
     <Tag
       ref={setRef}
       id={headingId}
-      className={classNames('dsn-popover-heading', className)}
+      className={classNames('dsn-popover__heading', className)}
       tabIndex={-1}
       {...props}
     >

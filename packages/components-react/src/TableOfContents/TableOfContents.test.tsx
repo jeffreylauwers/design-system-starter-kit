@@ -71,9 +71,11 @@ describe('TableOfContents', () => {
     );
   });
 
-  it('renders the heading as heading-3 for the framed appearance', () => {
+  it('renders the heading as its own element, not as dsn-heading', () => {
     render(<TableOfContents items={items} />);
-    expect(screen.getByRole('heading')).toHaveClass('dsn-heading--heading-3');
+    const heading = screen.getByRole('heading');
+    expect(heading).toHaveClass('dsn-table-of-contents__heading');
+    expect(heading).not.toHaveClass('dsn-heading');
   });
 
   it('adds the plain modifier class when appearance="plain"', () => {
@@ -83,9 +85,12 @@ describe('TableOfContents', () => {
     expect(container.firstChild).toHaveClass('dsn-table-of-contents--plain');
   });
 
-  it('renders the heading as heading-5 for the plain appearance', () => {
+  it('keeps the same heading class for the plain appearance', () => {
     render(<TableOfContents appearance="plain" items={items} />);
-    expect(screen.getByRole('heading')).toHaveClass('dsn-heading--heading-5');
+    expect(screen.getByRole('heading')).toHaveAttribute(
+      'class',
+      'dsn-table-of-contents__heading'
+    );
   });
 
   // ===========================

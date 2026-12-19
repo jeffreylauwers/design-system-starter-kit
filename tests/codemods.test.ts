@@ -90,3 +90,45 @@ describe('v7/default-fixed-space', () => {
     expect(densityClasses).not.toContain('dsn-density-fixed-space');
   });
 });
+
+describe('v8/heading-elements', () => {
+  const transform = transforms.find(
+    (candidate) => candidate.name === 'v8/heading-elements'
+  )!;
+
+  const css = (component: string) =>
+    readFileSync(
+      path.resolve(
+        __dirname,
+        '..',
+        'packages',
+        'components-html',
+        'src',
+        component,
+        `${component}.css`
+      ),
+      'utf8'
+    );
+
+  it('rewrites to heading elements the components define', () => {
+    for (const rule of transform.rules({})) {
+      const component = String(rule.to)
+        .replace(/^dsn-/, '')
+        .replace(/__heading$/, '');
+      expect(css(component)).toMatch(
+        new RegExp(`^\\.${String(rule.to)}[ ,]`, 'm')
+      );
+    }
+  });
+
+  it('rewrites from names that are marked deprecated until 8.0.0', () => {
+    for (const rule of transform.rules({})) {
+      const component = String(rule.from)
+        .replace(/^dsn-/, '')
+        .replace(/-heading$/, '');
+      expect(css(component)).toContain(
+        `Deprecated since 7.2.0, removed in 8.0.0: use .${String(rule.to)} instead of .${String(rule.from)}`
+      );
+    }
+  });
+});

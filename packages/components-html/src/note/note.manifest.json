@@ -46,8 +46,7 @@
           },
           {
             "kind": "text",
-            "property": "label",
-            "instance": "Heading"
+            "property": "headingText"
           }
         ]
       },
@@ -58,7 +57,7 @@
         "figma": [
           {
             "kind": "none",
-            "reason": "Bepaalt het HTML-element van de kop; die ziet er altijd uit als heading-3."
+            "reason": "Bepaalt het HTML-element van de kop; het uiterlijk komt uit de eigen tokens van Note (dsn-note__heading), los van het niveau."
           }
         ]
       },

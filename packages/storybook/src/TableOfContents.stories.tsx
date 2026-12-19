@@ -26,8 +26,6 @@ const meta: Meta<typeof TableOfContents> = {
       htmlTemplate: (args: any) => {
         const appearance = args.appearance ?? 'framed';
         const headingLevel = args.headingLevel ?? 2;
-        const headingAppearance =
-          appearance === 'plain' ? 'heading-5' : 'heading-3';
         const heading = args.heading ?? 'Op deze pagina';
         const cls = [
           'dsn-table-of-contents',
@@ -37,7 +35,7 @@ const meta: Meta<typeof TableOfContents> = {
           .join(' ');
 
         return `<nav class="${cls}" aria-labelledby="toc-heading">
-  <h${headingLevel} class="dsn-heading dsn-heading--${headingAppearance} dsn-table-of-contents__heading" id="toc-heading">${heading}</h${headingLevel}>
+  <h${headingLevel} class="dsn-table-of-contents__heading" id="toc-heading">${heading}</h${headingLevel}>
   <ul class="dsn-unordered-list">
     <li><a class="dsn-link" href="#sectie-kenmerken">Kenmerken</a></li>
     <li><a class="dsn-link" href="#sectie-gebruik">Gebruik</a></li>

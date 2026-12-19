@@ -74,9 +74,7 @@
             "name": "heading",
             "type": "string",
             "required": true,
-            "figma": [
-              { "kind": "text", "property": "label", "instance": "Heading" }
-            ]
+            "figma": [{ "kind": "text", "property": "heading" }]
           },
           {
             "name": "headingLevel",
@@ -85,7 +83,7 @@
             "figma": [
               {
                 "kind": "none",
-                "reason": "Bepaalt het HTML-element van de kop; die ziet er altijd uit als heading-3."
+                "reason": "Bepaalt het HTML-element van de kop; het uiterlijk komt uit de eigen tokens van Alert (dsn-alert__heading), los van het niveau."
               }
             ]
           },
@@ -3606,7 +3604,7 @@
                 "property": "heading",
                 "values": ["with-heading", "no-heading"]
               },
-              { "kind": "text", "property": "label", "instance": "Heading" }
+              { "kind": "text", "property": "headingText" }
             ]
           },
           {
@@ -3616,7 +3614,7 @@
             "figma": [
               {
                 "kind": "none",
-                "reason": "Bepaalt het HTML-element van de kop; die ziet er altijd uit als heading-3."
+                "reason": "Bepaalt het HTML-element van de kop; het uiterlijk komt uit de eigen tokens van Note (dsn-note__heading), los van het niveau."
               }
             ]
           },
@@ -5413,7 +5411,7 @@
             "figma": [
               {
                 "kind": "none",
-                "reason": "Alleen het HTML-element van de kop; het uiterlijk volgt de appearance van TableOfContents (heading-3 of heading-5)."
+                "reason": "Alleen het HTML-element van de kop; het uiterlijk komt uit de eigen tokens van TableOfContents (dsn-table-of-contents__heading) en hangt alleen af van de appearance."
               }
             ]
           },

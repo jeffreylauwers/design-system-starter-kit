@@ -383,9 +383,11 @@ describe('Popover', () => {
     expect(container.querySelector('.dsn-popover__footer')).toBeInTheDocument();
   });
 
-  it('renders heading with dsn-popover-heading class', () => {
+  it('renders heading with dsn-popover__heading class', () => {
     const { container } = render(<DefaultPopover />);
-    expect(container.querySelector('.dsn-popover-heading')).toBeInTheDocument();
+    expect(
+      container.querySelector('.dsn-popover__heading')
+    ).toBeInTheDocument();
   });
 
   // ===========================
@@ -405,7 +407,7 @@ describe('Popover', () => {
       </>
     );
     expect(
-      document.querySelector('h2.dsn-popover-heading')
+      document.querySelector('h2.dsn-popover__heading')
     ).toBeInTheDocument();
   });
 
@@ -422,7 +424,7 @@ describe('Popover', () => {
       </>
     );
     expect(
-      document.querySelector('h3.dsn-popover-heading')
+      document.querySelector('h3.dsn-popover__heading')
     ).toBeInTheDocument();
   });
 

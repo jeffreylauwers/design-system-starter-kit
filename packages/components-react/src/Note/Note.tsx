@@ -1,7 +1,6 @@
 import React, { useId } from 'react';
 import { classNames } from '@dsn-starter-kit/core';
 import { Icon } from '../Icon';
-import { Heading } from '../Heading';
 import './Note.css';
 
 export type NoteVariant =
@@ -38,7 +37,7 @@ export interface NoteProps extends React.HTMLAttributes<HTMLElement> {
   variant?: NoteVariant;
 
   /**
-   * Optionele heading-tekst (renders als `<Heading appearance="heading-3">`)
+   * Optionele heading-tekst. De kop heeft een eigen stijl (`dsn-note__heading`), los van het niveau
    */
   heading?: string;
 
@@ -136,6 +135,7 @@ export const Note = React.forwardRef<HTMLElement, NoteProps>(
     const headingId = useId();
     const noIcon = iconStart === null;
     const noHeading = !heading;
+    const HeadingTag = `h${headingLevel}` as const;
     const resolvedVariantLabel = variantLabel ?? VARIANT_LABELS[variant];
 
     const resolvedIcon =
@@ -176,9 +176,7 @@ export const Note = React.forwardRef<HTMLElement, NoteProps>(
           </span>
         )}
         {heading && (
-          <Heading
-            level={headingLevel}
-            appearance="heading-3"
+          <HeadingTag
             className="dsn-note__heading"
             id={isLandmark ? headingId : undefined}
           >
@@ -188,7 +186,7 @@ export const Note = React.forwardRef<HTMLElement, NoteProps>(
               </span>
             )}
             {heading}
-          </Heading>
+          </HeadingTag>
         )}
         {noHeading && resolvedVariantLabel && (
           <span className="dsn-visually-hidden">{resolvedVariantLabel}</span>

@@ -664,7 +664,7 @@ ${menuItems(primaryItems, '            ')}
 <!-- Drawer met het menu voor kleine schermen -->
 <dialog class="dsn-drawer dsn-drawer--side-left" tabindex="-1" aria-labelledby="drawer-title">
   <div class="dsn-drawer__header">
-    <h2 id="drawer-title" class="dsn-drawer-heading" tabindex="-1">Menu</h2>
+    <h2 id="drawer-title" class="dsn-drawer__heading" tabindex="-1">Menu</h2>
     <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only">
       <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
       <span class="dsn-button__label">Sluiten</span>

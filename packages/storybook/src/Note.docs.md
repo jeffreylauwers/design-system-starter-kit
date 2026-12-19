@@ -48,6 +48,8 @@ Een Note wordt bewust door een ontwerper of ontwikkelaar geplaatst. De variant k
 - De heading is optioneel. Zonder heading overspant het icoon beide rijen.
 - Houd de heading beknopt: één of twee woorden.
 - Pas `headingLevel` aan op de documenthiërarchie (standaard `h3`).
+- Het niveau bepaalt alleen het HTML-element. Het uiterlijk komt uit de eigen tokens van Note (`--dsn-note-heading-*`), dus de kop ziet er op elk niveau hetzelfde uit, ook in een Hero of PageFooter met een donkere achtergrond.
+- Zet in de HTML/CSS-laag alleen `dsn-note__heading` op de kop, zonder `dsn-heading` en `dsn-heading--heading-3`. Met die klassen hangt het af van de volgorde waarin de CSS laadt of de kop de headings van de pagina volgt, en daarmee hun kleur in een donkere container.
 
 ### Variant-label (screenreaders)
 

@@ -57,6 +57,8 @@ Geef de trigger mee via de `triggerRef` prop. De React-laag zet dan zelf `aria-e
 - Sluitknop: `popovertarget="popover-id" popovertargetaction="hide"`.
 - Heading: `autofocus` en `tabindex="-1"`, zodat de focus bij openen op de titel komt.
 
+> **Uitgefaseerd:** de klasse `dsn-popover-heading` is sinds 7.2.0 uitgefaseerd en verdwijnt in 8.0.0. Gebruik `dsn-popover__heading`, of draai `pnpm codemod v8/heading-elements`. In React verandert er niets: `PopoverHeading` zet de nieuwe klasse zelf.
+
 Escape, light-dismiss, focusherstel en de plaatsing bij de trigger regelt de browser. Open je de popover met eigen JavaScript, geef dan de trigger mee: `popover.showPopover({ source: trigger })`.
 
 ## Design tokens

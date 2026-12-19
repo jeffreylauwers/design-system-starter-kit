@@ -101,6 +101,8 @@ Omdat de open- of dichtstaat al uit `aria-expanded` blijkt, hoeft het woord "ope
 - Gebruik `level={2}` (standaard) als de paginatitel `<h1>` is.
 - Kies het niveau op basis van de documenthiërarchie: het visuele uiterlijk is altijd gelijk.
 
+> **Uitgefaseerd:** de klasse `dsn-drawer-heading` is sinds 7.2.0 uitgefaseerd en verdwijnt in 8.0.0. Gebruik `dsn-drawer__heading`, of draai `pnpm codemod v8/heading-elements`. In React verandert er niets: `DrawerHeading` zet de nieuwe klasse zelf.
+
 ### Lange inhoud
 
 - De `DrawerBody` scrollt automatisch bij lange inhoud (scroll-affordance schaduw).

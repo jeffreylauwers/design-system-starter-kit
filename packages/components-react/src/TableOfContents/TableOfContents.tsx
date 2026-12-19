@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { classNames } from '@dsn-starter-kit/core';
-import { Heading, type HeadingLevel } from '../Heading';
+import type { HeadingLevel } from '../Heading';
 import { Link } from '../Link';
 import { UnorderedList } from '../UnorderedList';
 import './TableOfContents.css';
@@ -34,8 +34,8 @@ export interface TableOfContentsProps extends React.HTMLAttributes<HTMLElement> 
 
   /**
    * Visuele weergave:
-   * - `'framed'` — accent-1 achtergrond + linkerborder, heading als heading-3 (voor gebruik inline in de content-flow)
-   * - `'plain'` — geen kader, heading als heading-5 (voor gebruik in een losstaande kolom)
+   * - `'framed'` — accent-1 achtergrond + linkerborder, grotere kop (voor gebruik inline in de content-flow)
+   * - `'plain'` — geen kader, kleinere kop (voor gebruik in een losstaande kolom)
    * @default 'framed'
    */
   appearance?: TableOfContentsAppearance;
@@ -85,6 +85,7 @@ export const TableOfContents = React.forwardRef<
     ref
   ) => {
     const headingId = useId();
+    const HeadingTag = `h${headingLevel}` as const;
 
     const classes = classNames(
       'dsn-table-of-contents',
@@ -99,14 +100,9 @@ export const TableOfContents = React.forwardRef<
         aria-labelledby={headingId}
         {...props}
       >
-        <Heading
-          level={headingLevel}
-          appearance={appearance === 'plain' ? 'heading-5' : 'heading-3'}
-          className="dsn-table-of-contents__heading"
-          id={headingId}
-        >
+        <HeadingTag className="dsn-table-of-contents__heading" id={headingId}>
           {heading}
-        </Heading>
+        </HeadingTag>
         <UnorderedList>
           {items.map((item) => (
             <li key={item.id}>

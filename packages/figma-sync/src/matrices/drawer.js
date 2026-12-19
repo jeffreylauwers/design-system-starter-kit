@@ -37,7 +37,6 @@ export default {
     '@dsn-starter-kit/design-tokens/dist/css/start-light-default.css',
     '@dsn-starter-kit/components-html/src/icon/icon.css',
     '@dsn-starter-kit/components-html/src/button/button.css',
-    '@dsn-starter-kit/components-html/src/heading/heading.css',
     '@dsn-starter-kit/components-html/src/paragraph/paragraph.css',
     '@dsn-starter-kit/components-html/src/action-group/action-group.css',
     '@dsn-starter-kit/components-html/src/drawer/drawer.css',
@@ -63,7 +62,7 @@ export default {
 
     return `<dialog class="dsn-drawer dsn-drawer--side-${side}" open data-figma-root>
       <div class="dsn-drawer__header">
-        <h2 class="dsn-drawer-heading">${HEADING}</h2>
+        <h2 class="dsn-drawer__heading">${HEADING}</h2>
         <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only">
           ${icon('x')}
           <span class="dsn-button__label">Sluiten</span>

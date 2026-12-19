@@ -187,9 +187,9 @@ describe('Drawer', () => {
     expect(container.querySelector('.dsn-drawer__footer')).toBeInTheDocument();
   });
 
-  it('renders heading with dsn-drawer-heading class', () => {
+  it('renders heading with dsn-drawer__heading class', () => {
     const { container } = render(<DefaultDrawer />);
-    expect(container.querySelector('.dsn-drawer-heading')).toBeInTheDocument();
+    expect(container.querySelector('.dsn-drawer__heading')).toBeInTheDocument();
   });
 
   // ===========================
@@ -205,7 +205,9 @@ describe('Drawer', () => {
         <DrawerBody>Inhoud</DrawerBody>
       </Drawer>
     );
-    expect(document.querySelector('h2.dsn-drawer-heading')).toBeInTheDocument();
+    expect(
+      document.querySelector('h2.dsn-drawer__heading')
+    ).toBeInTheDocument();
   });
 
   it('renders heading at specified level', () => {
@@ -217,7 +219,9 @@ describe('Drawer', () => {
         <DrawerBody>Inhoud</DrawerBody>
       </Drawer>
     );
-    expect(document.querySelector('h3.dsn-drawer-heading')).toBeInTheDocument();
+    expect(
+      document.querySelector('h3.dsn-drawer__heading')
+    ).toBeInTheDocument();
   });
 
   // ===========================

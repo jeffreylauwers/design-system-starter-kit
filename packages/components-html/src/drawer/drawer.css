@@ -29,7 +29,7 @@
  * </button>
  * <dialog id="drawer" class="dsn-drawer dsn-drawer--side-right" tabindex="-1" aria-labelledby="drawer-title">
  *   <div class="dsn-drawer__header">
- *     <h2 class="dsn-drawer-heading" id="drawer-title" tabindex="-1" autofocus>Titel</h2>
+ *     <h2 class="dsn-drawer__heading" id="drawer-title" tabindex="-1" autofocus>Titel</h2>
  *     <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only" commandfor="drawer" command="close">
  *       <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
  *       <span class="dsn-button__label">Sluiten</span>
@@ -287,6 +287,8 @@
 
 /* ===== Heading ===== */
 
+/* Deprecated since 7.2.0, removed in 8.0.0: use .dsn-drawer__heading instead of .dsn-drawer-heading */
+.dsn-drawer__heading,
 .dsn-drawer-heading {
   flex: 1;
   margin: 0;
@@ -303,10 +305,14 @@
  * mouse use no focus outline belongs there, with keyboard use it does:
  * :focus-visible lets the browser make that distinction.
  */
+/* Deprecated since 7.2.0, removed in 8.0.0: use .dsn-drawer__heading instead of .dsn-drawer-heading */
+.dsn-drawer__heading:focus,
 .dsn-drawer-heading:focus {
   outline: none;
 }
 
+/* Deprecated since 7.2.0, removed in 8.0.0: use .dsn-drawer__heading instead of .dsn-drawer-heading */
+.dsn-drawer__heading:focus-visible,
 .dsn-drawer-heading:focus-visible {
   outline: var(--dsn-focus-outline-width) var(--dsn-focus-outline-style)
     var(--dsn-focus-outline-color);

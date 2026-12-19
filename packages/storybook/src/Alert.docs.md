@@ -49,6 +49,8 @@ Een Alert communiceert altijd een toestand die het systeem heeft vastgesteld. El
 - De heading is verplicht: het is de primaire informatiedrager.
 - Houd de heading beknopt: één zin die de kern van het bericht weergeeft.
 - Pas `headingLevel` aan op de documentstructuur (standaard `h2`).
+- Het niveau bepaalt alleen het HTML-element. Het uiterlijk komt uit de eigen tokens van Alert (`--dsn-alert-heading-*`), dus de kop ziet er op elk niveau hetzelfde uit, ook in een Hero of PageFooter met een donkere achtergrond.
+- Zet in de HTML/CSS-laag alleen `dsn-alert__heading` op de kop, zonder `dsn-heading` en `dsn-heading--heading-3`. Met die klassen hangt het af van de volgorde waarin de CSS laadt of de kop de headings van de pagina volgt, en daarmee hun kleur in een donkere container.
 
 ### Variant-label (screenreaders)
 
