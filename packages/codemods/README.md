@@ -26,9 +26,10 @@ De uitvoer noemt per wijziging het bestand, de regel, de oude en de nieuwe naam.
 
 ## Codemods
 
-| Codemod                  | Major | Wat                                                                                                                                                                                                       |
-| ------------------------ | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v7/default-fixed-space` | 7.0.0 | Het project type `default-fixed-space` is weg. Vervangt de klasse `.dsn-density-fixed-space`, de export `css/scoped/density-default-fixed-space` en de bestanden `{thema}-{mode}-default-fixed-space.css` |
+| Codemod                  | Major | Wat                                                                                                                                                                                                                     |
+| ------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v7/default-fixed-space` | 7.0.0 | Het project type `default-fixed-space` is weg. Vervangt de klasse `.dsn-density-fixed-space`, de export `css/scoped/density-default-fixed-space` en de bestanden `{thema}-{mode}-default-fixed-space.css`               |
+| `v8/heading-elements`    | 8.0.0 | De kop van ModalDialog, Drawer en Popover is een element: `dsn-modal-dialog-heading`, `dsn-drawer-heading` en `dsn-popover-heading` worden `dsn-modal-dialog__heading`, `dsn-drawer__heading` en `dsn-popover__heading` |
 
 ### `v7/default-fixed-space`
 
@@ -54,6 +55,24 @@ import '@dsn-starter-kit/design-tokens/css/scoped/density-default';
 
 <div className="dsn-theme-start dsn-density-default">…</div>;
 ```
+
+### `v8/heading-elements`
+
+Uitgefaseerd in 7.2.0, verwijderd in 8.0.0 ([DR-2026-22](../../docs/decisions/DR-2026-22-headings-in-componenten-als-eigen-element.md)). Hernoemt alleen de klassen; de tokens (`--dsn-modal-dialog-heading-*`) en de React-componenten (`ModalDialogHeading`) heten hetzelfde, en die laat de codemod staan.
+
+Voor:
+
+```html
+<h2 class="dsn-modal-dialog-heading" id="dialog-title" tabindex="-1">Titel</h2>
+```
+
+Na `pnpm codemod v8/heading-elements src`:
+
+```html
+<h2 class="dsn-modal-dialog__heading" id="dialog-title" tabindex="-1">Titel</h2>
+```
+
+De codemod meldt daarna dat de kop van Alert, Note en TableOfContents met de hand moet: haal `dsn-heading` en `dsn-heading--heading-N` weg van `dsn-alert__heading`, `dsn-note__heading` en `dsn-table-of-contents__heading`. Dat is geen hernoeming maar het weghalen van een klasse, en of die klasse bij de kop van het component hoort, ziet de tekstmotor niet.
 
 ## Een codemod toevoegen
 

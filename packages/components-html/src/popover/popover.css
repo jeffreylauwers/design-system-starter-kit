@@ -10,7 +10,7 @@
  *
  * Accessibility:
  * - role="dialog" aria-modal="false" — non-modal: the background stays interactive
- * - aria-labelledby → .dsn-popover-heading id (through PopoverHeading + context)
+ * - aria-labelledby → .dsn-popover__heading id (through PopoverHeading + context)
  * - aria-label → through the `label` prop (popovers without a heading)
  * - Expanded state on the trigger element: with popovertarget the browser
  *   derives it itself, so do not set a fixed aria-expanded. The React layer
@@ -39,7 +39,7 @@
  *   aria-labelledby="popover-heading-id"
  * >
  *   <div class="dsn-popover__header">
- *     <h2 class="dsn-popover-heading" id="popover-heading-id" tabindex="-1" autofocus>Titel</h2>
+ *     <h2 class="dsn-popover__heading" id="popover-heading-id" tabindex="-1" autofocus>Titel</h2>
  *     <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only" popovertarget="popover-id" popovertargetaction="hide">
  *       <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
  *       <span class="dsn-button__label">Sluiten</span>
@@ -293,6 +293,8 @@
 
 /* ===== Heading ===== */
 
+/* Deprecated since 7.2.0, removed in 8.0.0: use .dsn-popover__heading instead of .dsn-popover-heading */
+.dsn-popover__heading,
 .dsn-popover-heading {
   flex: 1;
   margin: 0;
@@ -309,10 +311,14 @@
  * mouse use no focus outline belongs there, with keyboard use it does:
  * :focus-visible lets the browser make that distinction.
  */
+/* Deprecated since 7.2.0, removed in 8.0.0: use .dsn-popover__heading instead of .dsn-popover-heading */
+.dsn-popover__heading:focus,
 .dsn-popover-heading:focus {
   outline: none;
 }
 
+/* Deprecated since 7.2.0, removed in 8.0.0: use .dsn-popover__heading instead of .dsn-popover-heading */
+.dsn-popover__heading:focus-visible,
 .dsn-popover-heading:focus-visible {
   outline: var(--dsn-focus-outline-width) var(--dsn-focus-outline-style)
     var(--dsn-focus-outline-color);

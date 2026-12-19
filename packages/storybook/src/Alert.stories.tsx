@@ -122,7 +122,7 @@ const meta: Meta<typeof Alert> = {
           ? `\n  <div class="dsn-alert__content">\n    <p class="dsn-paragraph">${childrenText}</p>\n  </div>`
           : '';
 
-        return `<div class="${cls}" role="alert">${icon}\n  <h${level} class="dsn-heading dsn-heading--heading-3 dsn-alert__heading">${srLabel}${heading}</h${level}>${children}\n</div>`;
+        return `<div class="${cls}" role="alert">${icon}\n  <h${level} class="dsn-alert__heading">${srLabel}${heading}</h${level}>${children}\n</div>`;
       },
     },
   },

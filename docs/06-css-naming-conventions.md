@@ -12,6 +12,7 @@ Consistente naamgeving maakt CSS en tokens voorspelbaar: je kunt de naam van een
 2. [CSS-klassen: BEM](#css-klassen-bem)
    - [Block](#block)
    - [Element](#element)
+   - [Headings in een component](#headings-in-een-component)
    - [Modifier](#modifier)
    - [Toestandsklassen](#toestandsklassen)
 3. [CSS Custom Properties](#css-custom-properties)
@@ -93,7 +94,7 @@ Een element is een onderdeel van een block dat geen zelfstandige betekenis heeft
 <!-- ✅ Correct: één niveau diep -->
 <div class="dsn-alert">
   <span class="dsn-alert__icon">...</span>
-  <strong class="dsn-alert__heading">Fout</strong>
+  <h2 class="dsn-alert__heading">Fout</h2>
   <div class="dsn-alert__content">...</div>
 </div>
 
@@ -105,6 +106,30 @@ Een element is een onderdeel van een block dat geen zelfstandige betekenis heeft
   </div>
 </div>
 ```
+
+### Headings in een component
+
+Een kop die bij een component hoort (de titel van een Card, ModalDialog, Drawer, Popover, Alert, Note of TableOfContents) is een **element van dat component** met eigen tokens, geen `dsn-heading`. De naam is `dsn-{component}__heading`, de tokens `dsn.{component}.heading.*`. Die tokens verwijzen naar de gedeelde heading-tokens (`dsn.heading.font-family`, `font-weight`, `color`) en naar de tekstschaal (`dsn.text.font-size.*`, `line-height.*`), niet naar een kopniveau als `dsn.heading.level-3`. Zie [DR-2026-22](decisions/DR-2026-22-headings-in-componenten-als-eigen-element.md).
+
+```html
+<!-- ✅ Eigen element: het niveau volgt de pagina, het uiterlijk het component -->
+<h2 class="dsn-modal-dialog__heading">Titel</h2>
+<h3 class="dsn-alert__heading">Gelukt</h3>
+
+<!-- ❌ Klassen van Heading op een component-kop -->
+<h2 class="dsn-heading dsn-heading--heading-3 dsn-alert__heading">Gelukt</h2>
+
+<!-- ❌ Los block in plaats van element -->
+<h2 class="dsn-modal-dialog-heading">Titel</h2>
+```
+
+Drie redenen:
+
+- **Niveau en uiterlijk zijn los van elkaar.** Het niveau hangt af van waar het component op de pagina staat, het uiterlijk niet. De kopschaal `heading-1` t/m `heading-6` is voor de opbouw van lopende tekst.
+- **Geen lek uit de omgeving.** Een container met een donkere achtergrond (Hero, PageFooter) zet `--dsn-heading-level-*-color` om naar een lichte kleur. Een component met een eigen achtergrond moet daar niet in meegaan.
+- **Geen afhankelijkheid van bronvolgorde.** Twee component-klassen op één element met dezelfde eigenschap winnen op volgorde, zie [Een ander component overschrijven op gelijke specificiteit](#een-ander-component-overschrijven-op-gelijke-specificiteit).
+
+`dsn-heading` hoort bij inhoud: een kop in lopende tekst, of in een container die zelf geen eigen typografie heeft (Container, BreakoutSection, Hero). HeadingGroup is zelf een heading en draagt `dsn-heading`.
 
 ### Modifier
 

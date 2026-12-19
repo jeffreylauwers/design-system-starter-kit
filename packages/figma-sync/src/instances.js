@@ -1,11 +1,13 @@
 /**
  * Nested components become instances instead of measured layers.
  *
- * A CheckboxOption contains a Checkbox, an Alert a Heading and a
- * Paragraph. Without this step each of those subtrees is measured and
- * rebuilt again, and then the two can silently drift apart: with Checkbox
- * that already happened with a hand-copied check mark. As an instance the layer follows its component,
- * and a change to Heading propagates everywhere.
+ * A CheckboxOption contains a Checkbox, an Alert a Paragraph, a
+ * ModalDialog a Button. Without this step each of those subtrees is measured
+ * and rebuilt again, and then the two can silently drift apart: with Checkbox
+ * that already happened with a hand-copied check mark. As an instance the
+ * layer follows its component, and a change to Paragraph propagates
+ * everywhere. The heading of a component is not an instance of Heading: it is
+ * an element with its own tokens (DR-2026-22), so it does not match here.
  *
  * Three steps, all three here:
  *
@@ -22,7 +24,7 @@
  *    If that is ambiguous, the build stops and the matrix points it out with
  *    `data-figma-variant`.
  * 3. **Overrides.** Whatever still differs after that choice goes along as an override: the
- *    heading in an Alert has a different color than a standalone Heading. The
+ *    host can give a nested component a different color than its variant has. The
  *    bindings in those overrides were already verified during measurement (see
  *    DR-2026-06), so an override cannot set a wrong binding.
  */
@@ -123,7 +125,7 @@ export function findCandidates(tree) {
  * The fields that can become an override.
  *
  * Deliberately without size and placement: those belong on the instance itself and come from
- * the host (a Heading that fills the cell in an Alert). Also without the auto layout
+ * the host (a Paragraph that fills the cell in an Alert). Also without the auto layout
  * mode: a different `layoutMode` is a different structure, and that is not an override
  * but a different component.
  */

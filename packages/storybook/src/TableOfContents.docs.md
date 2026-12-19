@@ -33,6 +33,8 @@ Neem alleen H2's op in `items`. H3's en dieper horen niet in de inhoudsopgave.
 | `'framed'` (default) | Inline in de content-flow: accent-1 achtergrond en linkerborder maken het blok visueel herkenbaar tussen de lopende tekst  |
 | `'plain'`            | In een losstaande kolom naast de hoofdinhoud: de kolompositie geeft al voldoende visuele scheiding, een kader is overbodig |
 
+De kop is in `plain` kleiner dan in `framed`. Dat regelen de eigen tokens van TableOfContents (`--dsn-table-of-contents-heading-*` en `--dsn-table-of-contents-plain-heading-*`), niet `headingLevel`: het niveau bepaalt alleen het HTML-element. Zet in de HTML/CSS-laag alleen `dsn-table-of-contents__heading` op de kop, zonder `dsn-heading`-klassen.
+
 ### Twee keer renderen voor responsive gedrag
 
 Wanneer een pagina zowel inline (mobiel/tablet) als in een kolom (desktop) een inhoudsopgave toont, render je het component twee keer: één keer met `appearance="framed"` en één keer met `appearance="plain"`, en toon je per breakpoint telkens één via CSS (`display: none` op de andere). Een `display: none`-element valt buiten de accessibility tree, dus er is nooit dubbele content voor schermlezers.

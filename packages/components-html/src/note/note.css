@@ -16,7 +16,7 @@
  *   <span class="dsn-note__icon" aria-hidden="true">
  *     <svg class="dsn-icon dsn-icon--xl" aria-hidden="true"><!-- info-circle --></svg>
  *   </span>
- *   <h3 class="dsn-heading dsn-heading--heading-3 dsn-note__heading">Let op</h3>
+ *   <h3 class="dsn-note__heading">Let op</h3>
  *   <div class="dsn-note__content">
  *     <p>Aanvullende informatie over dit onderwerp.</p>
  *   </div>
@@ -27,7 +27,7 @@
  *   <span class="dsn-note__icon" aria-hidden="true">
  *     <svg class="dsn-icon dsn-icon--xl" aria-hidden="true"><!-- info-circle --></svg>
  *   </span>
- *   <h3 class="dsn-heading dsn-heading--heading-3 dsn-note__heading"><span class="dsn-visually-hidden">Informatie: </span>Heading</h3>
+ *   <h3 class="dsn-note__heading"><span class="dsn-visually-hidden">Informatie: </span>Heading</h3>
  *   <div class="dsn-note__content">
  *     <p>Body content.</p>
  *   </div>
@@ -54,7 +54,7 @@
  *   <span class="dsn-note__icon" aria-hidden="true">
  *     <svg class="dsn-icon dsn-icon--xl" aria-hidden="true"><!-- info-circle --></svg>
  *   </span>
- *   <h3 class="dsn-heading dsn-heading--heading-3 dsn-note__heading" id="note-heading-id">Related pages</h3>
+ *   <h3 class="dsn-note__heading" id="note-heading-id">Related pages</h3>
  *   <div class="dsn-note__content">
  *     <ul>...</ul>
  *   </div>
@@ -141,12 +141,22 @@
 
 /* ===========================
    Heading
+   Own element with own tokens, not dsn-heading: the heading level depends on
+   the page, the appearance does not, and inverse overrides of the page
+   headings (Hero, PageFooter) must not reach a component with its own
+   background. See DR-2026-22.
    =========================== */
 .dsn-note__heading {
   grid-column: 2;
   grid-row: 1;
   align-self: center;
-  margin-block-end: 0;
+  margin-block: 0;
+  font-family: var(--dsn-note-heading-font-family);
+  font-weight: var(--dsn-note-heading-font-weight);
+  font-size: var(--dsn-note-heading-font-size);
+  line-height: var(--dsn-note-heading-line-height);
+  color: var(--dsn-note-heading-color);
+  text-wrap: balance;
 }
 
 /* ===========================

@@ -49,7 +49,6 @@ export default {
     '@dsn-starter-kit/design-tokens/dist/css/start-light-default.css',
     '@dsn-starter-kit/components-html/src/icon/icon.css',
     '@dsn-starter-kit/components-html/src/button/button.css',
-    '@dsn-starter-kit/components-html/src/heading/heading.css',
     '@dsn-starter-kit/components-html/src/paragraph/paragraph.css',
     '@dsn-starter-kit/components-html/src/action-group/action-group.css',
     '@dsn-starter-kit/components-html/src/modal-dialog/modal-dialog.css',
@@ -78,7 +77,7 @@ export default {
 
     return `<dialog class="dsn-modal-dialog" open data-figma-root>
       <div class="dsn-modal-dialog__header">
-        <h2 class="dsn-modal-dialog-heading">${HEADING}</h2>
+        <h2 class="dsn-modal-dialog__heading">${HEADING}</h2>
         <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only">
           ${icon('x')}
           <span class="dsn-button__label">Sluiten</span>

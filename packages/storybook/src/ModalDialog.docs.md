@@ -61,7 +61,7 @@ De focus komt bij openen ook bij een alertdialog op de heading, net als bij elk 
   aria-describedby="dialog-alert-body"
 >
   <div class="dsn-modal-dialog__header">
-    <h2 class="dsn-modal-dialog-heading" id="dialog-alert-title" tabindex="-1">
+    <h2 class="dsn-modal-dialog__heading" id="dialog-alert-title" tabindex="-1">
       Item verwijderen?
     </h2>
     <!-- sluitknop -->
@@ -149,6 +149,8 @@ Escape en het terugzetten van de focus bij sluiten doet de browser zelf. De focu
 
 - Gebruik `level={2}` (standaard) als de paginatitel `<h1>` is.
 - Kies het niveau op basis van de documenthiërarchie: het visuele uiterlijk is altijd gelijk.
+
+> **Uitgefaseerd:** de klasse `dsn-modal-dialog-heading` is sinds 7.2.0 uitgefaseerd en verdwijnt in 8.0.0. Gebruik `dsn-modal-dialog__heading`, of draai `pnpm codemod v8/heading-elements`. In React verandert er niets: `ModalDialogHeading` zet de nieuwe klasse zelf.
 
 ### Lange inhoud
 

@@ -29,7 +29,7 @@ const meta: Meta<typeof Drawer> = {
 </button>
 <dialog id="drawer" class="dsn-drawer dsn-drawer--side-right" tabindex="-1" aria-labelledby="drawer-title">
   <div class="dsn-drawer__header">
-    <h2 class="dsn-drawer-heading" id="drawer-title" tabindex="-1" autofocus>Zijpaneel titel</h2>
+    <h2 class="dsn-drawer__heading" id="drawer-title" tabindex="-1" autofocus>Zijpaneel titel</h2>
     <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only" commandfor="drawer" command="close">
       <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
       <span class="dsn-button__label">Sluiten</span>
@@ -87,7 +87,7 @@ const nonModalHtmlTemplate =
 </button>
 <dialog id="drawer-non-modal" class="dsn-drawer dsn-drawer--side-right" popover="manual" tabindex="-1" aria-labelledby="drawer-non-modal-title">
   <div class="dsn-drawer__header">
-    <h2 class="dsn-drawer-heading" id="drawer-non-modal-title" tabindex="-1" autofocus>Filteropties</h2>
+    <h2 class="dsn-drawer__heading" id="drawer-non-modal-title" tabindex="-1" autofocus>Filteropties</h2>
     <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only" popovertarget="drawer-non-modal" popovertargetaction="hide">
       <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
       <span class="dsn-button__label">Sluiten</span>

@@ -190,10 +190,10 @@ describe('ModalDialog', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders heading with dsn-modal-dialog-heading class', () => {
+  it('renders heading with dsn-modal-dialog__heading class', () => {
     const { container } = render(<DefaultDialog />);
     expect(
-      container.querySelector('.dsn-modal-dialog-heading')
+      container.querySelector('.dsn-modal-dialog__heading')
     ).toBeInTheDocument();
   });
 
@@ -211,7 +211,7 @@ describe('ModalDialog', () => {
       </ModalDialog>
     );
     expect(
-      document.querySelector('h2.dsn-modal-dialog-heading')
+      document.querySelector('h2.dsn-modal-dialog__heading')
     ).toBeInTheDocument();
   });
 
@@ -225,7 +225,7 @@ describe('ModalDialog', () => {
       </ModalDialog>
     );
     expect(
-      document.querySelector('h3.dsn-modal-dialog-heading')
+      document.querySelector('h3.dsn-modal-dialog__heading')
     ).toBeInTheDocument();
   });
 

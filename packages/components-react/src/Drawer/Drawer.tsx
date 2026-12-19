@@ -341,7 +341,7 @@ export const DrawerHeading = React.forwardRef<
     <Tag
       ref={setRef}
       id={headingId}
-      className={classNames('dsn-drawer-heading', className)}
+      className={classNames('dsn-drawer__heading', className)}
       tabIndex={-1}
       {...props}
     >

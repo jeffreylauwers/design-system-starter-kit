@@ -109,6 +109,13 @@ describe('Alert', () => {
     expect(heading).toHaveClass('dsn-alert__heading');
   });
 
+  it('does not style the heading with dsn-heading (DR-2026-22)', () => {
+    render(<Alert heading="Heading" />);
+    const heading = screen.getByRole('heading');
+    expect(heading).not.toHaveClass('dsn-heading');
+    expect(heading.className).not.toMatch(/dsn-heading--/);
+  });
+
   // ===========================
   // Icon
   // ===========================

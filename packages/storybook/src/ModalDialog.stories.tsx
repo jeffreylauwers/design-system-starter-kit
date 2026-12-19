@@ -29,7 +29,7 @@ const meta: Meta<typeof ModalDialog> = {
 </button>
 <dialog id="dialog" class="dsn-modal-dialog" tabindex="-1" aria-labelledby="dialog-title">
   <div class="dsn-modal-dialog__header">
-    <h2 class="dsn-modal-dialog-heading" id="dialog-title" tabindex="-1" autofocus>Dialoogvenster titel</h2>
+    <h2 class="dsn-modal-dialog__heading" id="dialog-title" tabindex="-1" autofocus>Dialoogvenster titel</h2>
     <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only" commandfor="dialog" command="close">
       <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
       <span class="dsn-button__label">Sluiten</span>
@@ -152,7 +152,7 @@ export const Alert: Story = {
 </button>
 <dialog id="dialog-alert" class="dsn-modal-dialog" role="alertdialog" tabindex="-1" aria-labelledby="dialog-alert-title" aria-describedby="dialog-alert-body">
   <div class="dsn-modal-dialog__header">
-    <h2 class="dsn-modal-dialog-heading" id="dialog-alert-title" tabindex="-1" autofocus>Item verwijderen?</h2>
+    <h2 class="dsn-modal-dialog__heading" id="dialog-alert-title" tabindex="-1" autofocus>Item verwijderen?</h2>
     <button type="button" class="dsn-button dsn-button--subtle dsn-button--size-small dsn-button--icon-only" commandfor="dialog-alert" command="close">
       <svg class="dsn-icon" aria-hidden="true"><!-- x --></svg>
       <span class="dsn-button__label">Sluiten</span>

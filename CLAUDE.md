@@ -259,6 +259,20 @@ Twijfel je, vraag dan: wordt deze tekst getoond in Storybook, in de docs of aan 
 
 Bestaande bestanden houden zich nog niet overal aan deze regel. Kom je in een bestand dat je toch al wijzigt tekst in de verkeerde taal tegen, vertaal die dan mee. Begin geen grote vertaalslag zonder opdracht: die gebeurt per package, in een aparte PR.
 
+### 12. Headings in componenten: eigen element, geen `dsn-heading`
+
+Een kop die bij een component hoort (Card, ModalDialog, Drawer, Popover, Alert, Note, TableOfContents, en elk nieuw component met een titel) is een element `dsn-{component}__heading` met tokens `dsn.{component}.heading.*`. Die tokens verwijzen naar `dsn.heading.font-family`, `font-weight` en `color` en naar de tekstschaal, niet naar `dsn.heading.level-N`. Het niveau bepaalt alleen het HTML-element.
+
+```html
+<!-- ✅ -->
+<h2 class="dsn-alert__heading">Gelukt</h2>
+
+<!-- ❌ Kopschaal van de pagina, en de inverse kleur van een Hero lekt naar binnen -->
+<h2 class="dsn-heading dsn-heading--heading-3 dsn-alert__heading">Gelukt</h2>
+```
+
+`dsn-heading` is voor koppen in de inhoud. Zie [DR-2026-22](docs/decisions/DR-2026-22-headings-in-componenten-als-eigen-element.md) en "Headings in een component" in `docs/06-css-naming-conventions.md`.
+
 ---
 
 ## Nieuw component bouwen: checklist

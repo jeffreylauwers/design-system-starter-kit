@@ -10,6 +10,47 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Headings in componenten: een eigen element met eigen tokens
+
+Alert, Note en TableOfContents gaven hun kop de klassen van Heading (`dsn-heading dsn-heading--heading-3`), Card, ModalDialog, Drawer en Popover een eigen klasse met eigen tokens. [DR-2026-22](decisions/DR-2026-22-headings-in-componenten-als-eigen-element.md) kiest het tweede patroon voor alle componenten: een kop die bij een component hoort, is `dsn-{component}__heading` met tokens `dsn.{component}.heading.*`. Het niveau (`headingLevel`) bepaalt alleen het HTML-element. Zichtbaar verandert er niets.
+
+- **Opgelost: kop van Alert en Note in een donkere container.** Een Hero of PageFooter met een donkere achtergrond zet de kleur van de koppen om naar licht. De kop van een Alert of Note gebruikte die kleur ook, en werd licht op de lichte achtergrond van het component. Hij heeft nu een eigen kleur-token.
+- **Nieuwe tokens:** `dsn.alert.heading.*` en `dsn.note.heading.*` (font-family, font-weight, color, font-size, line-height), en `dsn.table-of-contents.heading.*` met `dsn.table-of-contents.plain.heading.font-size` en `line-height` voor de kleinere kop in `plain`. Ze verwijzen naar `dsn.heading.*` en naar de tekstschaal, niet naar een kopniveau, zodat een wijziging in de kopschaal deze koppen niet raakt.
+- **HTML/CSS:** zet op de kop alleen `dsn-alert__heading`, `dsn-note__heading` of `dsn-table-of-contents__heading`. Markup met daarnaast `dsn-heading dsn-heading--heading-N` blijft werken, maar dan beslist weer de volgorde waarin de CSS laadt: laadt `heading.css` na de CSS van het component, dan volgt de kop de kopschaal en de kleur van een donkere container. Zonder die klassen draagt de kop maar één component-klasse en hangt de uitkomst niet van de volgorde af.
+- **React:** Alert, Note en TableOfContents renderen de kop zelf als `h1`–`h6`, zonder `Heading`. De props blijven gelijk.
+- **Figma:** de kop van Alert en Note is geen Heading-instance meer, maar een tekstlaag gebonden aan `alert/heading/*` en `note/heading/*`; TableOfContents bindt aan `table-of-contents/heading/*`. De tekst is een property op de set: `heading` bij Alert, `headingText` bij Note (daar is `heading` al de variant-as). De manifest-bindingen zijn daarop aangepast. Een bestaande library moet opnieuw worden opgebouwd. Maten en posities van alle varianten zijn gelijk aan die van vóór de wijziging.
+- **Regel:** `docs/06-css-naming-conventions.md` heeft een sectie "Headings in een component", en CLAUDE.md regel 12.
+
+### ModalDialog, Drawer en Popover: `dsn-*-heading` wordt `dsn-*__heading` (uitgefaseerd)
+
+**Wat verandert.** De kop van ModalDialog, Drawer en Popover is een element van het component, zoals `dsn-card__heading`. De klassen `dsn-modal-dialog-heading`, `dsn-drawer-heading` en `dsn-popover-heading` zijn uitgefaseerd en werken nog als alias. Verdwijnt in 8.0.0.
+
+**Waarom.** Het waren losse blocks, terwijl de kop alleen binnen zijn component bestaat. Card heeft de kop in 4.0.0 al een element gemaakt (DR-2026-11); [DR-2026-22](decisions/DR-2026-22-headings-in-componenten-als-eigen-element.md) trekt dat gelijk voor alle componenten.
+
+**Migratie.** Draai `pnpm codemod v8/heading-elements src`, of pas het met de hand aan. In React verandert er niets: `ModalDialogHeading`, `DrawerHeading` en `PopoverHeading` zetten de nieuwe klasse zelf. De tokens (`--dsn-modal-dialog-heading-*` enzovoort) heten hetzelfde.
+
+| Voor                       | Na                          |
+| -------------------------- | --------------------------- |
+| `dsn-modal-dialog-heading` | `dsn-modal-dialog__heading` |
+| `dsn-drawer-heading`       | `dsn-drawer__heading`       |
+| `dsn-popover-heading`      | `dsn-popover__heading`      |
+
+Voor:
+
+```html
+<h2 class="dsn-modal-dialog-heading" id="dialog-title" tabindex="-1" autofocus>
+  Titel
+</h2>
+```
+
+Na:
+
+```html
+<h2 class="dsn-modal-dialog__heading" id="dialog-title" tabindex="-1" autofocus>
+  Titel
+</h2>
+```
+
 ### Figma: de collection met de semantische tokens heet `dsn/Semantic`
 
 De Figma-plugin zette de `dsn.*`-tokens in een collection `dsn/Primitives`. Volgens de [token-architectuur](01-architecture.md#token-architectuur) bestaat er geen primitief niveau: die tokens zijn semantisch. De collection heet nu `dsn/Semantic`; zie de herziening in [DR-2026-05](decisions/DR-2026-05-figma-genereren-uit-code-via-plugin.md#herziening-dsnsemantic-in-plaats-van-dsnprimitives).

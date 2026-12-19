@@ -123,6 +123,33 @@
           "$type": "color",
           "$description": "Kleur van het icoon in variant ‘warning’."
         }
+      },
+      "heading": {
+        "color": {
+          "$value": "{dsn.heading.color}",
+          "$type": "color",
+          "$description": "Tekstkleur van de kop."
+        },
+        "font-family": {
+          "$value": "{dsn.heading.font-family}",
+          "$type": "fontFamily",
+          "$description": "Lettertype van de kop."
+        },
+        "font-size": {
+          "$value": "{dsn.text.font-size.xl}",
+          "$type": "fontSize",
+          "$description": "Lettergrootte van de kop."
+        },
+        "font-weight": {
+          "$value": "{dsn.heading.font-weight}",
+          "$type": "fontWeight",
+          "$description": "Lettergewicht van de kop."
+        },
+        "line-height": {
+          "$value": "{dsn.text.line-height.xl}",
+          "$type": "lineHeight",
+          "$description": "Regelafstand van de kop."
+        }
       }
     }
   }

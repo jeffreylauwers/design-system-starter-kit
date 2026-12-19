@@ -9,8 +9,10 @@
  * a heading the content shifts to row 1 and the row distribution of the grid changes.
  * That is a measured difference and so belongs on an axis, not on a boolean.
  *
- * The heading and the text are instances of `dsn-heading` and `dsn-paragraph`, just
- * like with Alert.
+ * The text is an instance of `dsn-paragraph`, just like with Alert. The heading
+ * is an element of the Note with its own tokens (DR-2026-22), so a text layer
+ * bound to the `note/heading/*` variables. Its text property is called
+ * `headingText`, because `heading` is already the name of the variant axis.
  */
 
 import { icon } from '../icons.js';
@@ -47,7 +49,6 @@ export default {
   css: [
     '@dsn-starter-kit/design-tokens/dist/css/start-light-default.css',
     '@dsn-starter-kit/components-html/src/icon/icon.css',
-    '@dsn-starter-kit/components-html/src/heading/heading.css',
     '@dsn-starter-kit/components-html/src/paragraph/paragraph.css',
     '@dsn-starter-kit/components-html/src/note/note.css',
   ],
@@ -67,6 +68,13 @@ export default {
   // default value for the whole set, and put every variant on
   // the same icon in Figma. A designer swaps a custom icon on the layer itself.
   componentProperties: [
+    // Optional: the no-heading variants have no heading layer.
+    {
+      name: 'headingText',
+      type: 'TEXT',
+      slot: 'heading',
+      optional: true,
+    },
     {
       name: 'showIconStart',
       type: 'BOOLEAN',
@@ -90,7 +98,7 @@ export default {
 
     const headingMarkup =
       heading === 'with-heading'
-        ? `<h3 class="dsn-heading dsn-heading--heading-3 dsn-note__heading">${label}${HEADING}</h3>`
+        ? `<h3 class="dsn-note__heading" data-figma-slot="heading">${label}${HEADING}</h3>`
         : label;
 
     return `<div class="${classes}" data-figma-root>

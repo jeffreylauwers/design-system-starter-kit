@@ -1713,7 +1713,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - CSS grid layout: icoon + heading naast elkaar (rij 1), body content eronder (rij 2)
 - `grid-template-columns: var(--dsn-icon-size-xl) 1fr`
 - Voorkeurspicoon per variant; overschrijfbaar via `iconStart` (`null` = geen icoon)
-- `heading` verplicht; `headingLevel` default `2` (visueel als `heading-3`)
+- `heading` verplicht; `headingLevel` default `2`. Het niveau bepaalt alleen het element: de kop is `dsn-alert__heading` met eigen tokens (`--dsn-alert-heading-*`), geen `dsn-heading` ([DR-2026-22](decisions/DR-2026-22-headings-in-componenten-als-eigen-element.md))
 - Visueel verborgen variant-label vóór de heading benoemt de variant voor screenreaders: `Informatie: ` / `Succes: ` / `Foutmelding: ` / `Let op: `. Aanpasbaar via `variantLabel` (eigen tekst voor andere talen; `''` onderdrukt het label als de heading de variant al benoemt). Bewust echte verborgen tekst in plaats van `aria-label` op de svg: wordt meevertaald door vertaaltools, werkt in braille en blijft beschikbaar zonder icoon
 - Volledige border rondom (niet alleen inline-start)
 - Body content via `children`: gebruik `<Paragraph>` voor tekst, `<UnorderedList>` voor lijsten
@@ -1727,7 +1727,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
       <!-- info-circle -->
     </svg>
   </span>
-  <h2 class="dsn-heading dsn-heading--heading-3 dsn-alert__heading">
+  <h2 class="dsn-alert__heading">
     <span class="dsn-visually-hidden">Informatie: </span>Heading
   </h2>
   <div class="dsn-alert__content">
@@ -1740,7 +1740,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 <!-- Geen icoon: dsn-alert--no-icon (klasse op root, span weglaten; variant-label blijft) -->
 ```
 
-**Tests:** React (38 tests)
+**Tests:** React (39 tests)
 
 ### Note
 
@@ -1763,7 +1763,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 - `dsn-note--no-heading` modifier: icoon overspant beide rijen (`grid-row: 1 / span 2`)
 - `as` prop: `div` (default), `aside`, `nav`, `section`: semantiek losgekoppeld van visuele stijl
 - Automatische `aria-labelledby` via `useId()` voor landmark-elementen met heading
-- `heading` optioneel (Alert: verplicht); `headingLevel` default `3`
+- `heading` optioneel (Alert: verplicht); `headingLevel` default `3`. Net als bij Alert is de kop `dsn-note__heading` met eigen tokens (`--dsn-note-heading-*`), geen `dsn-heading`
 - Visueel verborgen variant-label benoemt de niet-neutrale varianten voor screenreaders (zelfde teksten en `variantLabel` prop als Alert); `neutral` heeft bewust geen label. Met heading komt het label vóór de heading-tekst, zonder heading als losse `<span class="dsn-visually-hidden">` vóór de content
 
 **HTML/CSS:**
@@ -1775,7 +1775,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
       <!-- info-circle -->
     </svg>
   </span>
-  <h3 class="dsn-heading dsn-heading--heading-3 dsn-note__heading">
+  <h3 class="dsn-note__heading">
     <span class="dsn-visually-hidden">Informatie: </span>Heading
   </h3>
   <div class="dsn-note__content">
@@ -1810,7 +1810,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 </Note>
 ```
 
-**Tests:** React (50 tests)
+**Tests:** React (51 tests)
 
 ### Table
 
@@ -2037,13 +2037,14 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 
 **CSS-klassen:**
 
-| Klasse                     | Element    | Beschrijving                                                  |
-| -------------------------- | ---------- | ------------------------------------------------------------- |
-| `dsn-modal-dialog`         | `<dialog>` | Root: native dialog; `display: flex` alleen bij `[open]`      |
-| `dsn-modal-dialog__header` | `<div>`    | Flexbox header met heading + sluitknop; border-block-end      |
-| `dsn-modal-dialog-heading` | `<h2>`     | Heading sub-component; `flex: 1`; typografie via eigen tokens |
-| `dsn-modal-dialog__body`   | `<div>`    | Scrollbare inhoud; scroll-affordance schaduwen via background |
-| `dsn-modal-dialog__footer` | `<div>`    | Actiesectie; border-block-start; `flex-shrink: 0`             |
+| Klasse                      | Element    | Beschrijving                                                              |
+| --------------------------- | ---------- | ------------------------------------------------------------------------- |
+| `dsn-modal-dialog`          | `<dialog>` | Root: native dialog; `display: flex` alleen bij `[open]`                  |
+| `dsn-modal-dialog__header`  | `<div>`    | Flexbox header met heading + sluitknop; border-block-end                  |
+| `dsn-modal-dialog__heading` | `<h2>`     | Heading sub-component; `flex: 1`; typografie via eigen tokens             |
+| `dsn-modal-dialog-heading`  | `<h2>`     | **Uitgefaseerd**, verdwijnt in 8.0.0: gebruik `dsn-modal-dialog__heading` |
+| `dsn-modal-dialog__body`    | `<div>`    | Scrollbare inhoud; scroll-affordance schaduwen via background             |
+| `dsn-modal-dialog__footer`  | `<div>`    | Actiesectie; border-block-start; `flex-shrink: 0`                         |
 
 **Props (React: ModalDialog):**
 
@@ -2078,7 +2079,7 @@ Brengt consistente verticale ruimte aan tussen directe child-elementen via `flex
 >
   <div class="dsn-modal-dialog__header">
     <h2
-      class="dsn-modal-dialog-heading"
+      class="dsn-modal-dialog__heading"
       id="dialog-title"
       tabindex="-1"
       autofocus
@@ -2182,15 +2183,16 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **CSS-klassen:**
 
-| Klasse                   | Element    | Beschrijving                                                  |
-| ------------------------ | ---------- | ------------------------------------------------------------- |
-| `dsn-drawer`             | `<dialog>` | Root: native dialog; `position: fixed; inset-block: 0`        |
-| `dsn-drawer--side-right` | `<dialog>` | Positioneert rechts; slide-in van rechts; border links        |
-| `dsn-drawer--side-left`  | `<dialog>` | Positioneert links; slide-in van links; border rechts         |
-| `dsn-drawer__header`     | `<div>`    | Flexbox header met heading + sluitknop; border-block-end      |
-| `dsn-drawer-heading`     | `<h2>`     | Heading sub-component; `flex: 1`; typografie via eigen tokens |
-| `dsn-drawer__body`       | `<div>`    | Scrollbare inhoud; scroll-affordance schaduwen via background |
-| `dsn-drawer__footer`     | `<div>`    | Actiesectie; border-block-start; `flex-shrink: 0`             |
+| Klasse                   | Element    | Beschrijving                                                        |
+| ------------------------ | ---------- | ------------------------------------------------------------------- |
+| `dsn-drawer`             | `<dialog>` | Root: native dialog; `position: fixed; inset-block: 0`              |
+| `dsn-drawer--side-right` | `<dialog>` | Positioneert rechts; slide-in van rechts; border links              |
+| `dsn-drawer--side-left`  | `<dialog>` | Positioneert links; slide-in van links; border rechts               |
+| `dsn-drawer__header`     | `<div>`    | Flexbox header met heading + sluitknop; border-block-end            |
+| `dsn-drawer__heading`    | `<h2>`     | Heading sub-component; `flex: 1`; typografie via eigen tokens       |
+| `dsn-drawer-heading`     | `<h2>`     | **Uitgefaseerd**, verdwijnt in 8.0.0: gebruik `dsn-drawer__heading` |
+| `dsn-drawer__body`       | `<div>`    | Scrollbare inhoud; scroll-affordance schaduwen via background       |
+| `dsn-drawer__footer`     | `<div>`    | Actiesectie; border-block-start; `flex-shrink: 0`                   |
 
 **Props (React: Drawer):**
 
@@ -2223,7 +2225,7 @@ const [isOpen, setIsOpen] = React.useState(false);
   aria-labelledby="drawer-title"
 >
   <div class="dsn-drawer__header">
-    <h2 class="dsn-drawer-heading" id="drawer-title" tabindex="-1" autofocus>
+    <h2 class="dsn-drawer__heading" id="drawer-title" tabindex="-1" autofocus>
       Zijpaneel titel
     </h2>
     <button
@@ -2333,7 +2335,8 @@ const [isOpen, setIsOpen] = React.useState(false);
 | `dsn-popover--placement-start`  | `<div>` | Links (LTR) / rechts (RTL), via Anchor Positioning                                          |
 | `dsn-popover-wrapper`           | `<div>` | **Uitgefaseerd**, verdwijnt in 8.0.0: alleen nog voor een paneel zonder `popover`-attribuut |
 | `dsn-popover__header`           | `<div>` | Flexbox header met heading + sluitknop; border-block-end                                    |
-| `dsn-popover-heading`           | `<h2>`  | Heading sub-component; `flex: 1`; typografie via eigen tokens                               |
+| `dsn-popover__heading`          | `<h2>`  | Heading sub-component; `flex: 1`; typografie via eigen tokens                               |
+| `dsn-popover-heading`           | `<h2>`  | **Uitgefaseerd**, verdwijnt in 8.0.0: gebruik `dsn-popover__heading`                        |
 | `dsn-popover__body`             | `<div>` | Inhoudssectie; padding via tokens                                                           |
 | `dsn-popover__footer`           | `<div>` | Actiesectie; border-block-start; `flex-shrink: 0`                                           |
 
@@ -2370,7 +2373,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 >
   <div class="dsn-popover__header">
     <h2
-      class="dsn-popover-heading"
+      class="dsn-popover__heading"
       id="popover-filters-heading"
       tabindex="-1"
       autofocus
@@ -3177,10 +3180,10 @@ const [isOpen, setIsOpen] = React.useState(false);
 **Kenmerken:**
 
 - Inhoudsopgave met ankerlinks naar de H2-secties op de huidige pagina: alleen H2's horen in `items`
-- `appearance="framed"` (standaard): accent-1 achtergrond + linkerborder, heading als `heading-3`, voor gebruik inline in de content-flow (bijv. onder de lead paragraph)
-- `appearance="plain"`: geen kader, heading als `heading-5`, ankerlinks zonder onderstreping in rust (onderstreping op hover), voor gebruik in een losstaande kolom naast de hoofdinhoud, uitgelijnd met de Sidebar/Sub-navigatie
+- `appearance="framed"` (standaard): accent-1 achtergrond + linkerborder, grotere kop, voor gebruik inline in de content-flow (bijv. onder de lead paragraph)
+- `appearance="plain"`: geen kader, kleinere kop, ankerlinks zonder onderstreping in rust (onderstreping op hover), voor gebruik in een losstaande kolom naast de hoofdinhoud, uitgelijnd met de Sidebar/Sub-navigatie
 - Rendert `<nav aria-labelledby>` gekoppeld aan de heading (auto-gegenereerd id via `useId`)
-- Componeert intern `Heading`, `UnorderedList` en `Link`
+- Componeert intern `UnorderedList` en `Link`. De kop is geen `Heading` maar `dsn-table-of-contents__heading` met eigen tokens: `headingLevel` bepaalt alleen het element, `appearance` het uiterlijk
 
 **CSS-klassen:**
 
@@ -3192,29 +3195,31 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Design tokens:**
 
-| Token                                                           | Waarde                      | Beschrijving                                                  |
-| --------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------- |
-| `--dsn-table-of-contents-border-inline-start-width`             | `{dsn.border.width.medium}` | Breedte van de linkerborder (framed)                          |
-| `--dsn-table-of-contents-border-inline-start-color`             | accent-1 border             | Kleur van de linkerborder (framed)                            |
-| `--dsn-table-of-contents-background-color`                      | accent-1 bg                 | Achtergrondkleur (framed)                                     |
-| `--dsn-table-of-contents-padding-block`                         | `{dsn.space.block.xl}`      | Verticale padding (framed)                                    |
-| `--dsn-table-of-contents-padding-inline-start`                  | `{dsn.space.inline.xl}`     | Horizontale padding aan het begin, na de border (framed)      |
-| `--dsn-table-of-contents-padding-inline-end`                    | `{dsn.space.inline.xl}`     | Horizontale padding aan het einde (framed)                    |
-| `--dsn-table-of-contents-heading-gap`                           | `{dsn.space.row.xl}`        | Ruimte tussen de heading en de lijst met ankerlinks           |
-| `--dsn-table-of-contents-plain-padding-block`                   | `{dsn.space.block.md}`      | Plain: verticale padding, lijnt uit met Sidebar/Sub-navigatie |
-| `--dsn-table-of-contents-plain-list-gap`                        | `{dsn.space.row.lg}`        | Plain: ruimte tussen de ankerlinks                            |
-| `--dsn-table-of-contents-plain-link-text-decoration-line`       | `none`                      | Plain: ankerlinks zonder onderstreping in rust                |
-| `--dsn-table-of-contents-plain-link-hover-text-decoration-line` | `underline`                 | Plain: onderstreping op hover                                 |
+| Token                                                                   | Waarde                      | Beschrijving                                                  |
+| ----------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------- |
+| `--dsn-table-of-contents-border-inline-start-width`                     | `{dsn.border.width.medium}` | Breedte van de linkerborder (framed)                          |
+| `--dsn-table-of-contents-border-inline-start-color`                     | accent-1 border             | Kleur van de linkerborder (framed)                            |
+| `--dsn-table-of-contents-background-color`                              | accent-1 bg                 | Achtergrondkleur (framed)                                     |
+| `--dsn-table-of-contents-padding-block`                                 | `{dsn.space.block.xl}`      | Verticale padding (framed)                                    |
+| `--dsn-table-of-contents-padding-inline-start`                          | `{dsn.space.inline.xl}`     | Horizontale padding aan het begin, na de border (framed)      |
+| `--dsn-table-of-contents-padding-inline-end`                            | `{dsn.space.inline.xl}`     | Horizontale padding aan het einde (framed)                    |
+| `--dsn-table-of-contents-heading-gap`                                   | `{dsn.space.row.xl}`        | Ruimte tussen de heading en de lijst met ankerlinks           |
+| `--dsn-table-of-contents-heading-font-size`                             | `{dsn.text.font-size.xl}`   | Lettergrootte van de heading (framed)                         |
+| `--dsn-table-of-contents-heading-line-height`                           | `{dsn.text.line-height.xl}` | Regelafstand van de heading (framed)                          |
+| `--dsn-table-of-contents-heading-font-family`, `-font-weight`, `-color` | `{dsn.heading.*}`           | Lettertype, gewicht en kleur van de heading                   |
+| `--dsn-table-of-contents-plain-padding-block`                           | `{dsn.space.block.md}`      | Plain: verticale padding, lijnt uit met Sidebar/Sub-navigatie |
+| `--dsn-table-of-contents-plain-list-gap`                                | `{dsn.space.row.lg}`        | Plain: ruimte tussen de ankerlinks                            |
+| `--dsn-table-of-contents-plain-heading-font-size`                       | `{dsn.text.font-size.md}`   | Plain: lettergrootte van de heading                           |
+| `--dsn-table-of-contents-plain-heading-line-height`                     | `{dsn.text.line-height.md}` | Plain: regelafstand van de heading                            |
+| `--dsn-table-of-contents-plain-link-text-decoration-line`               | `none`                      | Plain: ankerlinks zonder onderstreping in rust                |
+| `--dsn-table-of-contents-plain-link-hover-text-decoration-line`         | `underline`                 | Plain: onderstreping op hover                                 |
 
 **Gebruik:**
 
 ```html
 <!-- HTML/CSS: framed (default) -->
 <nav class="dsn-table-of-contents" aria-labelledby="toc-heading">
-  <h2
-    class="dsn-heading dsn-heading--heading-3 dsn-table-of-contents__heading"
-    id="toc-heading"
-  >
+  <h2 class="dsn-table-of-contents__heading" id="toc-heading">
     Op deze pagina
   </h2>
   <ul class="dsn-unordered-list">
@@ -3232,10 +3237,7 @@ const [isOpen, setIsOpen] = React.useState(false);
   class="dsn-table-of-contents dsn-table-of-contents--plain"
   aria-labelledby="toc-heading-plain"
 >
-  <h2
-    class="dsn-heading dsn-heading--heading-5 dsn-table-of-contents__heading"
-    id="toc-heading-plain"
-  >
+  <h2 class="dsn-table-of-contents__heading" id="toc-heading-plain">
     Op deze pagina
   </h2>
   <ul class="dsn-unordered-list">

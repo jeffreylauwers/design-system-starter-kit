@@ -2,8 +2,9 @@
  * Variant matrix for TableOfContents.
  *
  * A heading with an unordered list of links below it. The `plain` variant is not a
- * color difference but a different heading level (heading-5 instead of heading-3) and
- * a different frame, so a real axis.
+ * color difference but a smaller heading and a different frame, so a real axis.
+ * The heading is an element with its own tokens (DR-2026-22), bound to the
+ * `table-of-contents/heading/*` variables, not an instance of Heading.
  *
  * The bullets of the list come from `::marker`, which the extractor draws as a layer of its own;
  * see "Markers van lijsten" in the README.
@@ -21,7 +22,6 @@ export default {
 
   css: [
     '@dsn-starter-kit/design-tokens/dist/css/start-light-default.css',
-    '@dsn-starter-kit/components-html/src/heading/heading.css',
     '@dsn-starter-kit/components-html/src/link/link.css',
     '@dsn-starter-kit/components-html/src/unordered-list/unordered-list.css',
     '@dsn-starter-kit/components-html/src/table-of-contents/table-of-contents.css',
@@ -48,7 +48,7 @@ export default {
     const item = () => `<li><a href="#" class="dsn-link">${TEKST}</a></li>`;
 
     return `<nav class="${classes}" data-figma-root>
-      <h2 class="dsn-heading dsn-heading--${plain ? 'heading-5' : 'heading-3'} dsn-table-of-contents__heading" data-figma-slot="heading">${HEADING}</h2>
+      <h2 class="dsn-table-of-contents__heading" data-figma-slot="heading">${HEADING}</h2>
       <ul class="dsn-unordered-list">${item()}${item()}${item()}</ul>
     </nav>`;
   },

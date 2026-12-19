@@ -4,15 +4,18 @@
  * Only H2 sections belong in it.
  *
  * Two appearances:
- * - Default ("framed"): accent-1 background + left border, heading as heading-3.
+ * - Default ("framed"): accent-1 background + left border, larger heading.
  *   Meant for inline use in the content flow (e.g. below the lead paragraph).
- * - `dsn-table-of-contents--plain`: no frame, heading as heading-5.
+ * - `dsn-table-of-contents--plain`: no frame, smaller heading.
  *   Meant for use in a separate column next to the main content.
+ *
+ * The heading is an element with its own tokens, not dsn-heading: its level
+ * depends on the page, its appearance only on the variant. See DR-2026-22.
  *
  * Usage:
  * <!-- Framed (default) -->
  * <nav class="dsn-table-of-contents" aria-labelledby="toc-heading">
- *   <h2 class="dsn-heading dsn-heading--heading-3 dsn-table-of-contents__heading" id="toc-heading">Op deze pagina</h2>
+ *   <h2 class="dsn-table-of-contents__heading" id="toc-heading">Op deze pagina</h2>
  *   <ul class="dsn-unordered-list">
  *     <li><a class="dsn-link" href="#sectie-1">Sectie 1</a></li>
  *   </ul>
@@ -20,7 +23,7 @@
  *
  * <!-- Plain -->
  * <nav class="dsn-table-of-contents dsn-table-of-contents--plain" aria-labelledby="toc-heading-plain">
- *   <h2 class="dsn-heading dsn-heading--heading-5 dsn-table-of-contents__heading" id="toc-heading-plain">Op deze pagina</h2>
+ *   <h2 class="dsn-table-of-contents__heading" id="toc-heading-plain">Op deze pagina</h2>
  *   <ul class="dsn-unordered-list">
  *     <li><a class="dsn-link" href="#sectie-1">Sectie 1</a></li>
  *   </ul>
@@ -37,7 +40,14 @@
 }
 
 .dsn-table-of-contents__heading {
+  margin-block-start: 0;
   margin-block-end: var(--dsn-table-of-contents-heading-gap);
+  font-family: var(--dsn-table-of-contents-heading-font-family);
+  font-weight: var(--dsn-table-of-contents-heading-font-weight);
+  font-size: var(--dsn-table-of-contents-heading-font-size);
+  line-height: var(--dsn-table-of-contents-heading-line-height);
+  color: var(--dsn-table-of-contents-heading-color);
+  text-wrap: balance;
 }
 
 /* =============================================================================
@@ -58,6 +68,11 @@
   --dsn-link-hover-text-decoration-line: var(
     --dsn-table-of-contents-plain-link-hover-text-decoration-line
   );
+}
+
+.dsn-table-of-contents--plain .dsn-table-of-contents__heading {
+  font-size: var(--dsn-table-of-contents-plain-heading-font-size);
+  line-height: var(--dsn-table-of-contents-plain-heading-line-height);
 }
 
 .dsn-table-of-contents--plain .dsn-unordered-list > li {

@@ -119,7 +119,7 @@ const meta: Meta<typeof Note> = {
 
         const level = args.headingLevel ?? 3;
         const heading = args.heading
-          ? `\n  <h${level} class="dsn-heading dsn-heading--heading-3 dsn-note__heading"${args.as && args.as !== 'div' ? ' id="note-heading"' : ''}>${srLabel}${args.heading}</h${level}>`
+          ? `\n  <h${level} class="dsn-note__heading"${args.as && args.as !== 'div' ? ' id="note-heading"' : ''}>${srLabel}${args.heading}</h${level}>`
           : '';
         const standaloneLabel =
           !args.heading && srLabel ? `\n  ${srLabel}` : '';

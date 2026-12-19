@@ -1,7 +1,6 @@
 import React from 'react';
 import { classNames } from '@dsn-starter-kit/core';
 import { Icon } from '../Icon';
-import { Heading } from '../Heading';
 import './Alert.css';
 
 export type AlertVariant = 'info' | 'positive' | 'negative' | 'warning';
@@ -120,6 +119,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
   ) => {
     const noIcon = iconStart === null;
     const resolvedVariantLabel = variantLabel ?? VARIANT_LABELS[variant];
+    const HeadingTag = `h${headingLevel}` as const;
 
     const resolvedIcon =
       iconStart === undefined ? (
@@ -146,16 +146,12 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
             {resolvedIcon}
           </span>
         )}
-        <Heading
-          level={headingLevel}
-          appearance="heading-3"
-          className="dsn-alert__heading"
-        >
+        <HeadingTag className="dsn-alert__heading">
           {resolvedVariantLabel && (
             <span className="dsn-visually-hidden">{resolvedVariantLabel}</span>
           )}
           {heading}
-        </Heading>
+        </HeadingTag>
         {children && <div className="dsn-alert__content">{children}</div>}
       </div>
     );
