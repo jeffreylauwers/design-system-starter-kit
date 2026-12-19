@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+## Version 7.2.0 (December 19, 2026)
+
+Minor release, zonder breaking changes. Uitgefaseerd: `dsn-modal-dialog-heading`, `dsn-drawer-heading` en `dsn-popover-heading` in de HTML/CSS-laag, opgevolgd door `dsn-modal-dialog__heading`, `dsn-drawer__heading` en `dsn-popover__heading`. Ze werken nog en verdwijnen in 8.0.0, op zijn vroegst 8 weken na deze release (13 februari 2027); `pnpm codemod v8/heading-elements` hernoemt ze, en in React verandert er niets. Koppen in componenten zijn voortaan een eigen element met eigen tokens (DR-2026-22). Opgelost: de kop van een Alert of Note in een Hero of PageFooter met donkere achtergrond werd licht op de lichte achtergrond van het component. Nieuwe tokens: `dsn.alert.heading.*`, `dsn.note.heading.*` en `dsn.table-of-contents.heading.*`; zichtbaar verandert er niets. Figma: de collection met de semantische tokens heet `dsn/Semantic` (een bestaande `dsn/Primitives` wordt hernoemd), en de kop van Alert en Note is een tekstlaag met eigen variables in plaats van een Heading-instance, dus een bestaande library moet opnieuw worden opgebouwd. Nieuw: het package `codemods`, voorlopig privé en te draaien vanuit de repository.
+
 ### Headings in componenten: een eigen element met eigen tokens
 
 Alert, Note en TableOfContents gaven hun kop de klassen van Heading (`dsn-heading dsn-heading--heading-3`), Card, ModalDialog, Drawer en Popover een eigen klasse met eigen tokens. [DR-2026-22](decisions/DR-2026-22-headings-in-componenten-als-eigen-element.md) kiest het tweede patroon voor alle componenten: een kop die bij een component hoort, is `dsn-{component}__heading` met tokens `dsn.{component}.heading.*`. Het niveau (`headingLevel`) bepaalt alleen het HTML-element. Zichtbaar verandert er niets.
@@ -23,7 +27,7 @@ Alert, Note en TableOfContents gaven hun kop de klassen van Heading (`dsn-headin
 
 ### ModalDialog, Drawer en Popover: `dsn-*-heading` wordt `dsn-*__heading` (uitgefaseerd)
 
-**Wat verandert.** De kop van ModalDialog, Drawer en Popover is een element van het component, zoals `dsn-card__heading`. De klassen `dsn-modal-dialog-heading`, `dsn-drawer-heading` en `dsn-popover-heading` zijn uitgefaseerd en werken nog als alias. Verdwijnt in 8.0.0.
+**Wat verandert.** De kop van ModalDialog, Drawer en Popover is een element van het component, zoals `dsn-card__heading`. De klassen `dsn-modal-dialog-heading`, `dsn-drawer-heading` en `dsn-popover-heading` zijn uitgefaseerd in 7.2.0 en werken nog als alias. Verdwijnt in 8.0.0, op zijn vroegst 13 februari 2027.
 
 **Waarom.** Het waren losse blocks, terwijl de kop alleen binnen zijn component bestaat. Card heeft de kop in 4.0.0 al een element gemaakt (DR-2026-11); [DR-2026-22](decisions/DR-2026-22-headings-in-componenten-als-eigen-element.md) trekt dat gelijk voor alle componenten.
 
