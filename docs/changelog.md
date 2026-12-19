@@ -10,6 +10,14 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Kleuren: hover en active op een inverse achtergrond verschillen duidelijker van default
+
+`{groep}-inverse.bg-hover` en `bg-active` lagen te dicht bij `bg-default`: een hover op een sterk gekleurd vlak was nauwelijks te zien. De stap in lichtheid gaat van L 0.04 naar L 0.07, in light mode donkerder, in dark mode lichter. Het contrast tussen default en hover gaat daarmee van ongeveer 1,18:1 naar 1,33:1, tussen default en active van 1,40:1 naar 1,75:1.
+
+- **Start:** de 20 waarden `bg-hover` en `bg-active` van de inverse groepen in `colors-light.json` en `colors-dark.json` zijn opnieuw gegenereerd. Bijvoorbeeld `accent-1-inverse` in light mode: hover `oklch(0.428 0.145 255.8)` → `oklch(0.398 0.135 255.8)`, active `oklch(0.388 0.131 255.8)` → `oklch(0.328 0.111 255.8)`. Tekst en lijnen op die vlakken halen nog steeds 4,5:1 en 3:1.
+- **Theme-configurator:** rekent met dezelfde theme-engine, dus een nieuw of geëxporteerd thema krijgt de grotere stap ook. Een eerder geëxporteerd thema verandert pas als je het opnieuw genereert.
+- **Dicht bij zwart of wit:** is er geen ruimte meer voor twee volle stappen, dan wordt de stap kleiner, zodat hover en active niet allebei op zwart of wit uitkomen. De constante `INVERSE_BG_STATE_STEP` in `packages/theme-engine/src/palette.ts` bepaalt de stap.
+
 ### Docs: Button, ButtonLink, Link en LinkButton verwijzen duidelijk naar elkaar
 
 - **"Niet gebruiken als..."** in de docs van deze vier componenten verwijst nu naar de drie andere, langs twee vragen: navigeert het (`<a>`) of doet het iets op de pagina (`<button>`), en moet het eruitzien als een knop of als een link. Het advies over een switch of toggle button pattern is weg (die hebben we niet); Button verwijst voor een keuze naar RadioGroup.
