@@ -9,8 +9,14 @@
  * <dsn-button variant="strong" size="default">Save</dsn-button>
  * <dsn-button variant="strong-negative" size="small">Delete</dsn-button>
  * <dsn-button variant="default" loading>Loading...</dsn-button>
- * <dsn-button variant="subtle" icon-only aria-label="Close">×</dsn-button>
+ * <dsn-button variant="subtle" icon-only>
+ *   <svg slot="icon-start" aria-hidden="true">...</svg>
+ *   Close
+ * </dsn-button>
  * ```
+ *
+ * The text in the default slot is the accessible name, also with `icon-only`.
+ * Icons go in the `icon-start` or `icon-end` slot. Never use `aria-label`.
  */
 
 export type ButtonVariant =
@@ -45,6 +51,7 @@ export class DsnButton extends HTMLElement {
 
   private _button: HTMLButtonElement;
   private _iconStartSlot: HTMLSlotElement;
+  private _iconEndSlot: HTMLSlotElement;
   private _loaderEl: SVGElement | null = null;
 
   constructor() {
@@ -57,10 +64,20 @@ export class DsnButton extends HTMLElement {
     this._iconStartSlot = document.createElement('slot');
     this._iconStartSlot.setAttribute('name', 'icon-start');
     this._button.appendChild(this._iconStartSlot);
-    this._button.appendChild(document.createElement('slot'));
-    const iconEndSlot = document.createElement('slot');
-    iconEndSlot.setAttribute('name', 'icon-end');
-    this._button.appendChild(iconEndSlot);
+
+    // Same label span as in the HTML and React buttons: `icon-only` hides it
+    // visually, screen readers still read it as the name of the button.
+    const label = document.createElement('span');
+    label.className = 'dsn-button__label';
+    label.appendChild(document.createElement('slot'));
+    this._button.appendChild(label);
+
+    this._iconEndSlot = document.createElement('slot');
+    this._iconEndSlot.setAttribute('name', 'icon-end');
+    this._button.appendChild(this._iconEndSlot);
+
+    this._iconStartSlot.addEventListener('slotchange', this._updateHasIcon);
+    this._iconEndSlot.addEventListener('slotchange', this._updateHasIcon);
 
     // Create style element with embedded CSS
     const style = document.createElement('style');
@@ -74,6 +91,7 @@ export class DsnButton extends HTMLElement {
     this._updateClasses();
     this._updateDisabled();
     this._updateType();
+    this._updateHasIcon();
   }
 
   attributeChangedCallback(
@@ -103,6 +121,15 @@ export class DsnButton extends HTMLElement {
       this._updateLoader();
     }
   }
+
+  // `icon-only` only hides the label when an icon slot is filled. Without this
+  // check, an icon in the default slot would disappear along with the label.
+  private _updateHasIcon = (): void => {
+    const hasIcon = [this._iconStartSlot, this._iconEndSlot].some(
+      (slot) => slot.assignedElements().length > 0
+    );
+    this._button.toggleAttribute('data-has-icon', hasIcon);
+  };
 
   private _updateLoader(): void {
     if (this.loading) {

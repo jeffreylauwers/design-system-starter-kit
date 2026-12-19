@@ -10,6 +10,15 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Button (web component): knop met alleen een icoon heeft een toegankelijke naam
+
+Een `<dsn-button icon-only>` had voor schermlezers geen naam (#383): `aria-label` bleef op het element zelf staan, en een label in de knop werd niet verborgen. Het component zet de tekst nu zelf in een `dsn-button__label`, net als de React-laag.
+
+- **Zo gebruik je het:** het icoon in `slot="icon-start"` of `slot="icon-end"`, de tekst gewoon in de knop. `icon-only` verbergt de tekst visueel, een schermlezer leest hem voor.
+- **Migratie:** vervang `<dsn-button icon-only aria-label="Sluiten"><svg>...</svg></dsn-button>` door `<dsn-button icon-only><svg slot="icon-start" aria-hidden="true">...</svg>Sluiten</dsn-button>`. Bestaande markup ziet er hetzelfde uit, maar krijgt pas een naam na deze aanpassing.
+- **Demo:** `button-demo.html` werkt weer (hij importeerde een bestand dat niet bestond), gebruikt de iconslots en toont de verwijderde variant `link` niet meer.
+- **Test:** `tests/web-button-name.test.ts` meet de toegankelijke naam en het verbergen in een echte browser.
+
 ## Version 7.2.0 (December 19, 2026)
 
 Minor release, zonder breaking changes. Uitgefaseerd: `dsn-modal-dialog-heading`, `dsn-drawer-heading` en `dsn-popover-heading` in de HTML/CSS-laag, opgevolgd door `dsn-modal-dialog__heading`, `dsn-drawer__heading` en `dsn-popover__heading`. Ze werken nog en verdwijnen in 8.0.0, op zijn vroegst 8 weken na deze release (13 februari 2027); `pnpm codemod v8/heading-elements` hernoemt ze, en in React verandert er niets. Koppen in componenten zijn voortaan een eigen element met eigen tokens (DR-2026-22). Opgelost: de kop van een Alert of Note in een Hero of PageFooter met donkere achtergrond werd licht op de lichte achtergrond van het component. Nieuwe tokens: `dsn.alert.heading.*`, `dsn.note.heading.*` en `dsn.table-of-contents.heading.*`; zichtbaar verandert er niets. Figma: de collection met de semantische tokens heet `dsn/Semantic` (een bestaande `dsn/Primitives` wordt hernoemd), en de kop van Alert en Note is een tekstlaag met eigen variables in plaats van een Heading-instance, dus een bestaande library moet opnieuw worden opgebouwd. Nieuw: het package `codemods`, voorlopig privé en te draaien vanuit de repository.

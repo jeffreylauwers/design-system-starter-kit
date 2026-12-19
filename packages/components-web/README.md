@@ -80,6 +80,19 @@ button.fullWidth = true;
 button.iconOnly = true;
 ```
 
+### Knop met alleen een icoon
+
+Zet het icoon in het slot `icon-start` en de tekst gewoon in de knop. `icon-only` verbergt de tekst visueel, maar een schermlezer leest hem voor als naam van de knop:
+
+```html
+<dsn-button variant="subtle" icon-only>
+  <svg slot="icon-start" aria-hidden="true"><!-- icoon --></svg>
+  Sluiten
+</dsn-button>
+```
+
+Gebruik geen `aria-label` op de knop: dat blijft op `<dsn-button>` staan en bereikt de `<button>` in de Shadow DOM niet. Een icoon zonder `slot` blijft zichtbaar, maar dan wordt de tekst ernaast ook niet verborgen.
+
 ## Beschikbare componenten
 
 | Component | Standaard tag     | Define-functie      | Belangrijkste attributen                                                    |
