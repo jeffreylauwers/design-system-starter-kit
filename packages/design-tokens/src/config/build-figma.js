@@ -119,7 +119,7 @@ export async function buildFigma() {
         // Variables that did not have a value in every mode and were therefore
         // left out; in Figma they would fall back to a default value.
         incomplete: payload.incomplete,
-        // Shadow primitives that did not become an effect style, with the reason.
+        // Semantic shadow tokens that did not become an effect style, with the reason.
         effectStyles: payload.effectStyles.map((style) => style.name),
         effectStylesSkipped: payload.effectStylesSkipped,
       },

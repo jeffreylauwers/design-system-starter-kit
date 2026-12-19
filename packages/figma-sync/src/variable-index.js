@@ -69,7 +69,7 @@ export function modesForMatrix(matrix, collections, width) {
   };
 
   return {
-    'dsn/Primitives': pick('dsn/Primitives', `${theme}-${appearance}`),
+    'dsn/Semantic': pick('dsn/Semantic', `${theme}-${appearance}`),
     'dsn/Density': pick(
       'dsn/Density',
       `${theme}-${density}-${viewport}`,

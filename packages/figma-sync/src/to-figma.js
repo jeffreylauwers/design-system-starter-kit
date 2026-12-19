@@ -108,7 +108,7 @@ const CANVAS_SPACING = 48;
  * system, bound to its variable.
  *
  * Without this the set sits on Figma's own grey. That is not only
- * ugly: if a designer switches the `dsn/Primitives` mode to `start-dark`,
+ * ugly: if a designer switches the `dsn/Semantic` mode to `start-dark`,
  * the components become dark on a light plate and not a single variant
  * can be read anymore. Bound to the variable the plate switches along.
  *

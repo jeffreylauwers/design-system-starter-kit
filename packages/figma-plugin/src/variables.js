@@ -13,11 +13,31 @@
 import { effectFromSpec } from './bindings.js';
 import { assertSchema } from './contract.js';
 
-/** Looks up an existing collection by name, or creates it. */
-async function ensureCollection(name) {
+/**
+ * Looks up an existing collection by name, or creates it.
+ *
+ * A collection under one of its old names (`renamedFrom`) is renamed, not
+ * duplicated: the variables keep their ids, and with them every binding a
+ * designer already made. Is there already one with the new name, for
+ * example because a designer renamed it by hand, then that one is used and
+ * the old one is left alone.
+ */
+async function ensureCollection(name, renamedFrom = [], log) {
   const existing = await figma.variables.getLocalVariableCollectionsAsync();
   const found = existing.find((collection) => collection.name === name);
-  return found ?? figma.variables.createVariableCollection(name);
+  if (found) return found;
+
+  const legacy = existing.find((collection) =>
+    renamedFrom.includes(collection.name)
+  );
+  if (legacy) {
+    const from = legacy.name;
+    legacy.name = name;
+    log.info(`collection "${from}" heet nu "${name}"`);
+    return legacy;
+  }
+
+  return figma.variables.createVariableCollection(name);
 }
 
 /**
@@ -164,7 +184,7 @@ export async function importVariables(payload, log) {
     log.progress?.(
       `${spec.name}: ${spec.variables.length} variables schrijven`
     );
-    const collection = await ensureCollection(spec.name);
+    const collection = await ensureCollection(spec.name, spec.renamedFrom, log);
     renameLegacyModes(collection, spec.renamedModes, log);
     const modeIds = ensureModes(collection, spec.modes, log);
 
@@ -263,7 +283,7 @@ export async function importVariables(payload, log) {
 }
 
 /**
- * Writes the shadow primitives as effect styles.
+ * Writes the semantic shadow tokens as effect styles.
  *
  * Update by name, never discard and recreate: a layer that uses a style
  * hangs on its id. A new style with the same name is to
@@ -271,7 +291,7 @@ export async function importVariables(payload, log) {
  * keeps a detached copy of the old shadow. The same trade-off as for the
  * icons and the variants.
  *
- * The color of each layer hangs on a Primitives variable; that way a style
+ * The color of each layer hangs on a Semantic variable; that way a style
  * without modes of its own still follows the theme and light/dark switch.
  */
 async function importEffectStyles(specs, state, log) {

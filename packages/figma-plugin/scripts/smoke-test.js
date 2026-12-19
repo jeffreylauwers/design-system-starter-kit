@@ -232,6 +232,22 @@ const legacyModeIds = Object.fromEntries(
   legacyDensity.modes.map((mode) => [mode.name, mode.modeId])
 );
 
+// A file from before the rename: the semantic tokens lived in a collection
+// called `dsn/Primitives`. The import must rename it, not create
+// `dsn/Semantic` next to it, otherwise every existing binding stays on the
+// old collection.
+const semanticSpec = variablesPayload.collections.find(
+  (c) => c.name === 'dsn/Semantic'
+);
+const legacySemantic =
+  figma.variables.createVariableCollection('dsn/Primitives');
+const legacyVariableSpec = semanticSpec.variables[0];
+const legacyVariable = figma.variables.createVariable(
+  legacyVariableSpec.name,
+  legacySemantic,
+  legacyVariableSpec.type
+);
+
 const result = await importVariables(variablesPayload, log);
 
 const expectedVariables = variablesPayload.collections.reduce(
@@ -273,6 +289,22 @@ check(
   'oude Density-modes hernoemd met behoud van modeId',
   legacyModeNames.length === 3 && keptIds.length === legacyModeNames.length,
   `${keptIds.length}/${legacyModeNames.length}`
+);
+
+check(
+  'dsn/Primitives hernoemd naar dsn/Semantic met behoud van id',
+  legacySemantic.name === 'dsn/Semantic' &&
+    !state.collections.some((c) => c.name === 'dsn/Primitives') &&
+    state.collections.filter((c) => c.name === 'dsn/Semantic').length === 1,
+  state.collections.map((c) => c.name).join(', ')
+);
+check(
+  'bestaande variable in dsn/Semantic hergebruikt',
+  state.variables.filter(
+    (v) =>
+      v.name === legacyVariableSpec.name &&
+      v.variableCollectionId === legacySemantic.id
+  ).length === 1 && state.variables.includes(legacyVariable)
 );
 
 // Every variable must have a value for every mode of its collection.
@@ -328,8 +360,8 @@ check(
   paragraphTarget ? paragraphTarget.name : 'geen alias'
 );
 
-// Shadows: one effect style per shadow primitive, with the color of each
-// layer bound to a Primitives variable. Without that binding the style does not follow the
+// Shadows: one effect style per semantic shadow token, with the color of each
+// layer bound to a Semantic variable. Without that binding the style does not follow the
 // light/dark switch: in start-dark the shadow is five times as dark.
 const expectedStyles = variablesPayload.effectStyles ?? [];
 check(

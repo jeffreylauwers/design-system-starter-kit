@@ -3,6 +3,7 @@
 **ID:** DR-2026-05
 **Datum:** Augustus 2026
 **Status:** Accepted
+**Herzien:** December 2026, de collection `dsn/Primitives` heet `dsn/Semantic` (zie [Herziening](#herziening-dsnsemantic-in-plaats-van-dsnprimitives))
 **Auteurs:** Jeffrey Lauwers
 
 ---
@@ -57,7 +58,7 @@ tokens + HTML/CSS  ──►  JSON in de repo  ──►  Figma-plugin  ──�
 
 Bijbehorende deelbesluiten:
 
-**Tokens worden drie collections**, één per as, niet acht losse builds. `dsn/Primitives` (4 modes: theme × light/dark), `dsn/Density` (3 modes) en `dsn/Components` (1 mode). Component-tokens worden waar mogelijk een **alias** naar de primitives, zodat de theme-schakelaar in Figma automatisch doorwerkt, net als de delegatieketen in de token-JSON.
+**Tokens worden drie collections**, één per as, niet acht losse builds. `dsn/Semantic` (4 modes: theme × light/dark), `dsn/Density` (3 modes) en `dsn/Components` (1 mode). Component-tokens worden waar mogelijk een **alias** naar de semantische tokens, zodat de theme-schakelaar in Figma automatisch doorwerkt, net als de delegatieketen in de token-JSON.
 
 **Fluid typografie krijgt een mode per viewport, geen aparte min/max-tokennamen.** Een Figma-variable is statisch, dus `clamp()` moet op een breedte worden vastgeprikt. Aparte namen zouden betekenen dat 37 component-tokens in 26 bestanden mee moeten splitsen; met modes blijven de aliassen ongewijzigd werken.
 
@@ -126,3 +127,13 @@ Herzie dit record wanneer:
 - We naar een Organization- of Enterprise-plan gaan. Dan komen Code Connect en (op Enterprise) de Variables REST API beschikbaar, en verandert zowel het schrijfpad als de koppeling tussen design en code.
 - Figma de Plugin API voor variables of grid-layout ingrijpend wijzigt.
 - Blijkt dat de gegenereerde componenten in de praktijk toch te veel handwerk vragen; dan is optie 1 (met de hand bouwen, alleen tokens automatiseren) alsnog de betere keuze.
+
+---
+
+## Herziening: `dsn/Semantic` in plaats van `dsn/Primitives`
+
+**December 2026.** De collection met de `dsn.*`-tokens heette `dsn/Primitives`. Dat klopte niet met de [token-architectuur](../01-architecture.md#token-architectuur): het primitieve niveau is vervallen, en de tokens in die collection zijn semantisch. Een designer die `Primitives` ziet, verwacht een palet zonder betekenis en zoekt de semantische laag ergens anders.
+
+De collection heet nu `dsn/Semantic`. Alleen de naam verandert: dezelfde variables, dezelfde modes, dezelfde aliassen vanuit `dsn/Components`.
+
+Een bestaand Figma-bestand wordt niet opnieuw opgebouwd. De payload geeft bij de collection `renamedFrom: ["dsn/Primitives"]` mee, en de plugin hernoemt een collection met die naam in plaats van er een nieuwe naast te zetten. Zo houden de variables hun id en blijven de bindingen van designers werken, op dezelfde manier als de Density-modes in [DR-2026-14](DR-2026-14-density-collection-draagt-de-theme-as.md) werden hernoemd. Is de collection al met de hand hernoemd, dan gebruikt de plugin die.

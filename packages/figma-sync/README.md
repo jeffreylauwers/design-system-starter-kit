@@ -42,6 +42,25 @@ theme configurator, dus Figma toont de kleur die de configurator liet zien
 browser op een scherm met een groter gamut (P3) kan zo'n kleur wél verzadigder
 tonen dan Figma.
 
+## Collections en de token-architectuur
+
+`variables.json` heeft drie collections. Ze volgen de niveaus uit de
+[token-architectuur](../../docs/01-architecture.md#token-architectuur): er is
+geen primitief niveau, dus ook geen collection met primitives.
+
+| Collection       | Niveau                                            | Modes                                           |
+| ---------------- | ------------------------------------------------- | ----------------------------------------------- |
+| `dsn/Semantic`   | Semantisch (`dsn.color.*`, `dsn.space.*`, enz.)   | theme × light/dark (`start-light`, …)           |
+| `dsn/Density`    | Semantisch, de maten die per viewport verschillen | theme × project-type × viewport (zie hieronder) |
+| `dsn/Components` | Component (`dsn.button.*`, enz.)                  | `default`, alleen aliassen en vaste waarden     |
+
+**`dsn/Semantic` heette eerder `dsn/Primitives`.** Die naam paste niet bij de
+architectuur: de tokens erin zijn semantisch. De payload geeft de oude naam
+mee (`renamedFrom`), en de plugin hernoemt een bestaande `dsn/Primitives` in
+plaats van er een `dsn/Semantic` naast te zetten. De variables houden zo hun
+id, en elke binding die een designer al legde blijft werken. Is de collection
+in Figma al met de hand hernoemd, dan gebruikt de plugin die gewoon.
+
 ## Fluid typografie en spacing
 
 Een Figma-variable is statisch, dus een `clamp()` moet op een viewport worden
@@ -85,7 +104,7 @@ typografie en ruimte meebewegen zonder dat er iets opnieuw gebonden hoeft te
 worden.
 
 **De theme-as staat op twee plekken.** Een designer kiest het theme in
-`dsn/Primitives` (`start-light`) én in `dsn/Density` (`start-default-vp-small`).
+`dsn/Semantic` (`start-light`) én in `dsn/Density` (`start-default-vp-small`).
 Die twee moeten overeenkomen; Figma Professional kent geen manier om de ene
 collection de mode van de andere te laten volgen.
 
@@ -787,7 +806,7 @@ leest.
 De varianten staan onder elkaar, met 48px ruimte eromheen en ertussen, op de
 documentachtergrond van het design system in plaats van op het grijs van Figma.
 
-Die achtergrond wordt gebonden aan `dsn/Primitives →
+Die achtergrond wordt gebonden aan `dsn/Semantic →
 color/neutral/bg-document`. Zonder die binding schakelt een designer de mode
 naar `start-dark` en kijkt naar donkere componenten op een lichte plaat, waar
 geen enkele variant meer op te lezen is.
@@ -1185,7 +1204,7 @@ icoon aanwijzen dat in Figma anders heet dan in de code.
 
 ### Kleur: een gekozen standaard, geen gemeten binding
 
-De vectoren krijgen `dsn/Primitives → color/neutral/color-default`. Dat is
+De vectoren krijgen `dsn/Semantic → color/neutral/color-default`. Dat is
 bewust géén afgeleide van een meting: een losstaand icooncomponent heeft geen
 tekstouder om zijn kleur van te erven, dus er is niets om tegen af te zetten.
 De verificatie uit [DR-2026-06](../../docs/decisions/DR-2026-06-figma-bindingen-meten-plus-cssom.md)
@@ -1778,7 +1797,7 @@ wordt in een andere set ook een instance.
 
 - **`Body`.** De documentwortel. Zijn achtergrond- en tekstkleur zitten al in
   Figma: dat is de plaat waar elke component set op staat, gebonden aan
-  `dsn/Primitives → color/neutral/bg-document`.
+  `dsn/Semantic → color/neutral/bg-document`.
 - **`Icon`.** Dat is de iconset. Die komt uit `build-icons.js` en staat als 51
   losse componenten op `dsn/Icons`, want een instance swap kiest uit
   componenten en niet uit varianten van één set.

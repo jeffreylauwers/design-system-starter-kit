@@ -4,7 +4,7 @@
  * Two kinds of shadow in this design system, and each gets its own route:
  *
  * - **Elevation**: `box-shadow: var(--dsn-drawer-box-shadow)`, a chain that
- *   ends at a shadow primitive (`--dsn-box-shadow-lg`). In Figma that becomes
+ *   ends at a semantic shadow token (`--dsn-box-shadow-lg`). In Figma that becomes
  *   an effect style (`box-shadow/lg`), because a designer must be able to put the same
  *   shadow on their own layers.
  * - **Separate fields**: the focus ring (`0 0 0 calc(...) var(--dsn-focus-...)`) and
@@ -203,7 +203,7 @@ export function effectsFor(boxShadow, source, bindings) {
   const report = bindings?.report;
 
   if (index && report && source?.chain?.length) {
-    // Elevation: the chain runs from the component token to the primitive. The
+    // Elevation: the chain runs from the component token to the semantic token. The
     // first link that is a style and yields the measured shadow wins.
     let mismatch;
     for (const cssName of source.chain) {
