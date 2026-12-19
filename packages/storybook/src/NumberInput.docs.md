@@ -16,12 +16,12 @@ De NumberInput component is een gespecialiseerd invoerveld voor het invoeren van
 
 ## Niet gebruiken als...
 
-- Het om vrije tekst gaat: gebruik dan [TextInput](/docs/components-textinput--docs).
-- Je een datum- of tijdinvoer nodig hebt: gebruik dan DateInput of [TimeInput](/docs/components-timeinput--docs).
+- Het om vrije tekst gaat: gebruik dan [TextInput](?path=/docs/components-textinput--docs).
+- Je een datum- of tijdinvoer nodig hebt: gebruik dan DateInput of [TimeInput](?path=/docs/components-timeinput--docs).
 
 ## Goed gebruik
 
-- **Gebruik FormFieldDescription voor formaathints.** Als je wilt toelichten wat de verwachte invoer is (bijv. "Voer een bedrag in, gebruik een komma voor decimalen"), gebruik dan [FormFieldDescription](/docs/components-formfielddescription--docs): niet een placeholder. Placeholder tekst verdwijnt bij typen en is daarna niet meer zichtbaar.
+- **Gebruik FormFieldDescription voor formaathints.** Als je wilt toelichten wat de verwachte invoer is (bijv. "Voer een bedrag in, gebruik een komma voor decimalen"), gebruik dan [FormFieldDescription](?path=/docs/components-formfielddescription--docs): niet een placeholder. Placeholder tekst verdwijnt bij typen en is daarna niet meer zichtbaar.
 - **Gebruik `allowDecimals` voor bedragen.** Dit schakelt `inputmode="decimal"` in zodat ook een kommatoets beschikbaar is op mobiel.
 - **Combineer met FormField.** Gebruik altijd een label via `FormField` of `FormFieldLabel` voor toegankelijkheid.
 - **Geef validatie feedback.** Gebruik de `invalid` prop in combinatie met `aria-invalid` en een `FormFieldErrorMessage`.
@@ -46,4 +46,4 @@ De NumberInput component is een gespecialiseerd invoerveld voor het invoeren van
 
 ## Design tokens
 
-NumberInput erft alle tokens van [TextInput](/docs/components-textinput--docs).
+NumberInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).

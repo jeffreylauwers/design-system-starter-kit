@@ -6,7 +6,7 @@ Een heading die een pre-heading en heading-tekst combineert in één semantisch 
 
 ## Doel
 
-HeadingGroup combineert de functionaliteit van [Heading](/docs/components-heading--docs) en [PreHeading](/docs/components-preheading--docs) in één API. De `preHeading` prop zorgt automatisch voor de juiste markup: de inhoud wordt gewrapped in een `<span class="dsn-pre-heading">`. Het component voegt `dsn-heading-group` toe aan het heading-element, zodat pre-heading en heading-tekst als flex-kolom gestapeld worden weergegeven.
+HeadingGroup combineert de functionaliteit van [Heading](?path=/docs/components-heading--docs) en [PreHeading](?path=/docs/components-preheading--docs) in één API. De `preHeading` prop zorgt automatisch voor de juiste markup: de inhoud wordt gewrapped in een `<span class="dsn-pre-heading">`. Het component voegt `dsn-heading-group` toe aan het heading-element, zodat pre-heading en heading-tekst als flex-kolom gestapeld worden weergegeven.
 
 HeadingGroup heeft geen eigen semantische HTML-rol. Het rendert als een `<hx>` element, net als Heading. De accessible name omvat zowel de pre-heading als de heading-tekst.
 
@@ -18,8 +18,8 @@ HeadingGroup heeft geen eigen semantische HTML-rol. Het rendert als een `<hx>` e
 
 ## Niet gebruiken als...
 
-- Je de pre-heading als semantisch losse tekst wilt presenteren (niet bij de accessible name hoort). Gebruik dan afzonderlijke [Heading](/docs/components-heading--docs) en [Paragraph](/docs/components-paragraph--docs) componenten.
-- Je de pre-heading en heading onafhankelijk van elkaar wilt positioneren in de layout. Gebruik dan [PreHeading](/docs/components-preheading--docs) direct binnen [Heading](/docs/components-heading--docs).
+- Je de pre-heading als semantisch losse tekst wilt presenteren (niet bij de accessible name hoort). Gebruik dan afzonderlijke [Heading](?path=/docs/components-heading--docs) en [Paragraph](?path=/docs/components-paragraph--docs) componenten.
+- Je de pre-heading en heading onafhankelijk van elkaar wilt positioneren in de layout. Gebruik dan [PreHeading](?path=/docs/components-preheading--docs) direct binnen [Heading](?path=/docs/components-heading--docs).
 
 ## Goed gebruik
 

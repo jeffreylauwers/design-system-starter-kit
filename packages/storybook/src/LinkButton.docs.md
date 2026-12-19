@@ -1,6 +1,6 @@
 # LinkButton
 
-Een knop die semantisch een `<button>` is, maar visueel het uiterlijk van een [Link](/docs/components-link--docs) heeft.
+Een knop die semantisch een `<button>` is, maar visueel het uiterlijk van een [Link](?path=/docs/components-link--docs) heeft.
 
 ## Doel
 
@@ -18,9 +18,9 @@ Een knop die semantisch een `<button>` is, maar visueel het uiterlijk van een [L
 
 ## Niet gebruiken als...
 
-- De actie de gebruiker naar een andere pagina of URL navigeert: gebruik dan de [Link](/docs/components-link--docs) component.
-- Je een duidelijke, prominente call-to-action wilt: gebruik dan de [Button](/docs/components-button--docs) component.
-- Je de button als `<a>` element wilt renderen: gebruik dan Link, nooit een `<a>` met een click handler.
+- De actie de gebruiker naar een andere pagina of URL brengt: gebruik dan [Link](?path=/docs/components-link--docs).
+- De actie de gebruiker naar een andere pagina of URL brengt en eruit moet zien als een knop: gebruik dan [ButtonLink](?path=/docs/components-buttonlink--docs).
+- De actie iets op de pagina doet en de nadruk van een knop nodig heeft: gebruik dan [Button](?path=/docs/components-button--docs).
 
 ## Goed gebruik
 
@@ -38,4 +38,4 @@ Een knop die semantisch een `<button>` is, maar visueel het uiterlijk van een [L
 
 ## Design tokens
 
-`LinkButton` erft alle `--dsn-link-*` tokens van het [Link](/docs/components-link--docs) component via de `dsn-link` klasse. Er zijn geen eigen componenttokens.
+`LinkButton` erft alle `--dsn-link-*` tokens van het [Link](?path=/docs/components-link--docs) component via de `dsn-link` klasse. Er zijn geen eigen componenttokens.

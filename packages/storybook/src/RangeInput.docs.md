@@ -19,14 +19,14 @@ Met `editable` staat er een invulveld naast de regelaar in plaats van de waarde.
 
 ## Niet gebruiken als...
 
-- De gebruiker een exact getal moet invoeren en het effect niet hoeft te zien: gebruik dan [NumberInput](/docs/components-numberinput--docs).
-- Er maar een paar vaste stappen zijn: gebruik dan [RadioGroup](/docs/components-radiogroup--docs).
+- De gebruiker een exact getal moet invoeren en het effect niet hoeft te zien: gebruik dan [NumberInput](?path=/docs/components-numberinput--docs).
+- Er maar een paar vaste stappen zijn: gebruik dan [RadioGroup](?path=/docs/components-radiogroup--docs).
 
 ## Goed gebruik
 
 ### Altijd in een FormField
 
-Zet RangeInput in een [FormField](/docs/components-formfield--docs), zodat de regelaar een zichtbaar label heeft. FormField koppelt ook de beschrijving aan de regelaar.
+Zet RangeInput in een [FormField](?path=/docs/components-formfield--docs), zodat de regelaar een zichtbaar label heeft. FormField koppelt ook de beschrijving aan de regelaar.
 
 ### Waarde met eenheid
 
@@ -34,7 +34,7 @@ Geef met `formatValue` de waarde zoals de gebruiker hem moet zien en horen, bijv
 
 ### Wanneer `editable`
 
-Gebruik `editable` als de gebruiker een exacte waarde nodig heeft, of als schuiven lastig is: bij een groot bereik met kleine stappen, of voor mensen die een regelaar niet precies kunnen bedienen. Het invulveld is een [NumberInput](/docs/components-numberinput--docs) met `inlineSize="sm"`.
+Gebruik `editable` als de gebruiker een exacte waarde nodig heeft, of als schuiven lastig is: bij een groot bereik met kleine stappen, of voor mensen die een regelaar niet precies kunnen bedienen. Het invulveld is een [NumberInput](?path=/docs/components-numberinput--docs) met `inlineSize="sm"`.
 
 - **Wijs het label naar het invulveld.** Het invulveld heeft het id `${id}-number`: zet dat in `htmlFor` van FormField. Een klik op het label zet de focus dan in het veld. De regelaar krijgt dezelfde naam via `aria-labelledby`.
 - **Zet het bereik in de beschrijving**, bijvoorbeeld "Tussen 0,3 en 2". Het invulveld houdt de waarde binnen het bereik: na het verlaten van het veld of een Enter wordt de waarde begrensd op het minimum en maximum en afgerond op de stapgrootte. Er komt geen foutmelding, omdat de regelaar nooit buiten zijn grenzen kan.

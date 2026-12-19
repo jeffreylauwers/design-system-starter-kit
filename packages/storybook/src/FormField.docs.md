@@ -4,7 +4,7 @@ Container component dat label, description, error message, form control en statu
 
 ## Doel
 
-De FormField component is een complete form field container die alle onderdelen samenbrengt: FormFieldLabel (met optionele suffix), FormFieldDescription, FormFieldErrorMessage, de form control zelf, en FormFieldStatus. Het zorgt voor correcte volgorde, spacing en koppeling via aria-attributen. De component gebruikt een `<div>` wrapper met `<label>` element en is uitsluitend bedoeld voor enkelvoudige inputs. Voor groep controls (CheckboxGroup, RadioGroup) gebruik je [FormFieldset](/docs/components-formfieldset--docs). FormField genereert de ID's voor description, error en status en zet `aria-describedby` op de control, zodat een screenreader die teksten meeneemt.
+De FormField component is een complete form field container die alle onderdelen samenbrengt: FormFieldLabel (met optionele suffix), FormFieldDescription, FormFieldErrorMessage, de form control zelf, en FormFieldStatus. Het zorgt voor correcte volgorde, spacing en koppeling via aria-attributen. De component gebruikt een `<div>` wrapper met `<label>` element en is uitsluitend bedoeld voor enkelvoudige inputs. Voor groep controls (CheckboxGroup, RadioGroup) gebruik je [FormFieldset](?path=/docs/components-formfieldset--docs). FormField genereert de ID's voor description, error en status en zet `aria-describedby` op de control, zodat een screenreader die teksten meeneemt.
 
 > **Codevoorbeeld met context**: De tabs tonen een `TextInput` als representatief child. `FormField` is een wrapper: het form control dat je als child meegeeft bepaalt de daadwerkelijke invoer.
 
@@ -18,8 +18,8 @@ De FormField component is een complete form field container die alle onderdelen 
 
 ## Niet gebruiken als...
 
-- Je een groep controls hebt (CheckboxGroup, RadioGroup): gebruik [FormFieldset](/docs/components-formfieldset--docs).
-- Je alleen een label zonder control nodig hebt: gebruik [FormFieldLabel](/docs/components-formfieldlabel--docs).
+- Je een groep controls hebt (CheckboxGroup, RadioGroup): gebruik [FormFieldset](?path=/docs/components-formfieldset--docs).
+- Je alleen een label zonder control nodig hebt: gebruik [FormFieldLabel](?path=/docs/components-formfieldlabel--docs).
 - Je volledige controle wilt over de markup: gebruik de sub-componenten direct.
 
 ## Structuur

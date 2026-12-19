@@ -17,7 +17,7 @@ De OrderedList component biedt een consistente, toegankelijke manier om lijsten 
 
 ## Niet gebruiken als...
 
-- De volgorde van items niet uitmaakt: gebruik dan de [Unordered List](/docs/components-unorderedlist--docs) component.
+- De volgorde van items niet uitmaakt: gebruik dan de [Unordered List](?path=/docs/components-unorderedlist--docs) component.
 - Je maar één enkel item hebt: gebruik dan gewoon tekst of een paragraph.
 - De items geen opeenvolgende stappen zijn maar losse punten.
 

@@ -16,7 +16,7 @@ De DateInput component is een gespecialiseerd invoerveld voor het invoeren van e
 
 ## Niet gebruiken als...
 
-- Je een tijdstip wilt invoeren: gebruik dan een [TimeInput](/docs/components-timeinput--docs).
+- Je een tijdstip wilt invoeren: gebruik dan een [TimeInput](?path=/docs/components-timeinput--docs).
 - Je datum én tijd tegelijk wilt invoeren: gebruik dan een `datetime-local` input.
 
 ## Goed gebruik
@@ -54,4 +54,4 @@ Een DateInput bestaat uit:
 
 <!-- tokens: date-input -->
 
-DateInput erft verder alle tokens van [TextInput](/docs/components-textinput--docs).
+DateInput erft verder alle tokens van [TextInput](?path=/docs/components-textinput--docs).

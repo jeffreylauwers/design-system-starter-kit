@@ -16,8 +16,8 @@ De FormFieldErrorMessage component toont validatie foutmeldingen bij form fields
 
 ## Niet gebruiken als...
 
-- Je algemene help tekst wilt tonen: gebruik [FormFieldDescription](/docs/components-formfielddescription--docs).
-- Je status feedback wilt geven (success, info, warning): gebruik [FormFieldStatus](/docs/components-formfieldstatus--docs).
+- Je algemene help tekst wilt tonen: gebruik [FormFieldDescription](?path=/docs/components-formfielddescription--docs).
+- Je status feedback wilt geven (success, info, warning): gebruik [FormFieldStatus](?path=/docs/components-formfieldstatus--docs).
 - Je preventieve feedback wilt geven: toon errors alleen na interactie (blur) of submit.
 
 ## Goed gebruik
@@ -38,7 +38,7 @@ De FormFieldErrorMessage component toont validatie foutmeldingen bij form fields
 ### Technisch
 
 - **Icon standaard aan.** Laat het icoon zichtbaar tenzij er een goede reden is (meestal wel).
-- **Gebruik ID + aria-describedby.** Geef de error message een `id` en koppel het aan de form control. Binnen [FormField](/docs/components-formfield--docs) of [FormFieldset](/docs/components-formfieldset--docs) gebeurt dat automatisch.
+- **Gebruik ID + aria-describedby.** Geef de error message een `id` en koppel het aan de form control. Binnen [FormField](?path=/docs/components-formfield--docs) of [FormFieldset](?path=/docs/components-formfieldset--docs) gebeurt dat automatisch.
 - **aria-invalid="true".** Zet dit attribuut op de form control zelf.
 - **Meerdere errors.** Gebruik meerdere FormFieldErrorMessage componenten voor verschillende fouten.
 

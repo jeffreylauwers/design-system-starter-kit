@@ -53,4 +53,4 @@ Een TimeInput bestaat uit:
 
 <!-- tokens: time-input -->
 
-TimeInput erft verder alle tokens van [TextInput](/docs/components-textinput--docs).
+TimeInput erft verder alle tokens van [TextInput](?path=/docs/components-textinput--docs).

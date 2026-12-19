@@ -10,6 +10,11 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Docs: Button, ButtonLink, Link en LinkButton verwijzen duidelijk naar elkaar
+
+- **"Niet gebruiken als..."** in de docs van deze vier componenten verwijst nu naar de drie andere, langs twee vragen: navigeert het (`<a>`) of doet het iets op de pagina (`<button>`), en moet het eruitzien als een knop of als een link. Het advies over een switch of toggle button pattern is weg (die hebben we niet); Button verwijst voor een keuze naar RadioGroup.
+- **Links tussen docs-pagina's werken weer.** `DocsMarkdown` gaf eigen `overrides` mee en schakelde daarmee Storybooks linkafhandeling uit. Die zit er weer in, en alle links in de `.docs.md`-bestanden hebben nu de vorm `?path=/docs/...` in plaats van `/docs/...`. `tests/docs-links.test.ts` bewaakt dat.
+
 ### Button (web component): knop met alleen een icoon heeft een toegankelijke naam
 
 Een `<dsn-button icon-only>` had voor schermlezers geen naam (#383): `aria-label` bleef op het element zelf staan, en een label in de knop werd niet verborgen. Het component zet de tekst nu zelf in een `dsn-button__label`, net als de React-laag.

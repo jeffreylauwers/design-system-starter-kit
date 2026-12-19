@@ -17,9 +17,9 @@ De RadioOption component combineert een Radio en OptionLabel in een klikbaar lab
 
 ## Niet gebruiken als...
 
-- Je alleen het radio rondje nodig hebt zonder label: gebruik dan [Radio](/docs/components-radio--docs).
-- Je een groep radio buttons met een gezamenlijk label nodig hebt: gebruik dan [RadioGroup](/docs/components-radiogroup--docs).
-- Je meerdere opties tegelijk wilt selecteren: gebruik dan [CheckboxOption](/docs/components-checkboxoption--docs).
+- Je alleen het radio rondje nodig hebt zonder label: gebruik dan [Radio](?path=/docs/components-radio--docs).
+- Je een groep radio buttons met een gezamenlijk label nodig hebt: gebruik dan [RadioGroup](?path=/docs/components-radiogroup--docs).
+- Je meerdere opties tegelijk wilt selecteren: gebruik dan [CheckboxOption](?path=/docs/components-checkboxoption--docs).
 - Je een aan/uit toggle nodig hebt: overweeg een toggle/switch component (indien beschikbaar).
 
 ## Goed gebruik
@@ -36,7 +36,7 @@ De RadioOption component combineert een Radio en OptionLabel in een klikbaar lab
 
 <!-- tokens: radio-option -->
 
-Plus alle tokens van [Radio](/docs/components-radio--docs) en [OptionLabel](/docs/components-optionlabel--docs).
+Plus alle tokens van [Radio](?path=/docs/components-radio--docs) en [OptionLabel](?path=/docs/components-optionlabel--docs).
 
 ## Toegankelijkheid
 

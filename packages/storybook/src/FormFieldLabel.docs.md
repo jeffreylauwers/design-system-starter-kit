@@ -16,8 +16,8 @@ De FormFieldLabel component is een gestandaardiseerd label element voor form con
 
 ## Niet gebruiken als...
 
-- Je een inline label nodig hebt binnen een checkbox/radio: gebruik dan [OptionLabel](/docs/components-optionlabel--docs).
-- Je een heading nodig hebt: gebruik [Heading](/docs/components-heading--docs).
+- Je een inline label nodig hebt binnen een checkbox/radio: gebruik dan [OptionLabel](?path=/docs/components-optionlabel--docs).
+- Je een heading nodig hebt: gebruik [Heading](?path=/docs/components-heading--docs).
 
 ## Goed gebruik
 

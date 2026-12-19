@@ -24,7 +24,7 @@ Gebruik PreHeading voor:
 
 - De pre-heading een semantisch zelfstandige sectie aanduidt. Gebruik dan een structureel lagere heading (`<h3>` onder een `<h2>`), nooit een hogere of gelijkwaardige heading visueel boven de andere.
 - De tekst puur decoratief is en niet bijdraagt aan de accessible name van de heading.
-- Je een subtitle wilt die niet bij de accessible name hoort; gebruik dan een afzonderlijke [Paragraph](/docs/components-paragraph--docs).
+- Je een subtitle wilt die niet bij de accessible name hoort; gebruik dan een afzonderlijke [Paragraph](?path=/docs/components-paragraph--docs).
 
 ## Goed gebruik
 
@@ -60,7 +60,7 @@ Bij categorielabels zonder directe koppeling is geen dubbele punt nodig.
 
 ### HeadingGroup als alternatief
 
-Wanneer je de pre-heading en heading altijd samen gebruikt, overweeg dan de [HeadingGroup](/docs/components-headinggroup--docs) component. Die combineert beide in één API via de `preHeading` prop.
+Wanneer je de pre-heading en heading altijd samen gebruikt, overweeg dan de [HeadingGroup](?path=/docs/components-headinggroup--docs) component. Die combineert beide in één API via de `preHeading` prop.
 
 ## Design tokens
 

@@ -514,6 +514,8 @@ Namen en descriptions komen uit `design-tokens/dist/json/token-docs.json` (expor
 
 `tests/token-docs.test.ts` bewaakt in CI dat elke marker naar een bestaand component of token wijst, dat elk component-tokenbestand ergens een marker heeft, dat er geen handgeschreven token-tabellen terugkomen, en dat token-namen in de lopende tekst bestaan. Custom properties die een component zelf zet (zoals `--dsn-stack-space`) staan niet in de JSON; noem die in de tekst onder de marker.
 
+**Links naar een andere docs-pagina** schrijf je als `[Link](?path=/docs/components-link--docs)`. Een link die met `/docs/` begint werkt niet: de docs staan in het preview-iframe, en op GitHub Pages draait Storybook onder `/design-system-starter-kit/`. `DocsMarkdown` geeft links door aan Storybooks `AnchorMdx`, die een `?path=`-link in de Storybook-interface opent. Dat moet expliciet, want de eigen `overrides` van `DocsMarkdown` vervangen die van het Markdown-blok. `tests/docs-links.test.ts` bewaakt de vorm en controleert dat de pagina bestaat.
+
 ### TocLink
 
 **Locatie:** `packages/storybook/src/components/TocLink.tsx`

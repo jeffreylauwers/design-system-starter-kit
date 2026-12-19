@@ -16,8 +16,8 @@ De FormFieldStatus component toont status informatie onder een form control. Het
 
 ## Niet gebruiken als...
 
-- Je een blokkerende fout wilt tonen: gebruik [FormFieldErrorMessage](/docs/components-formfielderrormessage--docs) (negatieve variant).
-- Je algemene help tekst wilt tonen: gebruik [FormFieldDescription](/docs/components-formfielddescription--docs) (komt boven de input).
+- Je een blokkerende fout wilt tonen: gebruik [FormFieldErrorMessage](?path=/docs/components-formfielderrormessage--docs) (negatieve variant).
+- Je algemene help tekst wilt tonen: gebruik [FormFieldDescription](?path=/docs/components-formfielddescription--docs) (komt boven de input).
 - Je informatieve context wilt geven: gebruik FormFieldDescription (informatie variant is hetzelfde als description).
 
 ## Goed gebruik
@@ -62,7 +62,7 @@ De FormFieldStatus component toont status informatie onder een form control. Het
 
 - **Icon default aan:** Voor positive/warning, laat icoon zichtbaar (default `showIcon={true}`)
 - **Positionering:** Status komt onder de input, ErrorMessage komt boven de input
-- **aria-describedby:** Geef status een `id` en koppel aan de form control. Binnen [FormField](/docs/components-formfield--docs) of [FormFieldset](/docs/components-formfieldset--docs) gebeurt dat automatisch
+- **aria-describedby:** Geef status een `id` en koppel aan de form control. Binnen [FormField](?path=/docs/components-formfield--docs) of [FormFieldset](?path=/docs/components-formfieldset--docs) gebeurt dat automatisch
 - **live:** Zet `live` aan wanneer de statustekst verandert tijdens interactie (character counter, wachtwoordsterkte). De status wordt dan een `aria-live="polite"`-regio. Laat het uit bij statische tekst: die wordt anders dubbel voorgelezen
 - **Combineer slim:** Default status (counter) + positive/warning feedback kan samen
 

@@ -17,8 +17,9 @@ De Link component biedt een consistente, toegankelijke manier om hyperlinks weer
 
 ## Niet gebruiken als...
 
-- De actie een bijeffect heeft (opslaan, verwijderen, formulier versturen) zonder dat er genavigeerd wordt: gebruik dan de [LinkButton](/docs/components-linkbutton--docs) component (link-styling met button semantiek) of de [Button](/docs/components-button--docs) component voor meer prominentie.
-- De link een complexe interactie triggert: overweeg dan een button of custom element.
+- De navigatie eruit moet zien als een knop, bijvoorbeeld als call-to-action: gebruik dan [ButtonLink](?path=/docs/components-buttonlink--docs).
+- De actie iets op de pagina doet (opslaan, verwijderen, formulier versturen) en niet navigeert: gebruik dan [Button](?path=/docs/components-button--docs).
+- De actie iets op de pagina doet en eruit moet zien als een link: gebruik dan [LinkButton](?path=/docs/components-linkbutton--docs).
 
 ## Goed gebruik
 
