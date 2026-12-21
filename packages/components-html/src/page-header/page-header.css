@@ -195,6 +195,44 @@
      calc() compensation for the current indicator works along automatically. */
   --dsn-menu-item-min-block-size: 4rem;
   --dsn-menu-item-padding-inline: var(--dsn-space-inline-xl);
+
+  /* The navbar background comes from accent-1, so the menu items on it take
+     accent-1 as well instead of action-2. Otherwise a theme where action-1 and
+     action-2 differ from accent-1 puts green items on a pink bar. The inverse
+     modifier further down does the same with accent-1-inverse. */
+  --dsn-menu-item-color: var(--dsn-color-accent-1-color-default);
+  --dsn-menu-item-hover-color: var(--dsn-color-accent-1-color-hover);
+  --dsn-menu-item-hover-background-color: var(--dsn-color-accent-1-bg-hover);
+  --dsn-menu-item-active-color: var(--dsn-color-accent-1-color-active);
+  --dsn-menu-item-active-background-color: var(--dsn-color-accent-1-bg-active);
+  --dsn-menu-item-hover-indicator-color: var(--dsn-color-accent-1-color-hover);
+  --dsn-menu-item-active-indicator-color: var(
+    --dsn-color-accent-1-color-active
+  );
+  /* MenuLink current (active page) */
+  --dsn-menu-link-current-color: var(--dsn-color-accent-1-color-default);
+  --dsn-menu-link-current-background-color: var(--dsn-color-accent-1-bg-active);
+  --dsn-menu-link-current-indicator-color: var(
+    --dsn-color-accent-1-color-default
+  );
+  --dsn-menu-link-current-hover-color: var(--dsn-color-accent-1-color-hover);
+  --dsn-menu-link-current-hover-background-color: var(
+    --dsn-color-accent-1-bg-active
+  );
+  --dsn-menu-link-current-active-color: var(--dsn-color-accent-1-color-active);
+  --dsn-menu-link-current-active-background-color: var(
+    --dsn-color-accent-1-bg-active
+  );
+  /* Subtle buttons: expand button in MenuLink */
+  --dsn-button-subtle-color: var(--dsn-color-accent-1-color-default);
+  --dsn-button-subtle-hover-background-color: var(
+    --dsn-color-accent-1-bg-hover
+  );
+  --dsn-button-subtle-hover-color: var(--dsn-color-accent-1-color-hover);
+  --dsn-button-subtle-active-background-color: var(
+    --dsn-color-accent-1-bg-active
+  );
+  --dsn-button-subtle-active-color: var(--dsn-color-accent-1-color-active);
 }
 
 .dsn-page-header__navbar-inner {
@@ -519,11 +557,12 @@
   );
 }
 
-/* Menu items and buttons in a Popover or PopoverMenu inherit the inverse colours
-   through the CSS cascade. Both panels always have a light background: reset to
-   the default component colours. */
-.dsn-page-header--inverse .dsn-popover,
-.dsn-page-header--inverse .dsn-popover-menu {
+/* Menu items and buttons in a Popover or PopoverMenu inherit the navbar colours
+   (accent-1, or accent-1-inverse in the inverse variant) through the CSS
+   cascade. Both panels always have a light background: reset to the default
+   component colours. */
+.dsn-page-header .dsn-popover,
+.dsn-page-header .dsn-popover-menu {
   --dsn-menu-item-color: var(--dsn-color-action-2-color-default);
   --dsn-menu-item-hover-color: var(--dsn-color-action-2-color-hover);
   --dsn-menu-item-hover-background-color: var(--dsn-color-action-2-bg-hover);

@@ -81,6 +81,8 @@ Boven `64em` (~1024px) toont de header automatisch een tweebandige layout via CS
 - **Masthead**: neutrale achtergrond met logo (inline-start), servicemenu en inline zoekveld (inline-end)
 - **Navigatiebalk**: accent-1 achtergrond met de primaire navigatie
 
+De menu-items in de navigatiebalk krijgen hun kleuren uit dezelfde groep als de achtergrond: accent-1, en niet action-2 zoals elders. Zo passen tekst, hover en het huidige item ook bij de balk in een thema waar de action-kleuren anders zijn dan accent-1. Een Popover of PopoverMenu in de navigatiebalk houdt de gewone kleuren, omdat die altijd een lichte achtergrond heeft.
+
 De mobile layout (hamburger + drawer) valt via `display: none` volledig uit de accessibility tree.
 
 ```html
@@ -256,7 +258,7 @@ De inverse modifier overschrijft via CSS custom properties:
 - `--dsn-page-header-compact-background-color` → `accent-1-inverse.bg-default`
 - `--dsn-page-header-search-panel-background-color` → `accent-1-inverse.bg-document`
 - `--dsn-logo-color-primary` / `--dsn-logo-color-label` → wit / achtergrondkleur (reset in masthead)
-- `--dsn-menu-item-color` en `--dsn-button-subtle-color` → wit op alle inverse vlakken
+- `--dsn-menu-item-*`, `--dsn-menu-link-current-*` en `--dsn-button-subtle-*` → `accent-1-inverse` op alle inverse vlakken
 
 ### Zoekpaneel (small viewport)
 
