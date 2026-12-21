@@ -10,6 +10,19 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Kleuren: Start zet elke basiskleur vast, met nieuwe tinten voor de signaalkleuren
+
+Elke kleurgroep van Start met een eigen basiskleur staat nu vast op `color-default`, `border-default` en `inverse-bg-default`. De basiskleur zelf is dus de tekstkleur, de randkleur en het inverse vlak in light mode; dark mode krijgt één lichtere versie met dezelfde tint en chroma. In de themaconfigurator staan de drie vinkjes daarom aan, en kun je ze per groep uitzetten.
+
+- **Signaalkleuren in OKLCH:** zo gelijkmatig mogelijk over de tintcirkel, zodat ze goed van elkaar te onderscheiden zijn. Negative `oklch(0.49 0.241 29.2)` → `oklch(0.53 0.211 20)`, positive `oklch(0.58 0.158 148.2)` → `oklch(0.495 0.122 155)`, warning `oklch(0.665 0.19 58.3)` → `oklch(0.51 0.107 75)`. Alle drie halen 4,5:1 op `bg-default`. Warning is daardoor een donker oker: een lichter geel of oranje kan niet vast op `color-default`.
+- **Blauw blijft gelijk:** accent-1 houdt `oklch(0.468 0.164 255.8)`. Omdat de kleur nu vaststaat, is `accent-1.color-default` lichter (L 0.40 → 0.468) en `border-default` donkerder (L 0.52 → 0.468).
+- **Neutral** staat ook vast, en de basiskleur staat nu in OKLCH: `#595959` → `oklch(0.464 0 0)`, dezelfde kleur. `neutral.color-default` gaat van `oklch(0.4 0 0)` naar `oklch(0.464 0 0)`, nog steeds 5,46:1 op `bg-default`.
+- **Info volgt accent-1 niet meer.** Het is een eigen groep met dezelfde basiskleur en dezelfde vastgezette rollen, dus dezelfde waarden. Een eigen thema kan info nu een andere kleur geven zonder accent-1 mee te nemen. `dsn.color.info.*` is een `oklch()`-waarde in plaats van een verwijzing naar `{dsn.color.accent-1.*}`.
+- **action-2 volgt action-1**, en action-1 volgt accent-1. accent-2 en accent-3 volgen accent-1 zoals voorheen. In CSS en JSON is de uitkomst hetzelfde; `dsn.color.action-2.*` verwijst nu naar `{dsn.color.action-1.*}`.
+- **Theme-engine:** een `alias` mag naar een groep verwijzen die zelf een groep volgt, zolang de keten bij een eigen `base` eindigt. Een keten die rondgaat geeft een foutmelding. Nieuw: `resolveAlias()` en `aliasChain()`.
+- **Theme-configurator:** een groep die gevolgd wordt kan zelf een andere groep volgen; wie hem volgt gaat mee. Bij "Eigen basiskleur" neemt een groep de basiskleur, vinkjes en curves over van de groep aan het eind van de keten, zodat er niets verandert tot je iets aanpast. Verwijder je een groep, dan houden de groepen die hem volgden die instellingen ook. De export zet korte lijsten, zoals `lock`, op één regel, net als Prettier, zodat een geëxporteerde `theme.config.json` meteen door `pnpm format:check` komt.
+- **Docs:** de uitleg in de configurator, de README van de configurator en de pagina Design Tokens in Storybook beschrijven de vastgezette rollen, de keten van action-2 en info als eigen groep.
+
 ### Kleuren: hover en active op een inverse achtergrond verschillen duidelijker van default
 
 `{groep}-inverse.bg-hover` en `bg-active` lagen te dicht bij `bg-default`: een hover op een sterk gekleurd vlak was nauwelijks te zien. De stap in lichtheid gaat van L 0.04 naar L 0.07, in light mode donkerder, in dark mode lichter. Het contrast tussen default en hover gaat daarmee van ongeveer 1,18:1 naar 1,33:1, tussen default en active van 1,40:1 naar 1,75:1.

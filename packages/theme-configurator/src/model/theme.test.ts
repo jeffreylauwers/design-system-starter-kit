@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { TOKEN_STEPS } from '@dsn-starter-kit/theme-engine';
 import {
+  aliasTargets,
+  followedSource,
   themeSettings,
   changedTokens,
   defaultConfig,
@@ -314,6 +316,14 @@ describe('groupViews', () => {
     expect(accent2?.standard).toBe(true);
   });
 
+  it('toont een verwijzing naar een verwijzing met de schakeringen aan het eind van de keten', () => {
+    const views = groupViews(defaultConfig(), 'light');
+    const accent1 = views.find((view) => view.name === 'accent-1');
+    const action2 = views.find((view) => view.name === 'action-2');
+    expect(action2?.aliasOf).toBe('action-1');
+    expect(action2?.tokens).toEqual(accent1?.tokens);
+  });
+
   it('markeert eigen groepen als niet-standaard', () => {
     const views = groupViews(
       withGroups({ brand: { base: '#e6194b' } }),
@@ -335,5 +345,33 @@ describe('groupNameProblem', () => {
     expect(groupNameProblem(config, 'brand-')).toMatch(/kleine letters/);
     expect(groupNameProblem(config, 'brand-inverse')).toMatch(/-inverse/);
     expect(groupNameProblem(config, 'accent-1')).toMatch(/bestaat al/);
+  });
+});
+
+describe('aliasTargets', () => {
+  it('biedt ook groepen aan die zelf een andere groep volgen', () => {
+    expect(aliasTargets(defaultConfig(), 'accent-2')).toContain('action-1');
+  });
+
+  it('laat geen groep kiezen die via de keten deze groep volgt', () => {
+    const targets = aliasTargets(defaultConfig(), 'action-1');
+    expect(targets).not.toContain('action-1');
+    expect(targets).not.toContain('action-2');
+    expect(targets).toContain('accent-1');
+  });
+});
+
+describe('followedSource', () => {
+  it('geeft de basiskleur en vergrendelingen aan het eind van de keten', () => {
+    expect(followedSource(defaultConfig(), 'action-2')).toEqual({
+      base: 'oklch(0.468 0.164 255.8)',
+      lock: ['color-default', 'border-default', 'inverse-bg-default'],
+    });
+  });
+
+  it('geeft null bij een keten die nergens uitkomt', () => {
+    expect(
+      followedSource(withGroups({ brand: { alias: 'onbekend' } }), 'brand')
+    ).toBeNull();
   });
 });

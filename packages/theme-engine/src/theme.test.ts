@@ -73,7 +73,8 @@ describe('validateThemeConfig', () => {
             c: { alias: 'onbekend' },
             d: { alias: 'd' },
             e: { alias: 'f' },
-            f: { alias: 'a' },
+            f: { alias: 'e' },
+            g: { alias: 'c' },
           },
         },
       })
@@ -83,8 +84,24 @@ describe('validateThemeConfig', () => {
       'b: een verwijzing heeft alleen `alias`, niets anders',
       'c: verwijst naar onbekende groep "onbekend"',
       'd: verwijst naar zichzelf',
-      'e: verwijst naar "f", die zelf ook een verwijzing is',
+      'e: de verwijzingen gaan rond (e → f → e)',
+      'f: de verwijzingen gaan rond (f → e → f)',
     ]);
+  });
+
+  it('staat een verwijzing naar een verwijzing toe', () => {
+    expect(
+      validateThemeConfig({
+        colors: {
+          intensity: 1,
+          groups: {
+            a: { base: '#1b59a4' },
+            b: { alias: 'a' },
+            c: { alias: 'b' },
+          },
+        },
+      })
+    ).toEqual([]);
   });
 });
 
@@ -115,6 +132,26 @@ describe('generateColorTokens', () => {
         `{dsn.color.accent-1-inverse.${step}}`
       );
     }
+  });
+
+  it('laat een alias van een alias naar de groep verwijzen die hij volgt', () => {
+    const values = generateColorTokens(
+      {
+        colors: {
+          intensity: 1,
+          groups: {
+            a: { base: '#1b59a4' },
+            b: { alias: 'a' },
+            c: { alias: 'b' },
+          },
+        },
+      },
+      'light'
+    );
+    expect(values.c['bg-default']).toBe('{dsn.color.b.bg-default}');
+    expect(values['c-inverse']['bg-default']).toBe(
+      '{dsn.color.b-inverse.bg-default}'
+    );
   });
 
   it('weigert een ongeldige config', () => {

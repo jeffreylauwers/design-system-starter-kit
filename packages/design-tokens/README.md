@@ -84,19 +84,27 @@ De kleurgroepen van Start worden niet met de hand geschreven. `theme.config.json
   "colors": {
     "intensity": 1,
     "groups": {
-      "neutral": { "base": "#595959" },
-      "accent-1": { "base": "oklch(0.468 0.164 255.8)" },
+      "neutral": {
+        "base": "oklch(0.464 0 0)",
+        "lock": ["color-default", "border-default", "inverse-bg-default"]
+      },
+      "accent-1": {
+        "base": "oklch(0.468 0.164 255.8)",
+        "lock": ["color-default", "border-default", "inverse-bg-default"]
+      },
       "accent-2": { "alias": "accent-1" },
-      "info": { "alias": "accent-1" }
+      "action-2": { "alias": "action-1" }
     }
   }
 }
 ```
 
-- `base` is elke CSS-kleur. Start gebruikt `oklch()` voor de gekleurde groepen: in hex verschuift de tint van de rode en oranje kleuren zichtbaar
-- `alias` laat de groep token voor token naar een andere groep verwijzen, inclusief de inverse groep. In Start verwijzen accent-2, accent-3, action-1, action-2 en info naar accent-1
+- `base` is elke CSS-kleur. Start gebruikt `oklch()` voor alle groepen, ook neutral (chroma 0): in hex verschuift de tint van de rode en oranje kleuren zichtbaar
+- `alias` laat de groep token voor token naar een andere groep verwijzen, inclusief de inverse groep. Die groep mag zelf ook weer een groep volgen. In Start volgen accent-2, accent-3 en action-1 accent-1, en action-2 volgt action-1
 - `intensity` schaalt de chroma van elke groep
-- Optioneel per groep, voor een eigen thema: `lock` zet de basiskleur in de lichte modus precies op `color-default`, `border-default` en/of `inverse-bg-default`, en `curves` met `linkedLightness` sturen per groep de lichtheid, chroma en tint. Zie de [README van theme-engine](../theme-engine/README.md#themaconfig). Start gebruikt geen van beide
+- `lock` zet de basiskleur in de lichte modus precies op `color-default`, `border-default` en/of `inverse-bg-default`. In Start staan alle groepen met een eigen basiskleur op alle drie de rollen vast. Optioneel per groep sturen `curves` en `linkedLightness` de lichtheid, chroma en tint; Start gebruikt ze niet. Zie de [README van theme-engine](../theme-engine/README.md#themaconfig)
+
+De vier signaalkleuren liggen in OKLCH zo gelijkmatig over de tintcirkel als hun betekenis toelaat: blauw 255,8° (accent-1 en info, dezelfde basiskleur maar losse groepen), rood 20° (negative), oker 75° (warning) en groen 155° (positive). Met alle drie de rollen vastgezet moet elke basiskleur 4,5:1 halen op `bg-default`; daardoor liggen ze allemaal rond lichtheid L 0,5, en is warning een donker oker in plaats van geel.
 
 Wil je een kleur veranderen, pas dan `theme.config.json` aan en draai:
 
