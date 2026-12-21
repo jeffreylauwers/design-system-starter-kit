@@ -10,6 +10,15 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### PageHeader: menu-items in de navigatiebalk volgen accent-1
+
+De navigatiebalk van de standaardvariant heeft een achtergrond van accent-1, maar de menu-items erop kregen de kleuren van action-2. Volgde action-2 niet accent-1, bijvoorbeeld bij een roze accent-1 en een groene action-1, dan stonden er groene menu-items op een roze balk. De inverse variant had dit probleem niet: die zet de menu-items al op `accent-1-inverse`.
+
+- **Navigatiebalk:** `.dsn-page-header__navbar` zet `--dsn-menu-item-*`, `--dsn-menu-link-current-*` en `--dsn-button-subtle-*` op `accent-1`. Tekst, hover, active, de indicator en het huidige item komen zo uit dezelfde groep als de achtergrond. `accent-1.color-default` haalt 4,5:1 op `accent-1.bg-default`.
+- **Popover en PopoverMenu:** de reset naar de gewone kleuren gold alleen in de inverse variant en geldt nu in elke PageHeader, zodat een lichte popover in de navigatiebalk de accent-1-kleuren niet overneemt.
+- **Start:** geen zichtbaar verschil, omdat action-2 daar via action-1 ook accent-1 volgt.
+- **Masthead en compacte variant:** ongewijzigd. Die hebben een neutrale achtergrond, dus de servicemenu-links en knoppen houden hun action-kleuren.
+
 ### Kleuren: Start zet elke basiskleur vast, met nieuwe tinten voor de signaalkleuren
 
 Elke kleurgroep van Start met een eigen basiskleur staat nu vast op `color-default`, `border-default` en `inverse-bg-default`. De basiskleur zelf is dus de tekstkleur, de randkleur en het inverse vlak in light mode; dark mode krijgt één lichtere versie met dezelfde tint en chroma. In de themaconfigurator staan de drie vinkjes daarom aan, en kun je ze per groep uitzetten.
