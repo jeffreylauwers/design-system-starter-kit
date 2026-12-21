@@ -23,10 +23,10 @@ De configurator is zelf gebouwd met de componenten van de starter kit, in Start 
 ## Features
 
 - **Begint bij Start:** de basiskleuren en verwijzingen uit `packages/design-tokens/src/tokens/themes/start/theme.config.json`
-- **10 kleurgroepen van Start** (neutral, accent-1–3, action-1–2, info, positive, negative, warning); een groep kan naar een andere verwijzen, zoals accent-2 naar accent-1
-- **Huisstijlkleur vastzetten** op `color-default`, `border-default` en `inverse-bg-default`: exact in light mode, als één lichtere versie in dark mode. Per rol staan de gehaalde ratio, de eis en de APCA-waarde erbij; haalt de kleur een eis niet, dan stelt de configurator de dichtstbijzijnde kleur voor die wel voldoet
+- **10 kleurgroepen van Start** (neutral, accent-1–3, action-1–2, info, positive, negative, warning); een groep kan naar een andere verwijzen, zoals accent-2 naar accent-1, of via een keten, zoals action-2 naar action-1 naar accent-1
+- **Huisstijlkleur vastzetten** op `color-default`, `border-default` en `inverse-bg-default`: in Start staan alle drie voor elke groep met een eigen basiskleur aan, en zet je ze per groep uit. Exact in light mode, als één lichtere versie in dark mode. Per rol staan de gehaalde ratio, de eis en de APCA-waarde erbij; haalt de kleur een eis niet, dan stelt de configurator de dichtstbijzijnde kleur voor die wel voldoet
 - **Schakeringen bijsturen** per groep: lichtheid (met gekoppelde lichtheid uit), chroma en tintverschuiving, met een grafiek per kanaal
-- **Verwijzen**: een groep volgt een andere groep in zijn geheel, ook de inverse; de export schrijft verwijzingen
+- **Verwijzen**: een groep volgt een andere groep in zijn geheel, ook de inverse; de export schrijft verwijzingen. Een groep die gevolgd wordt, kan zelf ook een andere volgen; een keten die rondgaat kan niet. "Eigen basiskleur" neemt de basiskleur, vastgezette rollen en curves over van de groep aan het eind van de keten
 - **OKLCH-gebaseerde kleurafleiding** over drie tracks: backgrounds, borders, tekst/iconen
 - **WCAG 2.x contrast enforcement**: L wordt automatisch bijgesteld als een contrasteis niet gehaald wordt
 - **Inverse-sectie** voor emphasis-blokken en primaire knoppen

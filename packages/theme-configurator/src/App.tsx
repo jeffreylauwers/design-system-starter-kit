@@ -34,6 +34,7 @@ import { configFromHash, hashFor, parseThemeConfig } from './model/config';
 import { fontInstructions } from './model/fonts';
 import {
   aliasTargets,
+  followedSource,
   dependents,
   themeSettings,
   defaultConfig,
@@ -340,16 +341,22 @@ export function App() {
   }
 
   function handleDelete(name: string) {
-    const removed = config.colors.groups[name];
-    // Groups that followed it keep its colors, as a base color of their own.
-    const base = removed && 'base' in removed ? removed.base : '#6366f1';
     update((prev) => {
+      const removed = prev.colors.groups[name];
+      // Groups that followed it keep their colors: they follow what it
+      // followed, or take over its base color, locks and curves.
+      const replacement: ColorGroupConfig =
+        removed && 'alias' in removed
+          ? { alias: removed.alias }
+          : (followedSource(prev, name) ?? { base: '#6366f1' });
       const groups = Object.fromEntries(
         Object.entries(prev.colors.groups)
           .filter(([key]) => key !== name)
           .map(([key, group]) => [
             key,
-            'alias' in group && group.alias === name ? { base } : group,
+            'alias' in group && group.alias === name
+              ? structuredClone(replacement)
+              : group,
           ])
       );
       return withGroups(prev, groups);
@@ -454,6 +461,7 @@ export function App() {
               source={source}
               intensity={config.colors.intensity}
               targets={aliasTargets(deferredConfig, group.name)}
+              followed={followedSource(deferredConfig, group.name)}
               dependents={dependents(deferredConfig, group.name)}
               mode={mode}
               format={format}

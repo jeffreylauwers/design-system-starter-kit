@@ -58,6 +58,11 @@ export interface GroupEditorProps {
   intensity: number;
   /** Groups this one can refer to. */
   targets: string[];
+  /**
+   * The settings the group ends up with through its aliases; a group that
+   * stops following starts from these.
+   */
+  followed: ColorGroupSource | null;
   /** Groups that refer to this one. */
   dependents: string[];
   /** The mode of the preview: the shades shown are those of this mode. */
@@ -82,6 +87,7 @@ export function GroupEditor({
   source,
   intensity,
   targets,
+  followed,
   dependents,
   mode,
   format,
@@ -116,10 +122,11 @@ export function GroupEditor({
   }
 
   function setSource(value: string) {
-    // Back to a color of its own: start from the color it was following.
+    // Back to a color of its own: start from the color it was following,
+    // with its locks and curves, so nothing changes until it is edited.
     onGroupChange(
       group.name,
-      value === '' ? { base: group.baseColor } : { alias: value }
+      value === '' ? (followed ?? { base: group.baseColor }) : { alias: value }
     );
   }
 
@@ -175,7 +182,7 @@ export function GroupEditor({
         htmlFor={`${id}-source`}
         description={
           dependents.length
-            ? `${list(dependents)} ${dependents.length === 1 ? 'volgt' : 'volgen'} deze groep. Geef ${dependents.length === 1 ? 'die' : 'die groepen'} eerst een eigen kleur, dan kan deze groep zelf een andere volgen.`
+            ? `Een eigen basiskleur, of alle kleuren van een andere groep, ook de inverse. ${list(dependents)} ${dependents.length === 1 ? 'volgt' : 'volgen'} deze groep en ${dependents.length === 1 ? 'gaat' : 'gaan'} mee.`
             : 'Een eigen basiskleur, of alle kleuren van een andere groep, ook de inverse.'
         }
       >
@@ -185,12 +192,11 @@ export function GroupEditor({
           onChange={(event) => setSource(event.target.value)}
         >
           <option value="">Eigen basiskleur</option>
-          {dependents.length === 0 &&
-            targets.map((target) => (
-              <option key={target} value={target}>
-                Volgt {target}
-              </option>
-            ))}
+          {targets.map((target) => (
+            <option key={target} value={target}>
+              Volgt {target}
+            </option>
+          ))}
         </Select>
       </FormField>
 

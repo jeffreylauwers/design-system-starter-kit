@@ -40,7 +40,10 @@ export interface ColorGroupSource {
 
 const SOURCE_KEYS = ['base', 'lock', 'linkedLightness', 'curves'];
 
-/** A group that points at another group, token for token. */
+/**
+ * A group that points at another group, token for token. That group may
+ * follow another one in turn, as long as the chain ends at a base color.
+ */
 export interface ColorGroupAlias {
   alias: string;
 }
@@ -108,6 +111,43 @@ export type ColorTokenValues = Record<string, Record<TokenStep, string>>;
 
 function isAlias(group: ColorGroupConfig): group is ColorGroupAlias {
   return 'alias' in group;
+}
+
+/**
+ * The chain of groups a group follows, starting with the group itself:
+ * `action-2`, `action-1`, `accent-1`. A group can follow a group that
+ * follows another one; the last group in a valid chain has a base color of
+ * its own. The chain stops before an unknown group or a group already in it.
+ */
+export function aliasChain(
+  groups: Record<string, ColorGroupConfig>,
+  name: string
+): string[] {
+  const chain: string[] = [];
+  let current: string | undefined = name;
+  while (
+    current !== undefined &&
+    current in groups &&
+    !chain.includes(current)
+  ) {
+    chain.push(current);
+    const group: ColorGroupConfig = groups[current];
+    current = isAlias(group) ? group.alias : undefined;
+  }
+  return chain;
+}
+
+/**
+ * The name of the group whose base color a group ends up with, following
+ * every alias; null when the chain hits an unknown group or goes round.
+ */
+export function resolveAlias(
+  groups: Record<string, ColorGroupConfig>,
+  name: string
+): string | null {
+  const chain = aliasChain(groups, name);
+  const last = chain[chain.length - 1];
+  return last !== undefined && !isAlias(groups[last]) ? last : null;
 }
 
 /** Returns every problem in the config; an empty list means it is usable. */
@@ -183,10 +223,16 @@ export function validateThemeConfig(config: unknown): string[] {
         errors.push(`${name}: verwijst naar zichzelf`);
       } else if (!target) {
         errors.push(`${name}: verwijst naar onbekende groep "${group.alias}"`);
-      } else if (isAlias(target)) {
-        errors.push(
-          `${name}: verwijst naar "${group.alias}", die zelf ook een verwijzing is`
-        );
+      } else if (isAlias(target) && resolveAlias(groups, name) === null) {
+        // Unknown groups further down the chain are reported at their own
+        // alias; what is left is a chain that goes round.
+        const chain = aliasChain(groups, name);
+        const last = groups[chain[chain.length - 1]];
+        if (isAlias(last) && last.alias in groups) {
+          errors.push(
+            `${name}: de verwijzingen gaan rond (${[...chain, last.alias].join(' → ')})`
+          );
+        }
       }
       continue;
     }
@@ -237,13 +283,10 @@ function sourceGroup(
   config: ThemeConfig,
   name: string
 ): { name: string; group: ColorGroupSource } | null {
-  const group = config.colors.groups[name];
-  if (!group) return null;
-  if (!isAlias(group)) return { name, group };
-  const target = config.colors.groups[group.alias];
-  return target && !isAlias(target)
-    ? { name: group.alias, group: target }
-    : null;
+  const sourceName = resolveAlias(config.colors.groups, name);
+  if (sourceName === null) return null;
+  const group = config.colors.groups[sourceName];
+  return isAlias(group) ? null : { name: sourceName, group };
 }
 
 function builtGroup(

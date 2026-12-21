@@ -162,15 +162,31 @@ describe.each(THEMES)('thema %s', (theme) => {
 
 describe('Start', () => {
   it.each(MODES)(
-    'info verwijst als hele groep naar accent-1, ook het inverse deel (%s)',
+    'action-2 volgt action-1, die accent-1 volgt, ook het inverse deel (%s)',
     (mode) => {
       const json = readJson<ColorJson>('start', `colors-${mode}.json`);
       for (const step of TOKEN_STEPS) {
-        expect(json.dsn.color.info[step].$value).toBe(
+        expect(json.dsn.color['action-2'][step].$value).toBe(
+          `{dsn.color.action-1.${step}}`
+        );
+        expect(json.dsn.color['action-1'][step].$value).toBe(
           `{dsn.color.accent-1.${step}}`
         );
-        expect(json.dsn.color['info-inverse'][step].$value).toBe(
-          `{dsn.color.accent-1-inverse.${step}}`
+        expect(json.dsn.color['action-2-inverse'][step].$value).toBe(
+          `{dsn.color.action-1-inverse.${step}}`
+        );
+      }
+    }
+  );
+
+  it.each(MODES)(
+    'info heeft een eigen groep met dezelfde kleuren als accent-1 (%s)',
+    (mode) => {
+      const json = readJson<ColorJson>('start', `colors-${mode}.json`);
+      for (const step of TOKEN_STEPS) {
+        expect(json.dsn.color.info[step].$value).toMatch(/^oklch\(/);
+        expect(json.dsn.color.info[step].$value).toBe(
+          json.dsn.color['accent-1'][step].$value
         );
       }
     }

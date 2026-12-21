@@ -80,9 +80,10 @@ Een font toevoegen: controleer de licentie en gewichten op Fontsource (`https://
   "colors": {
     "intensity": 1,
     "groups": {
-      "neutral": { "base": "#595959" },
+      "neutral": { "base": "oklch(0.464 0 0)" },
       "accent-1": { "base": "oklch(0.468 0.164 255.8)" },
-      "info": { "alias": "accent-1" }
+      "action-1": { "alias": "accent-1" },
+      "action-2": { "alias": "action-1" }
     }
   }
 }
@@ -90,7 +91,7 @@ Een font toevoegen: controleer de licentie en gewichten op Fontsource (`https://
 
 - `name` (optioneel): de weergavenaam, bijvoorbeeld in de themaknop van Storybook. De token-build schrijft hem naar `dist/json/themes.json`; zonder naam neemt de build de mapnaam
 - `base`: elke CSS-kleur. De groep en zijn inverse groep worden daaruit gegenereerd
-- `alias`: de groep verwijst token voor token naar een andere groep, inclusief de inverse groep. Het doel moet een eigen `base` hebben
+- `alias`: de groep verwijst token voor token naar een andere groep, inclusief de inverse groep. Het doel mag zelf ook een groep volgen, zolang de keten eindigt bij een groep met een eigen `base` en niet rondgaat. De export verwijst naar de directe groep: `action-2` naar `{dsn.color.action-1.*}`. `resolveAlias()` geeft de groep aan het eind van de keten, `aliasChain()` de hele keten
 - `intensity`: schaalt de chroma van elke groep; 1 is de standaardcurve
 - `lock` (optioneel, met `base`): de rollen waarop de basiskleur in de lichte modus precies wordt gezet: `color-default` (4.5:1 op bg-default), `border-default` (3:1 op bg-default) en `inverse-bg-default` (inverse tekst 4.5:1 op alle zes inverse achtergronden, zelf 3:1 op bg-default). Hover en active worden ervan afgeleid. In de donkere modus komt op alle vastgezette rollen één kleur: de basiskleur met dezelfde tint en chroma in OKLCH, zo weinig lichter gemaakt als nodig is voor de strengste eis van die rollen (4.5:1 met `color-default` erbij, anders 3:1, en met `inverse-bg-default` ook leesbare inverse tekst). Haalt de basiskleur dat al, dan blijft hij gelijk. `checkLock()` geeft de ratio's per rol, `suggestLockColor()` de dichtstbijzijnde donkerdere kleur die wel slaagt
 - `curves` (optioneel): `lightness` (-0.1 tot 0.1, alleen met `linkedLightness: false`), `chroma` (0.3 tot 2, bovenop de intensiteit) en `hueShift` (-60 tot 60 graden bij de donkerste stap)

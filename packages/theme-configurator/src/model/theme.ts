@@ -9,6 +9,8 @@ import {
   mergeTokenTrees,
   paletteOptions,
   parseToOklch,
+  resolveAlias,
+  aliasChain,
   checkFocus,
   focusSurfaces,
   readFluidViewport,
@@ -17,6 +19,7 @@ import {
 } from '@dsn-starter-kit/theme-engine';
 import type {
   ColorGroup,
+  ColorGroupSource,
   ColorMode,
   ResolvedToken,
   ThemeConfig,
@@ -282,8 +285,27 @@ export function changedTokens(
   );
 }
 
+/** Prettier's print width, which the files in the repo are checked against. */
+const PRINT_WIDTH = 80;
+
+/**
+ * JSON as Prettier writes it: two spaces, and a list of plain values on one
+ * line when that line fits, such as a group's `lock`. The exported files can
+ * then go into the repo as they are and pass `pnpm format:check`.
+ */
 function toJson(value: unknown): string {
-  return `${JSON.stringify(value, null, 2)}\n`;
+  const json = JSON.stringify(value, null, 2).replace(
+    /^( *)([^\n]*)\[\n((?: *(?:"(?:[^"\\\n]|\\.)*"|-?[\d.eE+-]+|true|false|null),?\n)+) *\](,?)$/gm,
+    (match, indent: string, key: string, items: string, comma: string) => {
+      const line = `${indent}${key}[${items
+        .split('\n')
+        .map((item) => item.trim().replace(/,$/, ''))
+        .filter(Boolean)
+        .join(', ')}]${comma}`;
+      return line.length <= PRINT_WIDTH ? line : match;
+    }
+  );
+  return `${json}\n`;
 }
 
 export type ExportFile =
@@ -336,7 +358,8 @@ export function groupViews(config: ThemeConfig, mode: ColorMode): GroupView[] {
   return Object.entries(groups).flatMap(([name, group]): GroupView[] => {
     const standard = START_GROUP_NAMES.includes(name);
     if ('alias' in group) {
-      const target = built.get(group.alias);
+      const sourceName = resolveAlias(groups, name);
+      const target = sourceName === null ? undefined : built.get(sourceName);
       return target
         ? [{ ...target, id: name, name, aliasOf: group.alias, standard }]
         : [];
@@ -417,9 +440,31 @@ export function dependents(config: ThemeConfig, name: string): string[] {
     .map(([key]) => key);
 }
 
-/** Groups another group can refer to: with a base color of their own. */
+/**
+ * Groups another group can refer to: every group that ends at a base color
+ * without passing through this one, so following it cannot go round.
+ */
 export function aliasTargets(config: ThemeConfig, name: string): string[] {
-  return Object.entries(config.colors.groups)
-    .filter(([key, group]) => key !== name && 'base' in group)
-    .map(([key]) => key);
+  const { groups } = config.colors;
+  return Object.keys(groups).filter(
+    (key) =>
+      key !== name &&
+      resolveAlias(groups, key) !== null &&
+      !aliasChain(groups, key).includes(name)
+  );
+}
+
+/**
+ * The settings a group ends up with, following every alias: base color,
+ * locks and curves. A group that stops following starts from these, so
+ * nothing changes until it is edited. Null when the chain does not resolve.
+ */
+export function followedSource(
+  config: ThemeConfig,
+  name: string
+): ColorGroupSource | null {
+  const { groups } = config.colors;
+  const sourceName = resolveAlias(groups, name);
+  const group = sourceName === null ? undefined : groups[sourceName];
+  return group && 'base' in group ? structuredClone(group) : null;
 }

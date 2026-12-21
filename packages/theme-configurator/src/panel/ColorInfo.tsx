@@ -30,14 +30,14 @@ export function ColorInfo() {
               Huisstijlkleur vastzetten
             </Heading>
             <Paragraph>
-              Standaard leidt de configurator elke schakering af van de
-              basiskleur. Wil je je huisstijlkleur exact terugzien, zet hem dan
-              vast op een of meer van drie rollen. In light mode komt hij er
-              exact op. Dark mode maakt hem lichter, met dezelfde tint en
-              chroma, tot hij genoeg contrast heeft op de donkere achtergrond,
-              en zet die ene kleur op alle vastgezette rollen. De configurator
-              toont hoe ver die van de huisstijlkleur afwijkt (ΔE; vanaf
-              ongeveer 0,02 zie je verschil).
+              In Start staat elke basiskleur vast op alle drie de rollen, zodat
+              je de kleur exact terugziet. Zet je een rol uit, dan leidt de
+              configurator die schakering af van de basiskleur. In light mode
+              komt een vastgezette kleur er exact op. Dark mode maakt hem
+              lichter, met dezelfde tint en chroma, tot hij genoeg contrast
+              heeft op de donkere achtergrond, en zet die ene kleur op alle
+              vastgezette rollen. De configurator toont hoe ver die van de
+              huisstijlkleur afwijkt (ΔE; vanaf ongeveer 0,02 zie je verschil).
             </Paragraph>
             <UnorderedList>
               <li>
@@ -89,8 +89,12 @@ export function ColorInfo() {
             </UnorderedList>
             <Paragraph>
               Een groep kan ook in zijn geheel een andere volgen, inclusief de
-              inverse kleuren; de export schrijft dan verwijzingen. Geen
-              instelling levert een thema met een contrastfout op.
+              inverse kleuren; de export schrijft dan verwijzingen. Die groep
+              mag zelf ook weer een groep volgen: in Start volgt action-2
+              action-1, die accent-1 volgt. Ontkoppel je een groep, dan neemt
+              hij de basiskleur, vastgezette rollen en curves over van de groep
+              die hij volgde. Geen instelling levert een thema met een
+              contrastfout op.
             </Paragraph>
           </Stack>
         </section>
