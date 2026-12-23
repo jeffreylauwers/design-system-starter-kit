@@ -10,9 +10,13 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+## Version 7.3.0 (December 24, 2026)
+
+Minor release, zonder breaking changes. Uitgefaseerd: het package `@dsn-starter-kit/components-web`. De zeven web components werken nog en verdwijnen in 8.0.0, op zijn vroegst 8 weken na deze release (18 februari 2027); gebruik de HTML/CSS-componenten of React (DR-2026-23), het item hieronder heeft een voor/na-voorbeeld. Zichtbaar anders in het thema Start: negative, positive en warning hebben nieuwe tinten die beter van elkaar te onderscheiden zijn (warning is nu een donker oker), de tekst- en randkleuren van elke kleurgroep met een eigen basiskleur zijn gelijk aan die basiskleur, en hover en active op een inverse achtergrond verschillen duidelijker van default. Info is een eigen kleurgroep die accent-1 niet meer volgt; de waarden zijn gelijk. Opgelost: menu-items in de navigatiebalk van de PageHeader volgen nu accent-1, net als de balk zelf, en een `<dsn-button icon-only>` heeft een toegankelijke naam; bestaande markup daarvan moet je aanpassen. Docs: Button, ButtonLink, Link en LinkButton verwijzen duidelijk naar elkaar, en links tussen docs-pagina's in Storybook werken weer.
+
 ### components-web: het package met Web Components verdwijnt (uitgefaseerd)
 
-**Wat verandert.** `@dsn-starter-kit/components-web` is uitgefaseerd in 7.3.0. De zeven web components (Button, Heading, Icon, Link, OrderedList, Paragraph en UnorderedList) werken nog, maar er komen geen nieuwe bij. Verdwijnt in 8.0.0, op zijn vroegst 8 weken na de release van 7.3.0.
+**Wat verandert.** `@dsn-starter-kit/components-web` is uitgefaseerd in 7.3.0. De zeven web components (Button, Heading, Icon, Link, OrderedList, Paragraph en UnorderedList) werken nog, maar er komen geen nieuwe bij. Verdwijnt in 8.0.0, op zijn vroegst 18 februari 2027.
 
 **Waarom.** Er zijn geen bekende gebruikers, en HTML/CSS dekt alle 75 componenten in elk framework. De Shadow DOM geeft ook problemen: een `<dsn-button type="submit">` verstuurt het formulier niet, en een lijst mist de ruimte tussen de items. De afweging staat in [DR-2026-23](decisions/DR-2026-23-geen-webcomponenten-laag.md).
 
