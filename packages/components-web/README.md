@@ -2,6 +2,8 @@
 
 Web Components voor het design system: custom elements met Shadow DOM, los van een framework.
 
+> **Uitgefaseerd:** `@dsn-starter-kit/components-web` is sinds 7.3.0 uitgefaseerd en verdwijnt in 8.0.0. Gebruik de HTML/CSS-componenten uit [`components-html`](../components-html/README.md), of `components-react`. Waarom staat in [DR-2026-23](../../docs/decisions/DR-2026-23-geen-webcomponenten-laag.md).
+
 ## Kenmerken
 
 - Standaard Web Components (Custom Elements v1)

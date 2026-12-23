@@ -1,6 +1,6 @@
 # Design System Starter Kit
 
-Een white-label design system starter kit, klaar voor productie, gebouwd met design tokens, Web Components, React-componenten en uitgebreide documentatie.
+Een white-label design system starter kit, klaar voor productie, gebouwd met design tokens, HTML/CSS-componenten, React-componenten en uitgebreide documentatie.
 
 **Nieuw hier?** Begin met [Aan de slag](./docs/00-getting-started.md): daarmee ga je in minder dan vijf minuten van installatie naar je eerste component. De rest van dit bestand is naslag voor wie bijdraagt aan of het project onderhoudt.
 
@@ -12,7 +12,7 @@ Deze monorepo bevat de volgende packages:
 - **[@dsn-starter-kit/core](./packages/core)**: basisutilities en globale stijlen (CSS-reset, utility-classes)
 - **[@dsn-starter-kit/components-html](./packages/components-html)**: pure HTML/CSS-componenten
 - **[@dsn-starter-kit/components-react](./packages/components-react)**: React-componenten met TypeScript
-- **[@dsn-starter-kit/components-web](./packages/components-web)**: Web Components (vanilla TypeScript)
+- **[@dsn-starter-kit/components-web](./packages/components-web)**: Web Components (uitgefaseerd, verdwijnt in 8.0.0; zie [DR-2026-23](./docs/decisions/DR-2026-23-geen-webcomponenten-laag.md))
 - **[@dsn-starter-kit/storybook](./packages/storybook)**: documentatie en showcase van de componenten
 
 Interne packages (niet gepubliceerd op npm):

@@ -17,6 +17,10 @@
 // Auto-generated CSS from shared source — run `node scripts/build-css.js` to regenerate
 import { unorderedListStyles } from './unordered-list-styles.generated';
 
+/**
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export class DsnUnorderedList extends HTMLElement {
   private _list: HTMLUListElement;
 
@@ -42,7 +46,12 @@ export class DsnUnorderedList extends HTMLElement {
   }
 }
 
-// Register the custom element
+/**
+ * Register the custom element.
+ *
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export function defineUnorderedList(tagName = 'dsn-unordered-list'): void {
   if (!customElements.get(tagName)) {
     customElements.define(tagName, DsnUnorderedList);

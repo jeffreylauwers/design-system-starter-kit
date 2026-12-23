@@ -1,7 +1,7 @@
 # Documentatie van het design system
 
 **Versie:** 5.30.0
-**Laatst bijgewerkt:** 26 april 2026
+**Laatst bijgewerkt:** 23 december 2026
 
 Volledige documentatie van de Design System Starter Kit.
 
@@ -35,7 +35,7 @@ Volledige documentatie van de Design System Starter Kit.
    - Richtlijnen voor componenten
    - De specificaties van alle componenten (Button, formuliercomponenten, contentcomponenten)
    - Token-architectuur van componenten
-   - Web Components registreren
+   - Web Components registreren (uitgefaseerd)
 
 4. **[Ontwikkelworkflow](./04-development-workflow.md)**
    - Tokens wijzigen
@@ -74,7 +74,7 @@ Volledige documentatie van de Design System Starter Kit.
 - **[Hoofd-README](../README.md)**: installatie en snel aan de slag
 - **[Package: design-tokens](../packages/design-tokens/README.md)**: het package met design tokens
 - **[Package: components-react](../packages/components-react/README.md)**: React-componenten
-- **[Package: components-web](../packages/components-web/README.md)**: Web Components
+- **[Package: components-web](../packages/components-web/README.md)**: Web Components (uitgefaseerd, verdwijnt in 8.0.0)
 - **[Indeling van de repository](./01-architecture.md#indeling-van-de-repository)**: hoe het project is opgebouwd
 
 ---

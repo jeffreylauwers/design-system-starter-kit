@@ -1,7 +1,7 @@
 {
   "name": "@dsn-starter-kit/components-web",
   "version": "7.2.0",
-  "description": "Web Components for the design system",
+  "description": "Deprecated, removed in 8.0.0: use @dsn-starter-kit/components-html. Web Components for the design system",
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",

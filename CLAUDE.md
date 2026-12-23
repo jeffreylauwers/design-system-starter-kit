@@ -39,6 +39,7 @@ Elk component in dit design system heeft **altijd twee lagen**. Geen uitzonderin
 - De CSS-klassen zijn de bron van waarheid
 - React is gemak bovenop de HTML/CSS-laag
 - Bij elk nieuw component: **beide** lagen uitwerken en documenteren
+- Geen webcomponenten: `components-web` is uitgefaseerd en krijgt geen nieuwe componenten (zie [DR-2026-23](docs/decisions/DR-2026-23-geen-webcomponenten-laag.md))
 - Storybook-docs tonen altijd zowel de HTML/CSS-variant als de React-variant
 
 ---
