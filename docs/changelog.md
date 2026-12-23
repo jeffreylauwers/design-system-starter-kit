@@ -10,6 +10,39 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### components-web: het package met Web Components verdwijnt (uitgefaseerd)
+
+**Wat verandert.** `@dsn-starter-kit/components-web` is uitgefaseerd in 7.3.0. De zeven web components (Button, Heading, Icon, Link, OrderedList, Paragraph en UnorderedList) werken nog, maar er komen geen nieuwe bij. Verdwijnt in 8.0.0, op zijn vroegst 8 weken na de release van 7.3.0.
+
+**Waarom.** Er zijn geen bekende gebruikers, en HTML/CSS dekt alle 75 componenten in elk framework. De Shadow DOM geeft ook problemen: een `<dsn-button type="submit">` verstuurt het formulier niet, en een lijst mist de ruimte tussen de items. De afweging staat in [DR-2026-23](decisions/DR-2026-23-geen-webcomponenten-laag.md).
+
+**Migratie.** Gebruik de HTML/CSS-componenten uit `components-html`, of `components-react`. Laad de CSS van `components-html` en haal de `define`-aanroepen weg.
+
+Voor:
+
+```html
+<dsn-button variant="strong" type="submit">Opslaan</dsn-button>
+
+<dsn-ordered-list>
+  <li>Eerste stap</li>
+</dsn-ordered-list>
+```
+
+Na:
+
+```html
+<button
+  type="submit"
+  class="dsn-button dsn-button--strong dsn-button--size-default"
+>
+  <span class="dsn-button__label">Opslaan</span>
+</button>
+
+<ol class="dsn-ordered-list">
+  <li>Eerste stap</li>
+</ol>
+```
+
 ### PageHeader: menu-items in de navigatiebalk volgen accent-1
 
 De navigatiebalk van de standaardvariant heeft een achtergrond van accent-1, maar de menu-items erop kregen de kleuren van action-2. Volgde action-2 niet accent-1, bijvoorbeeld bij een roze accent-1 en een groene action-1, dan stonden er groene menu-items op een roze balk. De inverse variant had dit probleem niet: die zet de menu-items al op `accent-1-inverse`.

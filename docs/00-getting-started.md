@@ -217,6 +217,8 @@ import manifest from '@dsn-starter-kit/components-html/manifest';
 
 ## 6. Web Components
 
+> **Uitgefaseerd:** `@dsn-starter-kit/components-web` is sinds 7.3.0 uitgefaseerd en verdwijnt in 8.0.0. Gebruik de HTML/CSS-componenten uit sectie 5, of `components-react`. Waarom staat in [DR-2026-23](decisions/DR-2026-23-geen-webcomponenten-laag.md).
+
 Een deel van de componenten is beschikbaar als Web Components, los van een framework:
 
 ```bash

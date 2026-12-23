@@ -67,7 +67,7 @@ Vraag de gebruiker naar de volgende onderdelen. Meerdere secties mogen in één 
 
 - **Code voorbeelden**: basis gebruik + eventuele varianten
 - **Props tabel**: `Prop | Type | Default | Beschrijving` voor alle props, in de volgorde en met de union-volgorde die ook in de `{Name}Props`-interface komt (het manifest wordt daar letterlijk tegen getest)
-- **Web component**: komt er ook een variant in `components-web`? Zo ja, dan hoort `web-components` in de `platforms` van het manifest.
+- **Geen web component**: `components-web` is uitgefaseerd en krijgt geen nieuwe componenten (DR-2026-23).
 
 ### 2d. Toegankelijkheidsvereisten
 
@@ -293,7 +293,7 @@ Bouw de body op in deze volgorde. Vul in wat de gebruiker aanleverde; gebruik HT
 
 - [ ] Feature branch: `git checkout -b feature/[component-name]`
 - [ ] Alle acceptatiecriteria afgevinkt
-- [ ] Kwaliteitscontrole in CI-volgorde groen: `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm type-check`, `pnpm test` (inclusief `tests/manifest-react.test.ts` en `tests/manifest-figma.test.ts`, en `tests/manifest-web.test.ts` bij een web component)
+- [ ] Kwaliteitscontrole in CI-volgorde groen: `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm type-check`, `pnpm test` (inclusief `tests/manifest-react.test.ts` en `tests/manifest-figma.test.ts`)
 - [ ] Decision record in `docs/decisions/` bij een nieuwe architectuurkeuze, `CLAUDE.md` bij een nieuwe projectregel
 - [ ] PR aangemaakt (`gh pr create`), CI groen, gemerged (`gh pr merge --merge`)
 

@@ -1,6 +1,6 @@
 # Architectuur
 
-**Laatst bijgewerkt:** 5 maart 2026
+**Laatst bijgewerkt:** 23 december 2026
 
 Dit document beschrijft de architectuur van de Design System Starter Kit: het tokensysteem, het configuratiemodel en de indeling van de repository.
 
@@ -115,7 +115,7 @@ design-system-starter-kit/
 │   ├── components-react/        # @dsn-starter-kit/components-react
 │   │   └── scripts/
 │   │       └── generate-icons.js # Genereert de icon-registry
-│   ├── components-web/          # @dsn-starter-kit/components-web
+│   ├── components-web/          # @dsn-starter-kit/components-web (uitgefaseerd)
 │   ├── figma-sync/              # Genereert Figma node specs uit de HTML/CSS-laag
 │   │   └── src/                 # Volledige indeling: "Opbouw van de code" in de README
 │   │       ├── extract.js       # Headless render per variant

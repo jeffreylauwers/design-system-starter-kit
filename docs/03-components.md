@@ -1,6 +1,6 @@
 # Componenten
 
-**Laatst bijgewerkt:** 10 juli 2026
+**Laatst bijgewerkt:** 23 december 2026
 
 Volledige specificaties en richtlijnen voor de componenten van de Design System Starter Kit.
 
@@ -3766,6 +3766,8 @@ Basistokens voor alle invoervelden:
 
 ## Web Components registreren
 
+> **Uitgefaseerd:** `@dsn-starter-kit/components-web` is sinds 7.3.0 uitgefaseerd en verdwijnt in 8.0.0. Gebruik de HTML/CSS-componenten, of `components-react`. Waarom staat in [DR-2026-23](decisions/DR-2026-23-geen-webcomponenten-laag.md).
+
 Web Components worden bij het importeren **NIET** automatisch geregistreerd, om bijwerkingen te voorkomen. Je registreert ze zelf:
 
 ```ts
@@ -3810,7 +3812,7 @@ defineButton('my-custom-button');
 
 - **React:** 75 componenten, in `packages/components-react/src/`
 - **HTML/CSS:** 70 CSS-bestanden, in `packages/components-html/src/`, voor alle 75 componenten
-- **Web Component:** 7 componenten (Button, Heading, Icon, Link, OrderedList, Paragraph, UnorderedList)
+- **Web Component:** 7 componenten (Button, Heading, Icon, Link, OrderedList, Paragraph, UnorderedList); uitgefaseerd, verdwijnt in 8.0.0
 
 Elk component heeft een HTML/CSS-laag: `manifest.json` registreert alle 75 met
 `"platforms": ["html-css", "react"]`.

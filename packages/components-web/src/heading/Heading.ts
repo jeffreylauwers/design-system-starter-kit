@@ -24,6 +24,10 @@ export type HeadingAppearance =
 // Auto-generated CSS from shared source — run `node scripts/build-css.js` to regenerate
 import { headingStyles } from './heading-styles.generated';
 
+/**
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export class DsnHeading extends HTMLElement {
   static get observedAttributes(): string[] {
     return ['level', 'appearance'];
@@ -96,7 +100,12 @@ export class DsnHeading extends HTMLElement {
   }
 }
 
-// Register the custom element
+/**
+ * Register the custom element.
+ *
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export function defineHeading(tagName = 'dsn-heading'): void {
   if (!customElements.get(tagName)) {
     customElements.define(tagName, DsnHeading);

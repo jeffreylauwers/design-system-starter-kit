@@ -36,6 +36,10 @@ export type ButtonSize = 'small' | 'default' | 'large';
 import { buttonStyles } from './button-styles.generated';
 import { iconPaths } from '../icon/icon-paths.generated';
 
+/**
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export class DsnButton extends HTMLElement {
   static get observedAttributes(): string[] {
     return [
@@ -317,7 +321,12 @@ export class DsnButton extends HTMLElement {
   }
 }
 
-// Register the custom element
+/**
+ * Register the custom element.
+ *
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export function defineButton(tagName = 'dsn-button'): void {
   if (!customElements.get(tagName)) {
     customElements.define(tagName, DsnButton);

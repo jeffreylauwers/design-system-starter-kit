@@ -71,6 +71,9 @@ export { DsnOrderedList, defineOrderedList } from './ordered-list';
  * - dsn-link
  * - dsn-unordered-list
  * - dsn-ordered-list
+ *
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
  */
 export function defineAllComponents(): void {
   _defineButton();

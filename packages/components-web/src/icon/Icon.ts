@@ -17,6 +17,10 @@ import { iconPaths } from './icon-paths.generated';
 export type IconSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl';
 export type IconName = keyof typeof iconPaths;
 
+/**
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export class DsnIcon extends HTMLElement {
   static get observedAttributes(): string[] {
     return ['name', 'size', 'label'];
@@ -128,7 +132,12 @@ export class DsnIcon extends HTMLElement {
   }
 }
 
-// Register the custom element
+/**
+ * Register the custom element.
+ *
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export function defineIcon(tagName = 'dsn-icon'): void {
   if (!customElements.get(tagName)) {
     customElements.define(tagName, DsnIcon);

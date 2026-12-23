@@ -20,6 +20,10 @@ export type LinkSize = 'small' | 'default' | 'large';
 // Auto-generated CSS from shared source — run `node scripts/build-css.js` to regenerate
 import { linkStyles } from './link-styles.generated';
 
+/**
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export class DsnLink extends HTMLElement {
   static get observedAttributes(): string[] {
     return ['href', 'target', 'rel', 'disabled', 'current', 'size', 'external'];
@@ -276,7 +280,12 @@ export class DsnLink extends HTMLElement {
   }
 }
 
-// Register the custom element
+/**
+ * Register the custom element.
+ *
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export function defineLink(tagName = 'dsn-link'): void {
   if (!customElements.get(tagName)) {
     customElements.define(tagName, DsnLink);

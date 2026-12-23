@@ -17,6 +17,10 @@ export type ParagraphVariant = 'default' | 'lead' | 'small-print';
 // Auto-generated CSS from shared source — run `node scripts/build-css.js` to regenerate
 import { paragraphStyles } from './paragraph-styles.generated';
 
+/**
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export class DsnParagraph extends HTMLElement {
   static get observedAttributes(): string[] {
     return ['variant'];
@@ -69,7 +73,12 @@ export class DsnParagraph extends HTMLElement {
   }
 }
 
-// Register the custom element
+/**
+ * Register the custom element.
+ *
+ * @deprecated Since 7.3.0, removed in 8.0.0: use the HTML/CSS component from
+ * `@dsn-starter-kit/components-html`. See docs/decisions/DR-2026-23.
+ */
 export function defineParagraph(tagName = 'dsn-paragraph'): void {
   if (!customElements.get(tagName)) {
     customElements.define(tagName, DsnParagraph);
