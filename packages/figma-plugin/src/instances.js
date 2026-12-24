@@ -12,7 +12,7 @@ import { applyBindings, applyEffects, paintsForVector } from './bindings.js';
 import { fontFor } from './fonts.js';
 import { applyPaints } from './layout.js';
 import { nodeAt } from './nodes.js';
-import { loadAllPages } from './pages.js';
+import { findPage, loadAllPages } from './pages.js';
 import { recolorVectors } from './svg.js';
 
 /** All INSTANCE specs in a tree. */
@@ -30,11 +30,12 @@ function findTarget(name, pageName) {
   //
   // Except for a part like `__item`: that name exists on the page of every
   // list, so on another page it is a different item.
+  const home = findPage(pageName, (page) =>
+    page.children.some((node) => node.name === name)
+  );
   const ordered = [
-    ...pages.filter((page) => page.name === pageName),
-    ...(name.startsWith('_')
-      ? []
-      : pages.filter((page) => page.name !== pageName)),
+    ...(home ? [home] : []),
+    ...(name.startsWith('_') ? [] : pages.filter((page) => page !== home)),
   ];
 
   for (const page of ordered) {

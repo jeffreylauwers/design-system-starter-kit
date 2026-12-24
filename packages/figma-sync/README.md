@@ -780,7 +780,7 @@ volledig transparant is en aan geen variable hangt, valt weg.
 
 ### Pagina per component
 
-Elke component set komt op een eigen pagina, `dsn/{Component}`. Alles op één
+Elke component set komt op een eigen pagina, `{Component}`. Alles op één
 pagina zetten werkt zolang het er vijf zijn; bij de volle bibliotheek is een
 pagina per component de enige indeling waarin een designer iets terugvindt
 zonder het canvas af te scrollen.
@@ -792,12 +792,12 @@ een nieuwe set rechts naast wat er al op de pagina staat, met 80px ertussen;
 het item wordt eerst geïmporteerd, dus het staat links en de lijst rechts. Een
 set die er al stond verplaatst hij niet.
 
-De plugin zet de `dsn/`-pagina's daarna alfabetisch, en alleen die: pagina's
-zonder de prefix blijven staan waar de designer ze had. `dsn/Icons` schuift
+De plugin zet zijn eigen pagina's daarna alfabetisch, en alleen die: de
+pagina's van de designer blijven staan waar ze stonden. `Icons` schuift
 gewoon mee in die volgorde.
 
 De set zelf heet naar de CSS-klasse (`dsn-button`) en de pagina naar het
-component (`dsn/Button`). Dat is geen inconsistentie: de setnaam is waar een
+component (`Button`). Dat is geen inconsistentie: de setnaam is waar een
 designer in de code op zoekt, de paginanaam is wat er in een lijst prettig
 leest.
 
@@ -1218,7 +1218,7 @@ geldt hier dus niet; dit is de standaardkleur waar een instance overheen mag
 schrijven, zoals `currentColor` in de browser.
 
 Wat de plugin er verder mee doet (idempotentie, laagstructuur, de pagina
-`dsn/Icons`) staat in [de README van figma-plugin](../figma-plugin/README.md).
+`Icons`) staat in [de README van figma-plugin](../figma-plugin/README.md).
 
 ## Een component toevoegen
 
@@ -1382,7 +1382,7 @@ Twee dingen die daaruit volgen:
 - **Een instance swap heeft de iconset nodig.** De property verwisselt het
   `mainComponent` van een instance, en een uit SVG opgebouwd frame heeft er
   geen. De plugin maakt van een icoon een instance zodra het op de pagina
-  `dsn/Icons` staat; anders bakt hij het in en meldt dat de property niet
+  `Icons` staat; anders bakt hij het in en meldt dat de property niet
   gelegd kon worden.
 
 ### Wat wordt een as en wat wordt een property?
@@ -1805,7 +1805,7 @@ wordt in een andere set ook een instance.
   Figma: dat is de plaat waar elke component set op staat, gebonden aan
   `dsn/Semantic → color/neutral/bg-document`.
 - **`Icon`.** Dat is de iconset. Die komt uit `build-icons.js` en staat als 51
-  losse componenten op `dsn/Icons`, want een instance swap kiest uit
+  losse componenten op `Icons`, want een instance swap kiest uit
   componenten en niet uit varianten van één set.
 
 ### Dezelfde CSS, een ander HTML-element

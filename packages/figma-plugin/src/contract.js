@@ -46,13 +46,13 @@ export function assertSchema(payload, kind) {
 }
 
 /**
- * All pages of the library start with this. That way the plugin can sort them
- * alphabetically without touching the designer's pages.
+ * Every page of the library used to start with this. The plugin renames such a
+ * page (`dsn/Button` becomes `Button`), see `migrateLegacyPages` in `pages.js`.
  */
-export const PAGE_PREFIX = 'dsn/';
+export const LEGACY_PAGE_PREFIX = 'dsn/';
 
 /**
- * The page of a component: `Button` becomes `dsn/Button`.
+ * The page of a component: `Button` is on the page `Button`.
  *
  * One page per component. Putting everything on one page only works as long as there are
  * five: with the full library a page per component is the only
@@ -61,10 +61,10 @@ export const PAGE_PREFIX = 'dsn/';
  *
  * The name follows the matrix and not the CSS class. The set itself is named `dsn-button`,
  * because that is what a designer searches for in the code; a page list reads
- * better as `dsn/Button`, and the plugin sorts that list alphabetically.
+ * better as `Button`, and the plugin sorts that list alphabetically.
  */
 export function pageNameFor(component) {
-  return `${PAGE_PREFIX}${component}`;
+  return component;
 }
 
 /**

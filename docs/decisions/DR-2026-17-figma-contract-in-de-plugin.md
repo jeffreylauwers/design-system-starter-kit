@@ -47,7 +47,7 @@ Loopt zo'n kopie uit de pas, dan merkt niemand het tot er in Figma iets op de ve
 
 Deelbesluiten:
 
-**Wat erin staat:** `SCHEMAS`, `IMPORT_ORDER`, `kindOf` en `assertSchema`; `PAGE_PREFIX`, `pageNameFor` en `ICON_PAGE`; `rootShapeOf`; `dependencyOrder` en `planImports`.
+**Wat erin staat:** `SCHEMAS`, `IMPORT_ORDER`, `kindOf` en `assertSchema`; `LEGACY_PAGE_PREFIX`, `pageNameFor` en `ICON_PAGE`; `rootShapeOf`; `dependencyOrder` en `planImports`.
 
 **Geen `figma` en geen Node.** De module draait in de plugin-sandbox, in Node (de generators) en in de smoke test. Alles wat een van die omgevingen nodig heeft, hoort er niet in.
 

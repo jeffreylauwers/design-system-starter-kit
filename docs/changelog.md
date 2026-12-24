@@ -14,6 +14,13 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 Minor release, zonder breaking changes. Uitgefaseerd: het package `@dsn-starter-kit/components-web`. De zeven web components werken nog en verdwijnen in 8.0.0, op zijn vroegst 8 weken na deze release (18 februari 2027); gebruik de HTML/CSS-componenten of React (DR-2026-23), het item hieronder heeft een voor/na-voorbeeld. Zichtbaar anders in het thema Start: negative, positive en warning hebben nieuwe tinten die beter van elkaar te onderscheiden zijn (warning is nu een donker oker), de tekst- en randkleuren van elke kleurgroep met een eigen basiskleur zijn gelijk aan die basiskleur, en hover en active op een inverse achtergrond verschillen duidelijker van default. Info is een eigen kleurgroep die accent-1 niet meer volgt; de waarden zijn gelijk. Opgelost: menu-items in de navigatiebalk van de PageHeader volgen nu accent-1, net als de balk zelf, en een `<dsn-button icon-only>` heeft een toegankelijke naam; bestaande markup daarvan moet je aanpassen. Docs: Button, ButtonLink, Link en LinkButton verwijzen duidelijk naar elkaar, en links tussen docs-pagina's in Storybook werken weer.
 
+### Figma: paginanamen zonder `dsn/`
+
+De plugin zette elke component set op een pagina `dsn/{Component}`. In de paginalijst voegde die prefix niets toe, dus de pagina's heten nu gewoon `Button`, `Card` en `Icons`. De component sets houden hun naam (`dsn-button`), net als de collections (`dsn/Semantic`, `dsn/Density`, `dsn/Components`).
+
+- **Bestaande Figma-bestanden:** de eerstvolgende import van een component of van de iconen hernoemt alle `dsn/`-pagina's in één keer. De sets houden hun id, dus geplaatste instances blijven gekoppeld. Draai eerst `pnpm build:figma`, zodat plugin en JSON dezelfde namen gebruiken.
+- **Eigen pagina's van de designer:** de plugin herkent zijn pagina's nu aan een kenmerk in de plugin data in plaats van aan de prefix. Een eigen pagina die toevallig `Button` heet, blijft ongemoeid en houdt zijn plek.
+
 ### components-web: het package met Web Components verdwijnt (uitgefaseerd)
 
 **Wat verandert.** `@dsn-starter-kit/components-web` is uitgefaseerd in 7.3.0. De zeven web components (Button, Heading, Icon, Link, OrderedList, Paragraph en UnorderedList) werken nog, maar er komen geen nieuwe bij. Verdwijnt in 8.0.0, op zijn vroegst 18 februari 2027.
