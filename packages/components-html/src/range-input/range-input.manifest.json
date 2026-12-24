@@ -48,7 +48,7 @@
         "figma": [
           {
             "kind": "none",
-            "reason": "Bepaalt met value de stand van de knop. Rail en knop tekent de browser zelf, dus er valt niets van te meten (zie de matrix)."
+            "reason": "Bepaalt met value de stand van de knop. Die staat in Figma in het midden; een andere stand stel je in door de knop en de vulling te verschuiven."
           }
         ]
       },

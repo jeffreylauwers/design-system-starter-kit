@@ -165,6 +165,30 @@ function checkDeclaredDependencies(files, warnings) {
 }
 
 /**
+ * Lets the CSS of a pseudo-element apply to a real element.
+ *
+ * The button of FileInput (`::file-selector-button`) and the fill of
+ * ProgressBar (`::-webkit-progress-value`) are drawn by the browser in the
+ * shadow DOM, so there is no node to measure. A matrix that lists such a
+ * pseudo-element in `pseudoElements` renders a stand-in for it with
+ * `data-pseudo="file-selector-button"`, as a direct child of the element. The
+ * rules themselves stay those of the component CSS: only the selector is
+ * rewritten, so the stand-in cannot drift away from the code.
+ *
+ * A name that no rule uses throws: the stand-in would be measured unstyled.
+ */
+function drawPseudoElements(css, names = []) {
+  return names.reduce((result, name) => {
+    if (!result.includes(`::${name}`)) {
+      throw new Error(
+        `pseudoElements noemt ::${name}, maar geen enkele regel in de geladen CSS gebruikt dat pseudo-element`
+      );
+    }
+    return result.replaceAll(`::${name}`, ` > [data-pseudo='${name}']`);
+  }, css);
+}
+
+/**
  * Renders each cell of the matrix and returns the computed tree per variant.
  *
  * @param {object} matrix A matrix definition from src/matrices/
@@ -176,7 +200,10 @@ export async function extractMatrix(matrix) {
   );
   checkDeclaredDependencies(files, matrix.warnings ?? (matrix.warnings = []));
 
-  const stylesheets = files.map((file) => readStylesheet(file)).join('\n');
+  const stylesheets = drawPseudoElements(
+    files.map((file) => readStylesheet(file)).join('\n'),
+    matrix.pseudoElements
+  );
 
   const fontLinks = (matrix.fonts ?? [])
     .map((href) => `<link rel="stylesheet" href="${href}">`)

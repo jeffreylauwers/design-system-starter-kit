@@ -1,14 +1,17 @@
 /**
  * Variant matrix for ProgressBar.
  *
- * The bar itself is a native `<progress>`. That element draws its fill in
- * the shadow DOM, so there is nothing to measure in it: in Figma it comes back as a single area
- * with the background color and radius of the track. The fill and the
- * percentage are therefore manual work in Figma, and that is the reason there is no
- * `value` axis: every value would yield the same empty bar.
+ * The bar is a native `<progress>`, and the browser draws its fill in the
+ * shadow DOM. This matrix renders a stand-in with the same class: a track with
+ * the fill inside, and on that fill the rules for `::-webkit-progress-value`
+ * (see `pseudoElements` in extract.js).
  *
- * What does come along is the structure around it: the heading with the percentage, the bar and
- * the description below it, with the right tokens for spacing and typography.
+ * The fill is at 60%. It scales with the track, so it stays at 60% in a wider
+ * bar. For another value a designer changes the width of the fill; there is no
+ * axis for it, because every percentage would be a variant.
+ *
+ * The description has a `margin-block-start` on top of the gap. Figma has no
+ * margins, so that space is padding here, with the same token.
  */
 
 import { TEKST } from '../text.js';
@@ -29,6 +32,13 @@ export default {
   // Mobile-first: 360px viewport with 16px padding on either side.
   wrapperStyle: 'width: 328px;',
 
+  pseudoElements: ['-webkit-progress-value'],
+
+  // The fill keeps its share of the track when the bar gets wider.
+  absoluteConstraints: {
+    fill: { horizontal: 'SCALE', vertical: 'STRETCH' },
+  },
+
   axes: {
     value: ['with-value', 'no-value'],
     description: ['with-description', 'no-description'],
@@ -44,12 +54,14 @@ export default {
 
     const descriptionMarkup =
       description === 'with-description'
-        ? `<p class="dsn-paragraph dsn-progress-bar__description" data-figma-slot="description">${TEKST}</p>`
+        ? `<p class="dsn-paragraph dsn-progress-bar__description" data-figma-slot="description" style="margin-block-start: 0; padding-block-start: var(--dsn-progress-bar-gap-footer);">${TEKST}</p>`
         : '';
 
     return `<div class="dsn-progress-bar" data-figma-root>
       ${header}
-      <progress class="dsn-progress-bar__bar" value="60" max="100">60%</progress>
+      <div class="dsn-progress-bar__bar" style="display: flex; position: relative;">
+        <div class="dsn-progress-bar__fill" data-pseudo="-webkit-progress-value" data-figma-slot="fill" style="position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 60%;"></div>
+      </div>
       ${descriptionMarkup}
     </div>`;
   },

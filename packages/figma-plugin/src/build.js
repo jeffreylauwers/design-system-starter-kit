@@ -528,7 +528,7 @@ export function applyFrame(frame, spec, context, name = spec.name ?? 'Frame') {
 
   // A new frame has a white fill; we always overwrite it,
   // even with an empty list, otherwise every transparent element gets white.
-  frame.fills = spec.fills ?? [];
+  if (!spec.fills) frame.fills = [];
   applyPaints(frame, spec);
   applyCorners(frame, spec);
   if (spec.opacity !== undefined) frame.opacity = spec.opacity;

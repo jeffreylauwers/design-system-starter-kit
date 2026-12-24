@@ -300,6 +300,11 @@ voordat wij kunnen meten, dus welke track flexibel was is uit één meting niet
 af te lezen. De extractor rendert een component met een grid daarom een tweede
 keer in een bredere wrapper: een track die meegroeit was flexibel.
 
+Groeien er meer tracks mee, dan bepaalt hun aandeel in de groei het gewicht, als
+hele getallen. De sleutelkolom van DataList is `30%` naast een `1fr`: van elke
+extra pixel krijgt die 0,3, dus 3 : 7. Figma kent geen percentage; met een
+actiekolom erbij begint de waarde daardoor iets eerder dan in de browser.
+
 Rijen worden `HUG`. CSS-gridrijen zijn standaard `auto`, en een vaste
 rijhoogte zou betekenen dat het component niet meegroeit als tekst afbreekt.
 
@@ -599,6 +604,22 @@ geen van beide: in dat laatste geval blijft het frame zonder auto layout en
 komt de padding in het rapport. Zonder de horizontale variant verloor elke
 `<tr>` zijn padding-bindingen.
 
+Table zelf leunt daar niet meer op. Hij bestaat in Figma uit onderdelen
+(`__header-cell`, `__cell` en `__row`) met slots, en de matrices zetten `flex`
+op de rijen en de cellen; zie "Onderdelen van een component".
+
+**Marges kent Figma ook niet.** Een `margin-block-start` op een kind verdwijnt
+dus stil. De matrix zet die ruimte daarom inline om in iets wat Figma wel kent,
+met hetzelfde token, zodat de binding blijft:
+
+| Component   | In de CSS                               | In de matrix                               |
+| ----------- | --------------------------------------- | ------------------------------------------ |
+| DataList    | `margin-block-start` op de acties       | `padding-block-start` op hetzelfde element |
+| ProgressBar | `margin-block-start` op de beschrijving | `padding-block-start` op hetzelfde element |
+| Image       | `margin-block-start` op het bijschrift  | `row-gap` op de figure                     |
+| FileInput   | `margin-inline-end` op de knop          | `column-gap` op het veld                   |
+| Card        | negatieve marges op de afbeelding       | geen padding op de pre-header, geen marges |
+
 Hetzelfde geldt voor de overlays. Een `<dialog>` en een `[popover]` bestaan
 alleen in hun open stand: zonder `[open]` of `showPopover()` geldt de
 `display: none` uit de UA-stylesheet en valt er niets te meten. De matrices
@@ -690,6 +711,7 @@ als aantoonbaar is dat er niets van verschuift:
 | ------------------------------------------------- | --------------------------------------- |
 | geen kinderen                                     | er valt niets te ordenen                |
 | kinderen staan al onder elkaar, met gelijke gaten | dat is precies wat auto layout ook doet |
+| alleen tekst                                      | de tekst is één blok, op FILL           |
 
 Overlappen de kinderen, staan ze naast elkaar, verschillen de gaten, of is er
 een absoluut gepositioneerd kind bij, dan blijft het frame zonder auto layout
@@ -1332,10 +1354,16 @@ dsn-heading-group"`, dus zonder override zouden Heading en HeadingGroup
   inline kind, dan neemt dat kind zijn plek en breedte over. Zo blijft de kop
   van Card op FILL als de `<h3>` wegvalt en de stretched link de tekstlaag
   wordt: een inline `<a>` is anders maar zo breed als zijn tekst.
+- **`data-figma-frame`** houdt een element met alleen tekst een frame. Zonder
+  dit attribuut wordt het één tekstlaag, en die heeft in Figma geen minimale
+  breedte. De waarde van RangeInput gebruikt het. Heeft het element padding,
+  dan blijft het vanzelf een frame.
+- **`pseudoElements`** laat de CSS van een pseudo-element gelden voor een echt
+  element in de matrix; zie "Pseudo-elementen".
 - **`warnings`** zet een vaste waarschuwing in de spec, voor een beperking die
-  de generator zelf niet kán zien. `::file-selector-button` is het voorbeeld:
-  de knop van FileInput is een pseudo-element en dus geen DOM-node, dus er valt
-  niets te meten en niets in de meting valt daarover op te merken.
+  de generator zelf niet kán zien. `::backdrop` is het voorbeeld: de
+  verduistering achter ModalDialog en Drawer is een pseudo-element en dus geen
+  DOM-node, dus niets in de meting valt daarover op te merken.
 - **`partOf`** maakt van de set een onderdeel van een ander component: hij
   staat op de pagina daarvan en heet in Figma `__{element}`, zodat Figma hem
   niet publiceert. Zie "Onderdelen van een component".
@@ -1467,21 +1495,50 @@ voorheen ongemerkt vastgeprikt, zonder vermelding in `viewportPinned`. Duikt dez
 melding toch weer op, kijk dan eerst in `variables-report.json` of het token in
 `viewportPinned` staat.
 
-### Pseudo-elementen komen niet mee, op `::marker` na
+### Pseudo-elementen
 
-De extractor loopt de DOM af, en een pseudo-element is geen DOM-node. Op twee
-plekken staat dat als vaste `warnings`-regel in de matrix, in plaats van dat
-het stil blijft:
+De extractor loopt de DOM af, en een pseudo-element is geen DOM-node.
+`::marker` tekent de extractor zelf als laag, omdat een marker één teken is dat
+uit de computed style en de positie van het item volgt; zie "Markers van
+lijsten". `::backdrop` (ModalDialog, Drawer) ontbreekt, en dat staat als vaste
+`warnings`-regel in de matrix: een verduistering over het hele viewport is geen
+deel van het component.
 
-| Pseudo-element           | Component           | Wat ontbreekt             |
-| ------------------------ | ------------------- | ------------------------- |
-| `::file-selector-button` | FileInput           | de knop "Bestand kiezen"  |
-| `::backdrop`             | ModalDialog, Drawer | de verduistering erachter |
+Voor wat de browser zelf in de shadow DOM tekent, rendert de matrix een
+**stand-in**: een gewoon element met dezelfde klasse als het echte.
 
-`::marker` was de derde. Die tekent de extractor nu zelf als laag, omdat een
-marker één teken is dat uit de computed style en de positie van het item volgt;
-zie "Markers van lijsten". Een knop met een eigen rand en padding of een
-verduistering over het hele viewport valt zo niet na te tekenen.
+| Component   | Wat de browser tekent                        | Stand-in                               |
+| ----------- | -------------------------------------------- | -------------------------------------- |
+| FileInput   | `::file-selector-button` en de tekst ernaast | `<button>` met een `<span>` als knop   |
+| ProgressBar | `::-webkit-progress-value`                   | `<div>` als rail met de vulling erin   |
+| RangeInput  | rail, vulling en knop                        | `<button>` met de rail en de knop erin |
+| Card        | `::before` met een SVG-masker (placeholder)  | dezelfde tekening als inline SVG       |
+
+- **De regels blijven die van de component-CSS.** Een matrix noemt het
+  pseudo-element in `pseudoElements: ['file-selector-button']` en zet
+  `data-pseudo="file-selector-button"` op de stand-in. De extractor herschrijft
+  alleen de selector (`::file-selector-button` wordt
+  `> [data-pseudo='file-selector-button']`), dus een wijziging in de CSS komt
+  vanzelf mee. Komt het pseudo-element in geen enkele regel voor, dan stopt de
+  build.
+- **Een `<button>` voor een invoerveld.** Die kent `:hover`, `:focus-visible` en
+  `:disabled` net als de `<input>`.
+- **RangeInput heeft geen regels om te volgen.** De CSS zet alleen
+  `accent-color`; maat en vorm zijn van de browser. De stand-in tekent wat
+  Chromium tekent. Vulling en knop zijn gebonden aan
+  `range-input/accent-color`; het grijs van de rail en de disabled-kleuren
+  horen bij de browser en hebben geen token.
+- **De vulling schaalt mee.** Vulling en knop zijn absolute lagen met
+  constraints (`absoluteConstraints`), zodat de stand gelijk blijft als een
+  designer de balk of de regelaar breder maakt.
+
+### Een afbeelding wordt een image fill
+
+Een `<img>` met een ingebedde bron (`data:`) krijgt in Figma een image fill, met
+`object-fit` als schaalmodus. De extractor zet de afbeelding om naar PNG, want
+`figma.createImage` neemt geen SVG aan, en de plugin uploadt hem één keer per
+bestand. Zo toont Image een neutrale afbeelding die een designer vervangt door de
+fill op `dsn-image__img` te wijzigen.
 
 ### Markers van lijsten
 
@@ -1951,6 +2008,26 @@ Daaruit volgt de rest:
   als `key`. De plugin zoekt zo'n set alleen op zijn eigen pagina: op een
   andere pagina is `__item` een ander item.
 - **Geen entry in de manifest.** Het is in code geen component.
+
+Table heeft drie onderdelen, op elkaar gestapeld met slots:
+
+```
+dsn-table-wrapper
+├── caption
+└── slot "rows"
+    └── __row              section: header, body, footer
+        └── slot "cells"
+            ├── __header-cell   sort: none, unsorted, ascending, descending
+            └── __cell          type: data, row-header, footer
+                └── slot "content"
+```
+
+Een designer voegt een rij toe in `rows`, een kolom per rij in `cells`, en zet
+bijvoorbeeld een StatusBadge in `content`. `sort` en `align` staan op de cel,
+want ze verschillen per kolom. Alle cellen vullen een gelijk deel van de rij:
+Figma kent geen kolom die over rijen heen loopt, en zo blijven de kolommen
+uitgelijnd. Wil je een andere verdeling, geef de cellen van een kolom dan in elke
+rij dezelfde vaste breedte. Zet een cel die je toevoegt op Fill.
 
 ## Wat de generator niet levert
 

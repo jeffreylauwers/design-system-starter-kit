@@ -26,8 +26,27 @@ export const PADDING_FIELDS = [
  */
 export const SIZE_LIMIT_FIELDS = ['minWidth', 'minHeight', 'maxWidth'];
 
+/** Image hash per picture, so six variants with one picture upload it once. */
+const imageHashes = new Map();
+
+/**
+ * Turns an image fill from the spec into a paint Figma accepts.
+ *
+ * The generator sends the PNG along as base64; a paint refers to a picture in
+ * the file by its hash. Other paints pass through unchanged.
+ */
+function resolveImagePaint(paint) {
+  if (paint.type !== 'IMAGE') return paint;
+  let imageHash = imageHashes.get(paint.image);
+  if (!imageHash) {
+    imageHash = figma.createImage(figma.base64Decode(paint.image)).hash;
+    imageHashes.set(paint.image, imageHash);
+  }
+  return { type: 'IMAGE', scaleMode: paint.scaleMode, imageHash };
+}
+
 export function applyPaints(target, spec) {
-  if (spec.fills) target.fills = spec.fills;
+  if (spec.fills) target.fills = spec.fills.map(resolveImagePaint);
   if (spec.strokes) {
     target.strokes = spec.strokes;
     if (spec.strokeWeight !== undefined)
@@ -156,29 +175,36 @@ export function applyMinimumSizes(frame, spec, log) {
   }
 }
 
+/**
+ * Puts a node on its measured position.
+ *
+ * That position is relative to the root of the component; Figma wants it relative
+ * to the parent. For a child of the root those are the same, so forgetting this
+ * only shows deeper down: the fill of ProgressBar hung below its track.
+ */
+export function placeInParent(node, spec, parentSpec) {
+  if (spec.x !== undefined) node.x = spec.x - (parentSpec?.x ?? 0);
+  if (spec.y !== undefined) node.y = spec.y - (parentSpec?.y ?? 0);
+}
+
 /** Placement of a child inside its parent: absolute or in a grid cell. */
 export function applyPlacement(node, spec, log, parentSpec, pinned) {
   try {
     if (spec.layoutPositioning === 'ABSOLUTE') {
       node.layoutPositioning = 'ABSOLUTE';
-      if (spec.x !== undefined) node.x = spec.x;
-      if (spec.y !== undefined) node.y = spec.y;
+      placeInParent(node, spec, parentSpec);
       // Which edge of the parent the child sticks to when the parent changes
       // size, such as the button on the right in DateInput. Only at the end of the
       // import, see `pinAbsolute`.
-      if (spec.constraints) pinned?.push({ node, spec });
+      if (spec.constraints) pinned?.push({ node, spec, parentSpec });
       return;
     }
     // A parent without auto layout does not place anything itself: without this step
     // every child lands on 0,0 and they overlap. Such a parent arises where the
     // space between the children comes from unequal margins, as in a
     // FormField with a description.
-    //
-    // The measured position is relative to the root of the component; Figma wants it
-    // relative to the parent.
     if (node.parent?.layoutMode === 'NONE' && node.parent.type !== 'PAGE') {
-      if (spec.x !== undefined) node.x = spec.x - (parentSpec?.x ?? 0);
-      if (spec.y !== undefined) node.y = spec.y - (parentSpec?.y ?? 0);
+      placeInParent(node, spec, parentSpec);
     }
     if (spec.gridColumnAnchorIndex !== undefined) {
       // gridColumnAnchorIndex and gridRowAnchorIndex are read-only; placement

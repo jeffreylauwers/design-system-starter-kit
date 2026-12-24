@@ -14,6 +14,9 @@
  *
  * Figma has no subgrid. The row therefore gets the tracks of the list
  * imposed; see `resolveSubgrid` in to-figma.js.
+ *
+ * Stacked, the actions have a `margin-block-start`. Figma has no margins, so
+ * here that space is padding on the same element, with the same token.
  */
 
 import { TEKST } from '../text.js';
@@ -47,7 +50,12 @@ export default {
     large: { width: 1440, wrapperStyle: 'width: 1168px;' },
   },
 
-  render({ border, actions }) {
+  render({ border, actions, viewport }) {
+    const actionsStyle =
+      viewport === 'small'
+        ? ' style="margin-block-start: 0; padding-block-start: var(--dsn-data-list-actions-margin-block-start-stacked);"'
+        : '';
+
     const classes = [
       'dsn-data-list',
       border === 'no-border' && 'dsn-data-list--no-border',
@@ -57,7 +65,7 @@ export default {
 
     const actionMarkup =
       actions === 'with-actions'
-        ? `<dd class="dsn-data-list__actions">
+        ? `<dd class="dsn-data-list__actions"${actionsStyle}>
              <ul class="dsn-data-list__actions-list">
                <li class="dsn-data-list__actions-list-item"><span class="dsn-link">${TEKST}</span></li>
              </ul>

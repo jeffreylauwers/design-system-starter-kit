@@ -63,6 +63,16 @@ function hasShadow(boxShadow) {
   return Boolean(boxShadow) && boxShadow !== 'none';
 }
 
+/** Does this element keep space around its content? */
+function hasPadding(styles) {
+  return [
+    styles.paddingTop,
+    styles.paddingRight,
+    styles.paddingBottom,
+    styles.paddingLeft,
+  ].some((value) => px(value) > 0);
+}
+
 /**
  * The name of every text layer.
  *
@@ -163,10 +173,15 @@ function applyChildPlacement(
     child.gridTrack
   ) {
     // An `auto` column is as wide as its content: HUG, if the layer itself
-    // has auto layout. Otherwise it keeps its measured width.
+    // has auto layout. Otherwise it keeps its measured width. A declared
+    // width wins: the media area of File is 48px, not as wide as its icon.
     if (child.gridTrack === 'FLEX') {
       converted.layoutSizingHorizontal = 'FILL';
-    } else if (converted.layoutMode && converted.layoutMode !== 'NONE') {
+    } else if (
+      converted.layoutMode &&
+      converted.layoutMode !== 'NONE' &&
+      !declaresSize(child.tokens?.width)
+    ) {
       converted.layoutSizingHorizontal = 'HUG';
     }
   }
@@ -502,7 +517,14 @@ function convertElement(
     paintFrom(styles.backgroundColor).length === 0 &&
     !strokes &&
     !hasShadow(styles.boxShadow) &&
-    px(styles.borderTopLeftRadius) === 0;
+    px(styles.borderTopLeftRadius) === 0 &&
+    // A text layer has no padding in Figma, so an element with padding stays a
+    // frame: the current item of BreadcrumbNavigation lost its padding. An
+    // `<option>` is the exception: the browser draws a closed `<select>` with
+    // the padding of the field, not with that of the option.
+    (node.tag === 'option' || !hasPadding(styles)) &&
+    // `data-figma-frame`: the box itself matters, see dom-walker.js.
+    !node.keepFrame;
 
   // The marker column of a list item is the exception: it draws nothing,
   // but its width is the indentation of the list. Collapsed into text
@@ -656,8 +678,23 @@ function convertElement(
       ) {
         converted.layoutSizingHorizontal = 'FILL';
       }
+      // Bare text in a block wraps at the width of that block.
+      if (
+        child.kind === 'text' &&
+        !child.rect &&
+        styles.display === 'block' &&
+        autoLayout.layoutMode === 'VERTICAL'
+      ) {
+        converted.layoutSizingHorizontal = 'FILL';
+      }
       if (shrinksInRow(converted, child, autoLayout, styles)) {
         converted.layoutSizingHorizontal = 'HUG';
+        // Figma has no FILL in a parent that hugs. If text is all there is, it
+        // hugs along: the current item of BreadcrumbNavigation.
+        const [only, ...rest] = converted.children ?? [];
+        if (only?.type === 'TEXT' && !rest.length) {
+          only.layoutSizingHorizontal = 'HUG';
+        }
       }
       // The text in a field hugs: text that is too long runs out of the field instead
       // of wrapping. The field clips it, see `clipsContent` above.
@@ -726,7 +763,12 @@ function convertElement(
   // A textarea takes its height from `rows`, not from its content: with one
   // line of text in it HUG would make it shrink.
   const fixedHeight =
-    absolute || declaresSize(node.tokens?.height) || node.tag === 'textarea';
+    absolute ||
+    declaresSize(node.tokens?.height) ||
+    node.tag === 'textarea' ||
+    // A box with an aspect ratio is taller than what is in it. Figma keeps the
+    // measured height; the ratio itself has no counterpart in auto layout.
+    /\d/.test(styles.aspectRatio ?? '');
 
   // Shrinks around its content: `inline-block` just like `inline-flex`, and an
   // absolutely positioned root without its own width as well. For the latter,
@@ -803,6 +845,18 @@ function convertElement(
   // Last: the bindings are verified against the values that
   // ended up in the spec above.
   figmaNode.boundVariables = bindVariables(figmaNode, node.tokens, bindings);
+
+  // The picture of an `<img>` becomes an image fill, which a designer replaces
+  // with their own picture. `object-fit` is the scale mode of that fill.
+  if (node.image) {
+    figmaNode.fills = [
+      {
+        type: 'IMAGE',
+        scaleMode: styles.objectFit === 'contain' ? 'FIT' : 'FILL',
+        image: node.image,
+      },
+    ];
+  }
 
   if (node.contentSlot) {
     return withContentSlot(figmaNode, node.contentSlot, root, pathLabel);

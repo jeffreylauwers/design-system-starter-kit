@@ -235,7 +235,6 @@ export function applyOverrides(instance, spec, context) {
         recolorVectors(node.children ?? [], paints);
       } else {
         applyPaints(node, override);
-        if (override.fills !== undefined) node.fills = override.fills;
       }
 
       for (const field of override.unbind ?? []) {

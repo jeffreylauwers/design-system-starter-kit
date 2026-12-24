@@ -1,14 +1,20 @@
 /**
  * Variant matrix for FileInput.
  *
- * The only field that brings its own button: `::file-selector-button` is a
- * pseudo-element, so that button is not a DOM node and does not come back in Figma as a
- * separate layer. What does come across is the field around it with its borders
- * and padding.
+ * The only field that brings its own button. The browser draws that button
+ * (`::file-selector-button`) and the text next to it in the shadow DOM, so of a
+ * real `<input type="file">` there is nothing to measure but an empty area.
+ * This matrix therefore renders a stand-in with the same class: a `<button>`,
+ * because it knows `:hover`, `:focus-visible` and `:disabled` just like the
+ * input. The rules for `::file-selector-button` apply to the span inside it;
+ * see `pseudoElements` in extract.js.
  *
- * Unlike `::marker` for the lists, no layer can be made of it: the button
- * has its own border, padding and text, and those cannot be redrawn as a single
- * character. That is why it is reported explicitly instead of left silent.
+ * Two things are inline because the browser does them itself: the button and
+ * the text are side by side, and the `margin-inline-end` of the button is the
+ * gap of that row, with the same token.
+ *
+ * The texts come from the browser and its language, so they are no property. A
+ * designer edits them on the layer itself.
  */
 
 import { FLAG, skipFlagCombinations } from '../flags.js';
@@ -27,9 +33,7 @@ export default {
 
   wrapperStyle: 'width: 328px;',
 
-  warnings: [
-    'de knop "Bestand kiezen" ontbreekt: die is `::file-selector-button`, een pseudo-element en dus geen DOM-node. Het veld eromheen komt wel volledig over.',
-  ],
+  pseudoElements: ['file-selector-button'],
 
   axes: {
     state: ['default', 'hover', 'focus'],
@@ -48,6 +52,9 @@ export default {
     const disabled = variant.disabled === 'true' ? ' disabled' : '';
     const invalid = variant.invalid === 'true' ? ' aria-invalid="true"' : '';
 
-    return `<input type="file" class="dsn-file-input"${disabled}${invalid} data-figma-root>`;
+    return `<button type="button" class="dsn-file-input"${disabled}${invalid} data-figma-root style="display: inline-flex; align-items: center; column-gap: var(--dsn-file-input-column-gap);">
+      <span data-pseudo="file-selector-button" style="display: inline-flex; align-items: center; margin: 0;">Bestand kiezen</span>
+      <span>Geen bestand gekozen</span>
+    </button>`;
   },
 };

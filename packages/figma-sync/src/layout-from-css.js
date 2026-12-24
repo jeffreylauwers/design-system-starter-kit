@@ -94,6 +94,33 @@ function trackSizes(template) {
     .filter((track) => Number.isFinite(track));
 }
 
+/** The largest weight a track may get before the ratio counts as unreadable. */
+const MAX_TRACK_WEIGHT = 12;
+
+/**
+ * How the growing tracks share the extra space, as whole numbers.
+ *
+ * `1fr 1fr` grows equally and becomes 1 : 1. The key column of DataList is
+ * `30%` next to a `1fr`: of every extra pixel it takes 0.3 and the value 0.7,
+ * so 3 : 7. Without this both got weight 1 and the value started halfway.
+ */
+function wholeRatio(growth) {
+  const growing = growth.filter((value) => value > 0);
+  if (!growing.length) return growth;
+  const smallest = Math.min(...growing);
+  for (let factor = 1; factor <= MAX_TRACK_WEIGHT; factor += 1) {
+    const scaled = growth.map((value) => (value / smallest) * factor);
+    const whole = scaled.map(Math.round);
+    if (
+      Math.max(...whole) <= MAX_TRACK_WEIGHT &&
+      scaled.every((value, index) => Math.abs(value - whole[index]) < 0.05)
+    ) {
+      return whole;
+    }
+  }
+  return growth.map((value) => (value > 0 ? 1 : 0));
+}
+
 /**
  * Determines per track whether it is fixed or flexible.
  *
@@ -105,11 +132,16 @@ function trackSizes(template) {
 function trackSizesFrom(template, wideTemplate, fallbackType = 'FIXED') {
   const sizes = trackSizes(template);
   const wide = trackSizes(wideTemplate ?? '');
+  const growth = sizes.map((value, index) =>
+    wide.length === sizes.length && wide[index] - value > 0.5
+      ? wide[index] - value
+      : 0
+  );
+  const weights = wholeRatio(growth);
 
   return sizes.map((value, index) => {
-    const grew = wide.length === sizes.length && wide[index] - value > 0.5;
     // Figma's FLEX value corresponds to the fr unit in CSS.
-    if (grew) return { type: 'FLEX', value: 1 };
+    if (growth[index]) return { type: 'FLEX', value: weights[index] };
     return fallbackType === 'HUG' ? { type: 'HUG' } : { type: 'FIXED', value };
   });
 }
@@ -312,6 +344,12 @@ function blockLayoutFrom(node, styles, warnings, pathLabel) {
   const children = node.children ?? [];
   // Without children there is nothing to arrange, so the direction does not matter.
   if (!children.length) {
+    return { ...base, layoutMode: 'VERTICAL', itemSpacing: 0 };
+  }
+
+  // Only text, with padding around it: a table cell. The text is one line box,
+  // so there is nothing to arrange either.
+  if (children.length === 1 && children[0].kind === 'text') {
     return { ...base, layoutMode: 'VERTICAL', itemSpacing: 0 };
   }
 

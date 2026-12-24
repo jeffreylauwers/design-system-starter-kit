@@ -4,6 +4,7 @@
  * reporting the bindings.
  */
 
+import { placeInParent } from './layout.js';
 import { paintedNode } from './nodes.js';
 import { recolorVectors } from './svg.js';
 
@@ -18,10 +19,9 @@ import { recolorVectors } from './svg.js';
  * redone here too.
  */
 export function pinAbsolute(context) {
-  for (const { node, spec } of context.pinned) {
+  for (const { node, spec, parentSpec } of context.pinned) {
     try {
-      if (spec.x !== undefined) node.x = spec.x;
-      if (spec.y !== undefined) node.y = spec.y;
+      placeInParent(node, spec, parentSpec);
       node.constraints = spec.constraints;
     } catch (error) {
       context.log.warn(
