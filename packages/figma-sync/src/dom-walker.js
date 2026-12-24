@@ -80,6 +80,11 @@ export const CAPTURED_PROPERTIES = [
   // Only read to recognise the visually-hidden technique, like the
   // label of an icon-only Button. See `isVisuallyHidden` in to-figma.js.
   'clipPath',
+  // A height that follows from the width, like the image placeholder of Card:
+  // not the height of the content.
+  'aspectRatio',
+  // The scale mode of the image fill of an `<img>`.
+  'objectFit',
   // `transform` is only read to extract a rotation from it, like the
   // chevron of Details that flips as soon as the panel is open. See
   // `rotationFrom` in to-figma.js.
@@ -647,6 +652,21 @@ export function domWalker([properties, hiddenClass]) {
     };
   };
 
+  // The picture in an `<img>` as a PNG, because `figma.createImage` does not
+  // accept SVG. Only an embedded source: the canvas refuses to give back the
+  // pixels of a picture from another origin.
+  const PICTURE_WIDTH = 800;
+  const pictureOf = (image) => {
+    if (!image.src.startsWith('data:') || !image.naturalWidth) return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = PICTURE_WIDTH;
+    canvas.height = Math.round(
+      (PICTURE_WIDTH * image.naturalHeight) / image.naturalWidth
+    );
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png').split(',')[1];
+  };
+
   const visit = (element) => {
     const rect = element.getBoundingClientRect();
     const node = {
@@ -677,8 +697,14 @@ export function domWalker([properties, hiddenClass]) {
       // designer can add or remove items or options themselves. The value is the
       // name of the slot. See "Slots" in the README.
       contentSlot: element.dataset.figmaChildren || null,
+      // `data-figma-frame`: this element stays a frame, also if it only contains
+      // text. A text layer has no minimum width in Figma, so without this the
+      // value of RangeInput loses its. Padding keeps the frame by itself.
+      keepFrame: element.dataset.figmaFrame !== undefined,
       children: [],
     };
+
+    if (node.tag === 'img') node.image = pictureOf(element);
 
     // A text field has no text in the DOM: an entered value is a
     // property of the element, and a placeholder a pseudo-element. So there

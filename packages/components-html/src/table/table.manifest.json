@@ -64,8 +64,14 @@
         "description": "De rijen en cellen (thead, tbody, tfoot).",
         "figma": [
           {
-            "kind": "none",
-            "reason": "Geen property: de inhoud pas je in een instance aan op de lagen zelf."
+            "kind": "slot",
+            "property": "rows",
+            "reason": "De rijen zijn instances van __row, met de cellen in het slot cells van die rij."
+          },
+          {
+            "kind": "slot",
+            "property": "content",
+            "reason": "De inhoud van een cel, op het onderdeel __cell."
           }
         ]
       },
@@ -75,9 +81,8 @@
         "description": "Een kolomkop; is de kolom gesorteerd, dan toont die dat (aria-sort).",
         "figma": [
           {
-            "kind": "variant",
-            "property": "sort",
-            "values": ["unsorted", "ascending"]
+            "kind": "none",
+            "reason": "Zit op het onderdeel __header-cell en niet op de tabel: sort en align verschillen per kolom."
           }
         ]
       }

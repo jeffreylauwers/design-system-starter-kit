@@ -5,19 +5,26 @@
  * network, and an `<img>` that does not load has no intrinsic size, so
  * the `aspect-ratio` would yield nothing to measure.
  *
- * `object-fit` has a counterpart in Figma (the scale mode of an image
- * fill), but the extractor yields a frame without a fill here: there is no
- * real image to place. What comes across is the ratio and the frame,
- * and that is exactly what a designer needs to put their own image in
- * it.
+ * The extractor turns that picture into an image fill on `dsn-image__img`, with
+ * `object-fit` as the scale mode. A designer replaces the fill with their own
+ * picture, and ratio, frame and crop stay as they are in code.
+ *
+ * The `margin-block-start` of the caption is the gap of the figure here, with the
+ * same token: Figma has no margins.
  */
 
 import { TEKST } from '../text.js';
 import { axisValues } from '../manifest.js';
 
-/** One grey pixel; the ratio comes from `aspect-ratio`, not from the source. */
-const PIXEL =
-  'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjMiPjxyZWN0IHdpZHRoPSI0IiBoZWlnaHQ9IjMiIGZpbGw9IiNjY2MiLz48L3N2Zz4=';
+/** A neutral landscape (4:3), so it is clear at a glance that a picture belongs here. */
+const PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+    <rect width="800" height="600" fill="#dfe3e8"/>
+    <circle cx="590" cy="205" r="52" fill="#f7f8fa"/>
+    <path d="M0 470 L230 240 L430 440 L560 330 L800 520 V600 H0 Z" fill="#b4bcc6"/>
+    <path d="M0 540 L300 410 L520 520 L680 460 L800 505 V600 H0 Z" fill="#929daa"/>
+  </svg>`
+)}`;
 
 export default {
   component: 'Image',
@@ -33,10 +40,6 @@ export default {
 
   wrapperStyle: 'width: 328px;',
 
-  warnings: [
-    'de afbeelding zelf komt niet mee: de extractor levert een frame met de juiste verhouding en het juiste kader, maar zonder image fill. Een designer zet daar zijn eigen beeld in.',
-  ],
-
   axes: {
     ratio: axisValues('Image', 'ratio'),
     caption: ['with-caption', 'no-caption'],
@@ -47,11 +50,11 @@ export default {
 
     const captionMarkup =
       caption === 'with-caption'
-        ? `<figcaption class="dsn-image__caption">${TEKST}</figcaption>`
+        ? `<figcaption class="dsn-image__caption" style="margin-block-start: 0;">${TEKST}</figcaption>`
         : '';
 
-    return `<figure class="${classes}" data-figma-root>
-      <img class="dsn-image__img" src="${PIXEL}" alt="">
+    return `<figure class="${classes}" data-figma-root style="display: flex; flex-direction: column; row-gap: var(--dsn-image-caption-margin-block-start);">
+      <img class="dsn-image__img" src="${PLACEHOLDER}" alt="">
       ${captionMarkup}
     </figure>`;
   },

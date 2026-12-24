@@ -2785,6 +2785,73 @@ console.log('\n=== een as eraf (Drawer) ===');
   );
 }
 
+console.log('\n=== afbeeldingen en de onderdelen van Table ===');
+{
+  const all = (node) => [node, ...(node.children ?? []).flatMap(all)];
+  const pageOf = (name) =>
+    state.root.children.find((node) => node.name === name);
+
+  const pictures = all(pageOf('Image')).filter(
+    (node) => node.name === 'dsn-image__img'
+  );
+  const hashes = new Set(pictures.map((node) => node.fills[0]?.imageHash));
+  check(
+    'elke Image-variant heeft dezelfde afbeelding als image fill',
+    pictures.length ===
+      read('packages/figma-sync/dist/image.json').componentSet.components
+        .length &&
+      pictures.every((node) => node.fills[0]?.type === 'IMAGE') &&
+      hashes.size === 1,
+    `${pictures.length} lagen, ${hashes.size} afbeelding`
+  );
+
+  // The position in the spec is relative to the root, in Figma to the parent.
+  // The fill hung below its track as long as the plugin did not convert it.
+  for (const [page, name] of [
+    ['ProgressBar', 'dsn-progress-bar__fill'],
+    ['RangeInput', 'dsn-range-input__fill'],
+    ['File', 'dsn-file__preview'],
+  ]) {
+    const layers = all(pageOf(page)).filter((node) => node.name === name);
+    check(
+      `${name} ligt precies op zijn ouder`,
+      layers.length > 0 &&
+        layers.every(
+          (node) =>
+            Math.abs(node.x) < 0.5 &&
+            Math.abs(node.y) < 0.5 &&
+            Math.abs(node.height - node.parent.height) < 0.5
+        ),
+      `${layers.length} lagen, x=${layers[0]?.x}, y=${layers[0]?.y}`
+    );
+  }
+
+  const tablePage = pageOf('Table');
+  const plates = tablePage.children.map((node) => node.name);
+  check(
+    'de onderdelen van Table staan op de pagina van Table',
+    ['__cell', '__header-cell', '__row', 'dsn-table-wrapper'].every((name) =>
+      plates.includes(name)
+    ),
+    plates.join(', ')
+  );
+
+  const table = all(tablePage).find(
+    (node) => node.type === 'COMPONENT' && node.name === 'dsn-table-wrapper'
+  );
+  const rows = all(table).find(
+    (node) => node.type === 'SLOT' && node.name === 'rows'
+  );
+  check(
+    'de rijen van Table zijn instances in het slot rows',
+    rows?.children.length === 3 &&
+      rows.children.every(
+        (node) => node.type === 'INSTANCE' && node.name === '__row'
+      ),
+    `${rows?.children.length} rijen`
+  );
+}
+
 // The final state of the mock, for `scripts/figma-snapshot.mjs`: a refactor of
 // the plugin should yield exactly the same layers.
 if (process.env.FIGMA_SNAPSHOT) {

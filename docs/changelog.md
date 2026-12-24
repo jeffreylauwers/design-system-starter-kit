@@ -10,6 +10,23 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Figma: acht componenten dichter bij de code
+
+Card, DataList, File, FileInput, Image, ProgressBar, RangeInput en Table zagen er in Figma anders uit dan in code. De generator en de matrices zijn aangepast; de CSS en de tokens niet.
+
+- **Card:** de afbeelding vult de volle breedte van de kaart (FILL), zonder witruimte eromheen, en toont het placeholder-icoon.
+- **DataList:** gestapeld staat er weer ruimte boven de acties, als padding met het token `data-list/actions/margin-block-start-stacked`. In de brede weergave verdeelt de rij sleutel en waarde 3 : 7 in plaats van half om half.
+- **File:** het media-vlak is 48px breed, gebonden aan zijn token, in plaats van zo breed als het icoon.
+- **FileInput:** toont de knop "Bestand kiezen" en de tekst ernaast, ook bij hover, focus en disabled. De set was leeg.
+- **Image:** heeft een neutrale afbeelding als image fill. Een designer vervangt die fill door eigen beeld.
+- **ProgressBar:** toont de vulling (60%), die meeschaalt met de balk. De tekst over de balk is weg, en de ruimte boven de beschrijving klopt.
+- **RangeInput:** toont rail, vulling en knop. De import brak halverwege af op `textAlignHorizontal: END`, een waarde die Figma niet kent; dat is opgelost.
+- **Table:** bestaat uit de onderdelen `__row`, `__header-cell` en `__cell`, met slots voor rijen, cellen en de inhoud van een cel. De as `sort` staat nu op `__header-cell`, met `descending` erbij.
+- **Absolute lagen in de plugin:** een absolute laag dieper in een component staat nu op de juiste plek in zijn ouder. De preview-laag van File stond daardoor ook verkeerd.
+- **BreadcrumbNavigation:** het huidige item houdt zijn padding, net als de links ervoor. Een element met alleen tekst en padding blijft voortaan een frame in plaats van één tekstlaag.
+
+**Bij een herimport:** in BreadcrumbNavigation zit de tekst van het huidige item een laag dieper, dus een aangepaste tekst in een geplaatste instance kan terugvallen op de standaardtekst. Table was een set en is nu een los component. De plugin verwijdert de oude set, dus geplaatste instances van Table raken los en moeten opnieuw. Op de pagina RangeInput kan nog een los component staan van de afgebroken import; verwijder dat met de hand.
+
 ## Version 7.3.0 (December 24, 2026)
 
 Minor release, zonder breaking changes. Uitgefaseerd: het package `@dsn-starter-kit/components-web`. De zeven web components werken nog en verdwijnen in 8.0.0, op zijn vroegst 8 weken na deze release (18 februari 2027); gebruik de HTML/CSS-componenten of React (DR-2026-23), het item hieronder heeft een voor/na-voorbeeld. Zichtbaar anders in het thema Start: negative, positive en warning hebben nieuwe tinten die beter van elkaar te onderscheiden zijn (warning is nu een donker oker), de tekst- en randkleuren van elke kleurgroep met een eigen basiskleur zijn gelijk aan die basiskleur, en hover en active op een inverse achtergrond verschillen duidelijker van default. Info is een eigen kleurgroep die accent-1 niet meer volgt; de waarden zijn gelijk. Opgelost: menu-items in de navigatiebalk van de PageHeader volgen nu accent-1, net als de balk zelf, en een `<dsn-button icon-only>` heeft een toegankelijke naam; bestaande markup daarvan moet je aanpassen. Docs: Button, ButtonLink, Link en LinkButton verwijzen duidelijk naar elkaar, en links tussen docs-pagina's in Storybook werken weer.

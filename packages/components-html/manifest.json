@@ -2839,7 +2839,7 @@
             "figma": [
               {
                 "kind": "none",
-                "reason": "Bepaalt welke afbeelding de browser laadt en hoe, niet het uiterlijk van het component."
+                "reason": "De set heeft een neutrale afbeelding als image fill op dsn-image__img. Een designer vervangt die fill door eigen beeld."
               }
             ]
           },
@@ -2894,7 +2894,7 @@
             "figma": [
               {
                 "kind": "none",
-                "reason": "De set heeft geen echte afbeelding, alleen de verhouding en het kader. object-fit is in Figma de schaalmodus van de image fill die een designer er zelf in zet."
+                "reason": "In Figma de schaalmodus van de image fill: Fill voor cover, Fit voor contain. De set staat op Fill."
               }
             ]
           },
@@ -4623,7 +4623,7 @@
             "figma": [
               {
                 "kind": "none",
-                "reason": "De vulling tekent <progress> in de shadow DOM, dus er valt niets van te meten; vulling en percentage zijn handwerk in Figma (zie de matrix)."
+                "reason": "De vulling staat op 60% en schaalt mee met de balk. Een as zou voor elk percentage een variant vragen; een andere waarde stel je in met de breedte van de vulling."
               }
             ]
           },
@@ -4886,7 +4886,7 @@
             "figma": [
               {
                 "kind": "none",
-                "reason": "Bepaalt met value de stand van de knop. Rail en knop tekent de browser zelf, dus er valt niets van te meten (zie de matrix)."
+                "reason": "Bepaalt met value de stand van de knop. Die staat in Figma in het midden; een andere stand stel je in door de knop en de vulling te verschuiven."
               }
             ]
           },
@@ -5361,8 +5361,14 @@
             "description": "De rijen en cellen (thead, tbody, tfoot).",
             "figma": [
               {
-                "kind": "none",
-                "reason": "Geen property: de inhoud pas je in een instance aan op de lagen zelf."
+                "kind": "slot",
+                "property": "rows",
+                "reason": "De rijen zijn instances van __row, met de cellen in het slot cells van die rij."
+              },
+              {
+                "kind": "slot",
+                "property": "content",
+                "reason": "De inhoud van een cel, op het onderdeel __cell."
               }
             ]
           },
@@ -5372,9 +5378,8 @@
             "description": "Een kolomkop; is de kolom gesorteerd, dan toont die dat (aria-sort).",
             "figma": [
               {
-                "kind": "variant",
-                "property": "sort",
-                "values": ["unsorted", "ascending"]
+                "kind": "none",
+                "reason": "Zit op het onderdeel __header-cell en niet op de tabel: sort en align verschillen per kolom."
               }
             ]
           }

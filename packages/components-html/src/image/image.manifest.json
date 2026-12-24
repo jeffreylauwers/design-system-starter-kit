@@ -34,7 +34,7 @@
         "figma": [
           {
             "kind": "none",
-            "reason": "Bepaalt welke afbeelding de browser laadt en hoe, niet het uiterlijk van het component."
+            "reason": "De set heeft een neutrale afbeelding als image fill op dsn-image__img. Een designer vervangt die fill door eigen beeld."
           }
         ]
       },
@@ -89,7 +89,7 @@
         "figma": [
           {
             "kind": "none",
-            "reason": "De set heeft geen echte afbeelding, alleen de verhouding en het kader. object-fit is in Figma de schaalmodus van de image fill die een designer er zelf in zet."
+            "reason": "In Figma de schaalmodus van de image fill: Fill voor cover, Fit voor contain. De set staat op Fill."
           }
         ]
       },

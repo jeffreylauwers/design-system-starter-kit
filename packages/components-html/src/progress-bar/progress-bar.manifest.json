@@ -36,7 +36,7 @@
         "figma": [
           {
             "kind": "none",
-            "reason": "De vulling tekent <progress> in de shadow DOM, dus er valt niets van te meten; vulling en percentage zijn handwerk in Figma (zie de matrix)."
+            "reason": "De vulling staat op 60% en schaalt mee met de balk. Een as zou voor elk percentage een variant vragen; een andere waarde stel je in met de breedte van de vulling."
           }
         ]
       },

@@ -36,7 +36,13 @@
  *     detaches a style
  * 13. the spread of a shadow only counts on a frame with clip content;
  *     without it, it drops to 0 (seen in Figma on an empty text field)
+ * 14. `textAlignHorizontal` only accepts the values of the enum. An unknown
+ *     value (`END` on RangeInput) broke off the import halfway in Figma
+ * 15. an image paint refers to a picture by the hash of `createImage`; a paint
+ *     with anything else in it, such as the picture itself, is refused
  */
+
+import { createHash } from 'crypto';
 
 /**
  * Fields Figma lets you bind to a variable, with the matching variable
@@ -151,6 +157,30 @@ const KNOWN_FONT_FAMILIES = ['Inter', 'Fira Sans', 'Fira Mono', 'Roboto'];
 /** Every node by id, like `figma.getNodeById`. For `setProperties`. */
 const nodesById = new Map();
 
+/** The pictures in the file, by hash. */
+const images = new Map();
+
+/** As in Figma: an image paint has a scale mode and the hash of a known image. */
+function assertPaints(paints) {
+  for (const paint of Array.isArray(paints) ? paints : []) {
+    if (paint.type !== 'IMAGE') continue;
+    const unknown = Object.keys(paint).filter(
+      (key) => !['type', 'scaleMode', 'imageHash'].includes(key)
+    );
+    if (unknown.length) {
+      throw new Error(
+        `in set_fills: Unrecognized key(s) in object: ${unknown.join(', ')}`
+      );
+    }
+    if (!['FILL', 'FIT', 'CROP', 'TILE'].includes(paint.scaleMode)) {
+      throw new Error(`in set_fills: ongeldige scaleMode ${paint.scaleMode}`);
+    }
+    if (!images.has(paint.imageHash)) {
+      throw new Error(`in set_fills: onbekende imageHash ${paint.imageHash}`);
+    }
+  }
+}
+
 class Node {
   constructor(type) {
     this.type = type;
@@ -171,6 +201,14 @@ class Node {
     this.gridColumnSizes = [];
     this.gridRowSizes = [];
   }
+  set fills(value) {
+    assertPaints(value);
+    this._fills = value;
+  }
+  get fills() {
+    return this._fills;
+  }
+
   // As in Figma: text a plugin stores on a layer, per key.
   setPluginData(key, value) {
     this._pluginData.set(key, String(value));
@@ -1303,10 +1341,24 @@ function cloneNode(node) {
   return copy;
 }
 
+const TEXT_ALIGNMENTS = ['LEFT', 'CENTER', 'RIGHT', 'JUSTIFIED'];
+
 class TextNode extends Node {
   constructor() {
     super('TEXT');
     this._characters = '';
+  }
+
+  set textAlignHorizontal(value) {
+    if (!TEXT_ALIGNMENTS.includes(value)) {
+      throw new Error(
+        `in set_textAlignHorizontal: Property "textAlignHorizontal" failed validation: Invalid enum value. Expected ${TEXT_ALIGNMENTS.map((option) => `'${option}'`).join(' | ')}, received '${value}'`
+      );
+    }
+    this._textAlignHorizontal = value;
+  }
+  get textAlignHorizontal() {
+    return this._textAlignHorizontal;
   }
 
   set characters(value) {
@@ -1551,6 +1603,19 @@ export const figma = {
   },
   createText() {
     return new TextNode();
+  },
+  base64Decode(text) {
+    return new Uint8Array(Buffer.from(text, 'base64'));
+  },
+  createImage(bytes) {
+    // Figma takes PNG, JPEG and GIF; the generator sends PNG.
+    const isPng = [0x89, 0x50, 0x4e, 0x47].every(
+      (byte, index) => bytes[index] === byte
+    );
+    if (!isPng) throw new Error('in createImage: Image type is unsupported');
+    const hash = createHash('sha1').update(bytes).digest('hex');
+    images.set(hash, bytes);
+    return { hash };
   },
   createComponent() {
     return new ComponentNode();

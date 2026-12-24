@@ -174,6 +174,21 @@ function lineHeightFrom(styles, sources, index) {
   return { unit: 'PERCENT', value: Math.round(ratio * 10000) / 100 };
 }
 
+/**
+ * `text-align` to what Figma accepts. The logical values are resolved for
+ * left-to-right, the direction the matrices are measured in. An unknown value
+ * makes Figma throw, and that aborts the import halfway: `end` on the value of
+ * RangeInput left one loose variant on the page instead of a set.
+ */
+const TEXT_ALIGN = {
+  start: 'LEFT',
+  left: 'LEFT',
+  center: 'CENTER',
+  end: 'RIGHT',
+  right: 'RIGHT',
+  justify: 'JUSTIFIED',
+};
+
 /** Text style from the computed styles of the *parent* element. */
 export function textStyleFrom(styles, sources, index) {
   return {
@@ -184,10 +199,7 @@ export function textStyleFrom(styles, sources, index) {
     lineHeight: lineHeightFrom(styles, sources, index),
     letterSpacing:
       styles.letterSpacing === 'normal' ? 0 : px(styles.letterSpacing),
-    textAlignHorizontal: (styles.textAlign === 'start'
-      ? 'left'
-      : styles.textAlign
-    ).toUpperCase(),
+    textAlignHorizontal: TEXT_ALIGN[styles.textAlign] ?? 'LEFT',
     textDecoration:
       styles.textDecorationLine === 'underline' ? 'UNDERLINE' : 'NONE',
     textCase: styles.textTransform === 'uppercase' ? 'UPPER' : 'ORIGINAL',
