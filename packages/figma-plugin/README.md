@@ -29,11 +29,11 @@ pnpm build:figma
 
 2. Start de plugin in een Figma-bestand en sleep er een JSON in:
 
-| Bestand                                   | Wat er gebeurt                               |
-| ----------------------------------------- | -------------------------------------------- |
-| `design-tokens/dist/figma/variables.json` | Variable collections, modes en aliassen      |
-| `figma-sync/dist/icons.json`              | 51 icooncomponenten op de pagina `dsn/Icons` |
-| `figma-sync/dist/{component}.json`        | Eén component set met al zijn varianten      |
+| Bestand                                   | Wat er gebeurt                           |
+| ----------------------------------------- | ---------------------------------------- |
+| `design-tokens/dist/figma/variables.json` | Variable collections, modes en aliassen  |
+| `figma-sync/dist/icons.json`              | 51 icooncomponenten op de pagina `Icons` |
+| `figma-sync/dist/{component}.json`        | Eén component set met al zijn varianten  |
 
 Hetzelfde bestand nog een keer kiezen werkt gewoon: de bestandskiezer wordt na
 elke keuze leeggemaakt, want anders vuurt de `change`-event niet een tweede keer
@@ -167,18 +167,24 @@ dan opnieuw.
 
 ## Pagina's
 
-Elke component set komt op een eigen pagina, `dsn/{Component}`; de iconset
-staat op `dsn/Icons`. De plugin maakt die pagina aan als hij nog niet bestaat
-en zet daarna de `dsn/`-pagina's alfabetisch.
+Elke component set komt op een eigen pagina, `{Component}`; de iconset
+staat op `Icons`. De plugin maakt die pagina aan als hij nog niet bestaat
+en zet daarna zijn eigen pagina's alfabetisch.
 
-Alleen die pagina's. Een pagina zonder de prefix is van de designer en blijft
-staan waar hij stond: de plugin herschikt de beheerde pagina's binnen de
+Alleen die pagina's. De plugin herkent ze aan een kenmerk in de plugin data van
+de pagina. Een pagina zonder dat kenmerk is van de designer en blijft staan waar
+hij stond, ook als hij toevallig `Button` heet: de plugin herschikt de beheerde pagina's binnen de
 plekken die ze al innamen, in plaats van de hele lijst om te gooien.
 
 De componentimport laat zijn pagina open staan, want dat is de pagina waar de
-designer naartoe wil. De iconimport doet het omgekeerde: die opent `dsn/Icons`
+designer naartoe wil. De iconimport doet het omgekeerde: die opent `Icons`
 alleen om te kunnen bouwen (`createNodeFromSvg` werkt op de huidige pagina) en
 zet daarna terug wat er openstond.
+
+Eerder heetten de pagina's `dsn/Button` en `dsn/Icons`. De eerstvolgende import
+van een component of van de iconen hernoemt ze allemaal in één keer. De sets
+houden hun id, dus geplaatste instances blijven eraan hangen. Beheert de plugin
+al een pagina met de nieuwe naam, dan blijft de oude staan en meldt de log dat.
 
 ## Het canvas onder de varianten
 
@@ -207,7 +213,7 @@ de spec en volgt de CSS-klasse: `dsn-button`.
 
 ## De iconset
 
-`icons.json` levert 51 losse componenten op een eigen pagina `dsn/Icons`, elk
+`icons.json` levert 51 losse componenten op een eigen pagina `Icons`, elk
 24 x 24 en genoemd naar de icoonnaam uit `icon-registry.generated.ts`. Geen
 component set met een `icon`-as: een instance swap property kiest uit
 componenten, en een set van 51 varianten levert in die keuzelijst één regel op
@@ -307,7 +313,7 @@ standaardwaarde laat de set iets anders zien dan de property zegt.
 
 Een instance swap verwisselt het `mainComponent` van een instance, dus de
 icoonlagen moeten instances zijn. De plugin zoekt per icoonnaam een component op
-de pagina `dsn/Icons` en plaatst daar een instance van; staat het icoon er niet,
+de pagina `Icons` en plaatst daar een instance van; staat het icoon er niet,
 dan valt hij terug op de ingebakken SVG en meldt dat één keer per icoonnaam.
 
 Dat geldt voor élk icoon in élke component set, niet alleen voor de slots. Een
@@ -386,7 +392,7 @@ tweede import van de host laat een geplaatste instance en zijn tekst staan.
 
 Een property die niet gelegd kan worden gaat als `error` de log in, met de
 reden: slot ontbreekt in zoveel varianten, laag is geen instance, icoon staat
-niet op `dsn/Icons`, of Figma weigerde de property zelf. Stil overslaan zou
+niet op `Icons`, of Figma weigerde de property zelf. Stil overslaan zou
 precies het handwerk opleveren dat na elke import opnieuw gedaan moet worden,
 en dat is aan een set die er verder goed uitziet niet te zien.
 

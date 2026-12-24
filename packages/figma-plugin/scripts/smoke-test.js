@@ -1708,7 +1708,7 @@ console.log('\n=== icon-only Button ===');
 {
   const pageOf = (name) =>
     state.root.children.find((page) => page.name === name);
-  const buttonSet = pageOf('dsn/Button')?.children.find(
+  const buttonSet = pageOf('Button')?.children.find(
     (node) => node.type === 'COMPONENT_SET' && node.name === 'dsn-button'
   );
   const iconOnly = buttonSet?.children.find((variant) =>
@@ -1723,7 +1723,7 @@ console.log('\n=== icon-only Button ===');
     label ? `visible=${label.visible}` : 'geen tekstlaag'
   );
 
-  const dialog = pageOf('dsn/ModalDialog')
+  const dialog = pageOf('ModalDialog')
     ?.children.flatMap((node) => [node, ...(node.children ?? [])])
     .find(
       (node) => node.type === 'COMPONENT' && node.name === 'dsn-modal-dialog'
@@ -1752,7 +1752,7 @@ console.log('\n=== icon-only Button ===');
 console.log('\n=== Spinner: een SVG die geen icoon is ===');
 {
   const spinnerSet = state.root.children
-    .find((page) => page.name === 'dsn/Spinner')
+    .find((page) => page.name === 'Spinner')
     ?.children.find((node) => node.type === 'COMPONENT_SET');
   const walk = (node) => [node, ...(node?.children ?? []).flatMap(walk)];
   const layers = walk(spinnerSet).filter((node) =>
@@ -1898,20 +1898,22 @@ console.log('\n=== slots bij een tweede import ===');
 
 console.log('\n=== paginavolgorde ===');
 
+// The mark the plugin leaves on its own pages; see `isManaged` in `pages.js`.
+const isManagedPage = (page) => page.getPluginData('dsn-page') === page.name;
 const managed = state.root.children
-  .filter((page) => page.name.startsWith('dsn/'))
+  .filter(isManagedPage)
   .map((page) => page.name);
 const alphabetical = [...managed].sort((a, b) => a.localeCompare(b, 'nl'));
 check(
-  'de dsn-paginas staan alfabetisch',
-  managed.join('|') === alphabetical.join('|'),
+  'de beheerde paginas staan alfabetisch',
+  managed.length > 1 && managed.join('|') === alphabetical.join('|'),
   managed.join(', ')
 );
 
 // A list and its item share a page. Without placement they both ended up
 // on 0,0, on top of each other.
 const shared = state.root.children.filter(
-  (page) => page.name.startsWith('dsn/') && page.children.length > 1
+  (page) => isManagedPage(page) && page.children.length > 1
 );
 const overlapping = shared.filter((page) =>
   page.children.some((a, i) =>
@@ -1925,7 +1927,7 @@ const overlapping = shared.filter((page) =>
     )
   )
 );
-const listPage = shared.find((page) => page.name === 'dsn/UnorderedList');
+const listPage = shared.find((page) => page.name === 'UnorderedList');
 const [first, second] = listPage?.children ?? [];
 check(
   'sets op dezelfde pagina staan naast elkaar, niet over elkaar',
@@ -1950,6 +1952,92 @@ check(
   state.root.children[0] === state.page,
   state.root.children[0].name
 );
+
+// =============================================================================
+// Page names without the `dsn/` prefix
+// =============================================================================
+
+console.log('\n=== paginanamen zonder dsn/ ===');
+{
+  const buttonPayload = read('packages/figma-sync/dist/button.json');
+  const listPayload = read('packages/figma-sync/dist/unordered-list.json');
+  const pagesNamed = (name) =>
+    state.root.children.filter((page) => page.name === name);
+  const idsOf = (page) => page.children.map((node) => node.id).join('|');
+
+  check(
+    'geen enkele pagina heeft de prefix dsn/',
+    !state.root.children.some((page) => page.name.startsWith('dsn/'))
+  );
+
+  // A file from before the rename: prefix in the name, no mark.
+  const before = state.root.children.filter(isManagedPage);
+  const namesBefore = before.map((page) => page.name);
+  const contentBefore = before.map(idsOf);
+  for (const page of before) {
+    page.name = `dsn/${page.name}`;
+    page.setPluginData('dsn-page', '');
+  }
+  // A page of the designer that happens to have the name of a component.
+  const own = figma.createPage();
+  own.name = 'Button';
+
+  const problemsBefore = problems.length;
+  // The list needs `__item`, which may only come from its own page, so this
+  // also covers looking up a nested set right after the rename.
+  await importComponentSet(listPayload, log);
+  await importComponentSet(buttonPayload, log);
+
+  check(
+    'bestaande dsn/-paginas zijn hernoemd en niet opnieuw gemaakt',
+    before.every((page, index) => page.name === namesBefore[index]) &&
+      state.root.children.filter(isManagedPage).length === before.length,
+    `${before.length} paginas`
+  );
+  check(
+    'de sets op die paginas houden hun id',
+    before.every((page, index) => idsOf(page) === contentBefore[index])
+  );
+  check(
+    'een eigen pagina Button van de designer blijft ongemoeid',
+    own.children.length === 0 &&
+      !isManagedPage(own) &&
+      state.root.children.at(-1) === own &&
+      pagesNamed('Button').length === 2
+  );
+  check(
+    'iconen zijn na het hernoemen nog te vinden',
+    !problems
+      .slice(problemsBefore)
+      .some(({ message }) => message.includes('staat niet op de pagina'))
+  );
+  own.remove();
+
+  // A designer who removed the prefix by hand: right name, no mark.
+  const buttonHome = pagesNamed('Button')[0];
+  buttonHome.setPluginData('dsn-page', '');
+  await importComponentSet(buttonPayload, log);
+  check(
+    'een met de hand hernoemde pagina wordt overgenomen',
+    pagesNamed('Button').length === 1 && isManagedPage(buttonHome)
+  );
+
+  // Both names present: do not guess, but say so.
+  const stale = figma.createPage();
+  stale.name = 'dsn/Button';
+  const warningsBefore = problems.length;
+  await importComponentSet(buttonPayload, log);
+  check(
+    'bestaan beide paginas, dan blijft de oude staan met een melding',
+    stale.name === 'dsn/Button' &&
+      problems
+        .slice(warningsBefore)
+        .some(({ message }) => message.includes('is niet hernoemd'))
+  );
+  stale.remove();
+  // Expected, so not part of the report at the end.
+  problems.length = warningsBefore;
+}
 
 // =============================================================================
 // A second import of a component set
@@ -2407,10 +2495,10 @@ check(
       (node) => node.boundVariables?.width && node.boundVariables?.height
     );
   for (const [page, layer] of [
-    ['dsn/Checkbox', 'dsn-checkbox__control'],
-    ['dsn/Radio', 'dsn-radio__control'],
-    ['dsn/Alert', 'info-circle'],
-    ['dsn/Note', 'info-circle'],
+    ['Checkbox', 'dsn-checkbox__control'],
+    ['Radio', 'dsn-radio__control'],
+    ['Alert', 'info-circle'],
+    ['Note', 'info-circle'],
   ]) {
     const nodes = layersIn(page, layer);
     check(
@@ -2423,7 +2511,7 @@ check(
   // `border-radius: 50%` must stay round when the size scales. Converted
   // to the measured 12px, the Radio became a rounded rectangle on `vp-large`
   // (30px).
-  const radios = layersIn('dsn/Radio', 'dsn-radio__control');
+  const radios = layersIn('Radio', 'dsn-radio__control');
   check(
     'de Radio blijft rond op elke maat',
     radios.length > 0 && radios.every((node) => node.cornerRadius >= 999),
@@ -2434,7 +2522,7 @@ check(
   // BreadcrumbNavigation had a fixed width and so did not grow
   // with a longer text.
   const crumbs = layersIn(
-    'dsn/BreadcrumbNavigation',
+    'BreadcrumbNavigation',
     'dsn-breadcrumb-navigation__item'
   ).filter((node) => node.visible !== false);
   check(
@@ -2465,7 +2553,7 @@ console.log('\n=== een as erbij (TextInput) ===');
 
   const test = structuredClone(nieuw);
   test.componentSet.name = 'dsn-text-input-as-erbij';
-  test.componentSet.page = 'dsn/TextInputAsErbij';
+  test.componentSet.page = 'TextInputAsErbij';
 
   // The set as it was in Figma before these two steps: without `showValue`
   // and `showPlaceholder`, and with `disabled` and `invalid` as a value of the
@@ -2588,7 +2676,7 @@ console.log('\n=== absolute knop en vullende body ===');
   // twice earlier in this test, and the bug was in the first.
   const spec = read('packages/figma-sync/dist/date-input.json');
   spec.componentSet.name = 'dsn-date-input-knop';
-  spec.componentSet.page = 'dsn/DateInputKnop';
+  spec.componentSet.page = 'DateInputKnop';
   const knopSpec = walk(spec.componentSet.components[0].node).find(
     (node) => node.type === 'INSTANCE'
   );
@@ -2630,7 +2718,7 @@ console.log('\n=== absolute knop en vullende body ===');
 
   await importComponentSet(read('packages/figma-sync/dist/drawer.json'), log);
   const drawerSet = state.root.children
-    .find((page) => page.name === 'dsn/Drawer')
+    .find((page) => page.name === 'Drawer')
     ?.children.find((node) => node.type === 'COMPONENT_SET');
   const body = walk(drawerSet?.children[0]).find(
     (node) => node.type === 'SLOT' && node.name === 'body'
@@ -2647,7 +2735,7 @@ console.log('\n=== een as eraf (Drawer) ===');
   const nieuw = read('packages/figma-sync/dist/drawer.json');
   const test = structuredClone(nieuw);
   test.componentSet.name = 'dsn-drawer-as-eraf';
-  test.componentSet.page = 'dsn/DrawerAsEraf';
+  test.componentSet.page = 'DrawerAsEraf';
 
   // The set as it was when the footer was still an axis, and not yet a slot.
   const oud = structuredClone(test);

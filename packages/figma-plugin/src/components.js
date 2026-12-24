@@ -52,7 +52,12 @@ import { collectFonts, loadFonts } from './fonts.js';
 import { loadIconIndex } from './icons.js';
 import { resolveInstanceTargets } from './instances.js';
 import { applySizing } from './layout.js';
-import { findOrCreatePage, openPage, sortManagedPages } from './pages.js';
+import {
+  findOrCreatePage,
+  migrateLegacyPages,
+  openPage,
+  sortManagedPages,
+} from './pages.js';
 import { YIELD_EVERY, yieldToUi } from './progress.js';
 import {
   applyComponentProperties,
@@ -87,6 +92,10 @@ export async function importComponentSet(payload, log) {
   log.progress?.(`${spec.name}: variables lezen`);
   const variables = await loadVariableIndex();
   requireCollections(payload.bindings?.collections ?? [], variables);
+
+  // Before anything is looked up by page: icons, nested sets and the page of
+  // this set itself.
+  await migrateLegacyPages(log);
 
   // The icon components from an earlier icons.json import. If they are missing,
   // the icons are baked in and buildIcon reports that.
@@ -130,7 +139,9 @@ export async function importComponentSet(payload, log) {
   // and `combineAsVariants` work on the current page, so it must actually be
   // open and not just exist.
   const page = spec.page
-    ? await findOrCreatePage(spec.page)
+    ? await findOrCreatePage(spec.page, (candidate) =>
+        candidate.children.some((node) => node.name === spec.name)
+      )
     : figma.currentPage;
   await openPage(page);
 

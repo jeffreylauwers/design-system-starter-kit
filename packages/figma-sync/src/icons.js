@@ -8,7 +8,7 @@
  * `build-icons.js` reads.
  *
  * The `data-icon` attribute is the link: it becomes the name of the layer in
- * Figma, and the plugin uses it to look up the icon component on `dsn/Icons` and
+ * Figma, and the plugin uses it to look up the icon component on `Icons` and
  * place an instance of it.
  */
 

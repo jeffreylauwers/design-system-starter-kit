@@ -22,7 +22,9 @@ import {
 import { assertSchema, ICON_PAGE } from './contract.js';
 import {
   findOrCreatePage,
+  findPage,
   loadAllPages,
+  migrateLegacyPages,
   openPage,
   sortManagedPages,
 } from './pages.js';
@@ -162,8 +164,8 @@ function fillWithSvg(component, icon, context) {
 export async function loadIconIndex(pageName = ICON_PAGE) {
   await loadAllPages();
 
-  const page = figma.root.children.find(
-    (candidate) => candidate.type === 'PAGE' && candidate.name === pageName
+  const page = findPage(pageName, (candidate) =>
+    candidate.children.some((node) => node.type === 'COMPONENT')
   );
   if (!page) return new Map();
 
@@ -201,7 +203,13 @@ export async function importIconSet(payload, log) {
   const stats = createStats();
   const context = { log, variables, stats };
 
-  const page = await findOrCreatePage(spec.page);
+  await migrateLegacyPages(log);
+  const iconNames = new Set(spec.icons.map((icon) => icon.name));
+  const page = await findOrCreatePage(spec.page, (candidate) =>
+    candidate.children.some(
+      (node) => node.type === 'COMPONENT' && iconNames.has(node.name)
+    )
+  );
   // The icon page sits among the component pages in the list, so it belongs
   // in the same alphabetical order.
   await sortManagedPages();
