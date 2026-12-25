@@ -22,7 +22,7 @@
  */
 
 import { icon } from '../icons.js';
-import { HEADING, TEKST } from '../text.js';
+import { HEADING, TEKST, paragraphWithSpace } from '../text.js';
 
 export default {
   component: 'Popover',
@@ -81,7 +81,7 @@ export default {
         </button>
       </div>
       <div class="dsn-popover__body" data-figma-children="body">
-        <p class="dsn-paragraph">${TEKST}</p>
+        ${paragraphWithSpace(TEKST)}
       </div>
       <div class="dsn-popover__footer" data-figma-children="footer">
         <ul class="dsn-action-group" aria-label="Acties">

@@ -10,6 +10,33 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Figma: alle componenten nagelopen op visuele gelijkheid
+
+Alle component sets in Figma zijn naast de code gelegd. Waar ze afweken zijn de matrices, de generator en de plugin aangepast; de CSS en de tokens niet.
+
+- **Ruimte onder tekst:** Alert, Card, Details, File, ModalDialog, Note, PageFooter, Popover en TableOfContents misten de marge onder de paragraaf, de lijst of de foutmelding, en waren daardoor 8 tot 36px te laag.
+- **Hero:** de inhoud staat verticaal in het midden, met ruimte tussen heading en paragraaf. `variant=image` toont een voorbeeldafbeelding, op een eigen laag die een designer vervangt.
+- **MenuLink en Menu:** niveau 2, 3 en 4 springen in.
+- **HeadingGroup:** de ruimte tussen pre-heading en heading is terug.
+- **ColorInput:** toont het kleurvlak.
+- **Focus:** FileInput, RangeInput en SkipLink tonen de gestreepte focusomtrek, gebonden aan `focus/outline-color` en `focus/outline-width`.
+- **Select:** in de smalste maat breekt de tekst niet meer af naar een tweede regel.
+- **Spinner:** het label van `size=large` staat op één regel.
+- **DataList:** in de brede weergave zonder acties begint de waarde op de juiste plek, en met acties staan die tegen de rechterrand.
+- **Details:** de lijn naast de inhoud staat onder het midden van de chevron.
+- **PageFooter:** de zin en de link in het tekstblok sluiten op elkaar aan, met de punt erachter.
+
+**Meer componenten als instance.** Zeven sets bouwden een ander component na met losse lagen. Dat zijn nu instances, dus een wijziging aan het geneste component werkt door:
+
+- **Card:** Image (16:9) en Paragraph. De afbeelding vervangt de grijze placeholder, die alleen in code nog bestaat.
+- **Menu:** MenuLink. De lijst is nu het slot `items`, waarin een designer zelf items toevoegt of weghaalt. Dupliceer daarvoor een bestaand item, dan blijven de indicator en de inspringing goed staan.
+- **Hero:** PreHeading, Heading en Paragraph.
+- **PageFooter:** Logo, Link en Paragraph.
+- **TableOfContents** en de acties van **DataList:** Link.
+- **Details:** Paragraph.
+
+**Bij een herimport:** in Card, DataList, Details, Hero, Menu, ModalDialog, Note, PageFooter, Popover, Select en TableOfContents is de opbouw van de lagen veranderd. Een tekst die je in een geplaatste instance direct op de laag hebt aangepast, kan terugvallen op de standaardtekst. De component properties, zoals `value` van Select, blijven staan.
+
 ### Figma: acht componenten dichter bij de code
 
 Card, DataList, File, FileInput, Image, ProgressBar, RangeInput en Table zagen er in Figma anders uit dan in code. De generator en de matrices zijn aangepast; de CSS en de tokens niet.

@@ -27,7 +27,7 @@
  */
 
 import { icon } from '../icons.js';
-import { HEADING, TEKST } from '../text.js';
+import { HEADING, TEKST, paragraphWithSpace } from '../text.js';
 
 export default {
   component: 'ModalDialog',
@@ -84,7 +84,7 @@ export default {
         </button>
       </div>
       <div class="dsn-modal-dialog__body" data-figma-children="body">
-        <p class="dsn-paragraph">${TEKST}</p>
+        ${paragraphWithSpace(TEKST)}
       </div>
       ${footerMarkup}
     </dialog>`;

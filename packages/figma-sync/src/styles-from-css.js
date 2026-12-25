@@ -79,6 +79,60 @@ export function strokesFrom(styles, warnings, pathLabel) {
   return spec;
 }
 
+/** The paints of a border that shows against its own background. */
+function isVisibleBorder(border, background) {
+  const stroke = border?.strokes[0];
+  if (!stroke || stroke.opacity === 0) return false;
+  const [fill] = paintFrom(background);
+  return JSON.stringify(stroke.color) !== JSON.stringify(fill?.color);
+}
+
+/**
+ * The dashes of an outline as Chromium draws them: a thin line gets relatively
+ * longer dashes and gaps.
+ */
+function dashesOf(width) {
+  return width >= 3 ? [2 * width, width] : [3 * width, 2 * width];
+}
+
+/**
+ * A focus ring (`outline`) to a Figma stroke on the outside.
+ *
+ * An outline takes no space, and neither does a stroke with `strokeAlign:
+ * OUTSIDE`. A layer in Figma has one stroke, so the ring replaces the border.
+ * That is only allowed if the border does not show: the button of FileInput
+ * gives it the color of its background on focus. `auto` is the ring of the
+ * browser itself and not a style of the design system.
+ */
+export function focusRingFrom(styles, border, warnings, pathLabel) {
+  const width = px(styles.outlineWidth);
+  const style = styles.outlineStyle;
+  if (!width || (style !== 'solid' && style !== 'dashed')) return null;
+
+  const color = parseCssColor(styles.outlineColor);
+  if (!color || color.a === 0) return null;
+
+  if (isVisibleBorder(border, styles.backgroundColor)) {
+    warnings.push(
+      `${pathLabel}: heeft een rand en een focusomtrek; Figma kent één lijn per laag, dus de omtrek ontbreekt`
+    );
+    return null;
+  }
+  if (px(styles.outlineOffset) !== 0) {
+    warnings.push(
+      `${pathLabel}: outline-offset ${styles.outlineOffset} bestaat niet in Figma, de focusomtrek sluit aan op de rand`
+    );
+  }
+
+  return {
+    strokeWeight: width,
+    strokes: [{ type: 'SOLID', color: rgbOf(color), opacity: color.a }],
+    strokeAlign: 'OUTSIDE',
+    dashPattern: style === 'dashed' ? dashesOf(width) : [],
+    strokeSide: 'outline',
+  };
+}
+
 /**
  * Corner radius, with percentages converted to pixels.
  *

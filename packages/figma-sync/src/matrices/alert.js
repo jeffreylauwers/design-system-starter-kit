@@ -82,8 +82,8 @@ export default {
     return `<div class="${classes}" role="alert" data-figma-root>
       ${iconMarkup}
       <h2 class="dsn-alert__heading" data-figma-slot="heading"><span class="dsn-visually-hidden">${LABELS[variant]}</span>${HEADING}</h2>
-      <div class="dsn-alert__content">
-        <p class="dsn-paragraph">${TEKST}</p>
+      <div class="dsn-alert__content" style="padding-block-end: var(--dsn-paragraph-default-margin-block-end);">
+        <p class="dsn-paragraph" style="margin-block-end: 0;">${TEKST}</p>
       </div>
     </div>`;
   },

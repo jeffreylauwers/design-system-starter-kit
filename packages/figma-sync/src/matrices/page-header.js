@@ -40,6 +40,7 @@ import { icon } from '../icons.js';
 import { axisValues } from '../manifest.js';
 import { logo } from '../logo.js';
 import { fieldTextAttributes } from '../field-text.js';
+import { hiddenIcon, menuLinkInstance } from '../nested.js';
 
 /**
  * The logo as PageHeader places it, in the slot `logo`: a designer puts
@@ -61,17 +62,6 @@ const PRIMARY_ITEMS = [
 const SECONDARY_ITEMS = [{ label: 'English' }, { label: 'Mijn omgeving' }];
 
 /**
- * An icon that is a layer in the Button set but is not shown here. The
- * set has an icon at the start and at the end; an instance must have those layers
- * too. In the browser they take up no space this way, in Figma they are off.
- */
-const hiddenIcon = (name, slot) =>
-  icon(name, { slot }).replace(
-    '<svg ',
-    '<svg style="position: absolute; clip-path: inset(50%);" '
-  );
-
-/**
  * A navigation as a slot (`primary-navigation`, `secondary-navigation`): a
  * designer adds or removes items, as with
  * `primaryNavigation` and `secondaryNavigation` in React.
@@ -85,20 +75,7 @@ const menu = (
   items,
   slot
 ) => `<ul class="dsn-menu dsn-menu--horizontal" data-figma-instance="none" data-figma-children="${slot}">
-  ${items
-    .map(
-      (
-        item
-      ) => `<li class="dsn-menu-link" data-figma-variant="level=1,state=${item.current ? 'current' : 'default'},expand=no-expand,interaction=default,expanded=false">
-      <a class="dsn-menu-link__link" href="/"${item.current ? ' aria-current="page"' : ''}>
-        ${hiddenIcon('settings', 'icon-start')}
-        <span class="dsn-menu-link__label">${item.label}</span>
-        <span class="dsn-number-badge dsn-number-badge--negative" aria-hidden="true" data-figma-slot="number-badge" style="position: absolute; clip-path: inset(50%);"><span data-figma-slot="label">5</span></span>
-        ${hiddenIcon('chevron-right', 'icon-end')}
-      </a>
-    </li>`
-    )
-    .join('\n  ')}
+  ${items.map((item) => menuLinkInstance(item)).join('\n  ')}
 </ul>`;
 
 /**

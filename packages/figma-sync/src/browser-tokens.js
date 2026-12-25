@@ -30,6 +30,8 @@ export const TRACKED_PROPERTIES = [
   'border-right-width',
   'border-bottom-width',
   'border-left-width',
+  'outline-color',
+  'outline-width',
   'border-top-left-radius',
   'border-top-right-radius',
   'border-bottom-right-radius',
@@ -346,6 +348,13 @@ export function createTokenReader(trackedProperties) {
 
     // -- border ---------------------------------------------------------------
     if (name === 'border') return expandBorder(ALL_SIDES, value);
+    // `outline` has the same three parts, but no sides.
+    if (name === 'outline') {
+      return expandBorder(['top'], value).map(([longhand, part]) => [
+        longhand.replace('border-top', 'outline'),
+        part,
+      ]);
+    }
     if (name === 'border-width' || name === 'border-color') {
       const slot = name.slice('border-'.length);
       return fourValues(parts).map((part, index) => [

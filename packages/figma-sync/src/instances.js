@@ -135,6 +135,7 @@ const OVERRIDE_FIELDS = [
   'strokes',
   'strokeWeight',
   'strokeWeights',
+  'strokeAlign',
   'dashPattern',
   'cornerRadius',
   'topLeftRadius',

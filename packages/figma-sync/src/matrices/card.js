@@ -14,27 +14,21 @@
  * test of whether those two correctly end up as a warning and clipsContent
  * respectively.
  *
- * The image placeholder bleeds to the edges of the card: the pre-header has
- * padding, and the media cancels it with negative margins. Figma has no negative
- * margins, so here the pre-header has no padding and the placeholder no
- * margins. The result is the same, and the placeholder fills the width (FILL).
- * Its icon is a `::before` with an SVG mask in the CSS; the same drawing is an
- * inline SVG here.
+ * The pre-header holds an Image at 16:9, as an instance. React shows a grey
+ * placeholder when the pre-header is empty; a designer starts from a card with a
+ * picture. The image bleeds to the edges: the pre-header has padding, and the
+ * media cancels it with negative margins. Figma has no negative margins, so
+ * here the pre-header has no padding and the image no margins. The corners of
+ * the image follow the card, as an override on the instance.
  */
 
-import { HEADING, TEKST } from '../text.js';
-
-/** The drawing of the mask in `.dsn-card__image-placeholder::before`. */
-const PLACEHOLDER_ICON = `<span class="dsn-card__image-placeholder-icon" style="display: flex; opacity: 0.4;">
-  <svg class="dsn-card__image-placeholder-drawing" viewBox="0 0 24 24" aria-hidden="true" style="width: var(--dsn-card-image-placeholder-icon-size); height: var(--dsn-card-image-placeholder-icon-size); fill: none; stroke: var(--dsn-card-image-placeholder-color); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;">
-    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-    <circle cx="8.5" cy="8.5" r="1.5"/>
-    <polyline points="21 15 16 10 5 21"/>
-  </svg>
-</span>`;
+import { HEADING, TEKST, paragraphWithSpace } from '../text.js';
+import { SAMPLE_PICTURE } from '../picture.js';
 
 export default {
   component: 'Card',
+
+  instances: true,
 
   fonts: [
     'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap',
@@ -45,6 +39,7 @@ export default {
     '@dsn-starter-kit/components-html/src/heading/heading.css',
     '@dsn-starter-kit/components-html/src/paragraph/paragraph.css',
     '@dsn-starter-kit/components-html/src/link/link.css',
+    '@dsn-starter-kit/components-html/src/image/image.css',
     '@dsn-starter-kit/components-html/src/card/card.css',
   ],
 
@@ -66,7 +61,9 @@ export default {
     const preHeaderMarkup =
       preHeader === 'with-pre-header'
         ? `<div class="dsn-card__pre-header" style="padding: 0;">
-             <div class="dsn-card__image-placeholder" style="margin: 0;">${PLACEHOLDER_ICON}</div>
+             <figure class="dsn-image dsn-image--ratio-16-9" data-figma-variant="ratio=16-9,caption=no-caption" style="display: flex; flex-direction: column; row-gap: var(--dsn-image-caption-margin-block-start); margin: 0;">
+               <img class="dsn-image__img" src="${SAMPLE_PICTURE}" alt="">
+             </figure>
            </div>`
         : '';
 
@@ -83,7 +80,7 @@ export default {
       </div>
       ${preHeaderMarkup}
       <div class="dsn-card__body">
-        <p class="dsn-paragraph">${TEKST}</p>
+        ${paragraphWithSpace(TEKST)}
       </div>
       ${footerMarkup}
     </div>`;

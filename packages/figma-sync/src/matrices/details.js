@@ -15,10 +15,20 @@
  */
 
 import { icon } from '../icons.js';
-import { HEADING, TEKST } from '../text.js';
+import { HEADING, TEKST, paragraphWithSpace } from '../text.js';
+
+/**
+ * The margin that puts the line of the content below the centre of the chevron.
+ * Figma has no margins, so it is the padding of a layer around the content. A
+ * `calc()` of two tokens cannot be bound to one variable: it is a fixed size.
+ */
+const INDENT =
+  'calc(var(--dsn-details-icon-size) / 2 - var(--dsn-details-content-border-inline-start-width) / 2)';
 
 export default {
   component: 'Details',
+
+  instances: true,
 
   fonts: [
     'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap',
@@ -44,8 +54,7 @@ export default {
   pseudoTarget: '.dsn-details__summary',
 
   // The summary and the content stretch with the width of the component. In
-  // CSS they do not (the summary is `width: fit-content`, the content has
-  // a margin of its own), but a fixed width leaves a designer with a
+  // CSS they do not (the summary is `width: fit-content`), but a fixed width leaves a designer with a
   // component that does not scale. See `fillRootChildren` in to-figma.js.
   fillRootChildren: true,
 
@@ -54,13 +63,22 @@ export default {
   render({ state }) {
     const open = state === 'open' ? ' open' : '';
 
-    return `<details class="dsn-details"${open} data-figma-root>
+    // The browser also keeps the gap below the summary when the content is
+    // hidden. In Figma there is no second child then, so it is padding there.
+    const closedSpace =
+      state === 'closed'
+        ? ' style="row-gap: 0; padding-block-end: var(--dsn-details-row-gap);"'
+        : '';
+
+    return `<details class="dsn-details"${open} data-figma-root${closedSpace}>
       <summary class="dsn-details__summary">
         ${icon('chevron-down', { className: 'dsn-details__icon' })}
         <span class="dsn-details__summary-label" data-figma-slot="summary">${HEADING}</span>
       </summary>
-      <div class="dsn-details__content">
-        <p class="dsn-paragraph">${TEKST}</p>
+      <div class="dsn-details__indent" style="padding-inline-start: ${INDENT};">
+        <div class="dsn-details__content" style="margin-inline-start: 0;">
+          ${paragraphWithSpace(TEKST)}
+        </div>
       </div>
     </details>`;
   },

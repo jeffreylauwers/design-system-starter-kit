@@ -1003,7 +1003,7 @@
             "figma": [
               {
                 "kind": "none",
-                "reason": "De kleur van het kleurvlak. Dat vlak is een pseudo-element van de browser en komt niet mee naar Figma (zie de matrix)."
+                "reason": "De kleur van het kleurvlak. Figma kent geen property voor een kleur; een designer past de fill van het vlak aan."
               }
             ]
           },
@@ -2573,7 +2573,7 @@
                 "kind": "variant",
                 "property": "variant",
                 "values": ["default", "inverse", "image"],
-                "reason": "image-blend is een achtergrondkleur die met multiply over de afbeelding valt. De set heeft geen echte afbeelding; die zet een designer zelf als image fill, en de blend-modus daar ook."
+                "reason": "image-blend is een achtergrondkleur die met multiply over de afbeelding valt. De blend-modus zet een designer zelf op de image fill van de laag met de afbeelding."
               }
             ]
           },
@@ -2583,7 +2583,7 @@
             "figma": [
               {
                 "kind": "none",
-                "reason": "De afbeelding zelf kiest een designer als image fill op de Hero; de set heeft geen echte afbeelding om te tonen."
+                "reason": "De set toont een voorbeeldafbeelding. Een designer vervangt de image fill van die laag door eigen beeld."
               }
             ]
           },
@@ -3231,12 +3231,7 @@
             "name": "items",
             "element": "dsn-menu",
             "description": "De items (MenuLink, MenuButton).",
-            "figma": [
-              {
-                "kind": "none",
-                "reason": "Geen property: de inhoud pas je in een instance aan op de lagen zelf."
-              }
-            ]
+            "figma": [{ "kind": "slot", "property": "items" }]
           }
         ],
         "states": []

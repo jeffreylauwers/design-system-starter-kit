@@ -40,6 +40,10 @@ export default {
    * `label` property has nothing to attach to there. Whoever wants a spinner
    * without a label in Figma turns the text layer off.
    */
+  // The label is wider than the circle of the large size. On FILL it would get
+  // the width of the circle in Figma, and wrap.
+  hugRoot: true,
+
   axes: {
     size: axisValues('Spinner', 'size'),
   },

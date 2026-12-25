@@ -2,9 +2,9 @@
  * Variant matrix for ColorInput.
  *
  * The color area of the picker is `::-webkit-color-swatch`, a pseudo-element
- * and so not a DOM node, just like the button of FileInput. In Figma the picker
- * comes back as a box with the right size, border and corner radius; the area
- * itself is manual work. That is also why there is no property for the color.
+ * and so not a DOM node, just like the button of FileInput. A stand-in takes
+ * its place (`pseudoElements`). There is no property for the color: Figma has
+ * no color property, so a designer changes the fill of that layer.
  *
  * Hover and focus are about the text field, the field you type in. Hover
  * aims the mouse at that field with `pseudoTarget`. Focus arises with one Tab,
@@ -41,9 +41,9 @@ export default {
   // Mobile-first: 360px viewport with 16px padding on either side.
   wrapperStyle: 'width: 328px;',
 
-  warnings: [
-    'het kleurvlak van de kiezer ontbreekt: dat is `::-webkit-color-swatch`, een pseudo-element en dus geen DOM-node. Het vak eromheen en het tekstveld komen wel volledig over.',
-  ],
+  // The color area of the picker. An `<input>` has no children, so the picker
+  // renders as a `<button>` here: the same class, and `:disabled` works on it.
+  pseudoElements: ['-webkit-color-swatch'],
 
   axes: {
     state: ['default', 'hover', 'focus'],
@@ -68,7 +68,9 @@ export default {
     const value = 'oklch(0.468 0.164 255.8)';
 
     return `<div class="dsn-color-input" data-figma-root>
-      <input type="color" class="dsn-color-input__picker" value="#0057b0"${skipPicker}${disabled}>
+      <button type="button" class="dsn-color-input__picker" style="display: flex;"${skipPicker}${disabled}>
+        <span data-pseudo="-webkit-color-swatch" class="dsn-color-input__swatch" style="display: block; flex: 1 1 auto; align-self: stretch; background-color: #0057b0;"></span>
+      </button>
       <input type="text" class="dsn-text-input dsn-color-input__text" data-figma-variant="inlineSize=auto"${fieldTextAttributes({ showValue: 'true' }, { value })} spellcheck="false"${disabled}${invalid}>
     </div>`;
   },

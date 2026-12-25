@@ -340,6 +340,9 @@ brede weergave) geeft uit de browser geen pixelmaten terug maar het woord
 Zo'n laag wordt gemarkeerd en krijgt na het omzetten van de kinderen de tracks
 van zijn ouder opgelegd. De sizing van de kinderen in die rij wordt dan
 opnieuw bepaald, want die is eerst beslist toen de tracks nog leeg waren.
+Twee dingen worden daarbij gecorrigeerd: een lege laatste kolom vervalt, want een
+track van 0 nam in Figma een derde van de breedte in, en een vaste kolom verliest
+de ruimte die de browser er voor de `gap` van de rij bij telt.
 
 **Een negatieve gridlijn telt van achteren.** `-1` is de laatste lijn, dus in
 een grid van drie kolommen is dat lijn 4 en spant `grid-column: 1 / -1` over
@@ -612,13 +615,31 @@ op de rijen en de cellen; zie "Onderdelen van een component".
 dus stil. De matrix zet die ruimte daarom inline om in iets wat Figma wel kent,
 met hetzelfde token, zodat de binding blijft:
 
-| Component   | In de CSS                               | In de matrix                               |
-| ----------- | --------------------------------------- | ------------------------------------------ |
-| DataList    | `margin-block-start` op de acties       | `padding-block-start` op hetzelfde element |
-| ProgressBar | `margin-block-start` op de beschrijving | `padding-block-start` op hetzelfde element |
-| Image       | `margin-block-start` op het bijschrift  | `row-gap` op de figure                     |
-| FileInput   | `margin-inline-end` op de knop          | `column-gap` op het veld                   |
-| Card        | negatieve marges op de afbeelding       | geen padding op de pre-header, geen marges |
+| Component                                 | In de CSS                                   | In de matrix                                              |
+| ----------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
+| DataList                                  | `margin-block-start` op de acties           | `padding-block-start` op hetzelfde element                |
+| ProgressBar                               | `margin-block-start` op de beschrijving     | `padding-block-start` op hetzelfde element                |
+| Image                                     | `margin-block-start` op het bijschrift      | `row-gap` op de figure                                    |
+| FileInput                                 | `margin-inline-end` op de knop              | `column-gap` op het veld                                  |
+| Card                                      | negatieve marges op de afbeelding           | geen padding op de pre-header, geen marges                |
+| Card, Details, ModalDialog, Note, Popover | marge onder de Paragraph                    | padding op een laag `dsn-paragraph-space` om de Paragraph |
+| Alert                                     | marge onder de Paragraph                    | `padding-block-end` op de content                         |
+| File                                      | marge onder de foutmelding                  | `padding-block-end` op de content                         |
+| Hero                                      | marges onder pre-heading, heading en lead   | padding op een laag `dsn-*-space` om elke tekst           |
+| HeadingGroup                              | marge onder de pre-heading                  | `row-gap` op de root                                      |
+| MenuLink, Menu                            | `margin-inline-start` per niveau op de link | `padding-inline-start` op de `<li>`                       |
+| Details                                   | `margin-inline-start` op de content         | padding op een laag om de content                         |
+| PageFooter, TableOfContents               | marge onder paragraaf en lijst              | `padding-block-end` op hetzelfde element                  |
+
+De ruimte onder een Paragraph hoort bij de Paragraph en niet bij de container.
+Zit hij in een slot, dan gaat die ruimte dus mee weg als een designer iets
+anders in het slot zet. `withSpace()` in `src/text.js` maakt die laag, en
+`paragraphWithSpace()` doet dat voor een Paragraph. De tekst zelf heeft dan de
+opbouw van zijn eigen set, en kan dus een instance zijn.
+
+Niet elke marge is één token. De inspringing van MenuLink op niveau 3 en 4, die
+van Menu met `iconStart` en die van Details komen uit een `calc()`. Daar bestaat
+geen variable voor, dus die staan op hun gemeten maat.
 
 Hetzelfde geldt voor de overlays. Een `<dialog>` en een `[popover]` bestaan
 alleen in hun open stand: zonder `[open]` of `showPopover()` geldt de
@@ -761,6 +782,19 @@ binding gaat dan naar de zijde die de rand tekent: `border-left-width` en
 
 Let op de volgorde in de plugin: `strokeWeight` zet in Figma álle vier de
 zijden, dus de losse diktes moeten daarna komen.
+
+### Een focusomtrek is een stroke aan de buitenkant
+
+Een `outline` neemt in CSS geen ruimte in en ligt om het element heen. In Figma
+is dat een stroke met `strokeAlign: OUTSIDE` die niet meetelt in de layout. De
+kleur en de dikte zijn gebonden aan `focus/outline-color` en
+`focus/outline-width`, en het streepje volgt wat Chromium tekent (6px lijn, 4px
+ruimte bij een dikte van 2px).
+
+Een laag heeft in Figma één stroke, dus de omtrek vervangt de rand. Dat mag
+alleen als die rand niet te zien is: de knop van FileInput geeft hem bij focus de
+kleur van zijn achtergrond. Is de rand wel zichtbaar, dan blijft de rand staan en
+meldt de build dat de omtrek ontbreekt.
 
 ### Schaduwen: effect style of effects
 
@@ -1135,6 +1169,24 @@ Een instance van een set met eigen component properties is **exposed**: de
 `label` van de Heading staat dan in het paneel van de HeadingGroup. De host
 declareert die properties dus niet opnieuw.
 
+**De markup van een instance staat op één plek.** Een Link of MenuLink in een
+andere matrix heeft ook de lagen nodig die in de eigen set uit staan, zoals de
+twee iconen van Link. `linkInstance()`, `menuLinkInstance()` en `hiddenIcon()` in
+`src/nested.js` maken die markup, voor Menu, PageHeader, PageFooter,
+TableOfContents, DataList en File.
+
+#### Bewust geen instance
+
+| Waar                                           | Waarom                                                                                  |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| UnorderedList in PageFooter en TableOfContents | een item heeft alleen tekst; een Link past er niet in. De links zelf zijn wel instances |
+| Paragraph in ProgressBar                       | het percentage en de omschrijving horen vast bij het component                          |
+| TextInput in Select en SearchInput             | `mergeAdornments` voegt het veld en het icoon samen tot één frame                       |
+| Spinner in File                                | heeft daar geen zichtbaar label, dus een andere opbouw dan de set                       |
+
+De pre-header van Card toont een Image van 16:9. In React staat er een grijze
+placeholder zolang de pre-header leeg is; die staat niet in Figma.
+
 #### Volgorde
 
 Elke spec met instances draagt `componentSet.dependsOn`: de sets die er al
@@ -1159,7 +1211,8 @@ worden:
 Dat staat ook in de spec, als `instanceCandidates`. Zo kan het patroon per
 component aan, en is in Figma te bevestigen dat het werkt voordat de hele
 bibliotheek omgaat. HeadingGroup, Alert, Note, FormField, ModalDialog,
-Drawer, Popover, MenuLink, DateInput, TimeInput, Table, de drie lijsten en de
+Drawer, Popover, MenuLink, Menu, Card, Hero, Details, DataList,
+TableOfContents, PageHeader, PageFooter, DateInput, TimeInput, Table, de drie lijsten en de
 ketens van Checkbox en Radio (Option en Group) staan erop.
 
 In DateInput en TimeInput is alleen de knop een instance. Het veld draagt
@@ -1512,7 +1565,8 @@ Voor wat de browser zelf in de shadow DOM tekent, rendert de matrix een
 | FileInput   | `::file-selector-button` en de tekst ernaast | `<button>` met een `<span>` als knop   |
 | ProgressBar | `::-webkit-progress-value`                   | `<div>` als rail met de vulling erin   |
 | RangeInput  | rail, vulling en knop                        | `<button>` met de rail en de knop erin |
-| Card        | `::before` met een SVG-masker (placeholder)  | dezelfde tekening als inline SVG       |
+| ColorInput  | `::-webkit-color-swatch`                     | `<button>` met een `<span>` als vlak   |
+| Hero        | `background-image` bij `variant=image`       | `<img>` achter de content              |
 
 - **De regels blijven die van de component-CSS.** Een matrix noemt het
   pseudo-element in `pseudoElements: ['file-selector-button']` en zet
@@ -1727,14 +1781,13 @@ verkeerde as.
 
 `fillRootChildren: true` zet de directe kinderen van de root in de breedte op
 FILL. Bij Details rekt anders niets mee: de summary is in CSS
-`width: fit-content` en de content houdt een eigen `margin-inline-start`, dus
+`width: fit-content` en de content heeft een eigen `margin-inline-start`, dus
 beide komen op een vaste breedte in de spec en een designer die het component
 breder trekt houdt een summary van 88px over.
 
-Dat is bewust geen nageleefde CSS maar een keuze voor de bibliotheek, en er
-hangt een prijs aan: een auto-layout kind heeft in Figma geen marges, dus de
-randlijn van de content staat op de linkerrand van het component en niet onder
-het midden van de chevron.
+Dat is bewust geen nageleefde CSS maar een keuze voor de bibliotheek. De marge
+van de content is in de matrix de padding van een laag eromheen, en die laag
+rekt mee. Zo staat de randlijn onder het midden van de chevron.
 
 ### Een veld met een icoon wordt één frame
 
@@ -1966,6 +2019,12 @@ heeft één slot, `items`: de lijst zelf, een kind van de root. Die lijst is
 bewust geen Menu-instance (`data-figma-instance="none"`). De Menu-set bestaat
 uit MenuLinks, en in het slot van een instance kan een designer niets kwijt.
 De standaardinhoud is drie MenuButton-instances.
+
+Menu heeft ook een slot `items`, met MenuLink-instances als standaardinhoud. In
+een horizontaal menu, en op niveau 2 en lager met `iconStart`, dragen de items
+overrides: de indicator aan de onderkant en een andere inspringing. Een designer
+dupliceert daarom een bestaand item. Een MenuLink die vers uit de assets komt,
+heeft de indicator links en de gewone inspringing.
 
 In de footer van Popover staan de knoppen op de standaardmaat, de
 standaardinhoud van ActionGroup. In code zijn ze daar vaak `small`, maar een

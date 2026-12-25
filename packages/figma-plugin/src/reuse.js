@@ -100,6 +100,16 @@ export function takeLayer(context, type, name) {
 }
 
 /**
+ * Puts the stroke back inside the layer after a focus ring; see `applyPaints`.
+ * Any other layer is left alone.
+ */
+function resetStrokeAlign(node) {
+  if (node.strokeAlign !== 'OUTSIDE') return;
+  node.strokeAlign = 'INSIDE';
+  node.strokesIncludedInLayout = true;
+}
+
+/**
  * Resets a reused layer to the state of a fresh layer.
  *
  * What the build only sets when the spec mentions it must go here; otherwise
@@ -124,6 +134,7 @@ function resetLayer(layer) {
     }
   }
   layer.strokes = [];
+  resetStrokeAlign(layer);
   layer.dashPattern = [];
   layer.cornerRadius = 0;
   layer.effects = [];
@@ -380,6 +391,7 @@ export async function resetVariant(
   // `applyAutoLayout` sets the layout from the spec, and each of its fields explicitly.
   component.fills = [];
   component.strokes = [];
+  resetStrokeAlign(component);
   component.dashPattern = [];
   component.cornerRadius = 0;
   // Also removes an effect style; it comes back from the spec.

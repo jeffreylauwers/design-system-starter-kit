@@ -13,6 +13,7 @@ import { icon } from '../icons.js';
 import { TEKST } from '../text.js';
 import { axisValues } from '../manifest.js';
 import { FLAG } from '../flags.js';
+import { levelIndent } from '../level-indent.js';
 
 export default {
   component: 'MenuLink',
@@ -100,6 +101,8 @@ export default {
       .filter(Boolean)
       .join(' ');
 
+    const indent = levelIndent(Number(level));
+
     const expandMarkup =
       expand === 'with-expand'
         ? `<span class="dsn-menu-link__divider" aria-hidden="true"></span>
@@ -109,8 +112,8 @@ export default {
            </button>`
         : '';
 
-    return `<li class="${classes}" data-figma-root>
-      <a href="#" class="dsn-menu-link__link"${state === 'current' ? ' aria-current="page"' : ''}>
+    return `<li class="${classes}" data-figma-root${indent.item}>
+      <a href="#" class="dsn-menu-link__link"${indent.link}${state === 'current' ? ' aria-current="page"' : ''}>
         ${icon('settings', { slot: 'icon-start' })}
         <span class="dsn-menu-link__label">${TEKST}</span>
         <span class="dsn-number-badge dsn-number-badge--negative" aria-hidden="true" data-figma-slot="number-badge"><span data-figma-slot="label">5</span></span>

@@ -97,6 +97,13 @@ const FRAME_FIELDS = [
  * all four sides at once in Figma and would make the border run all around.
  */
 function strokeFieldsFor(spec) {
+  // A focus ring instead of a border; see `focusRingFrom`.
+  if (spec.strokeSide === 'outline') {
+    return [
+      { field: 'strokes', property: 'outline-color', kind: 'paint' },
+      { field: 'strokeWeight', property: 'outline-width', kind: 'number' },
+    ];
+  }
   const side = spec.strokeSide ?? 'top';
   const weightField = spec.strokeWeights
     ? `stroke${side[0].toUpperCase()}${side.slice(1)}Weight`
