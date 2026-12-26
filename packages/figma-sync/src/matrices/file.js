@@ -24,13 +24,14 @@
  * CSS: that is why the positioning is inline in the matrix.
  *
  * The buttons in the action column are instances of the Link set (see
- * `linkInstance`), the error message an instance of FormFieldErrorMessage. The
+ * `actionLink`), the error message an instance of FormFieldErrorMessage. The
  * name carries `dsn-link` but has a different structure than the Link set, and the
  * Spinner has no visible label here: those stay measured layers
  * (`data-figma-instance="none"`).
  */
 
 import { icon } from '../icons.js';
+import { hiddenIcon } from '../nested.js';
 import { TEKST } from '../text.js';
 import { axisValues } from '../manifest.js';
 
@@ -55,12 +56,12 @@ const SPINNER = `<div class="dsn-spinner" role="status" data-figma-instance="non
  * is visually hidden in the markup here, so it takes up no space
  * in the browser.
  */
-function linkInstance(tag, iconName, label) {
+function actionLink(tag, iconName, label) {
   const href = tag === 'a' ? ' href="#"' : ' type="button"';
   return `<${tag}${href} class="dsn-link${tag === 'button' ? ' dsn-link-button' : ''} dsn-link--size-default" data-figma-instance="dsn-link" data-figma-properties="showIconStart=true">
       ${icon(iconName, { slot: 'icon-start' })}
       <span data-figma-slot="label">${label}</span>
-      ${icon('chevron-right', { slot: 'icon-end' }).replace('<svg ', '<svg style="position: absolute; clip-path: inset(50%);" ')}
+      ${hiddenIcon('chevron-right', 'icon-end')}
     </${tag}>`;
 }
 
@@ -143,19 +144,25 @@ export default {
 
     const errorMessage =
       status === 'error'
-        ? `<p class="dsn-form-field-error-message">
+        ? `<p class="dsn-form-field-error-message" style="margin-block-end: 0;">
              ${icon('exclamation-circle', { slot: 'icon' })}
              <span data-figma-slot="label">${TEKST}</span>
            </p>`
+        : '';
+
+    // The margin below the error message, as padding of the column.
+    const errorSpace =
+      status === 'error'
+        ? ' style="padding-block-end: var(--dsn-form-field-error-message-margin-block-end);"'
         : '';
 
     // Without an action React renders an empty column. It stays in the grid,
     // but does not become a layer: Figma refuses an empty 0x0 frame.
     let action = '';
     if (actions === 'delete') {
-      action = linkInstance('button', 'trash', 'Verwijder');
+      action = actionLink('button', 'trash', 'Verwijder');
     } else if (actions === 'download') {
-      action = linkInstance('a', 'download', 'Download');
+      action = actionLink('a', 'download', 'Download');
     } else if (actions === 'none' && status === 'loading') {
       action = SPINNER;
     } else if (actions === 'none' && status === 'uploaded') {
@@ -167,7 +174,7 @@ export default {
         ${icon('file-description', { slot: 'media-icon' })}
         <div class="dsn-file__preview" data-figma-slot="preview" style="position: absolute; inset: 0;"></div>
       </div>
-      <div class="dsn-file__content">
+      <div class="dsn-file__content"${errorSpace}>
         ${name}
         <span class="dsn-file__meta" data-figma-slot="meta">${TEKST}</span>
         ${errorMessage}

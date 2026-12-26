@@ -59,6 +59,11 @@ export const CAPTURED_PROPERTIES = [
   'borderRightStyle',
   'borderBottomStyle',
   'borderLeftStyle',
+  // The focus ring; see `focusRingFrom` in styles-from-css.js.
+  'outlineStyle',
+  'outlineWidth',
+  'outlineColor',
+  'outlineOffset',
   'borderTopLeftRadius',
   'borderTopRightRadius',
   'borderBottomLeftRadius',

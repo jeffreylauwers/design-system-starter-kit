@@ -49,6 +49,12 @@ export function applyPaints(target, spec) {
   if (spec.fills) target.fills = spec.fills.map(resolveImagePaint);
   if (spec.strokes) {
     target.strokes = spec.strokes;
+    // A focus ring is outside the layer; a border is inside, the default. A
+    // border takes space in the layout, as in CSS, and an outline does not.
+    if (spec.strokeAlign) {
+      target.strokeAlign = spec.strokeAlign;
+      target.strokesIncludedInLayout = spec.strokeAlign !== 'OUTSIDE';
+    }
     if (spec.strokeWeight !== undefined)
       target.strokeWeight = spec.strokeWeight;
     if (spec.dashPattern) target.dashPattern = spec.dashPattern;

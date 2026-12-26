@@ -15,14 +15,19 @@
  * Figma has no subgrid. The row therefore gets the tracks of the list
  * imposed; see `resolveSubgrid` in to-figma.js.
  *
+ * The actions are instances of the Link set.
+ *
  * Stacked, the actions have a `margin-block-start`. Figma has no margins, so
  * here that space is padding on the same element, with the same token.
  */
 
 import { TEKST } from '../text.js';
+import { linkInstance } from '../nested.js';
 
 export default {
   component: 'DataList',
+
+  instances: true,
 
   fonts: [
     'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap',
@@ -30,6 +35,7 @@ export default {
 
   css: [
     '@dsn-starter-kit/design-tokens/dist/css/start-light-default.css',
+    '@dsn-starter-kit/components-html/src/icon/icon.css',
     '@dsn-starter-kit/components-html/src/link/link.css',
     '@dsn-starter-kit/components-html/src/data-list/data-list.css',
   ],
@@ -67,7 +73,7 @@ export default {
       actions === 'with-actions'
         ? `<dd class="dsn-data-list__actions"${actionsStyle}>
              <ul class="dsn-data-list__actions-list">
-               <li class="dsn-data-list__actions-list-item"><span class="dsn-link">${TEKST}</span></li>
+               <li class="dsn-data-list__actions-list-item">${linkInstance(TEKST)}</li>
              </ul>
            </dd>`
         : '';

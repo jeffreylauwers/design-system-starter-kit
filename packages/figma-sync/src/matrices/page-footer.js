@@ -25,6 +25,10 @@
  * not for the generator, so only the content the inverse
  * variant does cover is here.
  *
+ * The logo, the links and the sentence are instances of their own sets, with the
+ * inverse colors as overrides. The lists are not: an item of UnorderedList holds
+ * only text, so a Link does not fit in it.
+ *
  * Grid and GridItem are layout components and have no set of their own in Figma
  * (they draw nothing). They come along here as a measured layer, just like in any
  * other composite component; see issue #369.
@@ -32,25 +36,40 @@
 
 import { axisValues } from '../manifest.js';
 import { logo } from '../logo.js';
+import { linkInstance } from '../nested.js';
 
 /** The logo as PageFooter gets it in slot 1. */
 const LOGO = `<a href="/">
-  ${logo()}
+  ${logo('data-figma-instance="dsn-logo"')}
 </a>`;
 
-const linkList = (items) => `<ul class="dsn-unordered-list">
-  ${items.map((label) => `<li><a class="dsn-link" href="/">${label}</a></li>`).join('\n  ')}
+const linkList = (
+  items
+) => `<ul class="dsn-unordered-list" data-figma-instance="none" style="margin-block-end: 0; padding-block-end: var(--dsn-unordered-list-margin-block-end);">
+  ${items.map((label) => `<li>${linkInstance(label)}</li>`).join('\n  ')}
 </ul>`;
+
+/**
+ * Text with a link in it is three text layers in Figma, and those do not flow
+ * as one text. At both viewports the link starts on a new line, so the sentence
+ * and the line with the link are stacked here: the same picture, in auto layout.
+ */
+const PARAGRAPH = `<div class="dsn-paragraph-space" style="display: flex; flex-direction: column; padding-block-end: var(--dsn-paragraph-default-margin-block-end);">
+  <p class="dsn-paragraph" data-figma-variant="appearance=default" style="margin-block-end: 0;">Dit is een voorbeeldorganisatie.</p>
+  <div class="dsn-paragraph" data-figma-instance="none" style="display: flex; margin-block-end: 0;">${linkInstance('Meer informatie')}<span>.</span></div>
+</div>`;
 
 const SLOTS = [
   LOGO,
-  `<p class="dsn-paragraph">Dit is een voorbeeldorganisatie. <a class="dsn-link" href="/">Meer informatie</a>.</p>`,
+  PARAGRAPH,
   linkList(['Nieuws', 'Over ons', 'Werken bij', 'Klachten']),
   linkList(['Privacyverklaring', 'Toegankelijkheid', 'Cookies', 'Contact']),
 ];
 
 export default {
   component: 'PageFooter',
+
+  instances: true,
 
   fonts: [
     'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap',
@@ -59,6 +78,7 @@ export default {
   css: [
     '@dsn-starter-kit/design-tokens/dist/css/start-light-default.css',
     '@dsn-starter-kit/components-html/src/grid/grid.css',
+    '@dsn-starter-kit/components-html/src/icon/icon.css',
     '@dsn-starter-kit/components-html/src/logo/logo.css',
     '@dsn-starter-kit/components-html/src/paragraph/paragraph.css',
     '@dsn-starter-kit/components-html/src/link/link.css',

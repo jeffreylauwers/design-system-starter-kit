@@ -18,11 +18,12 @@ import {
 } from './layout-from-css.js';
 import {
   cornerRadiusFrom,
+  focusRingFrom,
   rotationFrom,
   strokesFrom,
   textStyleFrom,
 } from './styles-from-css.js';
-import { paintFrom, px, svgWithHexColors } from './values.js';
+import { paintFrom, px, round, svgWithHexColors } from './values.js';
 
 /** Does the spec have rounded corners? */
 function hasRoundedCorners(figmaNode) {
@@ -372,6 +373,52 @@ export function convertNode(
 }
 
 /**
+ * Leaves out the last column of a grid with subgrid rows if nothing is in it.
+ *
+ * The third column of DataList is `auto`, for the actions. Without actions it
+ * is 0 wide, and Figma does not take a track of 0: it gave that column a third
+ * of the width, and the value started 115px too far to the left.
+ */
+function dropEmptyTrailingColumn(frame) {
+  const rows = (frame.children ?? []).filter((child) => child.subgridColumns);
+  const last = (frame.gridColumnSizes ?? []).at(-1);
+  if (!rows.length || last?.type !== 'FIXED' || last.value > 0) return;
+
+  const count = frame.gridColumnSizes.length - 1;
+  const used = rows.some((row) =>
+    (row.children ?? []).some(
+      (child) =>
+        (child.gridColumnAnchorIndex ?? 0) + (child.gridColumnSpan ?? 1) > count
+    )
+  );
+  if (used || count < 1) return;
+
+  frame.gridColumnSizes = frame.gridColumnSizes.slice(0, count);
+  frame.gridColumnCount = count;
+  for (const child of frame.children) {
+    if (child.gridColumnSpan > count) child.gridColumnSpan = count;
+  }
+}
+
+/**
+ * The tracks of the parent, for a subgrid row with a gap of its own.
+ *
+ * The browser fits a wider gap of the row inside the tracks of the parent, half
+ * of it on either side, and so the parent tracks are measured including that
+ * space. In Figma the row carries tracks and gap itself, so a fixed track must
+ * lose it again: otherwise the actions of DataList stop short of the edge.
+ */
+function subgridTracks(frame, row) {
+  const extra = (row.gridColumnGap ?? 0) - (frame.gridColumnGap ?? 0);
+  const last = frame.gridColumnSizes.length - 1;
+  return frame.gridColumnSizes.map((track, index) => {
+    if (track.type !== 'FIXED') return track;
+    const sides = (index > 0 ? 1 : 0) + (index < last ? 1 : 0);
+    return { ...track, value: round(track.value - (sides * extra) / 2) };
+  });
+}
+
+/**
  * Gives a subgrid row the columns of its parent.
  *
  * Figma has no subgrid: a row that takes over the columns of the list in CSS
@@ -384,11 +431,13 @@ export function convertNode(
  * grow along, so that decision is made again here.
  */
 function resolveSubgrid(frame) {
+  dropEmptyTrailingColumn(frame);
+
   for (const child of frame.children ?? []) {
     if (!child.subgridColumns) continue;
 
     delete child.subgridColumns;
-    child.gridColumnSizes = frame.gridColumnSizes;
+    child.gridColumnSizes = subgridTracks(frame, child);
     child.gridColumnCount = frame.gridColumnCount;
 
     for (const grandchild of child.children ?? []) {
@@ -506,7 +555,8 @@ function convertElement(
     warnings,
     pathLabel
   );
-  const strokes = strokesFrom(styles, warnings, pathLabel);
+  const border = strokesFrom(styles, warnings, pathLabel);
+  const strokes = focusRingFrom(styles, border, warnings, pathLabel) ?? border;
 
   // An element that only contains text and draws nothing itself becomes
   // one TEXT node in Figma. Without this step every <span> gets a frame of its own and

@@ -199,6 +199,37 @@ export function placementOf(spec) {
 }
 
 /**
+ * The text of a field with an adornment after it, in a frame that clips it.
+ *
+ * On FILL the text itself would wrap as soon as it no longer fits, and the field
+ * would grow: the narrowest Select became 66px high in Figma, where the browser
+ * cuts the text off on one line.
+ */
+function clippedText(text, name) {
+  return {
+    type: 'FRAME',
+    name: `${name}__text`,
+    width: text.width,
+    height: text.height,
+    layoutMode: 'HORIZONTAL',
+    layoutWrap: 'NO_WRAP',
+    primaryAxisAlignItems: 'MIN',
+    counterAxisAlignItems: 'CENTER',
+    itemSpacing: 0,
+    paddingTop: 0,
+    paddingRight: 0,
+    paddingBottom: 0,
+    paddingLeft: 0,
+    cornerRadius: 0,
+    fills: [],
+    clipsContent: true,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+    children: [{ ...text, layoutSizingHorizontal: 'HUG' }],
+  };
+}
+
+/**
  * Merges a field and its adornment into one frame with auto layout.
  *
  * In the DOM a SearchInput is a wrapper with an absolutely placed icon and
@@ -338,8 +369,8 @@ export function mergeAdornments(root, tree, warnings, label, pinned) {
         delete child.layoutPositioning;
         if (isText) {
           // If there is an adornment after the text, FILL pushes it to the right.
-          child.layoutSizingHorizontal =
-            index < items.length - 1 ? 'FILL' : 'HUG';
+          if (index < items.length - 1) return clippedText(child, naam);
+          child.layoutSizingHorizontal = 'HUG';
         }
         return child;
       })
@@ -370,9 +401,8 @@ export function mergeAdornments(root, tree, warnings, label, pinned) {
  * 332px.
  *
  * This is deliberately not faithful CSS but a choice for the library. The
- * margin of the content cannot come along: an auto layout child has no
- * margins in Figma, so the border line of the content sits on the left edge of the
- * component and not under the middle of the chevron.
+ * margin of the content is the padding of a layer around it in the matrix, and
+ * that layer is the one that fills.
  */
 export function fillRootChildren(node, warnings, label) {
   if (!node.layoutMode || node.layoutMode === 'NONE') {

@@ -48,7 +48,7 @@
         "figma": [
           {
             "kind": "none",
-            "reason": "De kleur van het kleurvlak. Dat vlak is een pseudo-element van de browser en komt niet mee naar Figma (zie de matrix)."
+            "reason": "De kleur van het kleurvlak. Figma kent geen property voor een kleur; een designer past de fill van het vlak aan."
           }
         ]
       },

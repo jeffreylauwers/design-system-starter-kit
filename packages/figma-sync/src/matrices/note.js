@@ -16,7 +16,7 @@
  */
 
 import { icon } from '../icons.js';
-import { HEADING, TEKST } from '../text.js';
+import { HEADING, TEKST, paragraphWithSpace } from '../text.js';
 import { axisValues } from '../manifest.js';
 
 /** The icon per variant; equal to PREFERRED_ICONS in Note.tsx. */
@@ -101,13 +101,24 @@ export default {
         ? `<h3 class="dsn-note__heading" data-figma-slot="heading">${label}${HEADING}</h3>`
         : label;
 
+    // Without a heading the icon spans two rows in CSS. The second one is empty
+    // and has no counterpart in Figma, but the gap before it does count. The
+    // icon also has a margin there. Both are padding here.
+    const noHeading = heading === 'no-heading';
+    const contentSpace = noHeading
+      ? ' style="padding-block-end: var(--dsn-note-row-gap);"'
+      : '';
+    const iconSpace = noHeading
+      ? ' style="margin-block-start: 0; block-size: auto; padding-block-start: var(--dsn-space-block-xs);"'
+      : '';
+
     return `<div class="${classes}" data-figma-root>
-      <span class="dsn-note__icon" aria-hidden="true">
+      <span class="dsn-note__icon" aria-hidden="true"${iconSpace}>
         ${icon(ICON_NAMES[variant], { modifier: 'xl', slot: 'icon-start' })}
       </span>
       ${headingMarkup}
-      <div class="dsn-note__content">
-        <p class="dsn-paragraph">${TEKST}</p>
+      <div class="dsn-note__content"${contentSpace}>
+        ${paragraphWithSpace(TEKST)}
       </div>
     </div>`;
   },

@@ -53,8 +53,8 @@ export default {
   instances: true,
 
   render({ appearance }) {
-    return `<h2 class="dsn-heading dsn-heading--${appearance} dsn-heading-group" data-figma-root>
-      <span class="dsn-pre-heading">${TEKST}</span>
+    return `<h2 class="dsn-heading dsn-heading--${appearance} dsn-heading-group" data-figma-root style="row-gap: var(--dsn-pre-heading-margin-block-end);">
+      <span class="dsn-pre-heading" style="margin-block-end: 0;">${TEKST}</span>
       <span data-figma-instance="dsn-heading" data-figma-variant="level=2">${HEADING}</span>
     </h2>`;
   },

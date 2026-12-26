@@ -5,17 +5,22 @@
  * `--horizontal` changes not only the direction but also the spacing and the
  * separator lines of the items in it.
  *
- * The items in here are measured layers and not instances of the MenuLink set;
- * see issue #369.
+ * The list is the slot `items`: a designer adds or removes items, as with
+ * `children` in React.
+ *
+ * The items are instances of the MenuLink set. Their indentation comes from the
+ * Menu with `iconStart`, so that goes along as an override.
  */
 
-import { icon } from '../icons.js';
 import { TEKST } from '../text.js';
 import { FLAG } from '../flags.js';
+import { menuLinkInstance } from '../nested.js';
 import { axisValues } from '../manifest.js';
 
 export default {
   component: 'Menu',
+
+  instances: true,
 
   fonts: [
     'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap',
@@ -25,6 +30,7 @@ export default {
     '@dsn-starter-kit/design-tokens/dist/css/start-light-default.css',
     '@dsn-starter-kit/components-html/src/icon/icon.css',
     '@dsn-starter-kit/components-html/src/button/button.css',
+    '@dsn-starter-kit/components-html/src/number-badge/number-badge.css',
     '@dsn-starter-kit/components-html/src/menu-link/menu-link.css',
     '@dsn-starter-kit/components-html/src/menu/menu.css',
   ],
@@ -54,16 +60,16 @@ export default {
 
     // With `iconStart` the level-1 items have an icon, as in the stories.
     const item = (current, level = 1) =>
-      `<li class="dsn-menu-link${level > 1 ? ` dsn-menu-link--level-${level}` : ''}">
-         <a href="#" class="dsn-menu-link__link"${current ? ' aria-current="page"' : ''}>
-           ${level === 1 && iconStart === 'true' ? icon('settings') : ''}
-           <span class="dsn-menu-link__label">${TEKST}</span>
-         </a>
-       </li>`;
+      menuLinkInstance({
+        label: TEKST,
+        current,
+        level,
+        iconStart: level === 1 && iconStart === 'true' ? 'settings' : undefined,
+      });
 
     const nested = orientation === 'vertical' ? item(false, 2) : '';
 
-    return `<ul class="${classes}" data-figma-root>
+    return `<ul class="${classes}" data-figma-root data-figma-children="items">
       ${item(true)}${nested}${item(false)}${item(false)}
     </ul>`;
   },

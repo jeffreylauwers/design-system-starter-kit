@@ -49,8 +49,8 @@
         "description": "De items (MenuLink, MenuButton).",
         "figma": [
           {
-            "kind": "none",
-            "reason": "Geen property: de inhoud pas je in een instance aan op de lagen zelf."
+            "kind": "slot",
+            "property": "items"
           }
         ]
       }
