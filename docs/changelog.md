@@ -14,7 +14,7 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 Staat er één vraag op een pagina, dan is die vraag ook de titel van de pagina ([#54](https://github.com/jeffreylauwers/design-system-starter-kit/issues/54), [#55](https://github.com/jeffreylauwers/design-system-starter-kit/issues/55)). De stories `LabelAsHeading` en `LegendAsHeading` tonen het patroon, en de docs beschrijven wanneer je het gebruikt.
 
-**Nieuwe props:** `labelHeadingLevel` en `labelHeadingAppearance` op FormField, `legendHeadingLevel` en `legendHeadingAppearance` op FormFieldset. De heading komt om een label heen, maar in een legend. Een suffix staat in beide gevallen in de heading. Zonder deze props verandert er niets.
+**Nieuwe props:** `labelHeadingLevel` en `labelHeadingAppearance` op FormField, `legendHeadingLevel` en `legendHeadingAppearance` op FormFieldset. De heading komt om een label heen, maar in een legend. Een suffix staat in beide gevallen in de heading, op een eigen regel. Zonder deze props verandert er niets.
 
 **CSS:** staat een `dsn-form-field-label` direct in een `dsn-heading`, of andersom, dan bepaalt de heading de typografie en de ruimte eronder. Voorheen hield het label zijn eigen lettergrootte, en telden de marges van legend en heading bij elkaar op.
 

@@ -185,8 +185,8 @@ export const FormFieldset = React.forwardRef<
               appearance={legendHeadingAppearance}
             >
               {legend}
-              {/* Inside the heading: a heading is a block element, so a suffix
-                  after it would drop to its own line. */}
+              {/* Inside the heading, just like the suffix of a label. The CSS
+                  puts it on its own line. */}
               {legendSuffix && (
                 <span className="dsn-form-field-label-suffix">
                   {legendSuffix}

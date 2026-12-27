@@ -59,7 +59,7 @@ Staat er maar één vraag op de pagina, dan is die vraag ook de titel van de pag
 - De heading staat **in** de legend, want een `<legend>` moet het eerste kind van het `<fieldset>` zijn. Bij een label is dat andersom, zie [FormField](?path=/docs/components-formfield--docs).
 - Zet `legendHeadingLevel` op het niveau dat bij de opbouw van de pagina past, meestal `1`. Is de titel van het formulier al de `h1`, zoals in een meerstappenformulier, gebruik dan `2`.
 - Met `legendHeadingAppearance` kies je de grootte los van het niveau. Zonder deze prop volgt de grootte het niveau.
-- De heading bepaalt de typografie en de ruimte eronder. De stijl van de legend vervalt. De suffix houdt zijn eigen, kleinere stijl en staat in de heading.
+- De heading bepaalt de typografie en de ruimte eronder. De stijl van de legend vervalt. De suffix houdt zijn eigen, kleinere stijl en staat op een eigen regel, binnen de heading.
 
 <!-- LEGEND-ALS-HEADING -->
 

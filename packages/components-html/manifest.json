@@ -2043,8 +2043,7 @@
             "figma": [
               {
                 "kind": "none",
-                "open": true,
-                "reason": "Nog niet in Figma: een label als heading vraagt een Heading-instance in plaats van een FormFieldLabel-instance, en daarvoor is nog geen as gekozen."
+                "reason": "Bewust niet in Figma: een label als heading is alleen in code beschikbaar."
               }
             ]
           },
