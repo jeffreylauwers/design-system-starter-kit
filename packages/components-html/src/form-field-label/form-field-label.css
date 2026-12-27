@@ -28,6 +28,34 @@
 }
 
 /**
+ * Label or legend as heading
+ *
+ * When the only question on a page is also its heading, the Heading sets the
+ * typography and the space below. A heading wraps a label, but sits inside a
+ * legend: a legend must be the first child of its fieldset.
+ *
+ * <h1 class="dsn-heading dsn-heading--heading-1">
+ *   <label class="dsn-form-field-label" for="name">Naam</label>
+ * </h1>
+ *
+ * <legend class="dsn-form-field-label">
+ *   <h1 class="dsn-heading dsn-heading--heading-1">Contactvoorkeur</h1>
+ * </legend>
+ */
+.dsn-heading > .dsn-form-field-label {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  margin-block-end: 0;
+}
+
+.dsn-form-field-label:has(> .dsn-heading) {
+  margin-block-end: 0;
+}
+
+/**
  * Form Field Label Suffix
  * Optional suffix text within the label (e.g., "(niet verplicht)")
  * Same size but regular weight and inline with label text

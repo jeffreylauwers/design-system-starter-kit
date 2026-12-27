@@ -4,6 +4,9 @@ import docs from './FormField.docs.md?raw';
 import { PreviewFrame, CodeTabs, DocsMarkdown } from './components';
 
 export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
+export const [beforeHeading, afterHeading] = rest.split(
+  '<!-- LABEL-ALS-HEADING -->'
+);
 
 <Meta of={FormFieldStories} />
 
@@ -25,4 +28,20 @@ export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
 
 <Controls of={FormFieldStories.Default} />
 
-<DocsMarkdown>{rest}</DocsMarkdown>
+<DocsMarkdown>{beforeHeading}</DocsMarkdown>
+
+<PreviewFrame>
+  <Story of={FormFieldStories.LabelAsHeading} />
+</PreviewFrame>
+
+<CodeTabs
+  of={FormFieldStories.LabelAsHeading}
+  html={`<div class="dsn-form-field">
+  <h1 class="dsn-heading dsn-heading--heading-1">
+    <label class="dsn-form-field-label" for="input-heading">Tekst</label>
+  </h1>
+  <input type="text" class="dsn-text-input" id="input-heading" />
+</div>`}
+/>
+
+<DocsMarkdown>{afterHeading}</DocsMarkdown>

@@ -4,6 +4,9 @@ import docs from './FormFieldset.docs.md?raw';
 import { PreviewFrame, CodeTabs, DocsMarkdown } from './components';
 
 export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
+export const [beforeHeading, afterHeading] = rest.split(
+  '<!-- LEGEND-ALS-HEADING -->'
+);
 
 <Meta of={FormFieldsetStories} />
 
@@ -40,4 +43,20 @@ export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
 
 <Controls of={FormFieldsetStories.Default} />
 
-<DocsMarkdown>{rest}</DocsMarkdown>
+<DocsMarkdown>{beforeHeading}</DocsMarkdown>
+
+<PreviewFrame>
+  <Story of={FormFieldsetStories.LegendAsHeading} />
+</PreviewFrame>
+
+<CodeTabs
+  of={FormFieldsetStories.LegendAsHeading}
+  html={`<fieldset class="dsn-form-field">
+  <legend class="dsn-form-field-label">
+    <h1 class="dsn-heading dsn-heading--heading-1">Tekst</h1>
+  </legend>
+  <div class="dsn-radio-group"><!-- RadioOptions --></div>
+</fieldset>`}
+/>
+
+<DocsMarkdown>{afterHeading}</DocsMarkdown>

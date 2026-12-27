@@ -68,6 +68,8 @@ Zie ook het template **Introduction page** in Storybook.
 
 Groepeer gerelateerde vragen samen op één stap. Als een logische groepering moeilijk te maken is en het formulier daardoor niet te lang wordt, mag één vraag per stap ook.
 
+Staat er één vraag op een stap, maak dan van het label of de legend de titel van de stap. Zie "Label als heading" bij [FormField](?path=/docs/components-formfield--docs) en "Legend als heading" bij [FormFieldset](?path=/docs/components-formfieldset--docs).
+
 Gebruik voor elke stap:
 
 - `Heading` level 1 voor de **titel van het formulier** (consistent op elke stap)
