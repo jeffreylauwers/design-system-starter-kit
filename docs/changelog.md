@@ -10,6 +10,12 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### FormField en FormFieldset: label of legend als heading
+
+Staat er één vraag op een pagina, dan is die vraag ook de titel van de pagina ([#54](https://github.com/jeffreylauwers/design-system-starter-kit/issues/54)). De nieuwe stories `LabelAsHeading` en `LegendAsHeading` laten zien hoe je dat samenstelt met `Heading`, en de docs beschrijven wanneer je het gebruikt. De heading staat om een label heen, maar in een legend. Er zijn geen nieuwe props.
+
+**CSS:** staat een `dsn-form-field-label` direct in een `dsn-heading`, of andersom, dan bepaalt de heading de typografie en de ruimte eronder. Voorheen hield het label zijn eigen lettergrootte, en telden de marges van legend en heading bij elkaar op.
+
 ### Figma: alle componenten nagelopen op visuele gelijkheid
 
 Alle component sets in Figma zijn naast de code gelegd. Waar ze afweken zijn de matrices, de generator en de plugin aangepast; de CSS en de tokens niet.

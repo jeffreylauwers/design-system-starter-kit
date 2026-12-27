@@ -50,6 +50,18 @@ Wanneer er een `error` prop aanwezig is, krijgt het hele FormFieldset een dikke 
 - **statusLive** - Alleen aanzetten wanneer de statustekst tijdens interactie verandert. Een statische status als live region wordt dubbel voorgelezen.
 - **id** - Optioneel. Wordt de basis voor de gegenereerde ID's van description, error en status. Zonder `id` valt dit terug op `useId()`.
 
+### Legend als heading
+
+Staat er maar één vraag op de pagina, dan is die vraag ook de titel van de pagina. Maak dan van de legend de heading, in plaats van dezelfde vraag twee keer te tonen: een keer als heading en een keer als legend. Een screenreader leest de vraag dan niet dubbel voor.
+
+- Gebruik dit alleen als de pagina één vraag heeft. Bij meer vragen beschrijft de heading het onderwerp en houdt elk veld zijn gewone legend.
+- De heading staat **in** de legend, want een `<legend>` moet het eerste kind van het `<fieldset>` zijn. Bij een label is dat andersom, zie [FormField](?path=/docs/components-formfield--docs).
+- Het `level` van de heading volgt uit de opbouw van de pagina, meestal `1`. Is de titel van het formulier al de `h1`, zoals in een meerstappenformulier, gebruik dan `level={2}`. Met `appearance` kies je de grootte los daarvan.
+- De heading bepaalt de typografie en de ruimte eronder. De stijl van de legend vervalt.
+- De prop `legend` van FormFieldset accepteert alleen tekst. Stel het veld daarom zelf samen uit de sub-componenten. Voeg je een description, error of status toe, zet dan zelf de ID's en `aria-describedby` op het `<fieldset>`, en bij een error ook `dsn-form-field--invalid`.
+
+<!-- LEGEND-ALS-HEADING -->
+
 ### Timing
 
 - **Description**: Altijd zichtbaar vanaf start

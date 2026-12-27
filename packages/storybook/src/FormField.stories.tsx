@@ -2,6 +2,8 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   FormField,
+  FormFieldLabel,
+  Heading,
   TextInput,
   TextArea,
 } from '@dsn-starter-kit/components-react';
@@ -131,6 +133,35 @@ export const WithStatus: Story = {
     <FormField {...args} label={TEKST} htmlFor="input-status" status={TEKST}>
       <TextInput id="input-status" />
     </FormField>
+  ),
+};
+
+// The question is also the page heading. Composed by hand, because the `label`
+// of FormField only takes a string. The heading wraps the label.
+export const LabelAsHeading: Story = {
+  name: 'Label as heading',
+  parameters: {
+    controls: { include: ['label', 'htmlFor'] },
+    dsn: {
+      htmlTemplate: (args: { label: string; htmlFor: string }) =>
+        `<div class="dsn-form-field">
+  <h1 class="dsn-heading dsn-heading--heading-1">
+    <label class="dsn-form-field-label" for="${args.htmlFor}">${args.label}</label>
+  </h1>
+  <input type="text" class="dsn-text-input" id="${args.htmlFor}" />
+</div>`,
+    },
+  },
+  args: {
+    htmlFor: 'input-heading',
+  },
+  render: (args) => (
+    <div className="dsn-form-field">
+      <Heading level={1}>
+        <FormFieldLabel htmlFor={args.htmlFor}>{args.label}</FormFieldLabel>
+      </Heading>
+      <TextInput id={args.htmlFor} />
+    </div>
   ),
 };
 

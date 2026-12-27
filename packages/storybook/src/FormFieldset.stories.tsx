@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   FormFieldset,
+  FormFieldLegend,
+  Heading,
   CheckboxGroup,
   CheckboxOption,
   RadioGroup,
@@ -147,6 +149,48 @@ export const WithRadioGroup: Story = {
         <RadioOption name="opts" label={TEKST} value="3" />
       </RadioGroup>
     </FormFieldset>
+  ),
+};
+
+// The question is also the page heading. Composed by hand, because the `legend`
+// of FormFieldset only takes a string. The heading sits inside the legend.
+export const LegendAsHeading: Story = {
+  name: 'Legend as heading',
+  parameters: {
+    controls: { include: ['legend'] },
+    dsn: {
+      htmlTemplate: (args: { legend: string }) => {
+        const option = (value: string) => `    <label class="dsn-radio-option">
+      <div class="dsn-radio">
+        <input type="radio" class="dsn-radio__input" name="legend-heading" value="${value}" />
+        <span class="dsn-radio__control" aria-hidden="true">
+          <span class="dsn-radio__inner-circle"></span>
+        </span>
+      </div>
+      <span class="dsn-option-label">Tekst</span>
+    </label>`;
+        return `<fieldset class="dsn-form-field">
+  <legend class="dsn-form-field-label">
+    <h1 class="dsn-heading dsn-heading--heading-1">${args.legend}</h1>
+  </legend>
+  <div class="dsn-radio-group">
+${[option('1'), option('2'), option('3')].join('\n')}
+  </div>
+</fieldset>`;
+      },
+    },
+  },
+  render: (args) => (
+    <fieldset className="dsn-form-field">
+      <FormFieldLegend>
+        <Heading level={1}>{args.legend}</Heading>
+      </FormFieldLegend>
+      <RadioGroup>
+        <RadioOption name="legend-heading" label={TEKST} value="1" />
+        <RadioOption name="legend-heading" label={TEKST} value="2" />
+        <RadioOption name="legend-heading" label={TEKST} value="3" />
+      </RadioGroup>
+    </fieldset>
   ),
 };
 
