@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { classNames } from '@dsn-starter-kit/core';
+import { Heading, HeadingAppearance, HeadingLevel } from '../Heading';
 import { FormFieldLabel } from '../FormFieldLabel';
 import { FormFieldDescription } from '../FormFieldDescription';
 import { FormFieldErrorMessage } from '../FormFieldErrorMessage';
@@ -9,58 +10,70 @@ import './FormField.css';
 
 export interface FormFieldProps {
   /**
-   * The label text for the form field
+   * Tekst van het label
    */
   label: string;
 
   /**
-   * The ID of the form control. Used for the label's htmlFor and as the base
-   * for the generated description/error/status IDs. When omitted, the IDs are
-   * generated via useId(), but the label is no longer explicitly linked.
+   * ID van de control. Koppelt het label en is de basis voor de ID's van
+   * description, error en status. Zonder `htmlFor` komen die ID's uit useId(),
+   * maar is het label niet meer gekoppeld.
    */
   htmlFor?: string;
 
   /**
-   * Optional suffix for the label (e.g., "(niet verplicht)" or "(verplicht)")
+   * Optionele tekst na het label, bijvoorbeeld "(niet verplicht)" of "(verplicht)"
    */
   labelSuffix?: string;
 
   /**
-   * Optional description text
+   * Maakt van het label een heading van dit niveau (h1 tot en met h6). Gebruik dit
+   * als de vraag ook de titel van de pagina of de stap is.
+   */
+  labelHeadingLevel?: HeadingLevel;
+
+  /**
+   * Uiterlijk van de heading, los van het niveau. Standaard gelijk aan
+   * `labelHeadingLevel`. Werkt alleen samen met `labelHeadingLevel`.
+   */
+  labelHeadingAppearance?: HeadingAppearance;
+
+  /**
+   * Optionele hulptekst
    */
   description?: React.ReactNode;
 
   /**
-   * Optional error message (shows when field is invalid)
+   * Optionele foutmelding, voor een ongeldig veld
    */
   error?: React.ReactNode;
 
   /**
-   * Optional status message
+   * Optionele statusmelding
    */
   status?: React.ReactNode;
 
   /**
-   * Status variant (for status message styling)
+   * Variant van de statusmelding
    * @default 'default'
    */
   statusVariant?: FormFieldStatusVariant;
 
   /**
-   * Announce status changes to screen readers via an aria-live region.
-   * Only enable this for status text that changes during interaction,
-   * such as a character counter.
+   * Laat een screenreader wijzigingen in de status voorlezen (aria-live).
+   * Zet dit alleen aan voor een status die tijdens het invullen verandert,
+   * zoals een tekenteller.
    * @default false
    */
   statusLive?: boolean;
 
   /**
-   * Additional CSS class names
+   * Extra CSS-klassen
    */
   className?: string;
 
   /**
-   * The form control element (input, textarea, CheckboxGroup, RadioGroup, etc.)
+   * De control, zoals een TextInput, TextArea of Select
    */
   children: React.ReactNode;
 }
@@ -110,6 +123,11 @@ export interface FormFieldProps {
  * >
  *   <PasswordInput id="password" />
  * </FormField>
+ *
+ * // Label as page heading, when it is the only question on the page
+ * <FormField label="Wat is je naam?" htmlFor="name" labelHeadingLevel={1}>
+ *   <TextInput id="name" />
+ * </FormField>
  * ```
  */
 export const FormField = React.forwardRef<HTMLDivElement, FormFieldProps>(
@@ -118,6 +136,8 @@ export const FormField = React.forwardRef<HTMLDivElement, FormFieldProps>(
       label,
       htmlFor,
       labelSuffix,
+      labelHeadingLevel,
+      labelHeadingAppearance,
       description,
       error,
       status,
@@ -151,11 +171,24 @@ export const FormField = React.forwardRef<HTMLDivElement, FormFieldProps>(
       className
     );
 
+    const labelElement = (
+      <FormFieldLabel htmlFor={htmlFor} suffix={labelSuffix}>
+        {label}
+      </FormFieldLabel>
+    );
+
     return (
       <div ref={ref} className={containerClasses}>
-        <FormFieldLabel htmlFor={htmlFor} suffix={labelSuffix}>
-          {label}
-        </FormFieldLabel>
+        {labelHeadingLevel ? (
+          <Heading
+            level={labelHeadingLevel}
+            appearance={labelHeadingAppearance}
+          >
+            {labelElement}
+          </Heading>
+        ) : (
+          labelElement
+        )}
 
         {description && (
           <FormFieldDescription id={descriptionId}>

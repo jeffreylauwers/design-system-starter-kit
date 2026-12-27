@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { classNames } from '@dsn-starter-kit/core';
+import { Heading, HeadingAppearance, HeadingLevel } from '../Heading';
 import { FormFieldLegend } from '../FormFieldLegend';
 import { FormFieldDescription } from '../FormFieldDescription';
 import { FormFieldErrorMessage } from '../FormFieldErrorMessage';
@@ -8,56 +9,68 @@ import './FormFieldset.css';
 
 export interface FormFieldsetProps {
   /**
-   * The legend text for the fieldset
+   * Tekst van de legend
    */
   legend: string;
 
   /**
-   * Optional suffix for the legend (e.g., "(niet verplicht)" or "(verplicht)")
+   * Optionele tekst na de legend, bijvoorbeeld "(niet verplicht)" of "(verplicht)"
    */
   legendSuffix?: string;
 
   /**
-   * Optional description text
+   * Maakt van de legend een heading van dit niveau (h1 tot en met h6). Gebruik dit
+   * als de vraag ook de titel van de pagina of de stap is.
+   */
+  legendHeadingLevel?: HeadingLevel;
+
+  /**
+   * Uiterlijk van de heading, los van het niveau. Standaard gelijk aan
+   * `legendHeadingLevel`. Werkt alleen samen met `legendHeadingLevel`.
+   */
+  legendHeadingAppearance?: HeadingAppearance;
+
+  /**
+   * Optionele hulptekst
    */
   description?: React.ReactNode;
 
   /**
-   * Optional error message (shows when field is invalid)
+   * Optionele foutmelding, voor een ongeldig veld
    */
   error?: React.ReactNode;
 
   /**
-   * Optional status message
+   * Optionele statusmelding
    */
   status?: React.ReactNode;
 
   /**
-   * Status variant (for status message styling)
+   * Variant van de statusmelding
    * @default 'default'
    */
   statusVariant?: FormFieldStatusVariant;
 
   /**
-   * Announce status changes to screen readers via an aria-live region.
-   * Only enable this for status text that changes during interaction.
+   * Laat een screenreader wijzigingen in de status voorlezen (aria-live).
+   * Zet dit alleen aan voor een status die tijdens het invullen verandert.
    * @default false
    */
   statusLive?: boolean;
 
   /**
-   * Optional ID for the fieldset. Used as the base for the generated
-   * description/error/status IDs. Generated via useId() when omitted.
+   * Optioneel ID van het fieldset. Is de basis voor de ID's van description,
+   * error en status. Zonder `id` komen die uit useId().
    */
   id?: string;
 
   /**
-   * Additional CSS class names
+   * Extra CSS-klassen
    */
   className?: string;
 
   /**
-   * The form control element (CheckboxGroup, RadioGroup, DateInputGroup, etc.)
+   * De groep controls, zoals een CheckboxGroup, RadioGroup of DateInputGroup
    */
   children: React.ReactNode;
 }
@@ -106,6 +119,14 @@ export interface FormFieldsetProps {
  *     <CheckboxOption label="Push" value="push" />
  *   </CheckboxGroup>
  * </FormFieldset>
+ *
+ * // Legend as page heading, when it is the only question on the page
+ * <FormFieldset legend="Welke interesses heb je?" legendHeadingLevel={1}>
+ *   <CheckboxGroup>
+ *     <CheckboxOption label="Sport" value="sport" />
+ *     <CheckboxOption label="Muziek" value="music" />
+ *   </CheckboxGroup>
+ * </FormFieldset>
  * ```
  */
 export const FormFieldset = React.forwardRef<
@@ -116,6 +137,8 @@ export const FormFieldset = React.forwardRef<
     {
       legend,
       legendSuffix,
+      legendHeadingLevel,
+      legendHeadingAppearance,
       description,
       error,
       status,
@@ -155,7 +178,25 @@ export const FormFieldset = React.forwardRef<
         className={containerClasses}
         aria-describedby={describedBy}
       >
-        <FormFieldLegend suffix={legendSuffix}>{legend}</FormFieldLegend>
+        {legendHeadingLevel ? (
+          <FormFieldLegend>
+            <Heading
+              level={legendHeadingLevel}
+              appearance={legendHeadingAppearance}
+            >
+              {legend}
+              {/* Inside the heading: a heading is a block element, so a suffix
+                  after it would drop to its own line. */}
+              {legendSuffix && (
+                <span className="dsn-form-field-label-suffix">
+                  {legendSuffix}
+                </span>
+              )}
+            </Heading>
+          </FormFieldLegend>
+        ) : (
+          <FormFieldLegend suffix={legendSuffix}>{legend}</FormFieldLegend>
+        )}
 
         {description && (
           <FormFieldDescription id={descriptionId}>

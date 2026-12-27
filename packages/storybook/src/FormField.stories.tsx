@@ -2,8 +2,6 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   FormField,
-  FormFieldLabel,
-  Heading,
   TextInput,
   TextArea,
 } from '@dsn-starter-kit/components-react';
@@ -44,7 +42,12 @@ const meta: Meta<typeof FormField> = {
           .filter(Boolean)
           .join(' ');
         let html = `<div class="${cls}">\n`;
-        html += `  <label class="dsn-form-field-label" for="${id}">${args.label ?? 'Label'}${suffix}</label>\n`;
+        const label = `<label class="dsn-form-field-label" for="${id}">${args.label ?? 'Label'}${suffix}</label>`;
+        const level = args.labelHeadingLevel;
+        // The heading wraps the label.
+        html += level
+          ? `  <h${level} class="dsn-heading dsn-heading--${args.labelHeadingAppearance ?? `heading-${level}`}">\n    ${label}\n  </h${level}>\n`
+          : `  ${label}\n`;
         if (args.description)
           html += `  <p class="dsn-form-field-description" id="${id}-description">${args.description}</p>\n`;
         if (args.error)
@@ -65,6 +68,22 @@ const meta: Meta<typeof FormField> = {
   argTypes: {
     label: { control: 'text' },
     labelSuffix: { control: 'text' },
+    labelHeadingLevel: {
+      control: 'select',
+      options: [undefined, 1, 2, 3, 4, 5, 6],
+    },
+    labelHeadingAppearance: {
+      control: 'select',
+      options: [
+        undefined,
+        'heading-1',
+        'heading-2',
+        'heading-3',
+        'heading-4',
+        'heading-5',
+        'heading-6',
+      ],
+    },
     htmlFor: { control: 'text' },
     description: { control: 'text' },
     error: { control: 'text' },
@@ -136,32 +155,17 @@ export const WithStatus: Story = {
   ),
 };
 
-// The question is also the page heading. Composed by hand, because the `label`
-// of FormField only takes a string. The heading wraps the label.
+// The question is also the page heading.
 export const LabelAsHeading: Story = {
   name: 'Label as heading',
-  parameters: {
-    controls: { include: ['label', 'htmlFor'] },
-    dsn: {
-      htmlTemplate: (args: { label: string; htmlFor: string }) =>
-        `<div class="dsn-form-field">
-  <h1 class="dsn-heading dsn-heading--heading-1">
-    <label class="dsn-form-field-label" for="${args.htmlFor}">${args.label}</label>
-  </h1>
-  <input type="text" class="dsn-text-input" id="${args.htmlFor}" />
-</div>`,
-    },
-  },
   args: {
     htmlFor: 'input-heading',
+    labelHeadingLevel: 1,
   },
   render: (args) => (
-    <div className="dsn-form-field">
-      <Heading level={1}>
-        <FormFieldLabel htmlFor={args.htmlFor}>{args.label}</FormFieldLabel>
-      </Heading>
-      <TextInput id={args.htmlFor} />
-    </div>
+    <FormField {...args}>
+      <TextInput id={args.htmlFor} invalid={Boolean(args.error)} />
+    </FormField>
   ),
 };
 

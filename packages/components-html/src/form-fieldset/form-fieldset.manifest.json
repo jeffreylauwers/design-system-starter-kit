@@ -39,6 +39,33 @@
         ]
       },
       {
+        "name": "legendHeadingLevel",
+        "values": [1, 2, 3, 4, 5, 6],
+        "figma": [
+          {
+            "kind": "none",
+            "reason": "Geen eigen set in Figma: in Figma is dit een FormField (dezelfde CSS, een <fieldset> in plaats van een <div>)."
+          }
+        ]
+      },
+      {
+        "name": "legendHeadingAppearance",
+        "values": [
+          "heading-1",
+          "heading-2",
+          "heading-3",
+          "heading-4",
+          "heading-5",
+          "heading-6"
+        ],
+        "figma": [
+          {
+            "kind": "none",
+            "reason": "Geen eigen set in Figma: in Figma is dit een FormField (dezelfde CSS, een <fieldset> in plaats van een <div>)."
+          }
+        ]
+      },
+      {
         "name": "description",
         "type": "ReactNode",
         "figma": [

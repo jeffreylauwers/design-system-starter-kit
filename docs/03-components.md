@@ -3695,9 +3695,9 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Ongeldige toestand:** rode rand links via de tokens `form-field.invalid`
 
-**Props:** `label`, `htmlFor`, `labelSuffix`, `description`, `error`, `status`, `statusVariant`, `statusLive`, `children`
+**Props:** `label`, `htmlFor`, `labelSuffix`, `labelHeadingLevel`, `labelHeadingAppearance`, `description`, `error`, `status`, `statusVariant`, `statusLive`, `children`
 
-**Tests:** React (21 tests)
+**Tests:** React (26 tests)
 
 #### FormFieldset
 
@@ -3707,9 +3707,9 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Ongeldige toestand:** rode rand links als de prop `error` is gezet (net als bij FormField)
 
-**Props:** `legend`, `legendSuffix`, `description`, `error`, `status`, `statusVariant`, `statusLive`, `id`, `children`
+**Props:** `legend`, `legendSuffix`, `legendHeadingLevel`, `legendHeadingAppearance`, `description`, `error`, `status`, `statusVariant`, `statusLive`, `id`, `children`
 
-**Tests:** React (12 tests)
+**Tests:** React (17 tests)
 
 #### FormFieldLabel
 
