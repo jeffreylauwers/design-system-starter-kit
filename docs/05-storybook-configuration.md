@@ -672,8 +672,8 @@ Elk component heeft een `.docs.md` met vaste secties in deze volgorde:
 3. **Wel gebruiken als...**: bulletlijst. Formuleer elk item zo dat het de zin na het kopje afmaakt ("Je een ... wilt tonen", "De gebruiker ... moet ...")
 4. **Niet gebruiken als...**: bulletlijst, zelfde zinsopbouw, met het alternatief na een dubbele punt
 5. **Goed gebruik**: subsecties per onderwerp
-6. **Design tokens**: een marker `<!-- tokens: {component-name} -->`, geen handgeschreven tabel. `DocsMarkdown` maakt er een tabel van met namen en descriptions uit de token-JSON (zie [DocsMarkdown](#docsmarkdown))
-7. **Toegankelijkheid**: toegankelijkheidsaandachtspunten
+6. **Toegankelijkheid**: toegankelijkheidsaandachtspunten
+7. **Design tokens**: een marker `<!-- tokens: {component-name} -->`, geen handgeschreven tabel. `DocsMarkdown` maakt er een tabel van met namen en descriptions uit de token-JSON (zie [DocsMarkdown](#docsmarkdown))
 
 Alle kopjes en teksten in een `.docs.md` zijn Nederlands. Bekijk `packages/storybook/src/Button.docs.md` als referentie voor toon en opmaak.
 
@@ -705,13 +705,13 @@ Uitleg wat het component doet.
 
 - Gebruik duidelijke, actie-gerichte tekst
 
-## Design tokens
-
-<!-- tokens: button -->
-
 ## Toegankelijkheid
 
 - ...
+
+## Design tokens
+
+<!-- tokens: button -->
 ```
 
 ### story-helpers.tsx

@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Docs-pagina's: Toegankelijkheid vóór Design tokens
+
+Op alle docs-pagina's in Storybook staat Toegankelijkheid nu vóór Design tokens. De richtlijnen staan zo bij elkaar, met de tokentabel als naslag erna. De inhoud is niet veranderd. De vaste volgorde in `CLAUDE.md`, `CONTRIBUTING.md`, `docs/05-storybook-configuration.md` en de skills `/new-component-issue` en `/update-docs` is mee aangepast.
+
 ### Checklist voor een nieuw component gelijkgetrokken
 
 Het GitHub-template, de skill `/new-component-issue`, `CONTRIBUTING.md` en `CLAUDE.md` noemen nu dezelfde stappen voor een nieuw component, inclusief de `exports` map, het manifest en de Figma-matrix ([#330](https://github.com/jeffreylauwers/design-system-starter-kit/issues/330), [#331](https://github.com/jeffreylauwers/design-system-starter-kit/issues/331)). De skill `/new-issue` leest het GitHub-template in plaats van een eigen kopie bij te houden. Een test controleert dat er in geen van de vier een stap ontbreekt.
@@ -31,8 +35,6 @@ Links en lijsten in een Hero met `inverse`, `image` of `image-blend` krijgen nu 
 ### Projectregels en docs spreken elkaar niet meer tegen
 
 `CLAUDE.md`, `CONTRIBUTING.md`, de docs en de skill `/update-docs` beschrijven nu dezelfde werkwijze: welke CI-jobs er na de lokale controles nog draaien, de volgorde van de secties in een `.docs.md` en de weg via een PR. De voorbeelden in `CLAUDE.md` voor tokens en voor een inverse context zijn bijgewerkt.
-
-Op vijftien docs-pagina's in Storybook staat Toegankelijkheid nu na Design tokens, net als op de andere pagina's. De inhoud is niet veranderd.
 
 ### Lint: nul warnings als drempel
 

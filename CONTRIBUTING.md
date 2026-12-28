@@ -156,7 +156,7 @@ Controleer daarna:
 - [ ] Nieuwe kleur-tokens voor de donkere modus staan naast die voor de lichte modus
 - [ ] De namen van Storybook-stories zijn Engels (bijv. `AllStates`, niet `AlleStates`)
 - [ ] Lange tekst in stories gebruikt de gedeelde constanten uit `story-helpers.tsx`
-- [ ] De docs-pagina in Storybook volgt de vereiste volgorde van secties (titel, doel, wel gebruiken als, niet gebruiken als, goed gebruik, tokens, toegankelijkheid)
+- [ ] De docs-pagina in Storybook volgt de vereiste volgorde van secties (titel, doel, wel gebruiken als, niet gebruiken als, goed gebruik, toegankelijkheid, design tokens)
 - [ ] `packages/storybook/src/Introduction.mdx` is bijgewerkt met het nieuwe component
 - [ ] `docs/changelog.md` heeft een entry voor de wijziging
 

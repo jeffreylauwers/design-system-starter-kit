@@ -31,10 +31,6 @@ De Radio component is een standalone radio button zonder label - alleen het rond
 - **Gebruik `invalid` voor validatie.** Toon de invalid state alleen na gebruikersinteractie of form submit, niet standaard.
 - **Test keyboard navigatie.** Radio buttons moeten focusbaar zijn met Tab en selecteerbaar met Space of pijltjestoetsen.
 
-## Design tokens
-
-<!-- tokens: radio -->
-
 ## Toegankelijkheid
 
 - De component gebruikt een native `<input type="radio">` voor volledige toegankelijkheid.
@@ -44,3 +40,7 @@ De Radio component is een standalone radio button zonder label - alleen het rond
 - Invalid state wordt gecommuniceerd via `aria-invalid="true"`.
 - Radio buttons zijn keyboard toegankelijk: Tab (focus), Space (select), pijltjestoetsen (navigeren tussen opties in een groep).
 - Screenreaders kondigen aan hoeveel opties er zijn in een groep en welke geselecteerd is.
+
+## Design tokens
+
+<!-- tokens: radio -->

@@ -72,10 +72,6 @@ Toon een beschrijving wanneer de balk 100% bereikt:
 />
 ```
 
-## Design tokens
-
-<!-- tokens: progress-bar -->
-
 ## Toegankelijkheid
 
 - Het native `<progress>`-element heeft impliciete `role="progressbar"`, `aria-valuenow`, `aria-valuemin` (0) en `aria-valuemax`.
@@ -85,3 +81,7 @@ Toon een beschrijving wanneer de balk 100% bereikt:
 - De fallback-tekst binnen `<progress>` (bijv. `35%`) dient als tekstalternatief voor browsers zonder HTML5-ondersteuning.
 - Bij dynamische `value`-wijzigingen kondigt de screenreader de nieuwe waarde aan via de ingebouwde live-regiofunctionaliteit van `role="progressbar"`.
 - De fill-animatie respecteert `prefers-reduced-motion: reduce`: bij verminderde bewegingsvoorkeur wordt de overgangsanimatie uitgeschakeld.
+
+## Design tokens
+
+<!-- tokens: progress-bar -->

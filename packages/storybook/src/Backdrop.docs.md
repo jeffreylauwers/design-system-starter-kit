@@ -65,13 +65,13 @@ Backdrop ligt op de stapellaag van `--dsn-backdrop-z-index`. Het modale element 
 
 Conditioneel renderen biedt geen ruimte voor fade-in/out. Als animatie later gewenst is, kan een `visible` prop toegevoegd worden die een CSS-transitie aanstuurt via een `dsn-backdrop--visible` modifier.
 
-## Design tokens
-
-<!-- tokens: backdrop -->
-
 ## Toegankelijkheid
 
 - Backdrop heeft altijd `aria-hidden="true"`: schermlezers nemen dit element niet waar.
 - Geen `role` attribuut nodig: het component is puur decoratief.
 - Geen toetsenbordinteractie: het component vangt geen focus en heeft geen klikgedrag.
 - Focus management en het blokkeren van toetsenbordnavigatie naar de achtergrond is de verantwoordelijkheid van de parent (via `inert` of een focus trap).
+
+## Design tokens
+
+<!-- tokens: backdrop -->

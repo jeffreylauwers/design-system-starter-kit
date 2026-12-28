@@ -75,6 +75,17 @@ Staat er maar één vraag op de pagina, dan is die vraag ook de titel van de pag
 - Error vervangt meestal status feedback (toon één of ander)
 - Status kan wel samen met description (bijv. character counter + help text)
 
+## Toegankelijkheid
+
+- **htmlFor prop** - Koppelt label aan control via ID. Geef altijd hetzelfde ID mee aan de control zelf.
+- **Automatische IDs** - FormField genereert `{htmlFor}-description`, `{htmlFor}-error` en `{htmlFor}-status` voor de teksten die je meegeeft. Zonder `htmlFor` vallen de ID's terug op `useId()`: de koppeling werkt dan nog steeds, maar het label niet meer.
+- **aria-describedby** - FormField zet `aria-describedby` op de control, in de volgorde description → error → status. Dat is dezelfde volgorde als de teksten visueel staan, zodat oog en screenreader dezelfde route lopen. Een `aria-describedby` die je zelf op de control zet blijft behouden en wordt achteraan toegevoegd.
+- **Enkel element als child** - De koppeling gebeurt door het child-element te klonen. Geef daarom één element mee dat zijn props doorgeeft aan het DOM-element. Bij een fragment of meerdere children kun je `aria-describedby` niet automatisch gezet worden en moet je het zelf zetten.
+- **Logische volgorde** - Screenreaders lezen: label → description → error → control → status
+- **Invalid state** - Zet `invalid` prop op de control zelf, niet op FormField
+- **Required** - Gebruik labelSuffix + aria-required op de control
+- **Dynamische status** - Gebruik `statusLive` voor status die verandert tijdens interactie, zoals een character counter. Zonder die prop hoort een screenreadergebruiker de wijziging niet.
+
 ## Design tokens
 
 <!-- tokens: form-field -->
@@ -86,17 +97,6 @@ Plus de tokens van de sub-componenten:
 - FormFieldErrorMessage tokens voor error styling
 - FormFieldStatus tokens voor status styling
 - Sub-component margins zorgen voor spacing
-
-## Toegankelijkheid
-
-- **htmlFor prop** - Koppelt label aan control via ID. Geef altijd hetzelfde ID mee aan de control zelf.
-- **Automatische IDs** - FormField genereert `{htmlFor}-description`, `{htmlFor}-error` en `{htmlFor}-status` voor de teksten die je meegeeft. Zonder `htmlFor` vallen de ID's terug op `useId()`: de koppeling werkt dan nog steeds, maar het label niet meer.
-- **aria-describedby** - FormField zet `aria-describedby` op de control, in de volgorde description → error → status. Dat is dezelfde volgorde als de teksten visueel staan, zodat oog en screenreader dezelfde route lopen. Een `aria-describedby` die je zelf op de control zet blijft behouden en wordt achteraan toegevoegd.
-- **Enkel element als child** - De koppeling gebeurt door het child-element te klonen. Geef daarom één element mee dat zijn props doorgeeft aan het DOM-element. Bij een fragment of meerdere children kun je `aria-describedby` niet automatisch gezet worden en moet je het zelf zetten.
-- **Logische volgorde** - Screenreaders lezen: label → description → error → control → status
-- **Invalid state** - Zet `invalid` prop op de control zelf, niet op FormField
-- **Required** - Gebruik labelSuffix + aria-required op de control
-- **Dynamische status** - Gebruik `statusLive` voor status die verandert tijdens interactie, zoals een character counter. Zonder die prop hoort een screenreadergebruiker de wijziging niet.
 
 ## Voorbeelden
 

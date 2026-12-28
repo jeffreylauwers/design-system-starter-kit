@@ -30,13 +30,13 @@ De UnorderedList component biedt een consistente, toegankelijke manier om lijste
 - **Combineer met andere componenten.** Lijstitems kunnen links, inline code, of andere inline elementen bevatten.
 - **Gebruik parallelle grammatica.** Start elk item met hetzelfde type woord (bijv. alle werkwoorden, of alle zelfstandige naamwoorden).
 
-## Design tokens
-
-<!-- tokens: unordered-list -->
-
 ## Toegankelijkheid
 
 - De component gebruikt het semantische `<ul>` HTML element voor correcte structuur.
 - Screenreaders kondigen het aantal items in de lijst aan.
 - Geneste lijsten worden correct aangekondigd als sub-lijsten.
 - Lijstitems (`<li>`) moeten directe children zijn van `<ul>` voor correcte semantiek.
+
+## Design tokens
+
+<!-- tokens: unordered-list -->

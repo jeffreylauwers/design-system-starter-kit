@@ -72,12 +72,6 @@ In een inverse `PageHeader` houdt het paneel een lichte achtergrond, net als `.d
 
 Escape, light-dismiss, focusherstel en de plaatsing bij de trigger regelt de browser. Open je het menu met eigen JavaScript, geef dan de trigger mee: `menu.showPopover({ source: trigger })`.
 
-## Design tokens
-
-Alle tokens delegeren naar de Popover, zodat beide panelen gelijk ogen.
-
-<!-- tokens: popover-menu -->
-
 ## Toegankelijkheid
 
 ### Structuur
@@ -96,3 +90,9 @@ Alle tokens delegeren naar de Popover, zodat beide panelen gelijk ogen.
 ### Schermlezers
 
 - Bij openen leest een screenreader het eerste item voor, binnen een lijst ("lijst, 3 items"), zonder aankondiging als dialoogvenster.
+
+## Design tokens
+
+Alle tokens delegeren naar de Popover, zodat beide panelen gelijk ogen.
+
+<!-- tokens: popover-menu -->

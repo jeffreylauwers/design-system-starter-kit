@@ -37,13 +37,13 @@ De NumberInput component is een gespecialiseerd invoerveld voor het invoeren van
 - **Read-only**: Waarde is zichtbaar maar niet aanpasbaar
 - **Invalid**: Validatiefout
 
-## Design tokens
-
-NumberInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).
-
 ## Toegankelijkheid
 
 - Gebruikt `type="text"` om problemen met `type="number"` te vermijden (screen reader inconsistenties, stille validatie, scrollwiel-interactie).
 - `inputmode="numeric"` zorgt voor een cijfertoetsenbord op mobiel.
 - `pattern="[0-9]*"` biedt backwards compatibility voor oudere iOS-apparaten.
 - Bij `allowDecimals={true}` wordt `inputmode="decimal"` gebruikt voor een toetsenbord met komma/punt.
+
+## Design tokens
+
+NumberInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).

@@ -36,12 +36,12 @@ De EmailInput component is een gespecialiseerd invoerveld voor e-mailadressen. H
 - **Read-only**: Waarde is zichtbaar maar niet aanpasbaar
 - **Invalid**: Validatiefout (bijv. ongeldig e-mailadres)
 
-## Design tokens
-
-EmailInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).
-
 ## Toegankelijkheid
 
 - `type="email"` zorgt voor ingebouwde browservalidatie en een geoptimaliseerd mobiel toetsenbord.
 - `inputmode="email"` geeft op mobiel een toetsenbord met @-teken en veelgebruikte domeinsuffixen.
 - `autocomplete="email"` maakt het voor gebruikers eenvoudig om hun e-mailadres in te vullen zonder te typen.
+
+## Design tokens
+
+EmailInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).

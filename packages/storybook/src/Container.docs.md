@@ -40,10 +40,10 @@ Gebruik `elevated` alleen als de Container visueel boven de pagina zweeft: zoals
 
 Container kan andere layout-componenten bevatten (Stack, Grid). Container regelt de buitenkant (achtergrond, border, padding), Stack of Grid regelen de binnenste spacing.
 
-## Design tokens
-
-<!-- tokens: container -->
-
 ## Toegankelijkheid
 
 Container voegt geen ARIA-rollen of labels toe. Gebruik de `as` prop voor semantisch correcte HTML. Bij `as="section"` of `as="aside"` met een heading: voeg zelf `aria-labelledby` toe aan de Container en koppel het aan het `id` van de heading.
+
+## Design tokens
+
+<!-- tokens: container -->

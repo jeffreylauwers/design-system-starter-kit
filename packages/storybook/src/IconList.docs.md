@@ -42,6 +42,15 @@ De IconList component toont een opsomming waarbij het icoon per item visuele con
 - **Gebruik parallelle grammatica.** Start elk item met hetzelfde type woord.
 - **Kies bewust tussen `ul` en `ol`.** Gebruik `as="ol"` alleen wanneer de volgorde echt betekenis heeft; screenreaders kondigen items dan aan als "item 1 van 3".
 
+## Toegankelijkheid
+
+- De component gebruikt het semantische `<ul>` of `<ol>` element voor correcte structuur.
+- **`role="list"` staat er altijd op.** `list-style-type: none` laat Safari/VoiceOver de lijstaankondiging weglaten; de expliciete rol herstelt dat en verandert niets in andere browsers. De React-component zet de rol automatisch; neem hem in handgeschreven HTML altijd over.
+- Iconen zijn decoratief (`aria-hidden="true"`) en worden niet uitgesproken. De tekst van het item draagt de volledige betekenis.
+- Bij `as="ol"` kondigen screenreaders elk item aan als "item 1 van 3": semantisch correct voor geordende stappen.
+- De lijst is presentationeel en kent geen eigen toetsenbordinteractie. Bevatten items links of buttons, dan brengen die componenten hun eigen toetsenbordgedrag mee.
+- De icoongrootte is gekoppeld aan de regelhoogte, zodat het icoon meeschaalt wanneer de gebruiker de tekstgrootte vergroot.
+
 ## Design tokens
 
 <!-- tokens: icon-list -->
@@ -57,12 +66,3 @@ De icoonkleur is de enige token die bedoeld is om per lijst te overschrijven. In
   ...
 </ul>
 ```
-
-## Toegankelijkheid
-
-- De component gebruikt het semantische `<ul>` of `<ol>` element voor correcte structuur.
-- **`role="list"` staat er altijd op.** `list-style-type: none` laat Safari/VoiceOver de lijstaankondiging weglaten; de expliciete rol herstelt dat en verandert niets in andere browsers. De React-component zet de rol automatisch; neem hem in handgeschreven HTML altijd over.
-- Iconen zijn decoratief (`aria-hidden="true"`) en worden niet uitgesproken. De tekst van het item draagt de volledige betekenis.
-- Bij `as="ol"` kondigen screenreaders elk item aan als "item 1 van 3": semantisch correct voor geordende stappen.
-- De lijst is presentationeel en kent geen eigen toetsenbordinteractie. Bevatten items links of buttons, dan brengen die componenten hun eigen toetsenbordgedrag mee.
-- De icoongrootte is gekoppeld aan de regelhoogte, zodat het icoon meeschaalt wanneer de gebruiker de tekstgrootte vergroot.

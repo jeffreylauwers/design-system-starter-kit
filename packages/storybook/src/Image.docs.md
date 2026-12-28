@@ -56,10 +56,6 @@ De Image component biedt een semantisch correcte afbeeldingcontainer op basis va
 - Gebruik `srcSet` en `sizes` voor responsieve afbeeldingen met meerdere formaten.
 - Het component berekent deze waarden niet intern: dit is afhankelijk van de asset pipeline van de applicatie (Next.js, Cloudinary, etc.).
 
-## Design tokens
-
-<!-- tokens: image -->
-
 ## Toegankelijkheid
 
 - `alt` is altijd verplicht aanwezig als attribuut. Een ontbrekend `alt` is een WCAG 2.2 SC 1.1.1 overtreding.
@@ -69,3 +65,7 @@ De Image component biedt een semantisch correcte afbeeldingcontainer op basis va
 - `<figcaption>` is semantisch gelinkt aan de `<figure>`: geen extra `aria-labelledby` nodig.
 - `<figure>` en `<img>` zijn niet focusbaar. Als de afbeelding klikbaar moet zijn, wrap dan met `Link` of `ButtonLink` buiten dit component.
 - `decoding="async"` wordt altijd toegepast om de hoofdthread niet te blokkeren.
+
+## Design tokens
+
+<!-- tokens: image -->

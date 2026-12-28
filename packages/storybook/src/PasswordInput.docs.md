@@ -37,12 +37,12 @@ Het tonen en verbergen van het ingevulde wachtwoord is bewust **niet** ingebouwd
 - **Read-only**: Waarde is zichtbaar maar niet aanpasbaar
 - **Invalid**: Validatiefout (bijv. wachtwoord te kort of voldoet niet aan vereisten)
 
-## Design tokens
-
-PasswordInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).
-
 ## Toegankelijkheid
 
 - `type="password"` maskeert de invoer visueel en verhindert dat de waarde zichtbaar is in de browser history.
 - `autocomplete="current-password"` of `autocomplete="new-password"` helpt wachtwoordmanagers en screen readers begrijpen wat het veld verwacht.
 - Voeg bij wachtwoordvereisten altijd een beschrijving toe via `aria-describedby` en `FormFieldDescription`.
+
+## Design tokens
+
+PasswordInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).

@@ -32,12 +32,6 @@ De RadioOption component combineert een Radio en OptionLabel in een klikbaar lab
 - **Toegankelijk click gebied.** Het hele label is klikbaar dankzij het native `<label>` element.
 - **Test keyboard navigatie.** Radio buttons moeten focusbaar zijn met Tab en selecteerbaar met Space of pijltjestoetsen.
 
-## Design tokens
-
-<!-- tokens: radio-option -->
-
-Plus alle tokens van [Radio](?path=/docs/components-radio--docs) en [OptionLabel](?path=/docs/components-optionlabel--docs).
-
 ## Toegankelijkheid
 
 - De component gebruikt een native `<label>` element dat gekoppeld is aan de radio input.
@@ -48,3 +42,9 @@ Plus alle tokens van [Radio](?path=/docs/components-radio--docs) en [OptionLabel
 - Radio buttons zijn keyboard toegankelijk: Tab (focus), Space (select), pijltjestoetsen (navigeren tussen opties in een groep).
 - Screenreaders lezen het label voor en kondigen aan hoeveel opties er zijn in een groep en welke geselecteerd is.
 - Labels wrappen correct bij lange tekst en blijven aligned met de radio button.
+
+## Design tokens
+
+<!-- tokens: radio-option -->
+
+Plus alle tokens van [Radio](?path=/docs/components-radio--docs) en [OptionLabel](?path=/docs/components-optionlabel--docs).

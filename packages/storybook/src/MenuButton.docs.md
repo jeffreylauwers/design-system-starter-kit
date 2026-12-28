@@ -74,12 +74,6 @@ Gebruik `iconStart` voor contextuele iconen links van het label. Gebruik `iconEn
 </button>
 ```
 
-## Design tokens
-
-MenuButton gebruikt uitsluitend de gedeelde `--dsn-menu-item-*` tokens. Deze tokens zijn ook van toepassing op `MenuLink`: wijzigingen hier gelden voor beide componenten.
-
-<!-- tokens: menu-item -->
-
 ## Toegankelijkheid
 
 - MenuButton is semantisch een `<button type="button">`: screenreaders kondigen het aan als knop.
@@ -88,3 +82,9 @@ MenuButton gebruikt uitsluitend de gedeelde `--dsn-menu-item-*` tokens. Deze tok
 - Gebruik nooit `aria-label` op de knop: gebruik altijd zichtbare tekst in `dsn-menu-button__label`.
 - Zorg dat de omliggende `<ul>` in een `<nav>` staat met een beschrijvende `aria-label`.
 - In forced-colors mode (hoog contrast) krijgt de indicator systeemkleuren: `Canvas` in rust, zodat hij onzichtbaar blijft, en `Highlight` bij hover en active.
+
+## Design tokens
+
+MenuButton gebruikt uitsluitend de gedeelde `--dsn-menu-item-*` tokens. Deze tokens zijn ook van toepassing op `MenuLink`: wijzigingen hier gelden voor beide componenten.
+
+<!-- tokens: menu-item -->

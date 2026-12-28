@@ -111,10 +111,6 @@ Gebruik `FileList` als wrapper wanneer je meerdere `File` componenten toont. De 
 </ul>
 ```
 
-## Design tokens
-
-<!-- tokens: file -->
-
 ## Toegankelijkheid
 
 - `dsn-file__media` heeft altijd `aria-hidden="true"`: het icoon en de preview zijn decoratief.
@@ -178,3 +174,7 @@ Bij de HTML/CSS-laag regel je dit zelf: schrijf dezelfde tekst in de live region
 #### Zelf beluisteren
 
 Een live region kondigt alleen aan bij een wijziging van de inhoud, dus de stories hierboven spreken niets uit: die starten al in hun eindtoestand. Wil je de aankondigingen met een screenreader horen, gebruik dan het template **Form step: Upload**. Daar doorloopt elk gekozen bestand een echte cyclus, en levert een bestand groter dan 10 MB of met een niet-toegestane extensie de foutaankondiging op.
+
+## Design tokens
+
+<!-- tokens: file -->

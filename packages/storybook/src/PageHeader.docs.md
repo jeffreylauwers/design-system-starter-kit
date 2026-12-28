@@ -284,10 +284,6 @@ Het paneel klapt open en dicht met een CSS-transitie: `grid-template-rows` gaat 
 </div>
 ```
 
-## Design tokens
-
-<!-- tokens: page-header -->
-
 ## Toegankelijkheid
 
 - `<header>` heeft impliciete `role="banner"`: geen extra ARIA nodig.
@@ -299,3 +295,7 @@ Het paneel klapt open en dicht met een CSS-transitie: `grid-template-rows` gaat 
 - Alle `<nav>`-elementen (zowel in de Drawer als op large viewport) gebruiken `aria-label` ("Hoofd-navigatie", "Service-navigatie"): geen verborgen headings, zodat de heading-hiërarchie van de pagina niet vervuild wordt vóór de `<h1>`.
 - Drawer-focusbeheer wordt verzorgd door het bestaande `Drawer`-component: bij openen gaat de focus naar de Drawer-heading, de focus blijft binnen het paneel, en bij sluiten keert hij terug naar de menuknop.
 - Op large viewport: `dsn-page-header__small-layout` en `dsn-page-header__large-layout` worden geswitcht met `display: none`: de inactieve sectie valt automatisch uit de accessibility tree.
+
+## Design tokens
+
+<!-- tokens: page-header -->

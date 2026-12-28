@@ -30,10 +30,6 @@ De Checkbox component is een standalone checkbox zonder label - alleen het vierk
 - **Gebruik `invalid` voor validatie.** Toon de invalid state alleen na gebruikersinteractie of form submit, niet standaard.
 - **Test keyboard navigatie.** Checkboxes moeten focusbaar zijn met Tab en toggle-baar met Space.
 
-## Design tokens
-
-<!-- tokens: checkbox -->
-
 ## Toegankelijkheid
 
 - De component gebruikt een native `<input type="checkbox">` voor volledige toegankelijkheid.
@@ -42,3 +38,7 @@ De Checkbox component is een standalone checkbox zonder label - alleen het vierk
 - Focus states zijn duidelijk zichtbaar met outline.
 - Invalid state wordt gecommuniceerd via `aria-invalid="true"`.
 - Checkboxes zijn keyboard toegankelijk: Tab (focus), Space (toggle).
+
+## Design tokens
+
+<!-- tokens: checkbox -->

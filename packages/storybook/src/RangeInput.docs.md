@@ -41,10 +41,6 @@ Gebruik `editable` als de gebruiker een exacte waarde nodig heeft, of als schuiv
 - **Zet de eenheid in het label of de beschrijving.** Het invulveld toont alleen het getal. `formatValue` geldt bij `editable` alleen voor wat de screenreader bij de regelaar voorleest.
 - **Tijdens het typen schuift de regelaar mee** zodra het getal compleet is en binnen het bereik valt. Een half getypt getal zoals `1,` verandert de waarde niet.
 
-## Design tokens
-
-<!-- tokens: range-input --dsn-form-control-max-inline-size --dsn-pointer-target-min-block-size --dsn-focus-outline-width --dsn-focus-outline-style --dsn-focus-outline-color --dsn-focus-outline-offset --dsn-focus-inverse-outline-color -->
-
 ## Toegankelijkheid
 
 - **Native regelaar.** De `input type="range"` heeft de rol "schuifregelaar". Pijltjestoetsen, Page Up en Page Down, Home en End komen van de browser.
@@ -53,3 +49,7 @@ Gebruik `editable` als de gebruiker een exacte waarde nodig heeft, of als schuiv
 - **Slepen is niet nodig.** Een tik op de rail zet de knop op die plek (WCAG 2.5.7). Met `editable` kan de gebruiker de waarde ook typen, met toetsenbord, spraak of aanwijzer. Dat helpt mensen met tremor of weinig precisie, en iedereen die een exact getal wil.
 - **Eén label, twee velden.** Bij `editable` hebben de regelaar en het invulveld dezelfde naam; de rol maakt het verschil ("Intensiteit, schuifregelaar" en "Intensiteit, invoerveld"). Er is geen `aria-label` nodig. De beschrijving van FormField hoort bij allebei.
 - **Beide in de tab-volgorde.** Eerst de regelaar, dan het invulveld. De regelaar blijft zichtbaar voor hulpsoftware, zodat spraakbediening ("klik Intensiteit") blijft werken.
+
+## Design tokens
+
+<!-- tokens: range-input --dsn-form-control-max-inline-size --dsn-pointer-target-min-block-size --dsn-focus-outline-width --dsn-focus-outline-style --dsn-focus-outline-color --dsn-focus-outline-offset --dsn-focus-inverse-outline-color -->

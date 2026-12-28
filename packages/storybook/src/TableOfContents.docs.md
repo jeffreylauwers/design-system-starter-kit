@@ -43,13 +43,13 @@ Wanneer een pagina zowel inline (mobiel/tablet) als in een kolom (desktop) een i
 
 Elk item's `id` moet exact overeenkomen met het `id` van de bijbehorende `Heading level={2}` op de pagina.
 
-## Design tokens
-
-<!-- tokens: table-of-contents -->
-
 ## Toegankelijkheid
 
 - Rendert als `<nav>` met `aria-labelledby` gekoppeld aan de heading: de accessible name is de zichtbare heading-tekst.
 - Pas `headingLevel` aan op de documenthiërarchie (standaard `h2`, gelijk aan de secties waarnaar gelinkt wordt).
 - Ankerlinks zijn gewone `Link`-elementen: toetsenbordgebruikers kunnen er doorheen tabben en met Enter activeren.
 - Bij dubbele weergave (inline + kolom): verberg de niet-actieve kopie met `display: none`, niet met `visibility: hidden` of `opacity: 0`, zodat schermlezers hem niet dubbel tegenkomen.
+
+## Design tokens
+
+<!-- tokens: table-of-contents -->

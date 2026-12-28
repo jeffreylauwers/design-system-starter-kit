@@ -31,10 +31,6 @@ De RadioGroup component is een simpele container die meerdere RadioOption compon
 - **Volgorde.** Zet de meest gebruikte of logische default optie bovenaan.
 - **Minimaal 2 opties.** Een enkele radio button heeft geen zin.
 
-## Design tokens
-
-<!-- tokens: radio-group -->
-
 ## Toegankelijkheid
 
 - De component is een simpele div container zonder extra semantiek.
@@ -43,3 +39,7 @@ De RadioGroup component is een simpele container die meerdere RadioOption compon
 - Binnen een radio group (zelfde `name`) kun je met pijltjestoetsen navigeren tussen opties.
 - Screenreaders lezen elke radio button individueel voor (zonder groepering, tenzij gewrapt in FormFieldset).
 - Spacing zorgt voor voldoende visuele scheiding tussen opties.
+
+## Design tokens
+
+<!-- tokens: radio-group -->

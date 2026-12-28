@@ -108,10 +108,6 @@ Een `GridItem` met `fullBleed` (of `<div class="dsn-full-bleed">`) breekt visuee
 </div>
 ```
 
-## Design tokens
-
-<!-- tokens: grid --dsn-breakpoint-sm --dsn-breakpoint-md --dsn-breakpoint-lg --dsn-breakpoint-xl -->
-
 ## Toegankelijkheid
 
 Grid en GridItem zijn puur visuele layout utilities. Ze voegen geen ARIA-attributen of semantische HTML toe. Gebruik passende semantische elementen (`<main>`, `<aside>`, `<section>`) als wrapper of als `className`-drager.
@@ -123,3 +119,7 @@ Gebruik de CSS property `order` niet (of met uiterste terughoudendheid) om de vi
 - Zorg dat de DOM-volgorde altijd overeenkomt met de gewenste visuele volgorde; los verschillen tussen schermweergaves (mobiel/tablet/desktop) bij voorkeur op met `colStart`/`colEnd` of responsive `colSpan`-varianten in plaats van `order`
 - Verandert de volgorde toch met `order`, controleer dan met het toetsenbord (Tab) of de focusvolgorde nog overeenkomt met de visuele volgorde op elke breakpoint
 - Gerelateerd WCAG-succescriterium: [2.4.3 Focus Order (Level A)](https://www.w3.org/WAI/WCAG22/quickref/#focus-order)
+
+## Design tokens
+
+<!-- tokens: grid --dsn-breakpoint-sm --dsn-breakpoint-md --dsn-breakpoint-lg --dsn-breakpoint-xl -->

@@ -36,10 +36,6 @@ De BreadcrumbNavigation component geeft gebruikers inzicht in hun positie binnen
 - Gebruik `variant="compact"` wanneer de breadcrumb in een mogelijk smalle context staat (sidebar, modal, embedded component). De container query zorgt automatisch voor de juiste weergave.
 - De compacte modus toont enkel het directe ouder-niveau met een terug-pijl (`← Ouder`). Dit houdt de hiërarchische context intact conform WCAG 1.4.10 Reflow.
 
-## Design tokens
-
-<!-- tokens: breadcrumb-navigation -->
-
 ## Toegankelijkheid
 
 - `<nav>` met `aria-label` identificeert de breadcrumb als navigatielandmark. Gebruik een beschrijvend label (standaard: `"Broodkruimelpad"`) zodat deze te onderscheiden is van andere `<nav>` landmarks op de pagina.
@@ -48,3 +44,7 @@ De BreadcrumbNavigation component geeft gebruikers inzicht in hun positie binnen
 - Het huidige item is geen link. Elementen die hetzelfde doen moeten er hetzelfde uitzien, en een link die niet navigeert breekt die verwachting (WCAG 3.2.4 Consistent Identification). Dat scheelt screenreader- en toetsenbordgebruikers ook een zinloze tabstop.
 - Alle scheidingstekens en het terug-pijl icoon zijn decoratief en hebben `aria-hidden="true"`.
 - Alle links zijn volledig toetsenbordtoegankelijk via Tab: geen extra ARIA of tabindex vereist. Het huidige item krijgt geen tabstop omdat het geen link is.
+
+## Design tokens
+
+<!-- tokens: breadcrumb-navigation -->

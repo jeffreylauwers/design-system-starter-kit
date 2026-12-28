@@ -30,12 +30,12 @@ Een knop die semantisch een `<button>` is, maar visueel het uiterlijk van een [L
 - **Gebruik `size` alleen wanneer nodig.** Zonder expliciete `size` erft de LinkButton de lettergrootte van de omliggende tekst: ideaal voor inline gebruik.
 - **`type="button"` is de default.** Dat voorkomt onbedoeld form-submit. Stel expliciet `type="submit"` in als je een formulier wilt versturen.
 
-## Design tokens
-
-`LinkButton` erft alle `--dsn-link-*` tokens van het [Link](?path=/docs/components-link--docs) component via de `dsn-link` klasse. Er zijn geen eigen componenttokens.
-
 ## Toegankelijkheid
 
 - Semantisch een `<button>`: screenreaders kondigen het element aan als "knop", niet als "link". Gebruikers weten daardoor dat de actie geen navigatie veroorzaakt.
 - `disabled` werkt native: toetsenbord en screenreader ondersteuning zijn out of the box correct.
 - Iconen zijn altijd decoratief (`aria-hidden="true"`). De toegankelijke naam komt altijd uit `children`.
+
+## Design tokens
+
+`LinkButton` erft alle `--dsn-link-*` tokens van het [Link](?path=/docs/components-link--docs) component via de `dsn-link` klasse. Er zijn geen eigen componenttokens.

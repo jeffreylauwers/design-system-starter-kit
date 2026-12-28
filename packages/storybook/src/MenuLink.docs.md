@@ -130,6 +130,15 @@ De uitklapknop is een zelfstandige `<button>` naast de `<a>`. Gebruik altijd `ar
 </button>
 ```
 
+## Toegankelijkheid
+
+- Gebruik `aria-current="page"` (via de `current` prop) om de actieve pagina aan screenreaders door te geven. Gebruik nooit enkel kleur om de actieve staat aan te duiden.
+- De uitklapknop gebruikt altijd `dsn-button__label` voor zijn toegankelijke naam: nooit `aria-label`. Voeg de paginanaam toe via een geneste `dsn-visually-hidden` span.
+- `aria-expanded` op de uitklapknop geeft de uit-/ingeklapte staat door aan screenreaders.
+- Het icoon in de link en de uitklapknop heeft altijd `aria-hidden="true"`.
+- Zorg dat de omliggende `<ul>` in een `<nav>` staat met een beschrijvende `aria-label`.
+- In forced-colors mode (hoog contrast) krijgt de indicator systeemkleuren: `Canvas` in rust, zodat hij onzichtbaar blijft, `Highlight` bij hover en active, en `CanvasText` voor de actieve pagina. Daar valt de achtergrondkleur weg, dus de indicator draagt dan de current-staat.
+
 ## Design tokens
 
 MenuLink gebruikt twee token-sets. De gedeelde `--dsn-menu-item-*` tokens zijn ook van toepassing op `MenuButton`: wijzigingen hier gelden voor beide componenten.
@@ -141,12 +150,3 @@ MenuLink gebruikt twee token-sets. De gedeelde `--dsn-menu-item-*` tokens zijn o
 ### MenuLink-specifiek (`--dsn-menu-link-*`)
 
 <!-- tokens: menu-link -->
-
-## Toegankelijkheid
-
-- Gebruik `aria-current="page"` (via de `current` prop) om de actieve pagina aan screenreaders door te geven. Gebruik nooit enkel kleur om de actieve staat aan te duiden.
-- De uitklapknop gebruikt altijd `dsn-button__label` voor zijn toegankelijke naam: nooit `aria-label`. Voeg de paginanaam toe via een geneste `dsn-visually-hidden` span.
-- `aria-expanded` op de uitklapknop geeft de uit-/ingeklapte staat door aan screenreaders.
-- Het icoon in de link en de uitklapknop heeft altijd `aria-hidden="true"`.
-- Zorg dat de omliggende `<ul>` in een `<nav>` staat met een beschrijvende `aria-label`.
-- In forced-colors mode (hoog contrast) krijgt de indicator systeemkleuren: `Canvas` in rust, zodat hij onzichtbaar blijft, `Highlight` bij hover en active, en `CanvasText` voor de actieve pagina. Daar valt de achtergrondkleur weg, dus de indicator draagt dan de current-staat.

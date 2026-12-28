@@ -122,14 +122,6 @@ De non-modale variant (`popover="manual"`) opent met `popovertarget="drawer-id"`
 
 **React.** Het React-component gebruikt `command` bewust niet. De open-staat zit in `isOpen`, en React is daarvan de bron. Een invoker zou de browser het venster laten openen of sluiten buiten die staat om. Het component regelt hetzelfde gedrag zelf (focus op de heading, focus terug bij sluiten, `aria-expanded` op de trigger), en werkt daardoor ook in browsers zonder invoker commands.
 
-## Design tokens
-
-<!-- tokens: drawer -->
-
-De verduistering achter het modale zijpaneel (`::backdrop`) gebruikt dezelfde tokens als [Backdrop](?path=/docs/components-backdrop--docs): kleur, dekking en vervaging. De non-modale variant heeft geen verduistering.
-
-<!-- tokens: --dsn-backdrop-background-color --dsn-backdrop-opacity --dsn-backdrop-blur -->
-
 ## Toegankelijkheid
 
 - Het zijpaneel gebruikt het native `<dialog>` element met impliciete `role="dialog"` semantiek.
@@ -159,3 +151,11 @@ Bij sluiten keert de focus terug naar het element dat het paneel opende. Bij `mo
 ### Naam, rol en waarde van de trigger
 
 Geef `triggerRef` mee zodat `aria-expanded` op de openknop synchroon loopt met de open-staat. Een screenreader leest de knop dan voor als "Zijpaneel, samengevouwen" of "Zijpaneel, uitgevouwen". Zie het kopje "Status van de trigger" onder Goed gebruik voor een codevoorbeeld. Gerelateerd WCAG-succescriterium: [4.1.2 Naam, rol, waarde](https://nldesignsystem.nl/wcag/4.1.2/).
+
+## Design tokens
+
+<!-- tokens: drawer -->
+
+De verduistering achter het modale zijpaneel (`::backdrop`) gebruikt dezelfde tokens als [Backdrop](?path=/docs/components-backdrop--docs): kleur, dekking en vervaging. De non-modale variant heeft geen verduistering.
+
+<!-- tokens: --dsn-backdrop-background-color --dsn-backdrop-opacity --dsn-backdrop-blur -->

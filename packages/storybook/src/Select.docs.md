@@ -34,13 +34,13 @@ Select is een formuliercomponent op basis van het native `<select>` element. Het
 - **Disabled**: niet bewerkbaar, gereduceerde opaciteit
 - **Invalid**: rode border, gebruik samen met foutmelding
 
-## Design tokens
-
-<!-- tokens: select -->
-
 ## Toegankelijkheid
 
 - Het `<select>` element is van nature toegankelijk voor toetsenbord en screenreaders
 - Gebruik altijd een zichtbaar label via `<FormField>` of `<FormFieldLabel htmlFor="...">`
 - De `invalid` prop zet `aria-invalid="true"`: combineer dit met `<FormFieldErrorMessage>` en `aria-describedby`
 - Het chevron-icoon heeft `aria-hidden="true"` en is voor screenreaders onzichtbaar
+
+## Design tokens
+
+<!-- tokens: select -->

@@ -55,12 +55,6 @@ De standaardhoogte is `70svh` met een minimum van `400px`. Overschrijf `--dsn-he
 <section class="dsn-hero" style="--dsn-hero-block-size: 50svh;">...</section>
 ```
 
-## Design tokens
-
-<!-- tokens: hero -->
-
-De achtergrondafbeelding loopt via het custom property `--dsn-hero-bg-image`. Dat is geen design token: je zet het per Hero, zie Achtergrondafbeelding hierboven.
-
 ## Toegankelijkheid
 
 ### Sectie-landmark
@@ -88,3 +82,9 @@ Het `<section>` element krijgt een toegankelijke naam via `aria-labelledby` geko
 ### Achtergrondafbeeldingen
 
 Achtergrondafbeeldingen zijn CSS `background-image` en worden door screenreaders genegeerd. Als de afbeelding inhoudelijke waarde heeft die niet in de tekst staat, voeg dan een beschrijving toe in de zichtbare Hero-inhoud.
+
+## Design tokens
+
+<!-- tokens: hero -->
+
+De achtergrondafbeelding loopt via het custom property `--dsn-hero-bg-image`. Dat is geen design token: je zet het per Hero, zie Achtergrondafbeelding onder Goed gebruik.

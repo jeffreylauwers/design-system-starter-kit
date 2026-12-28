@@ -47,10 +47,6 @@ De FormFieldLabel component is een gestandaardiseerd label element voor form con
 - **Geen dubbele punt.** Gebruik geen ":" aan het einde van labels (is verouderd).
 - **Geen verplicht sterretje (\*).** Gebruik de suffix "(verplicht)" in plaats van sterretjes.
 
-## Design tokens
-
-<!-- tokens: form-field-label form-field-label-suffix -->
-
 ## Toegankelijkheid
 
 - Labels zijn essentieel voor accessibility: elke form control moet een label hebben.
@@ -59,3 +55,7 @@ De FormFieldLabel component is een gestandaardiseerd label element voor form con
 - Suffix tekst is onderdeel van het label en wordt meegelezen. Zet in HTML een spatie of regeleinde vóór de `<span>`, anders plakt de suffix aan het label vast, ook in de naam die een screenreader krijgt. In React gebeurt dat vanzelf.
 - Overweeg aria-required="true" op verplichte velden (naast visuele suffix).
 - Labels moeten altijd zichtbaar zijn (geen placeholder-only patterns).
+
+## Design tokens
+
+<!-- tokens: form-field-label form-field-label-suffix -->

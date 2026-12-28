@@ -28,10 +28,6 @@ Een link die semantisch een `<a>` is, maar visueel het uiterlijk van een [Button
 - **Iconen verduidelijken betekenis.** Gebruik `iconEnd` met een pijl voor "volgende stap"-acties, `iconStart` voor downloads of specifieke acties.
 - **Geen `loading` state.** `ButtonLink` navigeert naar een URL. Een laadspinner past niet bij een navigatieactie; gebruik Button als je een loading state nodig hebt.
 
-## Design tokens
-
-`ButtonLink` erft alle `--dsn-button-*` tokens van het [Button](?path=/docs/components-button--docs) component via de `dsn-button` en `dsn-button--{variant}` klassen. Er zijn geen eigen componenttokens.
-
 ## Toegankelijkheid
 
 - Semantisch een `<a>`: screenreaders kondigen het element aan als "link", niet als "knop". Gebruikers weten daardoor dat de actie navigatie veroorzaakt.
@@ -39,3 +35,7 @@ Een link die semantisch een `<a>` is, maar visueel het uiterlijk van een [Button
 - `iconOnly` via `dsn-button__label`: tekst visueel verborgen maar beschikbaar voor screenreaders. Gebruik altijd beschrijvende `children` als toegankelijke naam.
 - Iconen zijn altijd decoratief (`aria-hidden="true"`).
 - `external` voegt zichtbare tekst "(opent nieuw tabblad)" toe voor alle gebruikers, niet alleen screenreaders.
+
+## Design tokens
+
+`ButtonLink` erft alle `--dsn-button-*` tokens van het [Button](?path=/docs/components-button--docs) component via de `dsn-button` en `dsn-button--{variant}` klassen. Er zijn geen eigen componenttokens.

@@ -158,14 +158,6 @@ Escape en het terugzetten van de focus bij sluiten doet de browser zelf. De focu
 - Header en footer blijven sticky zichtbaar tijdens scrollen.
 - Houd inhoud beknopt: als er veel tekst nodig is, overweeg dan een aparte pagina.
 
-## Design tokens
-
-<!-- tokens: modal-dialog -->
-
-De verduistering achter het venster (`::backdrop`) gebruikt dezelfde tokens als [Backdrop](?path=/docs/components-backdrop--docs): kleur, dekking en vervaging.
-
-<!-- tokens: --dsn-backdrop-background-color --dsn-backdrop-opacity --dsn-backdrop-blur -->
-
 ## Toegankelijkheid
 
 - Het dialoogvenster gebruikt het native `<dialog>` element met impliciete `role="dialog"` semantiek. Met `alert` wordt dat `role="alertdialog"`, met `aria-describedby` naar de `ModalDialogBody`.
@@ -215,3 +207,11 @@ function Voorbeeld() {
 ```
 
 Omdat de open- of dichtstaat al uit `aria-expanded` blijkt, hoeft het woord "openen" niet meer in de knoptekst. Gerelateerd WCAG-succescriterium: [4.1.2 Naam, rol, waarde](https://nldesignsystem.nl/wcag/4.1.2/).
+
+## Design tokens
+
+<!-- tokens: modal-dialog -->
+
+De verduistering achter het venster (`::backdrop`) gebruikt dezelfde tokens als [Backdrop](?path=/docs/components-backdrop--docs): kleur, dekking en vervaging.
+
+<!-- tokens: --dsn-backdrop-background-color --dsn-backdrop-opacity --dsn-backdrop-blur -->

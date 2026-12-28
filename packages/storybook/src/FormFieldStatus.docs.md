@@ -66,10 +66,6 @@ De FormFieldStatus component toont status informatie onder een form control. Het
 - **live:** Zet `live` aan wanneer de statustekst verandert tijdens interactie (character counter, wachtwoordsterkte). De status wordt dan een `aria-live="polite"`-regio. Laat het uit bij statische tekst: die wordt anders dubbel voorgelezen
 - **Combineer slim:** Default status (counter) + positive/warning feedback kan samen
 
-## Design tokens
-
-<!-- tokens: form-field-status -->
-
 ## Toegankelijkheid
 
 - Default variant heeft subtiele kleur maar nog voldoende contrast.
@@ -79,3 +75,7 @@ De FormFieldStatus component toont status informatie onder een form control. Het
 - Kleur alleen is niet voldoende: de icons helpen bij kleurenblindheid.
 - Bij een veranderende status (character counter, wachtwoordsterkte) zet je `live`. De component rendert dan `aria-live="polite"` en `aria-atomic="true"`, zodat een screenreader de nieuwe tekst als geheel aankondigt. Via FormField en FormFieldset regel je dit met `statusLive`.
 - Zet `live` niet aan bij een status die niet verandert: die wordt dan zowel via `aria-describedby` als via de live region voorgelezen.
+
+## Design tokens
+
+<!-- tokens: form-field-status -->

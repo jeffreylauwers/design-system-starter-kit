@@ -27,13 +27,13 @@ De OptionLabel component is een gespecialiseerd label element voor gebruik met c
 - **Disabled state.** Gebruik de `disabled` prop wanneer de bijbehorende control disabled is.
 - **Click area.** In CheckboxOption/RadioOption wordt de hele label klikbaar gemaakt voor betere UX.
 
-## Design tokens
-
-<!-- tokens: option-label -->
-
 ## Toegankelijkheid
 
 - De component gebruikt een `<span>` element en is semantisch bedoeld als inline text.
 - Voor echte label functionaliteit (klikken activeert control) gebruik CheckboxOption of RadioOption.
 - Disabled state wordt visueel gecommuniceerd via kleur.
 - Labels zijn selecteerbaar met de muis voor copy-paste.
+
+## Design tokens
+
+<!-- tokens: option-label -->

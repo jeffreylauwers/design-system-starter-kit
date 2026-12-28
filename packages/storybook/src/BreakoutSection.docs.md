@@ -51,6 +51,10 @@ Kies het juiste HTML-element via de `as` prop. Gebruik `section` (standaard) voo
 
 BreakoutSection voegt zelf geen padding, achtergrond of kleur toe. Voeg deze toe via `style` of een eigen CSS-klasse — zo blijft de component maximaal flexibel.
 
+## Toegankelijkheid
+
+BreakoutSection heeft geen eigen ARIA-rollen of -labels. Als de sectie een eigen kop heeft (`as="section"`), zorg dan dat die kop aanwezig is zodat screenreadergebruikers de sectiestructuur kunnen navigeren.
+
 ## Design tokens
 
 <!-- tokens: breakout-section -->
@@ -58,7 +62,3 @@ BreakoutSection voegt zelf geen padding, achtergrond of kleur toe. Voeg deze toe
 Voor het opnieuw begrenzen van de inhoud gebruikt BreakoutSection de tokens van de pagina:
 
 <!-- tokens: page page-body -->
-
-## Toegankelijkheid
-
-BreakoutSection heeft geen eigen ARIA-rollen of -labels. Als de sectie een eigen kop heeft (`as="section"`), zorg dan dat die kop aanwezig is zodat screenreadergebruikers de sectiestructuur kunnen navigeren.

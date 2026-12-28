@@ -76,10 +76,6 @@ NumberBadge heeft altijd `aria-hidden="true"`: screenreaders negeren de badge vo
 </button>
 ```
 
-## Design tokens
-
-<!-- tokens: number-badge -->
-
 ## Toegankelijkheid
 
 - NumberBadge heeft altijd `aria-hidden="true"`: geen semantische betekenis op zichzelf.
@@ -87,3 +83,7 @@ NumberBadge heeft altijd `aria-hidden="true"`: screenreaders negeren de badge vo
 - Bij kleine aantallen zonder afkapping is de `dsn-visually-hidden` span optioneel als de buttonlabel voldoende context biedt.
 - Gebruik nooit `aria-label` op het badge-element zelf.
 - De badge werkt correct in Windows High Contrast mode via de transparante border.
+
+## Design tokens
+
+<!-- tokens: number-badge -->

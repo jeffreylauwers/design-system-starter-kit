@@ -75,6 +75,17 @@ Staat er maar één vraag op de pagina, dan is die vraag ook de titel van de pag
 - **RadioGroup**: Voor één selectie uit meerdere (verplicht `name` attribuut op RadioOptions!)
 - **DateInputGroup**: Later, voor dag/maand/jaar inputs
 
+## Toegankelijkheid
+
+- **fieldset/legend** - Semantisch correct voor groep controls
+- **legend element** - Wordt door screenreaders aangekondigd als groepslabel
+- **aria-describedby op het fieldset** - FormFieldset genereert ID's voor description, error en status en zet `aria-describedby` op het `<fieldset>`, in de volgorde description → error → status. Bij een groep is dat de juiste plek: er is geen enkele control om de koppeling aan te hangen, en de beschrijving geldt voor de hele groep.
+- **Groepering** - Screenreaders kondigen aan: "groep: [legend], [aantal opties]"
+- **Navigatie** - Tab key navigeert tussen opties in de groep
+- **Radio groups** - Pijltjestoetsen navigeren binnen de groep
+- **Invalid state** - Border + error message communiceren het probleem
+- **Disabled fieldset** - Disablet alle controls binnen de groep (gebruik met zorg)
+
 ## Design tokens
 
 FormFieldset hergebruikt FormField design tokens:
@@ -89,17 +100,6 @@ Plus de tokens van de sub-componenten:
 - FormFieldDescription tokens voor description styling
 - FormFieldErrorMessage tokens voor error styling
 - FormFieldStatus tokens voor status styling
-
-## Toegankelijkheid
-
-- **fieldset/legend** - Semantisch correct voor groep controls
-- **legend element** - Wordt door screenreaders aangekondigd als groepslabel
-- **aria-describedby op het fieldset** - FormFieldset genereert ID's voor description, error en status en zet `aria-describedby` op het `<fieldset>`, in de volgorde description → error → status. Bij een groep is dat de juiste plek: er is geen enkele control om de koppeling aan te hangen, en de beschrijving geldt voor de hele groep.
-- **Groepering** - Screenreaders kondigen aan: "groep: [legend], [aantal opties]"
-- **Navigatie** - Tab key navigeert tussen opties in de groep
-- **Radio groups** - Pijltjestoetsen navigeren binnen de groep
-- **Invalid state** - Border + error message communiceren het probleem
-- **Disabled fieldset** - Disablet alle controls binnen de groep (gebruik met zorg)
 
 ## Voorbeelden
 

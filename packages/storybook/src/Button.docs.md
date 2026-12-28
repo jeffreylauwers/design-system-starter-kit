@@ -33,10 +33,6 @@ De Button component biedt een consistente, toegankelijke manier om acties te tri
 - **Gebruik `loading` voor asynchrone acties.** Toon de loading state wanneer de actie tijd kost (bijv. formulier versturen). De button wordt automatisch `disabled` tijdens loading.
 - **Respecteer minimale aanraakdoelen.** Kies standaard de maat `default` of `large`: die zijn minimaal 48×48px (WCAG 2.5.5). De maat `small` is 40px hoog; gebruik hem alleen waar de ruimte echt beperkt is.
 
-## Design tokens
-
-<!-- tokens: button --dsn-focus-background-color --dsn-focus-color --dsn-focus-outline-width --dsn-focus-outline-style --dsn-focus-outline-color --dsn-focus-outline-offset --dsn-focus-inverse-outline-color -->
-
 ## Toegankelijkheid
 
 - **De toegankelijke naam komt altijd uit `dsn-button__label`.** De tekst in de `<span class="dsn-button__label">` is de naam die schermlezers voorlezen. Gebruik nooit `aria-label` op de button: browser-vertaaltools vertalen dat attribuut niet, en de naam wijkt dan af van wat er visueel staat of zou moeten staan.
@@ -47,3 +43,7 @@ De Button component biedt een consistente, toegankelijke manier om acties te tri
 - **Gebruik het juiste `type`.** De React-component gebruikt standaard `type="button"`. Zet `type="submit"` alleen op de knop die een formulier verstuurt.
 - **Toetsenbord en focus.** De button is bereikbaar met Tab en te activeren met Enter en Spatie. De focus state heeft een duidelijke outline met een tweede, inverse rand, zodat hij op elke achtergrond zichtbaar is.
 - **Aanraakdoel.** In de maten `default` en `large` is de button minimaal 48×48px (WCAG 2.5.5), ook in de icon-only variant. De maat `small` is minimaal 40px hoog en 48px breed: dat haalt WCAG 2.5.8 (24×24px), maar niet 2.5.5. Gebruik `small` daarom alleen waar de ruimte echt beperkt is.
+
+## Design tokens
+
+<!-- tokens: button --dsn-focus-background-color --dsn-focus-color --dsn-focus-outline-width --dsn-focus-outline-style --dsn-focus-outline-color --dsn-focus-outline-offset --dsn-focus-inverse-outline-color -->

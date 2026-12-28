@@ -52,10 +52,6 @@ ActionGroup is een lay-outprimitief voor het groeperen van één of meer gerelat
 </ActionGroup>
 ```
 
-## Design tokens
-
-<!-- tokens: action-group -->
-
 ## Toegankelijkheid
 
 - ActionGroup rendert als `<ul aria-label="...">` met elke actie in een eigen `<li>`. Screenreaders kondigen zo het aantal acties én de groepsnaam aan wanneer de groep focus krijgt.
@@ -71,3 +67,7 @@ De tabvolgorde van Buttons en Links in een ActionGroup moet altijd overeenkomen 
 - Gebruik de CSS property `order` niet op children van ActionGroup: dit ontkoppelt de visuele volgorde van de DOM-volgorde en daarmee ook van de tabvolgorde.
 - Controleer bij een nieuwe of aangepaste ActionGroup met het toetsenbord (Tab) of de focusvolgorde overeenkomt met de visuele volgorde, op elke schermweergave (mobiel/tablet/desktop).
 - Gerelateerd WCAG-succescriterium: [2.4.3 Focus Order (Level A)](https://www.w3.org/WAI/WCAG22/quickref/#focus-order)
+
+## Design tokens
+
+<!-- tokens: action-group -->

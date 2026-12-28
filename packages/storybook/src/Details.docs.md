@@ -37,10 +37,6 @@ De Details component biedt een semantisch correcte uitvouwbare sectie op basis v
 
 - Gebruik `defaultOpen` alleen als er een goede reden is om de inhoud direct zichtbaar te maken (bijv. na een fout of wanneer de context dit vereist).
 
-## Design tokens
-
-<!-- tokens: details -->
-
 ## Toegankelijkheid
 
 - Het native `<details>`/`<summary>` element heeft een impliciete ARIA-rol `group`: geen extra `role` attribuut nodig.
@@ -49,3 +45,7 @@ De Details component biedt een semantisch correcte uitvouwbare sectie op basis v
 - Gebruik **nooit** `aria-label` op de `<summary>`: de zichtbare tekst is de toegankelijke naam.
 - De native browser-aanwijzer is verborgen via `list-style: none` en `summary::-webkit-details-marker { display: none }`.
 - Het chevron-icoon roteert 180° via CSS bij de open staat: geen JavaScript nodig.
+
+## Design tokens
+
+<!-- tokens: details -->

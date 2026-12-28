@@ -31,10 +31,6 @@ De Link component biedt een consistente, toegankelijke manier om hyperlinks weer
 - **Test keyboard navigatie.** Links moeten focusbaar zijn met Tab en activeerbaar met Enter.
 - **Respecteer de onderlijning.** De standaard onderlijning helpt gebruikers links te herkennen. Verwijder deze alleen als er een zeer goede reden is.
 
-## Design tokens
-
-<!-- tokens: link -->
-
 ## Toegankelijkheid
 
 - Links gebruiken het semantische `<a>` HTML element met correcte `href` attributen.
@@ -43,3 +39,7 @@ De Link component biedt een consistente, toegankelijke manier om hyperlinks weer
 - External links bevatten zichtbare tekst "(opent nieuw tabblad)" voor alle gebruikers, niet alleen screenreaders.
 - Links hebben een duidelijke focus state met outline voor keyboard navigatie.
 - De onderlijning helpt gebruikers met kleurenblindheid om links te herkennen. Disabled links hebben geen onderlijning: zo wordt de disabled staat niet alleen via kleur overgebracht.
+
+## Design tokens
+
+<!-- tokens: link -->

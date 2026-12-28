@@ -71,10 +71,6 @@ Een Alert communiceert altijd een toestand die het systeem heeft vastgesteld. El
 - Gebruik Alert **alleen voor dynamisch toegevoegde berichten** die verschijnen na een gebruikersactie. Bij statische inhoud (al aanwezig bij paginalading) voegt `role="alert"` geen waarde toe.
 - Omsluit de Alert met `aria-live="polite"` als je minder urgente meldingen wilt (experimenteel: heeft voorrang op `role="alert"`).
 
-## Design tokens
-
-<!-- tokens: alert -->
-
 ## Toegankelijkheid
 
 - `role="alert"` maakt de component een assertieve live region: screenreaders lezen het voor zodra het in de DOM verschijnt.
@@ -82,3 +78,7 @@ Een Alert communiceert altijd een toestand die het systeem heeft vastgesteld. El
 - Een visueel verborgen variant-label vóór de heading-tekst benoemt de variant voor screenreadergebruikers (`Informatie: `, `Succes: `, `Foutmelding: `, `Let op: `). Aanpasbaar of te onderdrukken via de `variantLabel` prop. Er is bewust gekozen voor echte (verborgen) tekst in plaats van een `aria-label` op het icoon: tekst wordt wél meevertaald door vertaaltools, werkt in braille-weergave en blijft beschikbaar wanneer het icoon wordt onderdrukt via `iconStart={null}`.
 - Pas `headingLevel` aan op de documenthiërarchie zodat de heading in de juiste nesting valt.
 - Alert is niet klikbaar: voor interactieve alertberichten: voeg links of knoppen toe via `children`.
+
+## Design tokens
+
+<!-- tokens: alert -->

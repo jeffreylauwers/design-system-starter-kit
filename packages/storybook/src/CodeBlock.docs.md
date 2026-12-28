@@ -42,13 +42,13 @@ Verwijs met `aria-labelledby` bij voorkeur naar een tekst die al zichtbaar boven
 
 Code loopt altijd van links naar rechts, ook op een pagina in een taal die van rechts naar links loopt. Het React-component zet daarom standaard `dir="ltr"`; zet dat in HTML zelf op de `<pre>`.
 
-## Design tokens
-
-<!-- tokens: code-block -->
-
 ## Toegankelijkheid
 
 - `<pre>` met daarin `<code>`: schermlezers lezen de code als tekst. De code zelf heeft geen eigen ARIA-rol nodig.
 - Een blok dat horizontaal scrollt, moet met het toetsenbord te scrollen zijn (WCAG 2.1.1). Daarvoor krijgt het `tabindex="0"`, een zichtbare focusindicator en een naam via `role="region"` met `aria-labelledby`.
 - `dir="ltr"` houdt de volgorde van de tekens goed op een pagina die van rechts naar links loopt.
 - De tekst haalt een contrast van 4,5:1 op de achtergrond van het blok, in light en dark mode.
+
+## Design tokens
+
+<!-- tokens: code-block -->
