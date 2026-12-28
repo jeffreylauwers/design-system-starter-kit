@@ -22,3 +22,16 @@ fieldset.dsn-form-field--invalid {
     solid var(--dsn-form-field-invalid-border-inline-start-color);
   padding-inline-start: var(--dsn-form-field-invalid-padding-inline-start);
 }
+
+/* Browsers start the border of a fieldset halfway down its legend. A floated
+   legend is laid out as normal content, so the line covers the full height.
+   It stays the first child of the fieldset, so the group keeps its name. */
+fieldset.dsn-form-field--invalid > legend {
+  float: left;
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+
+fieldset.dsn-form-field--invalid > legend + * {
+  clear: both;
+}
