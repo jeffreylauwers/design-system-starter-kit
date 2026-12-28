@@ -25,7 +25,7 @@ export interface BreakoutSectionProps extends React.HTMLAttributes<HTMLElement> 
  * @example
  * ```tsx
  * <BreakoutSection style={{ backgroundColor: 'var(--dsn-color-accent-1-inverse-bg-default)' }}>
- *   <div style={{ maxInlineSize: 'var(--dsn-page-max-inline-size)', marginInline: 'auto', paddingInline: 'var(--dsn-page-body-padding-inline)' }}>
+ *   <div className="dsn-page-body__inner">
  *     <Heading level={2}>Uitgeslagen sectie</Heading>
  *   </div>
  * </BreakoutSection>

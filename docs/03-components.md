@@ -260,9 +260,7 @@ Laat een sectie "uitslaan" buiten een beperkte paginabreedte om de volledige vie
   style="background-color: var(--dsn-color-accent-1-bg-default);"
 >
   <!-- inhoud die de volledige viewportbreedte beslaat -->
-  <div
-    style="max-inline-size: var(--dsn-page-max-inline-size); margin-inline: auto; padding-inline: var(--dsn-page-body-padding-inline);"
-  >
+  <div class="dsn-page-body__inner">
     <h2>Sectietitel</h2>
     <p>Inhoud herbeperkt via inner wrapper.</p>
   </div>
@@ -275,13 +273,7 @@ Laat een sectie "uitslaan" buiten een beperkte paginabreedte om de volledige vie
 <BreakoutSection
   style={{ backgroundColor: 'var(--dsn-color-accent-1-bg-default)' }}
 >
-  <div
-    style={{
-      maxInlineSize: 'var(--dsn-page-max-inline-size)',
-      marginInline: 'auto',
-      paddingInline: 'var(--dsn-page-body-padding-inline)',
-    }}
-  >
+  <div className="dsn-page-body__inner">
     <Heading level={2}>Sectietitel</Heading>
     <Paragraph>Inhoud herbeperkt via inner wrapper.</Paragraph>
   </div>

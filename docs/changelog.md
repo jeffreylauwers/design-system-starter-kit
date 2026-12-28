@@ -14,6 +14,10 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 Het GitHub-template, de skill `/new-component-issue`, `CONTRIBUTING.md` en `CLAUDE.md` noemen nu dezelfde stappen voor een nieuw component, inclusief de `exports` map, het manifest en de Figma-matrix ([#330](https://github.com/jeffreylauwers/design-system-starter-kit/issues/330), [#331](https://github.com/jeffreylauwers/design-system-starter-kit/issues/331)). De skill `/new-issue` leest het GitHub-template in plaats van een eigen kopie bij te houden. Een test controleert dat er in geen van de vier een stap ontbreekt.
 
+### Hero en BreakoutSection: stories met de echte paginabreedte
+
+De stories van Hero en BreakoutSection staan nu in een `PageBody`, met de paginabreedte uit de tokens in plaats van een vaste `960px`. De voorbeelden van BreakoutSection begrenzen de inhoud met de klasse `dsn-page-body__inner` in plaats van losse stijlen. Aan de componenten zelf verandert niets.
+
 ### Hero en PageFooter: leesbare tekst op een donkere achtergrond
 
 Links en lijsten in een Hero met `inverse`, `image` of `image-blend` krijgen nu een lichte kleur. Voorheen had een link in een inverse Hero dezelfde kleur als de achtergrond en was hij onzichtbaar. In een inverse PageFooter geldt dat nu ook voor PreHeading, headings, genummerde lijsten, IconList en een link tijdens het indrukken. De HTML en de tokens veranderen niet.

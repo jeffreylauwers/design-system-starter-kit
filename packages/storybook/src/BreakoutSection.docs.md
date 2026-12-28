@@ -23,22 +23,20 @@ De parent `.dsn-page-body` heeft `overflow-x: clip` zodat er geen horizontale sc
 
 - De hele pagina full-width moet zijn: gebruik dan `--dsn-page-max-inline-size: none` op `PageLayout`.
 - Je het component buiten een `PageBody` gebruikt: de formule werkt alleen correct als de directe parent een beperkte breedte heeft.
-- De content zelf ook full-width moet zijn zonder beperking: voeg dan een inner container toe met `max-inline-size` en `margin-inline: auto`.
+- De content zelf ook full-width moet zijn zonder beperking: voeg dan een inner container toe met `dsn-page-body__inner`.
 
 ## Goed gebruik
 
 ### Herbeperking van de inhoud
 
-De BreakoutSection breekt de containerbreedte open, maar de inhoud erin hoeft niet ook full-width te zijn. Gebruik een inner wrapper om de tekstinhoud opnieuw te beperken:
+De BreakoutSection breekt de containerbreedte open, maar de inhoud erin hoeft niet ook full-width te zijn. Gebruik een inner wrapper met `dsn-page-body__inner` om de tekstinhoud opnieuw te beperken:
 
 ```html
 <section
   class="dsn-breakout-section"
   style="background-color: var(--dsn-color-accent-1-inverse-bg-default); padding-block: var(--dsn-space-block-4xl);"
 >
-  <div
-    style="max-inline-size: var(--dsn-page-max-inline-size); margin-inline: auto; padding-inline: var(--dsn-page-body-padding-inline);"
-  >
+  <div class="dsn-page-body__inner">
     <h2>Sectietitel</h2>
     <p>Inhoud die opnieuw beperkt is tot de paginabreedte.</p>
   </div>
