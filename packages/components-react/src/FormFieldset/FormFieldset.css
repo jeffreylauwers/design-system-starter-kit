@@ -1,6 +1,8 @@
 /**
  * FormFieldset Component Styles for React
- * Re-exports the base FormFieldset styles from components-html
+ * Re-exports the base FormFieldset styles from components-html, plus
+ * FormFieldLabel for the suffix it renders inside a legend heading
  */
 
+@import '../../../components-html/src/form-field-label/form-field-label.css';
 @import '../../../components-html/src/form-fieldset/form-fieldset.css';

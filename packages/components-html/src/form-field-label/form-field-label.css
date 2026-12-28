@@ -68,3 +68,9 @@
   color: var(--dsn-form-field-label-suffix-color);
   margin-inline-start: var(--dsn-form-field-label-suffix-margin-inline-start);
 }
+
+/* In a heading the suffix gets its own line, below the large text */
+.dsn-heading .dsn-form-field-label-suffix {
+  display: block;
+  margin-inline-start: 0;
+}

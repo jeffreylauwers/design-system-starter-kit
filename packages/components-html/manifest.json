@@ -2021,6 +2021,33 @@
             ]
           },
           {
+            "name": "labelHeadingLevel",
+            "values": [1, 2, 3, 4, 5, 6],
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "Bepaalt het HTML-element, niet het uiterlijk."
+              }
+            ]
+          },
+          {
+            "name": "labelHeadingAppearance",
+            "values": [
+              "heading-1",
+              "heading-2",
+              "heading-3",
+              "heading-4",
+              "heading-5",
+              "heading-6"
+            ],
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "Bewust niet in Figma: een label als heading is alleen in code beschikbaar."
+              }
+            ]
+          },
+          {
             "name": "description",
             "type": "ReactNode",
             "figma": [
@@ -2257,6 +2284,33 @@
           {
             "name": "legendSuffix",
             "type": "string",
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "Geen eigen set in Figma: in Figma is dit een FormField (dezelfde CSS, een <fieldset> in plaats van een <div>)."
+              }
+            ]
+          },
+          {
+            "name": "legendHeadingLevel",
+            "values": [1, 2, 3, 4, 5, 6],
+            "figma": [
+              {
+                "kind": "none",
+                "reason": "Geen eigen set in Figma: in Figma is dit een FormField (dezelfde CSS, een <fieldset> in plaats van een <div>)."
+              }
+            ]
+          },
+          {
+            "name": "legendHeadingAppearance",
+            "values": [
+              "heading-1",
+              "heading-2",
+              "heading-3",
+              "heading-4",
+              "heading-5",
+              "heading-6"
+            ],
             "figma": [
               {
                 "kind": "none",

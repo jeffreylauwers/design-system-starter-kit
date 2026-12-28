@@ -250,4 +250,79 @@ describe('FormField', () => {
       'test-description'
     );
   });
+
+  describe('label as heading', () => {
+    it('renders no heading by default', () => {
+      render(
+        <FormField label="Naam" htmlFor="name">
+          <TextInput id="name" />
+        </FormField>
+      );
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    });
+
+    it('wraps the label in a heading and keeps the label linked', () => {
+      render(
+        <FormField label="Naam" htmlFor="name" labelHeadingLevel={1}>
+          <TextInput id="name" />
+        </FormField>
+      );
+      const heading = screen.getByRole('heading', { level: 1, name: 'Naam' });
+      expect(heading).toHaveClass('dsn-heading--heading-1');
+      expect(heading.firstElementChild?.tagName).toBe('LABEL');
+      expect(screen.getByLabelText('Naam')).toHaveAttribute('id', 'name');
+    });
+
+    it('sets the appearance independently of the level', () => {
+      render(
+        <FormField
+          label="Naam"
+          htmlFor="name"
+          labelHeadingLevel={2}
+          labelHeadingAppearance="heading-4"
+        >
+          <TextInput id="name" />
+        </FormField>
+      );
+      expect(screen.getByRole('heading', { level: 2 })).toHaveClass(
+        'dsn-heading--heading-4'
+      );
+    });
+
+    it('ignores the appearance without a level', () => {
+      render(
+        <FormField
+          label="Naam"
+          htmlFor="name"
+          labelHeadingAppearance="heading-4"
+        >
+          <TextInput id="name" />
+        </FormField>
+      );
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    });
+
+    it('keeps the suffix in the heading and the texts linked', () => {
+      render(
+        <FormField
+          label="Naam"
+          htmlFor="name"
+          labelSuffix="(niet verplicht)"
+          labelHeadingLevel={1}
+          description="Help text"
+          error="Error message"
+          status="Status message"
+        >
+          <TextInput id="name" />
+        </FormField>
+      );
+      expect(screen.getByRole('heading')).toContainElement(
+        screen.getByText('(niet verplicht)')
+      );
+      expect(screen.getByRole('textbox')).toHaveAttribute(
+        'aria-describedby',
+        'name-description name-error name-status'
+      );
+    });
+  });
 });

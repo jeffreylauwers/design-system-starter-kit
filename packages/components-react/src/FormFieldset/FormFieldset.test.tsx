@@ -152,4 +152,72 @@ describe('FormFieldset', () => {
       'polite'
     );
   });
+
+  describe('legend as heading', () => {
+    it('renders no heading by default', () => {
+      render(<FormFieldset legend="Interesses">{renderGroup()}</FormFieldset>);
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    });
+
+    it('puts the heading inside the legend and keeps the group name', () => {
+      render(
+        <FormFieldset legend="Interesses" legendHeadingLevel={1}>
+          {renderGroup()}
+        </FormFieldset>
+      );
+      const heading = screen.getByRole('heading', { level: 1 });
+      expect(heading).toHaveClass('dsn-heading--heading-1');
+      expect(heading.parentElement?.tagName).toBe('LEGEND');
+      const group = screen.getByRole('group', { name: 'Interesses' });
+      expect(group.firstElementChild?.tagName).toBe('LEGEND');
+    });
+
+    it('sets the appearance independently of the level', () => {
+      render(
+        <FormFieldset
+          legend="Interesses"
+          legendHeadingLevel={2}
+          legendHeadingAppearance="heading-4"
+        >
+          {renderGroup()}
+        </FormFieldset>
+      );
+      expect(screen.getByRole('heading', { level: 2 })).toHaveClass(
+        'dsn-heading--heading-4'
+      );
+    });
+
+    it('ignores the appearance without a level', () => {
+      render(
+        <FormFieldset legend="Interesses" legendHeadingAppearance="heading-4">
+          {renderGroup()}
+        </FormFieldset>
+      );
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    });
+
+    it('keeps the suffix in the heading and the texts linked', () => {
+      render(
+        <FormFieldset
+          legend="Interesses"
+          legendSuffix="(niet verplicht)"
+          legendHeadingLevel={1}
+          description="Help text"
+          error="Error message"
+          status="Status message"
+          id="interests"
+        >
+          {renderGroup()}
+        </FormFieldset>
+      );
+      expect(screen.getByRole('heading')).toContainElement(
+        screen.getByText('(niet verplicht)')
+      );
+      expect(screen.getAllByText('(niet verplicht)')).toHaveLength(1);
+      expect(screen.getByRole('group')).toHaveAttribute(
+        'aria-describedby',
+        'interests-description interests-error interests-status'
+      );
+    });
+  });
 });

@@ -43,6 +43,7 @@ Wanneer er een `error` prop aanwezig is, krijgt het hele FormField een dikke rod
 - **label** - Altijd verplicht, houd kort (1-3 woorden)
 - **htmlFor** - Verplicht voor accessibility, moet matchen met control ID
 - **labelSuffix** - Gebruik "(niet verplicht)" of "(verplicht)" waar nodig
+- **labelHeadingLevel** en **labelHeadingAppearance** - Alleen als dit de enige vraag op de pagina is, zie "Label als heading"
 - **description** - Voor hulptekst die altijd zichtbaar is
 - **error** - Voor validatie fouten, toon alleen na interactie
 - **status** - Voor realtime feedback (character count, password strength)
@@ -55,9 +56,9 @@ Staat er maar één vraag op de pagina, dan is die vraag ook de titel van de pag
 
 - Gebruik dit alleen als de pagina één vraag heeft. Bij meer vragen beschrijft de heading het onderwerp en houdt elk veld zijn gewone label.
 - De heading staat **om** het label heen. Bij een legend is dat andersom, zie [FormFieldset](?path=/docs/components-formfieldset--docs).
-- Het `level` van de heading volgt uit de opbouw van de pagina, meestal `1`. Is de titel van het formulier al de `h1`, zoals in een meerstappenformulier, gebruik dan `level={2}`. Met `appearance` kies je de grootte los daarvan.
-- De heading bepaalt de typografie en de ruimte eronder. De stijl van het label vervalt.
-- De prop `label` van FormField accepteert alleen tekst. Stel het veld daarom zelf samen uit de sub-componenten. Voeg je een description, error of status toe, zet dan zelf de ID's en `aria-describedby` op de control, en bij een error ook `dsn-form-field--invalid` op de container.
+- Zet `labelHeadingLevel` op het niveau dat bij de opbouw van de pagina past, meestal `1`. Is de titel van het formulier al de `h1`, zoals in een meerstappenformulier, gebruik dan `2`.
+- Met `labelHeadingAppearance` kies je de grootte los van het niveau. Zonder deze prop volgt de grootte het niveau.
+- De heading bepaalt de typografie en de ruimte eronder. De stijl van het label vervalt. De suffix houdt zijn eigen, kleinere stijl en staat op een eigen regel, binnen de heading.
 
 <!-- LABEL-ALS-HEADING -->
 
