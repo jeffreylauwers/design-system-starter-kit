@@ -60,7 +60,7 @@ pnpm test:watch
 # TypeScript type checking (all packages)
 pnpm type-check
 
-# Lint code
+# Lint code (fails on errors and warnings)
 pnpm lint
 
 # Fix linting issues
@@ -882,6 +882,11 @@ Het project gebruikt Husky en lint-staged om controles te draaien vóór een com
 - **Configbestand:** `eslint.config.mjs` (flat config, ESLint 10)
 - **Genegeerd:** `dist`, `build`, `*.generated.*`-bestanden
 - **Regels:** `@eslint/js` recommended, `typescript-eslint` recommended, `@eslint-react/eslint-plugin` (recommended-typescript), `eslint-plugin-react-hooks` (inclusief de React Compiler-regels) en `eslint-plugin-storybook`
+- **Drempel:** nul warnings. `pnpm lint` draait met `--max-warnings 0`, dus één warning maakt de run rood, lokaal en in CI
+
+De drempel staat in het script en niet alleen in `ci.yml`, zodat een groene lokale run ook een groene CI betekent. De pre-commit hook blokkeert niet op warnings: tussentijds werk committen kan, CI is de poort.
+
+Brengt een update van een ESLint-plugin nieuwe warnings mee, los ze dan op in de PR met die update, of zet de regel daar bewust uit in `eslint.config.mjs`, met de reden erbij.
 
 ### TypeScript
 

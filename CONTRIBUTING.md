@@ -134,7 +134,7 @@ packages/design-tokens/src/tokens/themes/start/colors-dark.json   # always updat
 Draai deze commando's en los fouten op voordat je een PR opent:
 
 ```bash
-pnpm lint            # 0 lint errors
+pnpm lint            # 0 lint errors and warnings
 pnpm format:check    # code is formatted
 pnpm build           # required: generates source files the type-check needs
 pnpm type-check      # 0 TypeScript errors, all packages including Storybook
