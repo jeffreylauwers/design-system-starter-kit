@@ -25,11 +25,6 @@
         "$value": "{dsn.text.line-height.md}",
         "$type": "lineHeight",
         "$description": "Regelafstand."
-      },
-      "margin-inline-start": {
-        "$value": "{dsn.space.text.sm}",
-        "$type": "dimension",
-        "$description": "Ruimte voor het component."
       }
     }
   }
