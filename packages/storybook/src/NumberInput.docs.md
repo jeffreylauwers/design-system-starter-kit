@@ -27,13 +27,6 @@ De NumberInput component is een gespecialiseerd invoerveld voor het invoeren van
 - **Geef validatie feedback.** Gebruik de `invalid` prop in combinatie met `aria-invalid` en een `FormFieldErrorMessage`.
 - **Beperk de inline-size.** Gebruik de `inlineSize` prop om de inline-size af te stemmen op de verwachte waarde (bijv. `xs` voor leeftijd, `sm` voor postcode).
 
-## Toegankelijkheid
-
-- Gebruikt `type="text"` om problemen met `type="number"` te vermijden (screen reader inconsistenties, stille validatie, scrollwiel-interactie).
-- `inputmode="numeric"` zorgt voor een cijfertoetsenbord op mobiel.
-- `pattern="[0-9]*"` biedt backwards compatibility voor oudere iOS-apparaten.
-- Bij `allowDecimals={true}` wordt `inputmode="decimal"` gebruikt voor een toetsenbord met komma/punt.
-
 ## Toestanden
 
 - **Default**: Leeg, klaar voor invoer
@@ -47,3 +40,10 @@ De NumberInput component is een gespecialiseerd invoerveld voor het invoeren van
 ## Design tokens
 
 NumberInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).
+
+## Toegankelijkheid
+
+- Gebruikt `type="text"` om problemen met `type="number"` te vermijden (screen reader inconsistenties, stille validatie, scrollwiel-interactie).
+- `inputmode="numeric"` zorgt voor een cijfertoetsenbord op mobiel.
+- `pattern="[0-9]*"` biedt backwards compatibility voor oudere iOS-apparaten.
+- Bij `allowDecimals={true}` wordt `inputmode="decimal"` gebruikt voor een toetsenbord met komma/punt.

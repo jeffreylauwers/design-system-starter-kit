@@ -28,12 +28,6 @@ De SearchInput component is een gespecialiseerd invoerveld voor zoekfunctionalit
 - **Combineer met FormField voor een label.** Gebruik `FormFieldLabel` of `FormField` voor toegankelijkheid.
 - **Kies de juiste inline-size.** Gebruik `inlineSize` met `md`, `lg`, `xl` of `full`. `xs` en `sm` bestaan bij SearchInput niet: naast het zoekicoon blijft dan te weinig ruimte over voor de zoekterm.
 
-## Toegankelijkheid
-
-- Het zoekicoon heeft `aria-hidden="true"`: het is puur decoratief en wordt niet voorgelezen door screen readers.
-- De native browser clear-knop (×) van `type="search"` is verborgen via CSS. Een clear-knop wordt later geïmplementeerd als een apart patroon.
-- De extra `padding-inline-start` zorgt ervoor dat ingevoerde tekst nooit over het icoon heen loopt.
-
 ## Opbouw
 
 Een SearchInput bestaat uit:
@@ -57,3 +51,9 @@ Een SearchInput bestaat uit:
 <!-- tokens: search-input -->
 
 SearchInput erft verder alle tokens van [TextInput](?path=/docs/components-textinput--docs).
+
+## Toegankelijkheid
+
+- Het zoekicoon heeft `aria-hidden="true"`: het is puur decoratief en wordt niet voorgelezen door screen readers.
+- De native browser clear-knop (×) van `type="search"` is verborgen via CSS. Een clear-knop wordt later geïmplementeerd als een apart patroon.
+- De extra `padding-inline-start` zorgt ervoor dat ingevoerde tekst nooit over het icoon heen loopt.

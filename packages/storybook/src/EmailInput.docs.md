@@ -26,12 +26,6 @@ De EmailInput component is een gespecialiseerd invoerveld voor e-mailadressen. H
 - **Geef validatie feedback.** Gebruik de `invalid` prop in combinatie met `aria-invalid` en een `FormFieldErrorMessage`.
 - **Kies de juiste inline-size.** Gebruik `inlineSize` met `md`, `lg`, `xl` of `full`. `xs` en `sm` bestaan bij EmailInput niet: een e-mailadres past daar vrijwel nooit in.
 
-## Toegankelijkheid
-
-- `type="email"` zorgt voor ingebouwde browservalidatie en een geoptimaliseerd mobiel toetsenbord.
-- `inputmode="email"` geeft op mobiel een toetsenbord met @-teken en veelgebruikte domeinsuffixen.
-- `autocomplete="email"` maakt het voor gebruikers eenvoudig om hun e-mailadres in te vullen zonder te typen.
-
 ## Toestanden
 
 - **Default**: Leeg, klaar voor invoer
@@ -45,3 +39,9 @@ De EmailInput component is een gespecialiseerd invoerveld voor e-mailadressen. H
 ## Design tokens
 
 EmailInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).
+
+## Toegankelijkheid
+
+- `type="email"` zorgt voor ingebouwde browservalidatie en een geoptimaliseerd mobiel toetsenbord.
+- `inputmode="email"` geeft op mobiel een toetsenbord met @-teken en veelgebruikte domeinsuffixen.
+- `autocomplete="email"` maakt het voor gebruikers eenvoudig om hun e-mailadres in te vullen zonder te typen.
