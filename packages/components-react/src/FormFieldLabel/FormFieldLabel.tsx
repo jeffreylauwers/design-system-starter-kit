@@ -4,17 +4,17 @@ import './FormFieldLabel.css';
 
 export interface FormFieldLabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
   /**
-   * Optional suffix text displayed after the label (e.g., "(niet verplicht)")
+   * Optionele tekst na het label, bijvoorbeeld "(niet verplicht)" of "(verplicht)"
    */
   suffix?: string;
 
   /**
-   * Additional CSS class names
+   * Extra CSS-klassen, naast `dsn-form-field-label`
    */
   className?: string;
 
   /**
-   * Label content
+   * Inhoud van het label
    */
   children?: React.ReactNode;
 }
@@ -48,7 +48,12 @@ export const FormFieldLabel = React.forwardRef<
   return (
     <label ref={ref} className={classes} {...props}>
       {children}
-      {suffix && <span className="dsn-form-field-label-suffix">{suffix}</span>}
+      {suffix && (
+        <>
+          {/* The space separates the words in the accessible name */}{' '}
+          <span className="dsn-form-field-label-suffix">{suffix}</span>
+        </>
+      )}
     </label>
   );
 });

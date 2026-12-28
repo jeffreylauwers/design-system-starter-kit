@@ -59,6 +59,7 @@
  * Form Field Label Suffix
  * Optional suffix text within the label (e.g., "(niet verplicht)")
  * Same size but regular weight and inline with label text
+ * Keep whitespace before the span: it separates the words in the accessible name
  */
 .dsn-form-field-label-suffix {
   font-family: var(--dsn-form-field-label-suffix-font-family);

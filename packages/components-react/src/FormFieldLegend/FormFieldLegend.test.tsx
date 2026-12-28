@@ -46,6 +46,17 @@ describe('FormFieldLegend', () => {
     expect(legend).toContainElement(suffix);
   });
 
+  it('separates the suffix with a space in the accessible name', () => {
+    render(
+      <fieldset>
+        <FormFieldLegend suffix="(niet verplicht)">Interesses</FormFieldLegend>
+      </fieldset>
+    );
+    expect(screen.getByRole('group')).toHaveAccessibleName(
+      'Interesses (niet verplicht)'
+    );
+  });
+
   it('does not render a suffix element without suffix', () => {
     const { container } = render(
       <fieldset>

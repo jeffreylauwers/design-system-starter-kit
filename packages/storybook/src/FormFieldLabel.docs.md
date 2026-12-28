@@ -56,6 +56,6 @@ De FormFieldLabel component is een gestandaardiseerd label element voor form con
 - Labels zijn essentieel voor accessibility: elke form control moet een label hebben.
 - Gebruik `htmlFor` attribuut om label te koppelen aan input (of wrap in FormField).
 - Screenreaders lezen het label én de suffix voor.
-- Suffix tekst is onderdeel van het label en wordt meegelezen.
+- Suffix tekst is onderdeel van het label en wordt meegelezen. Zet in HTML een spatie of regeleinde vóór de `<span>`, anders wordt de naam van het veld "Naam(niet verplicht)". In React gebeurt dat vanzelf.
 - Overweeg aria-required="true" op verplichte velden (naast visuele suffix).
 - Labels moeten altijd zichtbaar zijn (geen placeholder-only patterns).

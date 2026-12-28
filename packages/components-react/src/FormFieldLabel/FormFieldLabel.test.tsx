@@ -63,6 +63,20 @@ describe('FormFieldLabel', () => {
       expect(suffix.parentElement?.tagName).toBe('LABEL');
     });
 
+    it('separates the suffix with a space in the accessible name', () => {
+      render(
+        <>
+          <FormFieldLabel htmlFor="name" suffix="(niet verplicht)">
+            Naam
+          </FormFieldLabel>
+          <input id="name" />
+        </>
+      );
+      expect(screen.getByRole('textbox')).toHaveAccessibleName(
+        'Naam (niet verplicht)'
+      );
+    });
+
     it('does not render suffix when not provided', () => {
       render(<FormFieldLabel>Label without suffix</FormFieldLabel>);
       expect(screen.queryByText('(niet verplicht)')).not.toBeInTheDocument();

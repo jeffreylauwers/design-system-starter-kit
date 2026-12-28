@@ -49,7 +49,12 @@ export const FormFieldLegend = React.forwardRef<
   return (
     <legend ref={ref} className={classes} {...props}>
       {children}
-      {suffix && <span className="dsn-form-field-label-suffix">{suffix}</span>}
+      {suffix && (
+        <>
+          {/* The space separates the words in the accessible name */}{' '}
+          <span className="dsn-form-field-label-suffix">{suffix}</span>
+        </>
+      )}
     </legend>
   );
 });

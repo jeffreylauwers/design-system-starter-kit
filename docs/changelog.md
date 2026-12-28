@@ -18,6 +18,12 @@ Staat er één vraag op een pagina, dan is die vraag ook de titel van de pagina 
 
 **CSS:** staat een `dsn-form-field-label` direct in een `dsn-heading`, of andersom, dan bepaalt de heading de typografie en de ruimte eronder. Voorheen hield het label zijn eigen lettergrootte, en telden de marges van legend en heading bij elkaar op.
 
+### FormFieldLabel en FormFieldLegend: spatie voor de suffix
+
+De toegankelijke naam van een veld met een suffix is nu "Naam (niet verplicht)" in plaats van "Naam(niet verplicht)" ([#608](https://github.com/jeffreylauwers/design-system-starter-kit/issues/608)). React zet een spatie tussen de tekst en de suffix, ook via FormField en FormFieldset. De zichtbare ruimte wordt daardoor ongeveer 5px groter, gelijk aan de HTML-voorbeelden in de docs en aan Figma.
+
+**Gebruik je de HTML/CSS-laag,** zet dan een spatie of regeleinde vóór de `<span class="dsn-form-field-label-suffix">`. De HTML-tab in Storybook liet die spatie eerder weg. **Zoeken je tests** op de volledige naam van een veld met suffix, pas die dan aan.
+
 ### Figma: alle componenten nagelopen op visuele gelijkheid
 
 Alle component sets in Figma zijn naast de code gelegd. Waar ze afweken zijn de matrices, de generator en de plugin aangepast; de CSS en de tokens niet.
