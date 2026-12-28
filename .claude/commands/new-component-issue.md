@@ -109,10 +109,10 @@ Vraag specifiek naar:
 
 Leid dit zoveel mogelijk zelf af uit 2b en 2c, en leg het aan de gebruiker voor. Het manifest-schema eist een `api`-blok; `tests/manifest-react.test.ts` en `tests/manifest-figma.test.ts` vergelijken het met React en met de Figma-matrix.
 
-1. **Manifest-basis**: `cssBlock`, `category` (een van `accessibility`, `branding`, `content`, `display-feedback`, `form-field`, `form-input`, `form-option`, `layout`, `navigation`, `section`), `purpose` (één Engelse zin, zoals de bestaande entries), `platforms`. Bepaal de bestandslocatie: `packages/components-html/src/{component-name}/{component-name}.manifest.json`, of de map van de `cssBlock` als het component geen eigen map heeft.
+1. **Manifest-basis**: `cssBlock`, `category` (een van `accessibility`, `branding`, `content`, `display-feedback`, `form-field`, `form-input`, `form-option`, `layout`, `navigation`, `section`), `purpose` (één Engelse zin, zoals de bestaande entries), `platforms` (altijd `html-css` en `react`; `web-components` is uitgefaseerd). Bepaal de bestandslocatie: `packages/components-html/src/{component-name}/{component-name}.manifest.json`, of de map van de `cssBlock` als het component geen eigen map heeft.
 
-2. **Krijgt het een Figma-matrix?** De regel: elk component in het manifest krijgt een matrix, behalve:
-   - layoutcomponenten zonder eigen verschijning (zoals Stack, Grid, Container); ActionGroup is de uitzondering omdat zijn slot iets draagt
+2. **Krijgt het een Figma-matrix?** De component tokens gaan vanzelf mee: `build-figma.js` leest alle bestanden in `src/tokens/components/`, dus daar hoort geen acceptatiecriterium voor in het issue. Het component zelf gaat niet vanzelf mee: zonder matrix komt het niet in Figma. De regel: elk component in het manifest krijgt een matrix, behalve:
+   - layoutcomponenten zonder eigen verschijning (BreakoutSection, Container, Grid, PageBody, PageLayout, Stack); ActionGroup is de uitzondering omdat zijn slot iets draagt
    - componenten die het canvas zelf zijn (Body, Icon)
    - componenten met dezelfde CSS als een bestaand component op een ander HTML-element (ButtonLink naast Button, EmailInput naast TextInput)
    - overig: Backdrop, patronen en templates
@@ -233,7 +233,7 @@ Bouw de body op in deze volgorde. Vul in wat de gebruiker aanleverde; gebruik HT
 
 > ⚠️ **Review vereist vóór implementatie**, net als de tokens.
 
-- **Categorie:** `[category]` · **Platforms:** `[html-css, react, ...]`
+- **Categorie:** `[category]` · **Platforms:** `html-css`, `react`
 - **Purpose:** [één Engelse zin]
 - **Figma-matrix:** [ja / nee, omdat ...]
 
@@ -285,7 +285,7 @@ Bouw de body op in deze volgorde. Vul in wat de gebruiker aanleverde; gebruik HT
 - [ ] `.docs.md` volledig in het Nederlands, met de vaste kopjes in deze volgorde: `## Doel`, `## Wel gebruiken als...`, `## Niet gebruiken als...`, `## Goed gebruik`, `## Design tokens` (marker `<!-- tokens: [component-name] -->`), `## Toegankelijkheid`
 - [ ] Bullets onder Wel/Niet gebruiken als... overgenomen uit dit issue
 - [ ] Stories volgens de vaste secties: [concreet invullen, bijv. `Default`, `WithDescription`, `Disabled`, `AllStates`, `ShortText`, `LongText`, `RTL`, `RTLLongText`]
-- [ ] `Introduction.mdx` bijgewerkt (datum + componentnaam in de lijst)
+- [ ] `packages/storybook/src/Introduction.mdx` bijgewerkt (datum + componentnaam in de lijst)
 
 ---
 
@@ -294,6 +294,7 @@ Bouw de body op in deze volgorde. Vul in wat de gebruiker aanleverde; gebruik HT
 - [ ] Feature branch: `git checkout -b feature/[component-name]`
 - [ ] Alle acceptatiecriteria afgevinkt
 - [ ] Kwaliteitscontrole in CI-volgorde groen: `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm type-check`, `pnpm test` (inclusief `tests/manifest-react.test.ts` en `tests/manifest-figma.test.ts`)
+- [ ] Specificatie toegevoegd aan `docs/03-components.md`, entry in `docs/changelog.md` onder `## Unreleased`
 - [ ] Decision record in `docs/decisions/` bij een nieuwe architectuurkeuze, `CLAUDE.md` bij een nieuwe projectregel
 - [ ] PR aangemaakt (`gh pr create`), CI groen, gemerged (`gh pr merge --merge`)
 

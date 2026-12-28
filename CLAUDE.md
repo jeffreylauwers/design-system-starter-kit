@@ -290,7 +290,8 @@ packages/components-html/src/{component-name}/
 packages/components-react/src/{ComponentName}/
   ├── {ComponentName}.tsx               # React wrapper
   ├── {ComponentName}.test.tsx          # Tests
-  └── {ComponentName}.css              # @import van components-html CSS
+  ├── {ComponentName}.css              # @import van components-html CSS
+  └── index.ts                         # Exporteert component + prop types
 
 packages/storybook/src/
   ├── {ComponentName}.stories.tsx       # Storybook stories
@@ -305,6 +306,9 @@ packages/storybook/src/
 - `packages/figma-sync/src/matrices/{component-name}.js`: Figma-matrix, met enum-assen via `axisValues` uit het manifest. Elk component krijgt er een, behalve wat in "Welke componenten wel en niet een matrix krijgen" in `packages/figma-sync/README.md` staat; valt een nieuw component daaronder, zet het daar met naam en reden bij. Controleer met `pnpm build:figma-components {component-name}` en kijk de gegenereerde `dist/{component-name}.json` na
 - `packages/components-html/package.json`: nieuwe entry toevoegen aan de `exports` map (`"./component-name": "./src/component-name/component-name.css"`) — de build-script pikt CSS automatisch op, maar de exports map niet
 - `packages/storybook/src/Introduction.mdx`: datum updaten + component in de lijst
+- `docs/03-components.md`: specificatie toevoegen
+
+Dezelfde stappen staan in `.github/ISSUE_TEMPLATE/backlog-item.md`, `.claude/commands/new-component-issue.md` en `CONTRIBUTING.md`. Verandert er een stap, pas ze dan alle vier aan; `tests/new-component-checklist.test.ts` faalt als er ergens een stap ontbreekt. `/new-issue` leest het GitHub-template en heeft geen eigen kopie.
 
 ### Token-bestanden (indien nieuwe tokens nodig)
 
