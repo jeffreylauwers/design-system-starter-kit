@@ -599,6 +599,39 @@ Oudere stories-bestanden importeren nog `DocsPage` uit hun `.docs.mdx` en zetten
 - ❌ `HighContrast` stories: CSS-simulatie geeft onrealistisch beeld
 - ❌ `LargeText` stories: form inputs gebruiken `clamp()` met rem-waarden; een wrapper div heeft geen effect
 
+### Namen van stories
+
+Storybook leidt de naam in de sidebar af uit de **export-naam**: `WithImagePreview` wordt "With Image Preview". De Engelse eis geldt dus op de export-naam:
+
+| Patroon             | ✅ Correct                      | ❌ Niet doen                         |
+| ------------------- | ------------------------------- | ------------------------------------ |
+| Overzicht           | `export const AllStates`        | `export const AlleStates`            |
+| Lange tekst         | `export const LongText`         | `export const LangeTekst`            |
+| Korte tekst         | `export const ShortText`        | `export const KorteTekst`            |
+| Met iets            | `export const WithImagePreview` | `export const MetAfbeeldingspreview` |
+| Interactief variant | `export const Interactive`      | `export const Interactief`           |
+| RTL                 | `export const RTL`              | `export const Rtl`                   |
+| Bestandslijst       | `export const FileList`         | `export const Bestandslijst`         |
+
+Voeg een expliciete `name` **alleen** toe wanneer die afwijkt van de afgeleide naam, bijvoorbeeld bij sentence case of leestekens die niet uit een export-naam te halen zijn. Een `name` die gelijk is aan de afgeleide naam is redundant, en de eslint-regel `storybook/no-redundant-story-name` klaagt erover.
+
+```tsx
+// ✅ Geen name nodig: Storybook maakt hier zelf 'RTL' van
+export const RTL: Story = {
+  decorators: [rtlDecorator],
+};
+
+// ✅ name wijkt af van de afgeleide naam ('With List Validation')
+export const WithListValidation: Story = {
+  name: 'With list (validation)',
+};
+
+// ❌ Redundant: dit is precies wat Storybook zelf al afleidt
+export const LongText: Story = {
+  name: 'Long Text',
+};
+```
+
 ### Patroon voor het MDX-bestand
 
 ```mdx
@@ -631,6 +664,20 @@ export const [intro, rest] = docs.split('<!-- VOORBEELD -->');
 ```
 
 ### Secties van het Markdown-bestand
+
+Elk component heeft een `.docs.md` met vaste secties in deze volgorde:
+
+1. **Titel + korte beschrijving** (één zin)
+2. **Doel**: wat doet het component en wanneer gebruik je het?
+3. **Wel gebruiken als...**: bulletlijst. Formuleer elk item zo dat het de zin na het kopje afmaakt ("Je een ... wilt tonen", "De gebruiker ... moet ...")
+4. **Niet gebruiken als...**: bulletlijst, zelfde zinsopbouw, met het alternatief na een dubbele punt
+5. **Goed gebruik**: subsecties per onderwerp
+6. **Design tokens**: een marker `<!-- tokens: {component-name} -->`, geen handgeschreven tabel. `DocsMarkdown` maakt er een tabel van met namen en descriptions uit de token-JSON (zie [DocsMarkdown](#docsmarkdown))
+7. **Toegankelijkheid**: toegankelijkheidsaandachtspunten
+
+Alle kopjes en teksten in een `.docs.md` zijn Nederlands. Bekijk `packages/storybook/src/Button.docs.md` als referentie voor toon en opmaak.
+
+In code ziet dat er zo uit:
 
 ```markdown
 <!-- Button.docs.md -->
@@ -695,6 +742,32 @@ import {
 | `rtlDecorator`           | `Decorator` | Voegt RTL richting toe aan de story iframe                                                                     |
 | `BARE_FORM_CONTROL_A11Y` | `object`    | `a11y`-parameter voor stories van een los formulierveld, zie [Een uitzondering maken](#een-uitzondering-maken) |
 | `REPEATED_LANDMARK_A11Y` | `object`    | `a11y`-parameter voor een overzichtsstory met hetzelfde landmark meer dan eens                                 |
+
+Voor lange tekst in stories, gebruik altijd de gedeelde constanten uit `packages/storybook/src/story-helpers.tsx`. Importeer ze nooit opnieuw als losse string.
+
+```tsx
+import {
+  VEEL_TEKST,
+  WEINIG_TEKST,
+  TEKST,
+  VEEL_TEKST_AR,
+} from './story-helpers';
+
+// ✅ Lange bestandsnaam
+args: {
+  fileName: `${VEEL_TEKST}.pdf`;
+}
+
+// ✅ Lange labeltekst
+args: {
+  label: VEEL_TEKST;
+}
+
+// ❌ Nooit een eigen lange string verzinnen
+args: {
+  fileName: 'dit-is-een-heel-lange-naam-die-afgekapt-moet-worden.pdf';
+}
+```
 
 ### Docs vooraan
 

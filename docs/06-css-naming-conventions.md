@@ -19,6 +19,7 @@ Consistente naamgeving maakt CSS en tokens voorspelbaar: je kunt de naam van een
    - [Globale design tokens](#globale-design-tokens)
    - [Component tokens](#component-tokens)
    - [Lokale alias: scoping-patroon](#lokale-alias-scoping-patroon)
+   - [Inverse context](#inverse-context)
 4. [Design token namen: JSON](#design-token-namen-json)
 5. [Utility-klassen](#utility-klassen)
 6. [Bestandsstructuur CSS](#bestandsstructuur-css)
@@ -281,6 +282,24 @@ Binnen een component-CSS-bestand worden lokale custom properties gebruikt als ru
 - Thema-overrides hoeven alleen de component-token aan te passen, niet de component-CSS.
 
 > **Lokale tokens zijn privé.** Ze bestaan alleen binnen de component-CSS en worden nooit extern gedocumenteerd of gebruikt. Alleen de component tokens (in de token-JSON-bestanden) zijn publieke API.
+
+### Inverse context
+
+Wanneer een container-component (Hero, PageHeader, PageFooter) kleur-overrides definieert voor een inverse/donkere achtergrond, moeten **alle** tekst-componenten met een eigen `--dsn-*-color` custom property worden meegenomen, inclusief `PreHeading`. De override-lijst in de CSS moet compleet zijn:
+
+```css
+/* ✅ Compleet: alle tekst-componenten overschreven */
+--dsn-pre-heading-color: var(--dsn-hero-color-inverse);
+--dsn-heading-level-1-color: var(--dsn-hero-color-inverse);
+/* ... en zo ook level-2 t/m level-6 */
+--dsn-paragraph-color: var(--dsn-hero-color-inverse);
+
+/* ❌ Onvolledig: PreHeading mist → donkere tekst op donkere achtergrond */
+--dsn-heading-level-1-color: var(--dsn-hero-color-inverse);
+--dsn-paragraph-color: var(--dsn-hero-color-inverse);
+```
+
+Controleer bij elke nieuwe inverse container of `--dsn-pre-heading-color` is opgenomen. Kunnen er ook links of lijsten in de container staan, neem dan ook hun kleuren mee: `--dsn-link-color` (met `-hover-color`, `-active-color` en `-text-decoration-color`), en `--dsn-unordered-list-color` en `--dsn-ordered-list-color` (met hun `-marker-color`).
 
 ---
 
