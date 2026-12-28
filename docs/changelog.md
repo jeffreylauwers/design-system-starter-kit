@@ -26,6 +26,10 @@ De toegankelijke naam van een veld met een suffix is nu "Naam (niet verplicht)" 
 
 **Figma:** de ruimte voor de suffix is gelijk aan die in code (ongeveer 4px in plaats van 8px). Importeer de variabelen, FormFieldLabel en FormField opnieuw.
 
+### FormFieldset: rode lijn over de volle hoogte
+
+De rode lijn van een ongeldige FormFieldset begint nu bij de bovenkant van de legend, net als bij FormField ([#607](https://github.com/jeffreylauwers/design-system-starter-kit/issues/607)). Browsers laten de rand van een `<fieldset>` halverwege de `<legend>` beginnen, en dat viel vooral op bij een legend als heading. De legend van een ongeldige groep heeft daarom nu een `float`. De HTML en de tokens veranderen niet.
+
 ### Figma: alle componenten nagelopen op visuele gelijkheid
 
 Alle component sets in Figma zijn naast de code gelegd. Waar ze afweken zijn de matrices, de generator en de plugin aangepast; de CSS en de tokens niet.
