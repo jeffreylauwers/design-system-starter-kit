@@ -324,7 +324,7 @@ packages/design-tokens/src/tokens/themes/start/base.json          (indien struct
 Draai dit in dezelfde volgorde als CI, zodat een groene lokale run ook een groene CI betekent:
 
 ```bash
-pnpm lint                                        # 0 lint-fouten
+pnpm lint                                        # 0 lint-fouten en 0 warnings
 pnpm format:check                                # prettier
 pnpm build                                       # vereist: genereert bronbestanden voor type-check
 pnpm type-check                                  # alle packages, inclusief storybook

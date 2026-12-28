@@ -14,6 +14,10 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 Het GitHub-template, de skill `/new-component-issue`, `CONTRIBUTING.md` en `CLAUDE.md` noemen nu dezelfde stappen voor een nieuw component, inclusief de `exports` map, het manifest en de Figma-matrix ([#330](https://github.com/jeffreylauwers/design-system-starter-kit/issues/330), [#331](https://github.com/jeffreylauwers/design-system-starter-kit/issues/331)). De skill `/new-issue` leest het GitHub-template in plaats van een eigen kopie bij te houden. Een test controleert dat er in geen van de vier een stap ontbreekt.
 
+### Lint: nul warnings als drempel
+
+`pnpm lint` faalt nu ook op warnings, lokaal en in CI ([#345](https://github.com/jeffreylauwers/design-system-starter-kit/issues/345)). Voorheen maakten alleen errors de build rood, en konden warnings ongemerkt oplopen. De pre-commit hook blokkeert er niet op.
+
 ### FormField en FormFieldset: label of legend als heading
 
 Staat er één vraag op een pagina, dan is die vraag ook de titel van de pagina ([#54](https://github.com/jeffreylauwers/design-system-starter-kit/issues/54), [#55](https://github.com/jeffreylauwers/design-system-starter-kit/issues/55)). De stories `LabelAsHeading` en `LegendAsHeading` tonen het patroon, en de docs beschrijven wanneer je het gebruikt.
