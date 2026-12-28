@@ -31,21 +31,28 @@ Als [gebruiker/ontwikkelaar] wil ik [wat] zodat [waarom].
 
 ### Bij nieuw component
 
-- [ ] Drie Storybook-bestanden aangemaakt (`.stories.tsx`, `.docs.mdx`, `.docs.md`)
+<!-- Geen nieuw component? Haal deze sectie dan weg. -->
+
+- [ ] Beide lagen uitgewerkt: HTML/CSS en React (geen web component, zie DR-2026-23)
+- [ ] CSS toegevoegd aan de `exports` map in `packages/components-html/package.json`
 - [ ] Export toegevoegd aan `packages/components-react/src/index.ts`
-- [ ] `Introduction.mdx` bijgewerkt (datum + componentnaam in de lijst)
-- [ ] Manifest aangemaakt: `packages/components-html/src/{component-name}/{component-name}.manifest.json`, daarna `manifest.json` opnieuw gegenereerd (`pnpm --filter @dsn-starter-kit/components-html build:manifest`)
+- [ ] Manifest met `api`-blok aangemaakt: `packages/components-html/src/{component-name}/{component-name}.manifest.json`, daarna `manifest.json` opnieuw gegenereerd (`pnpm --filter @dsn-starter-kit/components-html build:manifest`)
+- [ ] Figma-matrix aangemaakt: `packages/figma-sync/src/matrices/{component-name}.js`, gecontroleerd met `pnpm build:figma-components {component-name}`. Valt het component onder de uitzonderingen in `packages/figma-sync/README.md` ("Welke componenten wel en niet een matrix krijgen"), dan daar toegevoegd met de reden
+- [ ] Drie Storybook-bestanden aangemaakt (`.stories.tsx`, `.docs.mdx`, `.docs.md`)
+- [ ] `packages/storybook/src/Introduction.mdx` bijgewerkt (datum + componentnaam in de lijst)
+- [ ] Specificatie toegevoegd aan `docs/03-components.md`
 
 ### Kwaliteitscontrole
 
-- [ ] Tests groen: `pnpm test`
+- [ ] Lint en opmaak schoon: `pnpm lint && pnpm format:check`
 - [ ] TypeScript schoon: `pnpm build && pnpm type-check`
-- [ ] Lint schoon: `pnpm lint`
+- [ ] Tests groen: `pnpm test`
 
 ### Documentatie
 
 - [ ] Decision record in `docs/decisions/` bij een nieuwe architectuurkeuze, `CLAUDE.md` bij een nieuwe projectregel
 - [ ] Relevante `.docs.md` bijgewerkt
+- [ ] `docs/changelog.md` bijgewerkt onder `## Unreleased`
 
 ### Oplevering
 

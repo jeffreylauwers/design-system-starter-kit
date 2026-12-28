@@ -32,67 +32,20 @@ Vraag de gebruiker naar de volgende onderdelen (gebruik `AskUserQuestion` of vra
 3. **Acceptance Criteria**: De concrete done-criteria. (één per regel)
 4. **Notities / Open vragen**: Edge cases, twijfels, refinement-punten. (optioneel)
 
-Vraag ook: is dit een **nieuw component**? (bepaalt of de "Bij nieuw component" sectie meegenomen wordt)
+Vraag ook: is dit een **nieuw component**? (bepaalt of de "Bij nieuw component" sectie meegenomen wordt) Zo ja, stel dan `/new-component-issue` voor: die skill werkt ook de HTML, props, tokens, manifest en Figma-matrix uit. Ga hier alleen verder als de gebruiker een kort backlog item wil.
 
 ---
 
 ## Stap 3: Stel de issue body samen
 
-Bouw de body op volgens het template hieronder. Vul de gebruikersinput in op de juiste plekken. Laat HTML-commentaren (`<!-- ... -->`) staan als er geen inhoud voor die sectie is.
+Lees `.github/ISSUE_TEMPLATE/backlog-item.md` en gebruik de inhoud **onder de frontmatter** letterlijk als template. Neem de frontmatter zelf niet over in de body. Dat bestand is de enige bron: kopieer het template niet naar deze skill, want dan lopen de twee uit elkaar.
 
-```
-## User Story
+Vul de gebruikersinput in op de juiste plekken. Laat HTML-commentaren (`<!-- ... -->`) staan als er geen inhoud voor die sectie is.
 
-Als [gebruiker/ontwikkelaar] wil ik [wat] zodat [waarom].
+**De sectie `### Bij nieuw component`:**
 
-## Context
-
-<!-- Technische context: relevante patronen, betrokken componenten, links naar gerelateerde issues of code. -->
-
-## Acceptance Criteria
-
-- [ ] ...
-
-## Definition of Done
-
-### Voorbereiding
-
-- [ ] Feature branch aangemaakt: `git checkout -b feature/naam`
-
-### Werkzaamheden
-
-- [ ] Implementatie afgerond
-
-### Bij nieuw component
-
-- [ ] Drie Storybook-bestanden aangemaakt (`.stories.tsx`, `.docs.mdx`, `.docs.md`)
-- [ ] Export toegevoegd aan `packages/components-react/src/index.ts`
-- [ ] `Introduction.mdx` bijgewerkt (datum + componentnaam in de lijst)
-- [ ] Manifest aangemaakt: `packages/components-html/src/{component-name}/{component-name}.manifest.json`, daarna `manifest.json` opnieuw gegenereerd (`pnpm --filter @dsn-starter-kit/components-html build:manifest`)
-
-### Kwaliteitscontrole
-
-- [ ] Tests groen: `pnpm test`
-- [ ] TypeScript schoon: `pnpm build && pnpm type-check`
-- [ ] Lint schoon: `pnpm lint`
-
-### Documentatie
-
-- [ ] Decision record in `docs/decisions/` bij een nieuwe architectuurkeuze, `CLAUDE.md` bij een nieuwe projectregel
-- [ ] Relevante `.docs.md` bijgewerkt
-
-### Oplevering
-
-- [ ] PR aangemaakt: `gh pr create`
-- [ ] CI groen op de branch
-- [ ] PR gemerged: `gh pr merge --merge`
-
-## Notities / Open vragen
-
-<!-- Edge cases, twijfels, dingen om op te letten tijdens refinement. -->
-```
-
-**Let op:** Als het géén nieuw component is, laat dan de sectie `### Bij nieuw component` weg.
+- **Geen nieuw component:** laat de hele sectie weg.
+- **Wel een nieuw component:** neem alle regels over, vul `{component-name}` in en haal het commentaar onder de kop weg. Bepaal of het component een Figma-matrix krijgt met de lijst in stap 2f van `.claude/commands/new-component-issue.md`, en laat alleen het deel van die regel staan dat van toepassing is.
 
 ---
 

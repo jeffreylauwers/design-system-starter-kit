@@ -75,7 +75,8 @@ Elk nieuw component heeft precies deze bestanden nodig, niet meer en niet minder
 
 ```
 packages/components-html/src/{component-name}/
-  └── {component-name}.css
+  ├── {component-name}.css
+  └── {component-name}.manifest.json
 ```
 
 **React-laag**
@@ -84,8 +85,11 @@ packages/components-html/src/{component-name}/
 packages/components-react/src/{ComponentName}/
   ├── {ComponentName}.tsx
   ├── {ComponentName}.test.tsx
-  └── {ComponentName}.css        # @import from components-html
+  ├── {ComponentName}.css        # @import from components-html
+  └── index.ts                   # exports the component and its prop types
 ```
+
+Er is geen derde laag: `components-web` is uitgefaseerd en krijgt geen nieuwe componenten ([DR-2026-23](docs/decisions/DR-2026-23-geen-webcomponenten-laag.md)).
 
 **Storybook**
 
@@ -96,10 +100,21 @@ packages/storybook/src/
   └── {ComponentName}.docs.md
 ```
 
+**Figma**
+
+```
+packages/figma-sync/src/matrices/{component-name}.js
+```
+
+Elk component krijgt een matrix, behalve de uitzonderingen in [de README van figma-sync](packages/figma-sync/README.md#welke-componenten-wel-en-niet-een-matrix-krijgen). Valt jouw component daaronder, zet het dan daar in de lijst met de reden. Component tokens komen vanzelf in Figma.
+
 **Registraties**
 
+- Voeg de CSS toe aan de `exports` map in `packages/components-html/package.json`
 - Voeg een export toe aan `packages/components-react/src/index.ts`
+- Genereer `packages/components-html/manifest.json` opnieuw met `pnpm --filter @dsn-starter-kit/components-html build:manifest`; bewerk het niet met de hand
 - Zet het component in de lijst in `packages/storybook/src/Introduction.mdx`
+- Voeg de specificatie toe aan `docs/03-components.md`
 
 **Design tokens** (alleen als er nieuwe tokens nodig zijn)
 
