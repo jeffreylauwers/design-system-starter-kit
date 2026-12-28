@@ -7,6 +7,7 @@ import {
   UnorderedList,
 } from '@dsn-starter-kit/components-react';
 import { REPEATED_LANDMARK_A11Y, rtlDecorator } from './story-helpers';
+import { TextComponentsSample } from './TextComponentsSample';
 
 // =============================================================================
 // META
@@ -201,6 +202,16 @@ export const Inverse: Story = {
           'De inverse kleurvariant (`colorScheme="inverse"`) gebruikt de `accent-1-inverse` achtergrond. Tekst- en linkkleuren schakelen automatisch via CSS custom property overrides voor voldoende contrast.',
       },
     },
+  },
+};
+
+/** Every text component on the inverse background, for the contrast check. */
+export const TextComponentsOnInverse: Story = {
+  args: {
+    colorScheme: 'inverse',
+    slot2: <TextComponentsSample />,
+    slot3: undefined,
+    slot4: undefined,
   },
 };
 

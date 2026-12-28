@@ -299,7 +299,9 @@ Wanneer een container-component (Hero, PageHeader, PageFooter) kleur-overrides d
 --dsn-paragraph-color: var(--dsn-hero-color-inverse);
 ```
 
-Controleer bij elke nieuwe inverse container of `--dsn-pre-heading-color` is opgenomen. Kunnen er ook links of lijsten in de container staan, neem dan ook hun kleuren mee: `--dsn-link-color` (met `-hover-color`, `-active-color` en `-text-decoration-color`), en `--dsn-unordered-list-color` en `--dsn-ordered-list-color` (met hun `-marker-color`).
+Controleer bij elke nieuwe inverse container of `--dsn-pre-heading-color` is opgenomen. Kunnen er ook links of lijsten in de container staan, neem dan ook hun kleuren mee: `--dsn-link-color` (met `-hover-color`, `-active-color` en `-text-decoration-color`), `--dsn-unordered-list-color` en `--dsn-ordered-list-color` (met hun `-marker-color`), en `--dsn-icon-list-color` en `--dsn-icon-list-icon-color`.
+
+`tests/inverse-text-colors.test.ts` bewaakt de lijst voor Hero en PageFooter; voeg een nieuwe inverse container daar toe. Toon in een story ook alle tekst-componenten met `TextComponentsSample`, zodat axe het contrast controleert.
 
 ---
 

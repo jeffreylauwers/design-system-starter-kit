@@ -11,6 +11,7 @@ import {
   SearchInput,
 } from '@dsn-starter-kit/components-react';
 import DocsPage from './Hero.docs.mdx';
+import { TextComponentsSample } from './TextComponentsSample';
 
 const meta: Meta<typeof Hero> = {
   title: 'Components/Hero',
@@ -373,6 +374,27 @@ export const AllVariants: Story = {
             Introductietekst die de kernboodschap samenvat.
           </Paragraph>
         </Stack>
+      </Hero>
+    </div>
+  ),
+};
+
+/** Every text component on the dark variants, for the contrast check. */
+export const TextComponentsOnInverse: Story = {
+  render: () => (
+    <div style={{ overflowX: 'clip' }}>
+      <Hero variant="inverse" aria-labelledby="hero-text-inverse">
+        <TextComponentsSample heading="Inverse" headingId="hero-text-inverse" />
+      </Hero>
+      <Hero
+        variant="image-blend"
+        backgroundImage={IMAGE_URL}
+        aria-labelledby="hero-text-blend"
+      >
+        <TextComponentsSample
+          heading="Image blend"
+          headingId="hero-text-blend"
+        />
       </Hero>
     </div>
   ),
