@@ -3719,7 +3719,7 @@ const [isOpen, setIsOpen] = React.useState(false);
 
 **Props:** `htmlFor`, `required`, `suffix`, `children`
 
-**Tests:** React (7 tests)
+**Tests:** React (12 tests)
 
 #### FormFieldDescription
 

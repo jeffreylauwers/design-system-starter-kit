@@ -30,7 +30,7 @@ const meta: Meta<typeof FormField> = {
           .join(' ');
         const id = args.htmlFor || 'field';
         const suffix = args.labelSuffix
-          ? `<span class="dsn-form-field-label-suffix">${args.labelSuffix}</span>`
+          ? ` <span class="dsn-form-field-label-suffix">${args.labelSuffix}</span>`
           : '';
         // The extra texts get an id and are linked to the control through
         // aria-describedby, in the same order as they appear visually.

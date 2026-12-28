@@ -22,7 +22,7 @@ const meta: Meta<typeof FormFieldLabel> = {
       htmlTemplate: (args: any) => {
         const forAttr = args.htmlFor ? ` for="${args.htmlFor}"` : '';
         const suffix = args.suffix
-          ? `<span class="dsn-form-field-label-suffix">${args.suffix}</span>`
+          ? ` <span class="dsn-form-field-label-suffix">${args.suffix}</span>`
           : '';
         return `<label class="dsn-form-field-label"${forAttr}>${args.children ?? 'Label'}${suffix}</label>`;
       },

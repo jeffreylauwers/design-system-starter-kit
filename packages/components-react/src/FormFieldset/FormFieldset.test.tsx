@@ -213,6 +213,9 @@ describe('FormFieldset', () => {
       expect(screen.getByRole('heading')).toContainElement(
         screen.getByText('(niet verplicht)')
       );
+      expect(screen.getByRole('group')).toHaveAccessibleName(
+        'Interesses (niet verplicht)'
+      );
       expect(screen.getAllByText('(niet verplicht)')).toHaveLength(1);
       expect(screen.getByRole('group')).toHaveAttribute(
         'aria-describedby',

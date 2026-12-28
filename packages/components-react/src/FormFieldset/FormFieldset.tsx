@@ -188,9 +188,12 @@ export const FormFieldset = React.forwardRef<
               {/* Inside the heading, just like the suffix of a label. The CSS
                   puts it on its own line. */}
               {legendSuffix && (
-                <span className="dsn-form-field-label-suffix">
-                  {legendSuffix}
-                </span>
+                <>
+                  {' '}
+                  <span className="dsn-form-field-label-suffix">
+                    {legendSuffix}
+                  </span>
+                </>
               )}
             </Heading>
           </FormFieldLegend>

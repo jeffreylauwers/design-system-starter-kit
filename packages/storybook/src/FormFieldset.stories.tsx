@@ -30,7 +30,7 @@ const meta: Meta<typeof FormFieldset> = {
           .filter(Boolean)
           .join(' ');
         const suffix = args.legendSuffix
-          ? `<span class="dsn-form-field-label-suffix">${args.legendSuffix}</span>`
+          ? ` <span class="dsn-form-field-label-suffix">${args.legendSuffix}</span>`
           : '';
         // For a group the link hangs on the fieldset itself: there is no
         // single control to hang it on.
