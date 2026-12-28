@@ -207,12 +207,12 @@ Voor het ophogen van versies, zie de sectie over versiebeheer in [`docs/04-devel
 
 ## Werken met AI
 
-Dit project is ingericht voor Claude Code. Alle afspraken, zoals de BEM-regels, de token-hiërarchie, het patroon met twee lagen, de toegankelijke naamgeving van buttons, de namen van stories, de opbouw van de Storybook-docs en de taalregel, staan in [`CLAUDE.md`](CLAUDE.md).
+Dit project is ingericht voor Claude Code. [`CLAUDE.md`](CLAUDE.md) bevat de kernregels, zoals het patroon met twee lagen, de token-hiërarchie, de toegankelijke naamgeving van buttons en de taalregel. Voor de details, zoals BEM, de namen van stories en de opbouw van de Storybook-docs, verwijst het naar [`docs/`](docs/README.md).
 
 Werk je met Claude Code aan een bijdrage:
 
 1. Claude leest `CLAUDE.md` automatisch aan het begin van elke sessie.
-2. De afspraken in `CLAUDE.md` zijn dezelfde als in deze handleiding; ze worden niet apart bijgehouden.
+2. De afspraken in `CLAUDE.md` en `docs/` gelden voor iedereen, ook als je zonder AI werkt.
 3. De checklist voor je PR hierboven geldt net zo goed voor code die door AI is gegenereerd als voor code die een mens schreef. CI is de laatste poort, hoe de code ook geschreven is.
 
 Beoordeel je PR's die met AI zijn gemaakt, gebruik dan dezelfde criteria als bij elke andere PR. De checklist bestaat juist omdat de afspraken zo gedetailleerd zijn dat je ze zonder systematische controle makkelijk mist.

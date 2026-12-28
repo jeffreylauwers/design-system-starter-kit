@@ -62,7 +62,12 @@ Volledige documentatie van de Design System Starter Kit.
    - Validatie en foutmeldingsteksten
    - Review- en bevestigingspagina
 
-8. **[Changelog](./changelog.md)**
+8. **[Patronen voor pagina's](./08-page-patterns.md)**
+   - Paginastructuur met PageBody
+   - Navigatie op de homepage
+   - Cards plaatsen met CardGroup of Grid
+
+9. **[Changelog](./changelog.md)**
    - Versiegeschiedenis
    - Nieuwe functies
    - Breaking changes
@@ -95,6 +100,7 @@ Volledige documentatie van de Design System Starter Kit.
 - **Tokenwaarden?** → [Design tokens-referentie](./02-design-tokens-reference.md)
 - **CSS- en tokennamen?** → [Naamgeving van CSS en tokens](./06-css-naming-conventions.md)
 - **Een formulierflow bouwen?** → [Patronen voor formulierflows](./07-form-flow-patterns.md)
+- **Een pagina bouwen?** → [Patronen voor pagina's](./08-page-patterns.md)
 - **Opzet van Storybook?** → [Storybook-configuratie](./05-storybook-configuration.md)
 - **Recente wijzigingen?** → [Changelog](./changelog.md)
 

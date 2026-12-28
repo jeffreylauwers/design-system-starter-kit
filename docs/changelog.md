@@ -14,6 +14,10 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 Het GitHub-template, de skill `/new-component-issue`, `CONTRIBUTING.md` en `CLAUDE.md` noemen nu dezelfde stappen voor een nieuw component, inclusief de `exports` map, het manifest en de Figma-matrix ([#330](https://github.com/jeffreylauwers/design-system-starter-kit/issues/330), [#331](https://github.com/jeffreylauwers/design-system-starter-kit/issues/331)). De skill `/new-issue` leest het GitHub-template in plaats van een eigen kopie bij te houden. Een test controleert dat er in geen van de vier een stap ontbreekt.
 
+### `CLAUDE.md` ingekort, details naar `docs/`
+
+`CLAUDE.md` bevat nu alleen de regels die voor elke taak gelden, met per soort werk een verwijzing naar het document dat je eerst leest. De details staan in de docs. Nieuw is [Patronen voor pagina's](08-page-patterns.md): paginastructuur, navigatie en het plaatsen van cards. De tokenvoorbeelden in `docs/04-development-workflow.md` gebruiken nu ook `$value`.
+
 ### Projectregels en docs spreken elkaar niet meer tegen
 
 `CLAUDE.md`, `CONTRIBUTING.md`, de docs en de skill `/update-docs` beschrijven nu dezelfde werkwijze: welke CI-jobs er na de lokale controles nog draaien, de volgorde van de secties in een `.docs.md` en de weg via een PR. De voorbeelden in `CLAUDE.md` voor tokens en voor een inverse context zijn bijgewerkt.

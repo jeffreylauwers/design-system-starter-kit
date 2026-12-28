@@ -342,6 +342,25 @@ pnpm codemod v7 ../my-app/src         # write
 
 ## Tokens wijzigen
 
+### Op de juiste laag aanpassen
+
+Tokens zijn gelaagd: `base.json` (gedeelde primitieven) → component-token JSON → CSS custom property → component CSS. Pas altijd aan op de **hoogste laag die de waarde definieert**, zodat de delegatieketen intact blijft.
+
+```json
+// ❌ Omzeilen van de delegatieketen in text-input.json
+"padding-block-start": { "$value": "{dsn.space.block.md}" }
+
+// ✅ Aanpassen op de juiste laag: in base.json onder form-control
+"padding-block-start": { "$value": "{dsn.space.block.md}" }
+// text-input.json blijft delegeren naar {dsn.form-control.padding-block-start}
+```
+
+**Werkwijze bij een token-wijziging:**
+
+1. Zoek via `Grep` welk token de waarde _uiteindelijk_ definieert (vaak in `base.json` of een theme-bestand)
+2. Pas dáár de waarde aan
+3. Controleer of de delegatieketen in component-JSONs ongewijzigd blijft
+
 ### Conventies voor token-JSON
 
 Alle token-JSON-bestanden volgen dezelfde opbouw. Deze regels gelden voor primitieve, semantische en component-tokens.
@@ -446,7 +465,7 @@ Descriptions en tokens buiten de kleurgroepen (shadow, transparent, focus, form-
      "dsn": {
        "space": {
          "block": {
-           "7xl": { "value": "{dsn.space.base} * 10" }
+           "7xl": { "$value": "{dsn.space.base} * 10" }
          }
        }
      }
@@ -478,9 +497,9 @@ Descriptions en tokens buiten de kleurgroepen (shadow, transparent, focus, form-
    {
      "dsn": {
        "my-component": {
-         "background-color": { "value": "{dsn.color.neutral.bg-default}" },
+         "background-color": { "$value": "{dsn.color.neutral.bg-default}" },
          "hover": {
-           "background-color": { "value": "{dsn.color.neutral.bg-hover}" }
+           "background-color": { "$value": "{dsn.color.neutral.bg-hover}" }
          }
        }
      }
@@ -897,6 +916,22 @@ pnpm type-check
 # Type-check specific package
 pnpm --filter @dsn-starter-kit/components-react type-check
 ```
+
+Dit is `pnpm -r type-check`: elk package met een `type-check`-script draait zijn eigen `tsc --noEmit`. Draai altijd eerst `pnpm build`.
+
+**Bij een nieuw package met TypeScript-bronbestanden: geef het een `type-check`-script.** `pnpm -r` slaat packages zonder dat script stilzwijgend over, zonder waarschuwing. Zo bleef `packages/storybook` lange tijd volledig ongecontroleerd in CI.
+
+Onder dat ene commando zitten wel verschillende tsconfigs, en dat verschil blijft belangrijk. Alle checks erven dezelfde strenge instellingen uit de root `tsconfig.json` (`strict`, `noImplicitReturns`), maar ze kijken naar andere bestanden. De storybook-tsconfig include't alleen `packages/storybook/src` en `.storybook`, en lost `@dsn-starter-kit/components-react` op via de `types`-entry in de package.json, dus via de gebouwde `dist/*.d.ts`. De Vite-alias naar `../components-react/src` in `.storybook/main.ts` geldt alleen tijdens de build, niet voor `tsc`.
+
+Gevolg: de storybook-check ziet de broncode van componenten nooit, hij controleert de stories tegen de gebouwde `dist`. Bouw dus opnieuw voordat je hem vertrouwt na een wijziging in componentcode.
+
+#### Eerst bouwen, dan type-checken
+
+**`pnpm build` staat vóór `pnpm type-check` en is niet optioneel.** `components-web` importeert acht `*.generated.ts`-bestanden die `scripts/build-css.js` tijdens de build aanmaakt, en die staan in `.gitignore`. Op een verse checkout faalt `pnpm type-check` zonder voorafgaande build met tien fouten, waarvan negen `TS2307` (`Cannot find module './button-styles.generated'`). Die hebben niets met je wijziging te maken.
+
+Repareer ze dus niet met een stub-`.d.ts`, een `@ts-ignore` of een lossere tsconfig: draai de build. Zo'n "fix" maskeert vanaf dat moment ook échte typefouten.
+
+Een build vangt daarnaast dingen die geen enkele type-check ziet: een kapotte `.docs.mdx` of een ontbrekende entry in de `exports`-map van `components-html` breekt pas daar.
 
 ### Prettier
 
