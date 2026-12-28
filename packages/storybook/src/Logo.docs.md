@@ -79,13 +79,13 @@ Het logo reageert automatisch op thema- en moduswisselingen via design tokens:
 - `--dsn-logo-color-primary`: merkkleur van het actieve thema (blauw in Start, zwart in Wireframe)
 - `--dsn-logo-color-label`: documentachtergrondkleur (creëert het doorkijkje-effect)
 
-## Design tokens
-
-<!-- tokens: logo -->
-
 ## Toegankelijkheid
 
 - **Standalone**: `role="img"` + `<title>` binnenin + `aria-labelledby`-koppeling op `<svg>`: geeft de beste cross-browser/screenreader ondersteuning.
 - **Decoratief (in link of met omringende tekst)**: `aria-hidden="true"` op `<svg>`, géén `<title>`.
 - De combinatie van `role="img"` + `<title>` + `aria-labelledby` is robuuster dan `aria-label` alleen.
 - Bij meerdere Logo-instanties op één pagina garandeert `useId()` (React 18+) dat elke `<title>` een uniek id heeft.
+
+## Design tokens
+
+<!-- tokens: logo -->

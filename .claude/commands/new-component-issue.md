@@ -282,7 +282,7 @@ Bouw de body op in deze volgorde. Vul in wat de gebruiker aanleverde; gebruik HT
 ### Storybook
 
 - [ ] Drie bestanden aangemaakt: `.stories.tsx`, `.docs.mdx`, `.docs.md`
-- [ ] `.docs.md` volledig in het Nederlands, met de vaste kopjes in deze volgorde: `## Doel`, `## Wel gebruiken als...`, `## Niet gebruiken als...`, `## Goed gebruik`, `## Design tokens` (marker `<!-- tokens: [component-name] -->`), `## Toegankelijkheid`
+- [ ] `.docs.md` volledig in het Nederlands, met de vaste kopjes in deze volgorde: `## Doel`, `## Wel gebruiken als...`, `## Niet gebruiken als...`, `## Goed gebruik`, `## Toegankelijkheid`, `## Design tokens` (marker `<!-- tokens: [component-name] -->`)
 - [ ] Bullets onder Wel/Niet gebruiken als... overgenomen uit dit issue
 - [ ] Stories volgens de vaste secties: [concreet invullen, bijv. `Default`, `WithDescription`, `Disabled`, `AllStates`, `ShortText`, `LongText`, `RTL`, `RTLLongText`]
 - [ ] `packages/storybook/src/Introduction.mdx` bijgewerkt (datum + componentnaam in de lijst)

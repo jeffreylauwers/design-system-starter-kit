@@ -30,12 +30,12 @@ De Paragraph component biedt een consistente, toegankelijke manier om tekstblokk
 - **Combineer met headings voor structuur.** Gebruik headings om secties te markeren en paragraphs voor de lopende tekst binnen die secties.
 - **Let op contrast.** Zorg dat de tekstkleur voldoende contrast heeft met de achtergrond (minimaal WCAG AA 4.5:1 voor normale tekst).
 
-## Design tokens
-
-<!-- tokens: paragraph -->
-
 ## Toegankelijkheid
 
 - Paragrafen gebruiken het semantische `<p>` HTML element.
 - De component respecteert gebruikersvoorkeuren voor lettergrootte (gebruikt relative units).
 - De maximale regelbreedte (`65ch`) verbetert leesbaarheid voor mensen met dyslexie en andere leesproblemen.
+
+## Design tokens
+
+<!-- tokens: paragraph -->

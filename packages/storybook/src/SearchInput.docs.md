@@ -46,14 +46,14 @@ Een SearchInput bestaat uit:
 - **Read-only**: Waarde is zichtbaar maar niet aanpasbaar
 - **Invalid**: Validatiefout (bijv. te korte zoekterm)
 
-## Design tokens
-
-<!-- tokens: search-input -->
-
-SearchInput erft verder alle tokens van [TextInput](?path=/docs/components-textinput--docs).
-
 ## Toegankelijkheid
 
 - Het zoekicoon heeft `aria-hidden="true"`: het is puur decoratief en wordt niet voorgelezen door screen readers.
 - De native browser clear-knop (×) van `type="search"` is verborgen via CSS. Een clear-knop wordt later geïmplementeerd als een apart patroon.
 - De extra `padding-inline-start` zorgt ervoor dat ingevoerde tekst nooit over het icoon heen loopt.
+
+## Design tokens
+
+<!-- tokens: search-input -->
+
+SearchInput erft verder alle tokens van [TextInput](?path=/docs/components-textinput--docs).

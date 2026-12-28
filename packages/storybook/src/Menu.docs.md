@@ -73,13 +73,13 @@ Kies de oriëntatie op basis van de context:
 </nav>
 ```
 
-## Design tokens
-
-<!-- tokens: menu -->
-
 ## Toegankelijkheid
 
 - `Menu` rendert een `<ul>`: screenreaders kondigen de lijst aan met het aantal items.
 - `Menu` rendert zelf **geen `<nav>`**: de ouder is verantwoordelijk voor de navigatielandmark.
 - De `<nav>` moet een toegankelijke naam hebben via `aria-label` of `aria-labelledby`.
 - Elk `MenuLink`- en `MenuButton`-item is een `<li>`: de directe kinderen van `Menu`.
+
+## Design tokens
+
+<!-- tokens: menu -->

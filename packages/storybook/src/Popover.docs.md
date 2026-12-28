@@ -61,10 +61,6 @@ Geef de trigger mee via de `triggerRef` prop. De React-laag zet dan zelf `aria-e
 
 Escape, light-dismiss, focusherstel en de plaatsing bij de trigger regelt de browser. Open je de popover met eigen JavaScript, geef dan de trigger mee: `popover.showPopover({ source: trigger })`.
 
-## Design tokens
-
-<!-- tokens: popover -->
-
 ## Toegankelijkheid
 
 ### Toetsenbord en focus
@@ -78,3 +74,7 @@ Escape, light-dismiss, focusherstel en de plaatsing bij de trigger regelt de bro
 
 - De popover heeft `role="dialog"` en `aria-modal="false"`, en wordt aangekondigd als bijv. "Filters, dialoog".
 - De sluitknop gebruikt een `dsn-button__label` span, nooit `aria-label`.
+
+## Design tokens
+
+<!-- tokens: popover -->

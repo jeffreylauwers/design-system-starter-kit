@@ -42,10 +42,6 @@ De DataList component presenteert gestructureerde gegevens als een beschrijvings
 
 - Denk goed na voordat je `noBorder` gebruikt: borders helpen gebruikers die inzoomen of vergrotingssoftware gebruiken bij het onderscheiden van rijen.
 
-## Design tokens
-
-<!-- tokens: data-list -->
-
 ## Toegankelijkheid
 
 - `<dl>`, `<dt>` en `<dd>` zijn de semantische bouwstenen: screenreaders kondigen de description list-rol automatisch aan.
@@ -53,3 +49,7 @@ De DataList component presenteert gestructureerde gegevens als een beschrijvings
 - Een `<div>` als row-wrapper is valide HTML5 binnen `<dl>` en behoudt de dt/dd-associatie.
 - VoiceOver leest rijen samen: "Naam, Sarah Hendricks"; NVDA/JAWS lezen `<dt>` en `<dd>` apart.
 - Elke actielink **moet** een visueel verborgen contextzin bevatten die beschrijft op welk gegeven de actie van toepassing is.
+
+## Design tokens
+
+<!-- tokens: data-list -->

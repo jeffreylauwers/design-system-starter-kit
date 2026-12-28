@@ -53,10 +53,6 @@ In HTML is de compacte vorm een `<span class="dsn-color-swatch dsn-color-swatch-
 
 De kleur komt binnen via `--dsn-color-swatch-color` op het element; in React via de prop `color`. Dat is data, geen stijlkeuze, en dus geen token. Elke CSS-kleur werkt: hex, `rgb()`, `oklch()`.
 
-## Design tokens
-
-<!-- tokens: color-swatch --dsn-focus-outline-width --dsn-focus-outline-style --dsn-focus-outline-color --dsn-focus-outline-offset --dsn-focus-inverse-outline-color -->
-
 ## Toegankelijkheid
 
 - De gewone swatch is een `<button type="button">`. De toegankelijke naam is één zin in een visueel verborgen span: naam, waarde, contrast, opmerking en actie. Zo hangt hij niet af van hoe een browser losse tekstdelen aan elkaar plakt, en bevat hij de zichtbare tekst (WCAG 2.5.3).
@@ -66,3 +62,7 @@ De kleur komt binnen via `--dsn-color-swatch-color` op het element; in React via
 - De gewone swatch is minimaal een klikdoel breed, en het kleurvlak een klikdoel hoog (WCAG 2.5.8).
 - De compacte vorm is decoratief (`aria-hidden="true"`) en krijgt geen focus. De tekst ernaast noemt de kleur.
 - Er is geen hover-stijl: de swatch werkt op touch hetzelfde als met een muis.
+
+## Design tokens
+
+<!-- tokens: color-swatch --dsn-focus-outline-width --dsn-focus-outline-style --dsn-focus-outline-color --dsn-focus-outline-offset --dsn-focus-inverse-outline-color -->

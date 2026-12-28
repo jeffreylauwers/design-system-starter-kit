@@ -60,12 +60,6 @@ Voor subnavigatie naast de inhoud staat in `page-body.css` ook `dsn-sidebar-layo
 </div>
 ```
 
-## Design tokens
-
-`flex: 1` is een layout-constante. De ruimte aan de zijkanten komt uit de `page-body`-tokens, de breedtes van zijbalk en inhoudsopgave uit de `sidebar-layout`-tokens.
-
-<!-- tokens: page-body sidebar-layout -->
-
 ## Toegankelijkheid
 
 ### Transparante structuurlaag
@@ -75,3 +69,9 @@ Voor subnavigatie naast de inhoud staat in `page-body.css` ook `dsn-sidebar-layo
 ### Skip-link bestemming
 
 De skip-link wijst altijd naar de `<main id="main-content">` binnen `PageBody`, niet naar `PageBody` zelf. Zorg dat de `<main>` het `id` heeft en niet de `PageBody`-wrapper.
+
+## Design tokens
+
+`flex: 1` is een layout-constante. De ruimte aan de zijkanten komt uit de `page-body`-tokens, de breedtes van zijbalk en inhoudsopgave uit de `sidebar-layout`-tokens.
+
+<!-- tokens: page-body sidebar-layout -->

@@ -31,12 +31,6 @@ De CheckboxOption component combineert een Checkbox en OptionLabel in een klikba
 - **Toegankelijk click gebied.** Het hele label is klikbaar dankzij het native `<label>` element.
 - **Test keyboard navigatie.** Checkboxes moeten focusbaar zijn met Tab en toggle-baar met Space.
 
-## Design tokens
-
-<!-- tokens: checkbox-option -->
-
-Plus alle tokens van [Checkbox](?path=/docs/components-checkbox--docs) en [OptionLabel](?path=/docs/components-optionlabel--docs).
-
 ## Toegankelijkheid
 
 - De component gebruikt een native `<label>` element dat gekoppeld is aan de checkbox input.
@@ -47,3 +41,9 @@ Plus alle tokens van [Checkbox](?path=/docs/components-checkbox--docs) en [Optio
 - Checkboxes zijn keyboard toegankelijk: Tab (focus), Space (toggle).
 - Screenreaders lezen het label voor en kondigen de checked/indeterminate state aan.
 - Labels wrappen correct bij lange tekst en blijven aligned met de checkbox.
+
+## Design tokens
+
+<!-- tokens: checkbox-option -->
+
+Plus alle tokens van [Checkbox](?path=/docs/components-checkbox--docs) en [OptionLabel](?path=/docs/components-optionlabel--docs).

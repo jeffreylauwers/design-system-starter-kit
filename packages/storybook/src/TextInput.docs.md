@@ -48,10 +48,6 @@ Niet elk invulveld biedt alle varianten. TextArea, EmailInput, PasswordInput, Te
 | `xl`    | 48ch        | Langere tekst (URL "https://example.com")          |
 | `full`  | 100%        | Responsive, past zich aan container                |
 
-## Design tokens
-
-<!-- tokens: text-input --dsn-form-control-inline-size-xs --dsn-form-control-inline-size-sm --dsn-form-control-inline-size-md --dsn-form-control-inline-size-lg --dsn-form-control-inline-size-xl --dsn-form-control-inline-size-full -->
-
 ## Toegankelijkheid
 
 - Altijd een `<label>` koppelen via `htmlFor` of wrap in FormField.
@@ -60,3 +56,7 @@ Niet elk invulveld biedt alle varianten. TextArea, EmailInput, PasswordInput, Te
 - Focus state is duidelijk zichtbaar met border highlight.
 - Gebruik nooit een placeholder als vervanging van een label: placeholder tekst is niet zichtbaar zodra de gebruiker typt, en wordt slecht ondersteund door oudere screenreaders.
 - Minimum touch target size van 24x24px volgens WCAG 2.5.5.
+
+## Design tokens
+
+<!-- tokens: text-input --dsn-form-control-inline-size-xs --dsn-form-control-inline-size-sm --dsn-form-control-inline-size-md --dsn-form-control-inline-size-lg --dsn-form-control-inline-size-xl --dsn-form-control-inline-size-full -->

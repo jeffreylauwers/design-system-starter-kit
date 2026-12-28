@@ -234,10 +234,6 @@ const [isOpen, setIsOpen] = useState(false);
 </td>;
 ```
 
-## Design tokens
-
-<!-- tokens: table -->
-
 ## Toegankelijkheid
 
 - Gebruik **altijd** `scope="col"` op kolomkoppen en `scope="row"` op rijkoppen: dit is de kern van toegankelijke tabellen. Zonder `scope` kunnen schermlezers de relatie tussen cellen en koppen niet vaststellen.
@@ -247,3 +243,7 @@ const [isOpen, setIsOpen] = useState(false);
 - Gebruik **nooit** `display: grid` of `display: flex` op tabel-elementen: dit verwijdert de ingebouwde toegankelijkheidssemantiek van de browser.
 - Schermlezers (NVDA, JAWS) navigeren door tabellen met `Ctrl+Alt+pijltjestoetsen`. Bij elke cel wordt de bijbehorende kolomkop en/of rijkop automatisch voorgelezen.
 - Maak individuele cellen (`<td>`, `<th>`) nooit focusbaar via `tabindex`: dit belemmert de standaard schermlezernavigatie.
+
+## Design tokens
+
+<!-- tokens: table -->

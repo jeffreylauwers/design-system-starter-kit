@@ -72,10 +72,6 @@ Bij `as="nav"`, `as="aside"` of `as="section"` + een `heading` prop: de Note kop
   - **warning** → `alert-triangle`
 - Gebruik `iconStart={null}` om het icoon te onderdrukken.
 
-## Design tokens
-
-<!-- tokens: note -->
-
 ## Toegankelijkheid
 
 - Het icoon heeft altijd `aria-hidden="true"`: de heading (of body) is de informatiedrager.
@@ -85,3 +81,7 @@ Bij `as="nav"`, `as="aside"` of `as="section"` + een `heading` prop: de Note kop
 - Bij `as="nav"`, `as="aside"` of `as="section"` + `heading`: automatisch `aria-labelledby` gekoppeld.
 - Pas `headingLevel` aan op de documenthiërarchie zodat de heading in de juiste nesting valt.
 - Note is niet klikbaar: voor interactieve berichten: voeg links of knoppen toe via `children`.
+
+## Design tokens
+
+<!-- tokens: note -->

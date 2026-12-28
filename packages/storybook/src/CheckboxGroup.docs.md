@@ -29,10 +29,6 @@ De CheckboxGroup component is een simpele container die meerdere CheckboxOption 
 - **Consistente naming.** Als checkboxes bij elkaar horen, overweeg dan een consistente naming convention voor de `value` attributen.
 - **Volgorde.** Zet de meest gebruikte of belangrijkste opties bovenaan.
 
-## Design tokens
-
-<!-- tokens: checkbox-group -->
-
 ## Toegankelijkheid
 
 - De component is een simpele div container zonder extra semantiek.
@@ -40,3 +36,7 @@ De CheckboxGroup component is een simpele container die meerdere CheckboxOption 
 - Elke CheckboxOption is individueel focusbaar en bedienbaar met keyboard.
 - Screenreaders lezen elke checkbox individueel voor (zonder groepering, tenzij gewrapt in FormFieldset).
 - Spacing zorgt voor voldoende visuele scheiding tussen opties.
+
+## Design tokens
+
+<!-- tokens: checkbox-group -->

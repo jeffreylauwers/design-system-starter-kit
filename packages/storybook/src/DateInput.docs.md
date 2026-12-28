@@ -44,14 +44,14 @@ Een DateInput bestaat uit:
 - **Read-only**: Waarde is zichtbaar maar niet aanpasbaar (kalenderknop verdwijnt)
 - **Invalid**: Validatiefout
 
-## Design tokens
-
-<!-- tokens: date-input -->
-
-DateInput erft verder alle tokens van [TextInput](?path=/docs/components-textinput--docs).
-
 ## Toegankelijkheid
 
 - De kalenderknop is volledig toetsenbord- en schermlezertoegankelijk. De tekst "Datumkiezer openen" is visueel verborgen via het `dsn-button__label` patroon, maar leesbaar voor screenreaders.
 - De extra `padding-inline-end` zorgt ervoor dat ingevoerde tekst nooit over de knop heen loopt.
 - In `disabled` en `read-only` staat wordt de kalenderknop niet getoond.
+
+## Design tokens
+
+<!-- tokens: date-input -->
+
+DateInput erft verder alle tokens van [TextInput](?path=/docs/components-textinput--docs).

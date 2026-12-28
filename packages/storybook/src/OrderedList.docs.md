@@ -29,10 +29,6 @@ De OrderedList component biedt een consistente, toegankelijke manier om lijsten 
 - **Gebruik `start` voor gedeelde lijsten.** Als je een lijst opdeelt met tussentekst, gebruik dan `start={n}` om de nummering te continueren.
 - **Combineer met andere componenten.** Lijstitems kunnen links, code, of andere inline elementen bevatten.
 
-## Design tokens
-
-<!-- tokens: ordered-list -->
-
 ## Toegankelijkheid
 
 - De component gebruikt het semantische `<ol>` HTML element voor correcte structuur.
@@ -40,6 +36,10 @@ De OrderedList component biedt een consistente, toegankelijke manier om lijsten 
 - Geneste lijsten worden correct aangekondigd als sub-lijsten.
 - Het `start` attribuut wordt correct aangekondigd door screenreaders.
 - Lijstitems (`<li>`) moeten directe children zijn van `<ol>` voor correcte semantiek.
+
+## Design tokens
+
+<!-- tokens: ordered-list -->
 
 ## HTML-attributen
 

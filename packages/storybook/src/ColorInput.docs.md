@@ -41,10 +41,6 @@ Controleer de waarde zelf, bijvoorbeeld met `CSS.supports('color', waarde)`, en 
 
 ColorInput gebruikt de maximale breedte van een formulierveld. Een kleur in `oklch()` is ongeveer 25 tekens; het tekstveld heeft een monospace-lettertype, zodat waarden onder elkaar goed te vergelijken zijn.
 
-## Design tokens
-
-<!-- tokens: color-input --dsn-form-control-max-inline-size --dsn-focus-outline-width --dsn-focus-outline-style --dsn-focus-outline-color --dsn-focus-outline-offset --dsn-focus-inverse-outline-color -->
-
 ## Toegankelijkheid
 
 - **Twee velden, twee namen.** Het tekstveld krijgt zijn naam van het label van FormField. De kiezer heeft een eigen, visueel verborgen label via `pickerLabel`, bijvoorbeeld "Kleurkiezer voor accent-1". Ze doen iets anders, dus ze hebben een andere naam: zo kan spraakbediening ze ook uit elkaar houden.
@@ -53,3 +49,7 @@ ColorInput gebruikt de maximale breedte van een formulierveld. Een kleur in `okl
 - **Geen spellingcontrole, geen autocomplete.** Een kleurwaarde is geen tekst en geen gegeven over de gebruiker zelf: `spellcheck="false"` en `autocomplete="off"`.
 - **Aanraakdoel.** De kiezer is minimaal een pointer target groot.
 - **Het dialoogvenster van de kiezer** is dat van de browser en het besturingssysteem; de toegankelijkheid daarvan ligt buiten het component. Het tekstveld is altijd een alternatief: wie de kiezer niet kan bedienen, typt de kleur.
+
+## Design tokens
+
+<!-- tokens: color-input --dsn-form-control-max-inline-size --dsn-focus-outline-width --dsn-focus-outline-style --dsn-focus-outline-color --dsn-focus-outline-offset --dsn-focus-inverse-outline-color -->

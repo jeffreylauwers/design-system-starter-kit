@@ -37,12 +37,12 @@ De TelephoneInput component is een gespecialiseerd invoerveld voor telefoonnumme
 - **Read-only**: Waarde is zichtbaar maar niet aanpasbaar
 - **Invalid**: Validatiefout (bijv. ongeldig telefoonnummer)
 
-## Design tokens
-
-TelephoneInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).
-
 ## Toegankelijkheid
 
 - `type="tel"` geeft op mobiel een toetsenbord met cijfers, koppeltekens en plusteken.
 - `autocomplete="tel"` maakt het voor gebruikers eenvoudig om hun telefoonnummer in te vullen.
 - Er wordt geen native browservalidatie afgedwongen: valideer zelf in het formulier.
+
+## Design tokens
+
+TelephoneInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).

@@ -58,10 +58,6 @@ De standaardtekst "Ga direct naar de hoofdinhoud" is bruikbaar voor de meeste pa
 <a href="#main-content" class="dsn-skip-link">Ga direct naar de hoofdinhoud</a>
 ```
 
-## Design tokens
-
-<!-- tokens: skip-link -->
-
 ## Toegankelijkheid
 
 - De SkipLink gebruikt het semantische `<a>` element: screenreaders kondigen het aan als "link" en nemen het op in de linklijst (NVDA: `R`; VoiceOver: `Control+Option+U`).
@@ -69,3 +65,7 @@ De standaardtekst "Ga direct naar de hoofdinhoud" is bruikbaar voor de meeste pa
 - Bij `:focus-visible` wordt de clip verwijderd en wordt de link zichtbaar met de standaard focus-stijlen van het design system.
 - De link moet het **eerste** element in de DOM zijn, zodat het de eerste Tab-stop is.
 - Het doelelement moet `tabindex="-1"` hebben als het niet natively focusbaar is, anders werkt de focus-sprong niet in alle browsers (met name Safari/iOS).
+
+## Design tokens
+
+<!-- tokens: skip-link -->

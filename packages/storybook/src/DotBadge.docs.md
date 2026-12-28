@@ -83,12 +83,6 @@ Wil je een andere duur, pas dan `--dsn-dot-badge-pulse-duration` en `--dsn-dot-b
 
 Bij dynamisch bijwerken van de dot (bijv. nieuwe berichten binnenkomen): voeg `aria-live="polite"` toe op een hoger niveau zodat screenreaders de wijziging aankondigen via de toegankelijke tekst in de Button of Link.
 
-## Design tokens
-
-<!-- tokens: dot-badge -->
-
-De achtergrondkleur loopt via het interne custom property `--dsn-dot-badge-color`, dat elke variant zelf zet. Het is geen design token: pas de kleur aan via de kleurtokens van de variant.
-
 ## Toegankelijkheid
 
 - DotBadge heeft altijd `aria-hidden="true"`: geen semantische betekenis op zichzelf.
@@ -98,3 +92,9 @@ De achtergrondkleur loopt via het interne custom property `--dsn-dot-badge-color
 - Pulse-animatie respecteert `prefers-reduced-motion: reduce`: animatie vervalt, dot blijft zichtbaar.
 - Pulse-animatie stopt na 4500ms vanzelf, ruim binnen de 5 seconden van [WCAG 2.2.2 Pauzeren, stoppen, verbergen](https://www.w3.org/WAI/WCAG22/quickref/#pause-stop-hide). Er is daarom geen stopknop nodig.
 - Pulse-animatie is uitgeschakeld in forced-colors mode: een opacity-animatie op systeemkleuren is onbetrouwbaar.
+
+## Design tokens
+
+<!-- tokens: dot-badge -->
+
+De achtergrondkleur loopt via het interne custom property `--dsn-dot-badge-color`, dat elke variant zelf zet. Het is geen design token: pas de kleur aan via de kleurtokens van de variant.

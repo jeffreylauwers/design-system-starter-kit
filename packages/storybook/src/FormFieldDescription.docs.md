@@ -51,10 +51,6 @@ Schrijf een description als lopende tekst. Een screenreader leest de inhoud van 
 - **Niet voor status.** Gebruik FormFieldStatus voor success/info/warning feedback.
 - **Timing.** Descriptions zijn altijd zichtbaar, niet alleen na interactie.
 
-## Design tokens
-
-<!-- tokens: form-field-description -->
-
 ## Toegankelijkheid
 
 - Gebruik `id` attribuut op de description.
@@ -66,3 +62,7 @@ Schrijf een description als lopende tekst. Een screenreader leest de inhoud van 
 - Gebruik `<br>` om meerdere eisen op eigen regels te zetten, met een spatie vóór en ná de `<br>`. De aankondiging blijft dan één leesbare tekst; zonder die spaties plakken de regels aan elkaar. Er klinkt geen "lijst met 3 items", en dat is hier precies de bedoeling: de regels zijn volledige zinnen die los van elkaar te begrijpen zijn.
 - Descriptions moeten altijd zichtbaar zijn (niet verbergen achter tooltips).
 - Zorg dat kleurcontrast voldoende is (subtiele kleur maar nog leesbaar).
+
+## Design tokens
+
+<!-- tokens: form-field-description -->

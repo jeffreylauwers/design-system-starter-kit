@@ -54,10 +54,6 @@ De TextArea component is een gestandaardiseerd invoerveld voor multi-line tekst.
 | `xl`    | 48ch        | Zeer lange teksten                  |
 | `full`  | 100%        | Responsive, past zich aan container |
 
-## Design tokens
-
-<!-- tokens: text-area --dsn-form-control-inline-size-md --dsn-form-control-inline-size-lg --dsn-form-control-inline-size-xl --dsn-form-control-inline-size-full -->
-
 ## Toegankelijkheid
 
 - Altijd een `<label>` koppelen via `htmlFor` of wrap in FormField.
@@ -67,3 +63,7 @@ De TextArea component is een gestandaardiseerd invoerveld voor multi-line tekst.
 - Gebruik nooit een placeholder als vervanging van een label: placeholder tekst is niet zichtbaar zodra de gebruiker typt, en wordt slecht ondersteund door oudere screenreaders.
 - Resize handles zijn keyboard toegankelijk in moderne browsers.
 - Minimum touch target size van 24x24px volgens WCAG 2.5.5.
+
+## Design tokens
+
+<!-- tokens: text-area --dsn-form-control-inline-size-md --dsn-form-control-inline-size-lg --dsn-form-control-inline-size-xl --dsn-form-control-inline-size-full -->

@@ -45,13 +45,13 @@ De StatusBadge component toont een statusaanduiding naast tabelrijen, koppen of 
 - Houd de badge-tekst kort: één of twee woorden volstaan ("Actief", "In behandeling").
 - Vertrouw nooit alleen op kleur: combineer altijd met een leesbaar label.
 
-## Design tokens
-
-<!-- tokens: status-badge -->
-
 ## Toegankelijkheid
 
 - `<strong>` geeft screenreaders semantisch gewicht aan de status.
 - Het icoon heeft altijd `aria-hidden="true"`: de tekst is de informatiedrager.
 - Bij dynamische statuswijzigingen: omsluit de parent met `aria-live="polite" aria-atomic="true"`.
 - StatusBadge is niet klikbaar: voor interactieve statuslabels gebruik een **Link** of **Button**.
+
+## Design tokens
+
+<!-- tokens: status-badge -->

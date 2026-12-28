@@ -142,8 +142,8 @@ Maak een nieuw bestand aan in hetzelfde formaat als bestaande bestanden. Kijk na
 3. Wel gebruiken als...
 4. Niet gebruiken als...
 5. Goed gebruik
-6. Design tokens: de marker `<!-- tokens: {component-name} -->`, geen handgeschreven tabel
-7. Toegankelijkheid
+6. Toegankelijkheid
+7. Design tokens: de marker `<!-- tokens: {component-name} -->`, geen handgeschreven tabel
 
 **Voor gewijzigde componenten:**
 

@@ -39,10 +39,6 @@ Gebruik `FormFieldset` als wrapper voor een volledig formulierveld met legend, b
 - **Invalid**: alle drie de velden tonen een foutstate, gebruik samen met foutmelding
 - **Disabled**: alle velden niet bewerkbaar
 
-## Design tokens
-
-<!-- tokens: date-input-group -->
-
 ## Toegankelijkheid
 
 - Elk veld heeft een zichtbaar label ("Dag", "Maand", "Jaar") gekoppeld via `htmlFor`
@@ -51,3 +47,7 @@ Gebruik `FormFieldset` als wrapper voor een volledig formulierveld met legend, b
 - `FormFieldset` genereert een ID voor de foutmelding en koppelt die via `aria-describedby` aan het `<fieldset>`, zodat een screenreader hem meeneemt bij de hele groep
 - Met `autoComplete="bday"` voldoet een geboortedatumveld aan WCAG 1.3.5 (Identify Input Purpose): de browser en hulpsoftware herkennen het doel van elk veld
 - De `legend` verbindt de drie velden semantisch voor screenreaders via het `<fieldset>` element
+
+## Design tokens
+
+<!-- tokens: date-input-group -->

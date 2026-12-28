@@ -42,10 +42,6 @@ De FormFieldErrorMessage component toont validatie foutmeldingen bij form fields
 - **aria-invalid="true".** Zet dit attribuut op de form control zelf.
 - **Meerdere errors.** Gebruik meerdere FormFieldErrorMessage componenten voor verschillende fouten.
 
-## Design tokens
-
-<!-- tokens: form-field-error-message -->
-
 ## Toegankelijkheid
 
 - Gebruik `id` attribuut op de error message.
@@ -55,3 +51,7 @@ De FormFieldErrorMessage component toont validatie foutmeldingen bij form fields
 - Het icoon heeft `aria-hidden="true"` omdat de tekst zelf al voldoende context geeft.
 - Error kleur alleen is niet voldoende: het icoon helpt ook bij kleurenblindheid.
 - Zorg voor voldoende kleurcontrast (error red moet goed leesbaar zijn).
+
+## Design tokens
+
+<!-- tokens: form-field-error-message -->

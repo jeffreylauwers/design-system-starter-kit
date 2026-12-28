@@ -63,10 +63,6 @@ Geef de `<main>` altijd een `id="main-content"` zodat de skip-link er naartoe ka
 - `PageBody` rendert een `<div>` zonder rol — de semantische `<main>` ligt binnenin als child
 - `PageFooter` rendert een `<footer>` (impliciet `role="contentinfo"`)
 
-## Design tokens
-
-`PageLayout` heeft geen component-specifieke tokens. De `min-block-size: 100dvh` is een structurele constante, geen designbeslissing.
-
 ## Toegankelijkheid
 
 ### Transparante structuurlaag
@@ -76,3 +72,7 @@ Geef de `<main>` altijd een `id="main-content"` zodat de skip-link er naartoe ka
 ### Skip-link vereiste
 
 Elke template die `PageLayout` gebruikt moet een `<SkipLink href="#main-content">` als eerste focusbaar element bevatten (vóór `PageLayout`). Dit is een template-vereiste, niet ingebouwd in `PageLayout` zelf, zodat de skip-link flexibel blijft voor meerdere talen en bestemmingen.
+
+## Design tokens
+
+`PageLayout` heeft geen component-specifieke tokens. De `min-block-size: 100dvh` is een structurele constante, geen designbeslissing.

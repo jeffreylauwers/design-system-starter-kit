@@ -204,7 +204,7 @@ Een groene lokale run is nog geen groene CI: CI draait ook de Figma-smoketest, d
 
 ## Storybook: de kern
 
-- Een `.docs.md` heeft vaste secties in deze volgorde: titel, Doel, Wel gebruiken als..., Niet gebruiken als..., Goed gebruik, Design tokens, Toegankelijkheid. Design tokens is een marker `<!-- tokens: {component-name} -->`, geen handgeschreven tabel
+- Een `.docs.md` heeft vaste secties in deze volgorde: titel, Doel, Wel gebruiken als..., Niet gebruiken als..., Goed gebruik, Toegankelijkheid, Design tokens. Design tokens is een marker `<!-- tokens: {component-name} -->`, geen handgeschreven tabel
 - Export-namen van stories zijn Engels (`AllStates`, niet `AlleStates`). Zet alleen een `name` als die afwijkt van wat Storybook zelf afleidt
 - Tekst in stories komt uit `packages/storybook/src/story-helpers.tsx` (`TEKST`, `WEINIG_TEKST`, `VEEL_TEKST` en de `_AR`-varianten), ook lange labels en bestandsnamen
 

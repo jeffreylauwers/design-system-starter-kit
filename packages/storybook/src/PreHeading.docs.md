@@ -62,10 +62,6 @@ Bij categorielabels zonder directe koppeling is geen dubbele punt nodig.
 
 Wanneer je de pre-heading en heading altijd samen gebruikt, overweeg dan de [HeadingGroup](?path=/docs/components-headinggroup--docs) component. Die combineert beide in één API via de `preHeading` prop.
 
-## Design tokens
-
-<!-- tokens: pre-heading -->
-
 ## Toegankelijkheid
 
 - De `<span class="dsn-pre-heading">` heeft geen eigen ARIA-rol. De inhoud wordt onderdeel van de accessible name van de bovenliggende heading.
@@ -73,3 +69,7 @@ Wanneer je de pre-heading en heading altijd samen gebruikt, overweeg dan de [Hea
 - Bij heading-navigatie horen gebruikers de complete heading: "Stap 2 van 4: Uw gegevens (niveau 2)".
 - `display: block` heeft geen effect op de semantische heading; het is puur visueel.
 - Gebruik `<span class="dsn-visually-hidden">:</span>` bij stap-indicatoren voor een duidelijke scheidingstekst in de accessible name.
+
+## Design tokens
+
+<!-- tokens: pre-heading -->

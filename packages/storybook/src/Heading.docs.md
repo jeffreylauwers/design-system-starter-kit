@@ -31,10 +31,6 @@ De Heading component biedt een consistente, toegankelijke manier om koppen weer 
 - **Combineer met paragraphs.** Gebruik headings om secties te markeren en paragraphs voor de lopende tekst binnen die secties.
 - **Test met screenreaders.** Verifieer dat de heading structuur logisch is wanneer je door de headings navigeert (NVDA, JAWS, VoiceOver).
 
-## Design tokens
-
-<!-- tokens: heading -->
-
 ## Toegankelijkheid
 
 - De component gebruikt semantische HTML heading elementen (h1-h6) voor correcte documentstructuur.
@@ -42,3 +38,7 @@ De Heading component biedt een consistente, toegankelijke manier om koppen weer 
 - De scheiding tussen `level` (semantiek) en `appearance` (visueel) maakt het mogelijk om zowel toegankelijk als visueel aantrekkelijk te zijn.
 - Alle headings schalen met gebruikersvoorkeuren voor lettergrootte (relative units).
 - Heading levels moeten een logische hiërarchie vormen (niet springen, bijv. h2 → h3, niet h2 → h5).
+
+## Design tokens
+
+<!-- tokens: heading -->

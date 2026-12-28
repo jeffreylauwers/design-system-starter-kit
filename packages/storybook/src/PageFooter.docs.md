@@ -54,10 +54,6 @@ De `inverse` kleurvariant schakelt naar de `accent-1-inverse` kleurenschaal voor
 </footer>
 ```
 
-## Design tokens
-
-<!-- tokens: page-footer -->
-
 ## Toegankelijkheid
 
 ### Landmark
@@ -71,3 +67,7 @@ Het logo-anker in slot 1 heeft een visueel verborgen tekst via `dsn-visually-hid
 ### Linkteksten
 
 Links in `slot2`, `slot3` en `slot4` moeten beschrijvende teksten hebben die buiten context begrijpelijk zijn (WCAG 2.4.6). Vermijd generieke teksten zoals "Klik hier" of "Lees meer".
+
+## Design tokens
+
+<!-- tokens: page-footer -->

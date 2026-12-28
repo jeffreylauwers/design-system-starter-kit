@@ -73,14 +73,6 @@ Draait een hele formulierstap om het uploaden, dan mag de opsomming een echte li
 </div>
 ```
 
-## Design tokens
-
-<!-- tokens: file-input --dsn-form-control-inline-size-full -->
-
-De knop (`::file-selector-button`) gebruikt de `--dsn-button-default-*`, `--dsn-button-size-default-*` en `--dsn-button-disabled-*` tokens rechtstreeks, zodat knopstijl altijd in sync blijft met de Button component.
-
-Een file input rekt niet mee met zijn container: hij is zo breed als de knop plus de tekst ernaast. `--dsn-form-control-inline-size-full` is zijn maximale breedte, zodat hij nooit buiten een smalle container loopt. Past de tekst dan niet meer, dan kort de browser de bestandsnaam in. Op een breed scherm houdt het veld zijn eigen breedte.
-
 ## Toegankelijkheid
 
 - Altijd een `<label>` koppelen via `htmlFor` of wrap in `FormField`.
@@ -91,3 +83,11 @@ Een file input rekt niet mee met zijn container: hij is zo breed als de knop plu
 - De knop is toetsenbord-bedienbaar: `Tab` focust het veld, `Enter` of `Space` opent de native bestandskiezer.
 - Screenreaders lezen de bestandsnaam voor zodra de gebruiker een bestand heeft geselecteerd.
 - Minimum touch target grootte van 24x24px conform WCAG 2.5.5.
+
+## Design tokens
+
+<!-- tokens: file-input --dsn-form-control-inline-size-full -->
+
+De knop (`::file-selector-button`) gebruikt de `--dsn-button-default-*`, `--dsn-button-size-default-*` en `--dsn-button-disabled-*` tokens rechtstreeks, zodat knopstijl altijd in sync blijft met de Button component.
+
+Een file input rekt niet mee met zijn container: hij is zo breed als de knop plus de tekst ernaast. `--dsn-form-control-inline-size-full` is zijn maximale breedte, zodat hij nooit buiten een smalle container loopt. Past de tekst dan niet meer, dan kort de browser de bestandsnaam in. Op een breed scherm houdt het veld zijn eigen breedte.

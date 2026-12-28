@@ -67,12 +67,6 @@ Geef je `Card` een `href`, dan wordt de heading een stretched link: de hele card
 - Gebruik `CardGroup` met `as="ul"` (standaard) voor cards die een lijst van gelijksoortige items vormen: geeft screenreadergebruikers de context "Lijst, [n] items".
 - Gebruik `as="div"` wanneer cards geen lijst-context hebben (bijv. featured cards op een homepage).
 
-## Design tokens
-
-De tokens van de pre-header verwijzen standaard naar die van de header: pas je de header aan, dan verandert de pre-header mee.
-
-<!-- tokens: card -->
-
 ## Toegankelijkheid
 
 - De card root is `<article>`: een semantisch zelfstandig inhoudsblok, navigeerbaar via screenreader-sneltoets.
@@ -84,3 +78,9 @@ De tokens van de pre-header verwijzen standaard naar die van de header: pas je d
 - Focus-ring: `:has(.dsn-card__link:focus-visible)` toont een focus-ring rondom de gehele card. De link zelf heeft dan geen eigen outline.
 - `CardGroup` als `<ul role="list">` geeft screenreadergebruikers de context "Lijst, [n] items". `role="list"` is nodig omdat veel CSS-resets de lijstsemantiek van `<ul>` verwijderen.
 - CSS `:has()` is vereist voor de hover- en focusstaten (baseline 2023, breed ondersteund).
+
+## Design tokens
+
+De tokens van de pre-header verwijzen standaard naar die van de header: pas je de header aan, dan verandert de pre-header mee.
+
+<!-- tokens: card -->

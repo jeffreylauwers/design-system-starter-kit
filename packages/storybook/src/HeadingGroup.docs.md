@@ -64,10 +64,6 @@ Net als Heading ondersteunt HeadingGroup de `appearance` prop voor ontkoppeling 
 </HeadingGroup>
 ```
 
-## Design tokens
-
-HeadingGroup voegt geen nieuwe design tokens toe. Het hergebruikt tokens van `dsn-heading` en `dsn-pre-heading`.
-
 ## Toegankelijkheid
 
 - HeadingGroup rendert als `<hx>` element. De accessible name omvat zowel de pre-heading als de heading-tekst.
@@ -75,3 +71,7 @@ HeadingGroup voegt geen nieuwe design tokens toe. Het hergebruikt tokens van `ds
 - Screenreaders lezen de volledige heading inclusief pre-heading als één heading: "Stap 2 van 4: Uw gegevens (niveau 2)".
 - `dsn-heading-group` voegt alleen `display: flex; flex-direction: column` toe en heeft geen eigen ARIA-rol.
 - Gebruik `<span className="dsn-visually-hidden">:</span>` bij stap-indicatoren voor een duidelijke scheidingstekst in de accessible name.
+
+## Design tokens
+
+HeadingGroup voegt geen nieuwe design tokens toe. Het hergebruikt tokens van `dsn-heading` en `dsn-pre-heading`.

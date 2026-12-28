@@ -82,13 +82,13 @@ Gebruik `hideLabel` (of de CSS-klasse `dsn-visually-hidden` op het label) wannee
 
 De rotatie-animatie respecteert `prefers-reduced-motion: reduce`. Bij verminderde bewegingsvoorkeur wordt de rotatie vervangen door een subtiel pulserende opaciteitsanimatie. De spinner blijft zichtbaar en toegankelijk.
 
-## Design tokens
-
-<!-- tokens: spinner -->
-
 ## Toegankelijkheid
 
 - De container heeft altijd `role="status"` zodat screenreaders de laadtoestand aankondigen.
 - De SVG-cirkel heeft altijd `aria-hidden="true"`: puur decoratief, geen semantische waarde.
 - Het label is altijd aanwezig in de DOM: `hideLabel` verbergt het visueel via `dsn-visually-hidden`, maar houdt het beschikbaar voor screenreaders.
 - De rotatie-animatie respecteert `prefers-reduced-motion: reduce`: bij verminderde bewegingsvoorkeur wordt de rotatie vervangen door een subtiel pulseren.
+
+## Design tokens
+
+<!-- tokens: spinner -->
