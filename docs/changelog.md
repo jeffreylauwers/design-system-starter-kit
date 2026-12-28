@@ -14,6 +14,12 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 Het GitHub-template, de skill `/new-component-issue`, `CONTRIBUTING.md` en `CLAUDE.md` noemen nu dezelfde stappen voor een nieuw component, inclusief de `exports` map, het manifest en de Figma-matrix ([#330](https://github.com/jeffreylauwers/design-system-starter-kit/issues/330), [#331](https://github.com/jeffreylauwers/design-system-starter-kit/issues/331)). De skill `/new-issue` leest het GitHub-template in plaats van een eigen kopie bij te houden. Een test controleert dat er in geen van de vier een stap ontbreekt.
 
+### Hero en PageFooter: leesbare tekst op een donkere achtergrond
+
+Links en lijsten in een Hero met `inverse`, `image` of `image-blend` krijgen nu een lichte kleur. Voorheen had een link in een inverse Hero dezelfde kleur als de achtergrond en was hij onzichtbaar. In een inverse PageFooter geldt dat nu ook voor PreHeading, headings, genummerde lijsten, IconList en een link tijdens het indrukken. De HTML en de tokens veranderen niet.
+
+**Overschrijf je deze kleuren zelf** op of boven de Hero of PageFooter, controleer dan of dat nog nodig is.
+
 ### `CLAUDE.md` ingekort, details naar `docs/`
 
 `CLAUDE.md` bevat nu alleen de regels die voor elke taak gelden, met per soort werk een verwijzing naar het document dat je eerst leest. De details staan in de docs. Nieuw is [Patronen voor pagina's](08-page-patterns.md): paginastructuur, navigatie en het plaatsen van cards. De tokenvoorbeelden in `docs/04-development-workflow.md` gebruiken nu ook `$value`.

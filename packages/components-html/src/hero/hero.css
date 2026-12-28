@@ -112,6 +112,16 @@
   --dsn-heading-level-5-color: var(--dsn-hero-color-inverse);
   --dsn-heading-level-6-color: var(--dsn-hero-color-inverse);
   --dsn-paragraph-color: var(--dsn-hero-color-inverse);
+  --dsn-link-color: var(--dsn-hero-color-inverse);
+  --dsn-link-text-decoration-color: var(--dsn-hero-color-inverse);
+  --dsn-link-hover-color: var(--dsn-color-accent-1-inverse-color-hover);
+  --dsn-link-active-color: var(--dsn-color-accent-1-inverse-color-active);
+  --dsn-unordered-list-color: var(--dsn-hero-color-inverse);
+  --dsn-unordered-list-marker-color: var(--dsn-hero-color-inverse);
+  --dsn-ordered-list-color: var(--dsn-hero-color-inverse);
+  --dsn-ordered-list-marker-color: var(--dsn-hero-color-inverse);
+  --dsn-icon-list-color: var(--dsn-hero-color-inverse);
+  --dsn-icon-list-icon-color: var(--dsn-hero-color-inverse);
 
   /* Strong button — action-1 colour scale on an inverse background */
   --dsn-button-strong-background-color: var(--dsn-color-action-1-bg-default);
@@ -160,6 +170,16 @@
   --dsn-heading-level-5-color: var(--dsn-hero-color-inverse);
   --dsn-heading-level-6-color: var(--dsn-hero-color-inverse);
   --dsn-paragraph-color: var(--dsn-hero-color-inverse);
+  --dsn-link-color: var(--dsn-hero-color-inverse);
+  --dsn-link-text-decoration-color: var(--dsn-hero-color-inverse);
+  --dsn-link-hover-color: var(--dsn-color-accent-1-inverse-color-hover);
+  --dsn-link-active-color: var(--dsn-color-accent-1-inverse-color-active);
+  --dsn-unordered-list-color: var(--dsn-hero-color-inverse);
+  --dsn-unordered-list-marker-color: var(--dsn-hero-color-inverse);
+  --dsn-ordered-list-color: var(--dsn-hero-color-inverse);
+  --dsn-ordered-list-marker-color: var(--dsn-hero-color-inverse);
+  --dsn-icon-list-color: var(--dsn-hero-color-inverse);
+  --dsn-icon-list-icon-color: var(--dsn-hero-color-inverse);
 
   /* Buttons — same as inverse */
   --dsn-button-strong-background-color: var(--dsn-color-action-1-bg-default);
