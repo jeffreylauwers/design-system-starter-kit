@@ -2,6 +2,7 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Hero,
+  PageBody,
   Stack,
   Heading,
   Paragraph,
@@ -60,34 +61,30 @@ const meta: Meta<typeof Hero> = {
 export default meta;
 type Story = StoryObj<typeof Hero>;
 
-// Simulates the page structure: the Hero is a direct child of the outer
-// overflow-x: clip container (like dsn-page-body), so margin-inline: calc(50% - 50vw)
-// is computed correctly. The content before and after is constrained to 960px again.
-function ConstrainedPage({ children }: { children: React.ReactNode }) {
+// The Hero on a real page: PageBody limits the content and clips the overflow,
+// the Hero breaks out of it. The space around the text above and below is only
+// there to show where the Hero starts and ends.
+function ConstrainedPage({
+  before = 'Normale paginainhoud boven de Hero.',
+  after = 'Normale paginainhoud onder de Hero.',
+  dir,
+  children,
+}: {
+  before?: string;
+  after?: string;
+  dir?: 'rtl';
+  children: React.ReactNode;
+}) {
   return (
-    <div style={{ overflowX: 'clip' }}>
-      <div
-        style={{
-          maxInlineSize: '960px',
-          marginInline: 'auto',
-          paddingInline: 'var(--dsn-space-inline-3xl)',
-          paddingBlock: 'var(--dsn-space-block-4xl)',
-        }}
-      >
-        <Paragraph>Normale paginainhoud boven de Hero.</Paragraph>
+    <PageBody dir={dir}>
+      <div style={{ paddingBlock: 'var(--dsn-space-block-4xl)' }}>
+        <Paragraph>{before}</Paragraph>
       </div>
       {children}
-      <div
-        style={{
-          maxInlineSize: '960px',
-          marginInline: 'auto',
-          paddingInline: 'var(--dsn-space-inline-3xl)',
-          paddingBlock: 'var(--dsn-space-block-4xl)',
-        }}
-      >
-        <Paragraph>Normale paginainhoud onder de Hero.</Paragraph>
+      <div style={{ paddingBlock: 'var(--dsn-space-block-4xl)' }}>
+        <Paragraph>{after}</Paragraph>
       </div>
-    </div>
+    </PageBody>
   );
 }
 
@@ -457,17 +454,11 @@ export const LongText: Story = {
 
 export const RTL: Story = {
   render: (args) => (
-    <div dir="rtl" style={{ overflowX: 'clip' }}>
-      <div
-        style={{
-          maxInlineSize: '960px',
-          marginInline: 'auto',
-          paddingInline: 'var(--dsn-space-inline-3xl)',
-          paddingBlock: 'var(--dsn-space-block-4xl)',
-        }}
-      >
-        <Paragraph>محتوى الصفحة العادي فوق Hero.</Paragraph>
-      </div>
+    <ConstrainedPage
+      dir="rtl"
+      before="محتوى الصفحة العادي فوق Hero."
+      after="محتوى الصفحة العادي تحت Hero."
+    >
       <Hero {...args} aria-labelledby="hero-heading-rtl">
         <Stack space="lg">
           <Heading level={1} id="hero-heading-rtl">
@@ -486,34 +477,18 @@ export const RTL: Story = {
           </ActionGroup>
         </Stack>
       </Hero>
-      <div
-        style={{
-          maxInlineSize: '960px',
-          marginInline: 'auto',
-          paddingInline: 'var(--dsn-space-inline-3xl)',
-          paddingBlock: 'var(--dsn-space-block-4xl)',
-        }}
-      >
-        <Paragraph>محتوى الصفحة العادي تحت Hero.</Paragraph>
-      </div>
-    </div>
+    </ConstrainedPage>
   ),
 };
 
 export const RTLLongText: Story = {
   name: 'RTL long text',
   render: (args) => (
-    <div dir="rtl" style={{ overflowX: 'clip' }}>
-      <div
-        style={{
-          maxInlineSize: '960px',
-          marginInline: 'auto',
-          paddingInline: 'var(--dsn-space-inline-3xl)',
-          paddingBlock: 'var(--dsn-space-block-4xl)',
-        }}
-      >
-        <Paragraph>محتوى الصفحة العادي فوق Hero.</Paragraph>
-      </div>
+    <ConstrainedPage
+      dir="rtl"
+      before="محتوى الصفحة العادي فوق Hero."
+      after="محتوى الصفحة العادي تحت Hero."
+    >
       <Hero {...args} aria-labelledby="hero-heading-rtl-long">
         <Stack space="lg">
           <Heading level={1} id="hero-heading-rtl-long">
@@ -530,16 +505,6 @@ export const RTLLongText: Story = {
           </ActionGroup>
         </Stack>
       </Hero>
-      <div
-        style={{
-          maxInlineSize: '960px',
-          marginInline: 'auto',
-          paddingInline: 'var(--dsn-space-inline-3xl)',
-          paddingBlock: 'var(--dsn-space-block-4xl)',
-        }}
-      >
-        <Paragraph>محتوى الصفحة العادي تحت Hero.</Paragraph>
-      </div>
-    </div>
+    </ConstrainedPage>
   ),
 };

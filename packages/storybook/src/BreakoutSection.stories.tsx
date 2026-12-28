@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   BreakoutSection,
   Heading,
+  PageBody,
   Paragraph,
 } from '@dsn-starter-kit/components-react';
 import DocsPage from './BreakoutSection.docs.mdx';
@@ -17,7 +18,7 @@ const meta: Meta<typeof BreakoutSection> = {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       htmlTemplate: (args: any) => {
         const as = args.as ?? 'section';
-        return `<${as} class="dsn-breakout-section" style="background-color: var(--dsn-color-accent-1-bg-default); padding-block: var(--dsn-space-block-4xl);">\n  <div style="max-inline-size: var(--dsn-page-max-inline-size); margin-inline: auto; padding-inline: var(--dsn-page-body-padding-inline);">\n    <h2 class="dsn-heading dsn-heading--heading-2">Uitgeslagen sectie</h2>\n    <p class="dsn-paragraph">Deze sectie breekt buiten de beperkte paginabreedte en beslaat de volledige viewportbreedte. De inhoud erin is herbeperkt via een inner wrapper.</p>\n  </div>\n</${as}>`;
+        return `<${as} class="dsn-breakout-section" style="background-color: var(--dsn-color-accent-1-bg-default); padding-block: var(--dsn-space-block-4xl);">\n  <div class="dsn-page-body__inner">\n    <h2 class="dsn-heading dsn-heading--heading-2">Uitgeslagen sectie</h2>\n    <p class="dsn-paragraph">Deze sectie breekt buiten de beperkte paginabreedte en beslaat de volledige viewportbreedte. De inhoud erin is herbeperkt via een inner wrapper.</p>\n  </div>\n</${as}>`;
       },
     },
   },
@@ -36,27 +37,15 @@ const meta: Meta<typeof BreakoutSection> = {
 export default meta;
 type Story = StoryObj<typeof BreakoutSection>;
 
-// Wrapper that simulates a limited page width so the breakout is visible.
-// The outer div is full width with overflow-x: clip (like dsn-page-body).
-// The inner div is constrained (like dsn-page-body__inner).
+// The section on a real page: PageBody limits the content and clips the
+// overflow, the BreakoutSection breaks out of it.
 function ConstrainedPage({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      style={{
-        overflowX: 'clip',
-      }}
-    >
-      <div
-        style={{
-          maxInlineSize: '960px',
-          marginInline: 'auto',
-          paddingInline: 'var(--dsn-space-inline-3xl)',
-          paddingBlock: 'var(--dsn-space-block-4xl)',
-        }}
-      >
+    <PageBody>
+      <div style={{ paddingBlock: 'var(--dsn-space-block-4xl)' }}>
         {children}
       </div>
-    </div>
+    </PageBody>
   );
 }
 
@@ -75,13 +64,7 @@ export const Default: Story = {
           paddingBlock: 'var(--dsn-space-block-4xl)',
         }}
       >
-        <div
-          style={{
-            maxInlineSize: '960px',
-            marginInline: 'auto',
-            paddingInline: 'var(--dsn-space-inline-3xl)',
-          }}
-        >
+        <div className="dsn-page-body__inner">
           <Heading level={2}>Uitgeslagen sectie</Heading>
           <Paragraph>
             Deze sectie breekt buiten de beperkte paginabreedte en beslaat de
