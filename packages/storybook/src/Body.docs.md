@@ -28,10 +28,10 @@ In Storybook is `dsn-body` als global decorator toegepast op alle stories en 'Vo
 - **Gebruik `<Body>` als React-wrapper** wanneer je geen controle hebt over het `<body>` element (bijv. in geïsoleerde previews of micro-frontends).
 - **Voeg geen extra stijlen toe aan `dsn-body`**: de class dient uitsluitend als cascade-startpunt. Paginaspecifieke stijlen horen in layout-componenten.
 
-## Toegankelijkheid
-
-Body heeft geen directe invloed op toegankelijkheid. De tokens die het instelt: met name kleur en achtergrond: zijn afgestemd op een voldoende contrastverhouding volgens WCAG 2.2 AA.
-
 ## Design tokens
 
 <!-- tokens: --dsn-color-neutral-bg-document --dsn-color-neutral-color-document --dsn-text-font-family-default --dsn-text-font-size-md --dsn-text-line-height-md --dsn-text-font-weight-default -->
+
+## Toegankelijkheid
+
+Body heeft geen directe invloed op toegankelijkheid. De tokens die het instelt: met name kleur en achtergrond: zijn afgestemd op een voldoende contrastverhouding volgens WCAG 2.2 AA.

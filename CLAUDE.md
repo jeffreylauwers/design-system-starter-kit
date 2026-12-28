@@ -107,10 +107,10 @@ Tokens zijn gelaagd: `base.json` (gedeelde primitieven) → component-token JSON
 
 ```json
 // ❌ Omzeilen van de delegatieketen in text-input.json
-"padding-block-start": { "value": "{dsn.space.block.md}" }
+"padding-block-start": { "$value": "{dsn.space.block.md}" }
 
 // ✅ Aanpassen op de juiste laag: in base.json onder form-control
-"padding-block-start": { "value": "{dsn.space.block.md}" }
+"padding-block-start": { "$value": "{dsn.space.block.md}" }
 // text-input.json blijft delegeren naar {dsn.form-control.padding-block-start}
 ```
 
@@ -191,6 +191,7 @@ Wanneer een container-component (Hero, PageHeader, PageFooter) kleur-overrides d
 /* ✅ Compleet: alle tekst-componenten overschreven */
 --dsn-pre-heading-color: var(--dsn-hero-color-inverse);
 --dsn-heading-level-1-color: var(--dsn-hero-color-inverse);
+/* ... en zo ook level-2 t/m level-6 */
 --dsn-paragraph-color: var(--dsn-hero-color-inverse);
 
 /* ❌ Onvolledig: PreHeading mist → donkere tekst op donkere achtergrond */
@@ -198,7 +199,7 @@ Wanneer een container-component (Hero, PageHeader, PageFooter) kleur-overrides d
 --dsn-paragraph-color: var(--dsn-hero-color-inverse);
 ```
 
-Controleer bij elke nieuwe inverse container of `--dsn-pre-heading-color` is opgenomen.
+Controleer bij elke nieuwe inverse container of `--dsn-pre-heading-color` is opgenomen. Kunnen er ook links of lijsten in de container staan, neem dan ook hun kleuren mee: `--dsn-link-color` (met `-hover-color`, `-active-color` en `-text-decoration-color`), en `--dsn-unordered-list-color` en `--dsn-ordered-list-color` (met hun `-marker-color`).
 
 ### 9. Paginastructuur: gebruik dsn-page-body\_\_inner, geen inline max-inline-size
 
@@ -321,7 +322,7 @@ packages/design-tokens/src/tokens/themes/start/base.json          (indien struct
 
 ### Kwaliteitscontrole voor PR
 
-Draai dit in dezelfde volgorde als CI, zodat een groene lokale run ook een groene CI betekent:
+Draai dit in dezelfde volgorde als de eerste CI-job ("Lint, Test & Build"):
 
 ```bash
 pnpm lint                                        # 0 lint-fouten en 0 warnings
@@ -330,6 +331,16 @@ pnpm build                                       # vereist: genereert bronbestan
 pnpm type-check                                  # alle packages, inclusief storybook
 pnpm test                                        # alle tests groen
 ```
+
+CI draait daarna nog drie jobs die deze commando's niet dekken: de Figma-smoketest, de Storybook-tests (elke axe-overtreding is een fout) en Chromatic. Een groene lokale run is dus nog geen groene CI. Raakt je wijziging een van deze gebieden, draai dan ook:
+
+```bash
+pnpm build:figma && pnpm test:figma-plugin       # bij tokens, iconen, componenten-CSS of Figma-matrices
+```
+
+De Storybook-tests draai je lokaal volgens `docs/05-storybook-configuration.md`, sectie "In CI: elke overtreding is een fout". Chromatic draait alleen in CI.
+
+Voeg ook een entry toe aan `docs/changelog.md`, onder `## Unreleased`.
 
 **`pnpm build` staat vóór `pnpm type-check` en is niet optioneel.** `components-web` importeert acht `*.generated.ts`-bestanden die `scripts/build-css.js` tijdens de build aanmaakt, en die staan in `.gitignore`. Op een verse checkout faalt `pnpm type-check` zonder voorafgaande build met tien fouten, waarvan negen `TS2307` (`Cannot find module './button-styles.generated'`). Die hebben niets met je wijziging te maken.
 
@@ -432,7 +443,7 @@ args: {
 ```bash
 git checkout -b feature/naam          # altijd een feature branch
 # ... implementatie ...
-pnpm test && pnpm lint                # altijd testen voor commit
+# alle commando's uit "Kwaliteitscontrole voor PR", en een entry in docs/changelog.md
 git add [specifieke bestanden]        # nooit git add -A of git add .
 git commit -m "feat(Component): ..."  # conventional commits
 gh pr create                          # PR aanmaken

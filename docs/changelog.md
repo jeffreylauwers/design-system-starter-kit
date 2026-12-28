@@ -14,6 +14,12 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 Het GitHub-template, de skill `/new-component-issue`, `CONTRIBUTING.md` en `CLAUDE.md` noemen nu dezelfde stappen voor een nieuw component, inclusief de `exports` map, het manifest en de Figma-matrix ([#330](https://github.com/jeffreylauwers/design-system-starter-kit/issues/330), [#331](https://github.com/jeffreylauwers/design-system-starter-kit/issues/331)). De skill `/new-issue` leest het GitHub-template in plaats van een eigen kopie bij te houden. Een test controleert dat er in geen van de vier een stap ontbreekt.
 
+### Projectregels en docs spreken elkaar niet meer tegen
+
+`CLAUDE.md`, `CONTRIBUTING.md`, de docs en de skill `/update-docs` beschrijven nu dezelfde werkwijze: welke CI-jobs er na de lokale controles nog draaien, de volgorde van de secties in een `.docs.md` en de weg via een PR. De voorbeelden in `CLAUDE.md` voor tokens en voor een inverse context zijn bijgewerkt.
+
+Op vijftien docs-pagina's in Storybook staat Toegankelijkheid nu na Design tokens, net als op de andere pagina's. De inhoud is niet veranderd.
+
 ### Lint: nul warnings als drempel
 
 `pnpm lint` faalt nu ook op warnings, lokaal en in CI ([#345](https://github.com/jeffreylauwers/design-system-starter-kit/issues/345)). Voorheen maakten alleen errors de build rood, en konden warnings ongemerkt oplopen. De pre-commit hook blokkeert er niet op.

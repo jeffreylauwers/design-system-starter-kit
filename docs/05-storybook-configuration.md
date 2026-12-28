@@ -652,23 +652,19 @@ Uitleg wat het component doet.
 
 ## Niet gebruiken als...
 
-- Je naar een andere pagina wilt navigeren (gebruik Link)
+- Je naar een andere pagina wilt navigeren: gebruik dan Link
 
 ## Goed gebruik
 
 - Gebruik duidelijke, actie-gerichte tekst
 
-## Toegankelijkheid
-
-- ...
-
-## Toestanden
-
-- ...
-
 ## Design tokens
 
 <!-- tokens: button -->
+
+## Toegankelijkheid
+
+- ...
 ```
 
 ### story-helpers.tsx

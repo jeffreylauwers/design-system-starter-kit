@@ -32,15 +32,6 @@ Gebruik `FormFieldset` als wrapper voor een volledig formulierveld met legend, b
 - Laat `autoComplete` weg bij elke andere datum (startdatum, datum van een gebeurtenis, geboortedatum van iemand anders): de velden krijgen dan `autocomplete="off"`
 - Geef bij een fout de `error` prop mee aan `FormFieldset`: de foutmelding verschijnt dan automatisch bóven de invoervelden
 
-## Toegankelijkheid
-
-- Elk veld heeft een zichtbaar label ("Dag", "Maand", "Jaar") gekoppeld via `htmlFor`
-- De `id` prop genereert automatisch `{id}-dag`, `{id}-maand` en `{id}-jaar` als input-id's
-- De `invalid` prop zet `aria-invalid="true"` op alle drie de inputs
-- `FormFieldset` genereert een ID voor de foutmelding en koppelt die via `aria-describedby` aan het `<fieldset>`, zodat een screenreader hem meeneemt bij de hele groep
-- Met `autoComplete="bday"` voldoet een geboortedatumveld aan WCAG 1.3.5 (Identify Input Purpose): de browser en hulpsoftware herkennen het doel van elk veld
-- De `legend` verbindt de drie velden semantisch voor screenreaders via het `<fieldset>` element
-
 ## Toestanden
 
 - **Default**: lege velden
@@ -51,3 +42,12 @@ Gebruik `FormFieldset` als wrapper voor een volledig formulierveld met legend, b
 ## Design tokens
 
 <!-- tokens: date-input-group -->
+
+## Toegankelijkheid
+
+- Elk veld heeft een zichtbaar label ("Dag", "Maand", "Jaar") gekoppeld via `htmlFor`
+- De `id` prop genereert automatisch `{id}-dag`, `{id}-maand` en `{id}-jaar` als input-id's
+- De `invalid` prop zet `aria-invalid="true"` op alle drie de inputs
+- `FormFieldset` genereert een ID voor de foutmelding en koppelt die via `aria-describedby` aan het `<fieldset>`, zodat een screenreader hem meeneemt bij de hele groep
+- Met `autoComplete="bday"` voldoet een geboortedatumveld aan WCAG 1.3.5 (Identify Input Purpose): de browser en hulpsoftware herkennen het doel van elk veld
+- De `legend` verbindt de drie velden semantisch voor screenreaders via het `<fieldset>` element

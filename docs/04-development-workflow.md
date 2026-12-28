@@ -884,7 +884,7 @@ Het project gebruikt Husky en lint-staged om controles te draaien vóór een com
 - **Regels:** `@eslint/js` recommended, `typescript-eslint` recommended, `@eslint-react/eslint-plugin` (recommended-typescript), `eslint-plugin-react-hooks` (inclusief de React Compiler-regels) en `eslint-plugin-storybook`
 - **Drempel:** nul warnings. `pnpm lint` draait met `--max-warnings 0`, dus één warning maakt de run rood, lokaal en in CI
 
-De drempel staat in het script en niet alleen in `ci.yml`, zodat een groene lokale run ook een groene CI betekent. De pre-commit hook blokkeert niet op warnings: tussentijds werk committen kan, CI is de poort.
+De drempel staat in het script en niet alleen in `ci.yml`, zodat `pnpm lint` lokaal en in CI hetzelfde resultaat geeft. De pre-commit hook blokkeert niet op warnings: tussentijds werk committen kan, CI is de poort.
 
 Brengt een update van een ESLint-plugin nieuwe warnings mee, los ze dan op in de PR met die update, of zet de regel daar bewust uit in `eslint.config.mjs`, met de reden erbij.
 
@@ -912,11 +912,19 @@ pnpm format:check
 
 GitHub Actions-workflow (`.github/workflows/ci.yml`):
 
-1. **Lint**: ESLint-controle
-2. **Type-check**: TypeScript-compilatie
-3. **Test**: alle tests. De job installeert eerst Playwright Chromium, omdat `tests/scoped-tokens.test.ts` de scoped tokens in een echte browser meet.
-4. **Build**: alle packages bouwen
-5. **Figma**: bouwt de Figma-keten (`pnpm build:figma`, met Playwright Chromium) en draait `pnpm test:figma-plugin`. Een aparte job na de rest, omdat hij een browser nodig heeft.
+De eerste job, "Lint, Test & Build", draait in deze volgorde:
+
+1. **Lint**: `pnpm lint`
+2. **Format**: `pnpm format:check`
+3. **Build**: `pnpm build`, alle packages. Staat vóór de type-check, omdat de build bronbestanden genereert die de type-check nodig heeft.
+4. **Type-check**: `pnpm type-check`
+5. **Test**: `pnpm test`. De job installeert eerst Playwright Chromium, omdat `tests/scoped-tokens.test.ts` de scoped tokens in een echte browser meet.
+
+Is die job groen, dan volgen drie aparte jobs:
+
+- **Figma**: bouwt de Figma-keten (`pnpm build:figma`, met Playwright Chromium) en draait `pnpm test:figma-plugin`.
+- **Storybook-tests**: draait de test-runner over alle stories, met axe. Zie [Toegankelijkheid testen](./05-storybook-configuration.md#toegankelijkheid-testen).
+- **Chromatic**: visuele tests.
 
 Alle controles moeten slagen voordat er naar main wordt gemerged.
 

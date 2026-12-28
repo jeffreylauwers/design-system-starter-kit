@@ -27,12 +27,6 @@ De TelephoneInput component is een gespecialiseerd invoerveld voor telefoonnumme
 - **Geef validatie feedback.** Gebruik de `invalid` prop in combinatie met `aria-invalid` en een `FormFieldErrorMessage`.
 - **Standaard `md`.** TelephoneInput krijgt standaard `inlineSize="md"` (20ch), genoeg voor een telefoonnummer met landcode. Kies `lg`, `xl` of `full` als dat beter in het formulier past. `xs` en `sm` bestaan bij TelephoneInput niet: een telefoonnummer past daar niet in.
 
-## Toegankelijkheid
-
-- `type="tel"` geeft op mobiel een toetsenbord met cijfers, koppeltekens en plusteken.
-- `autocomplete="tel"` maakt het voor gebruikers eenvoudig om hun telefoonnummer in te vullen.
-- Er wordt geen native browservalidatie afgedwongen: valideer zelf in het formulier.
-
 ## Toestanden
 
 - **Default**: Leeg, klaar voor invoer
@@ -46,3 +40,9 @@ De TelephoneInput component is een gespecialiseerd invoerveld voor telefoonnumme
 ## Design tokens
 
 TelephoneInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).
+
+## Toegankelijkheid
+
+- `type="tel"` geeft op mobiel een toetsenbord met cijfers, koppeltekens en plusteken.
+- `autocomplete="tel"` maakt het voor gebruikers eenvoudig om hun telefoonnummer in te vullen.
+- Er wordt geen native browservalidatie afgedwongen: valideer zelf in het formulier.

@@ -138,15 +138,17 @@ Controleer ook of de bestaande rijen nog kloppen (klassenamen, export paths).
 Maak een nieuw bestand aan in hetzelfde formaat als bestaande bestanden. Kijk naar een bestaand bestand in dezelfde categorie als voorbeeld. Secties:
 
 1. Titel + korte beschrijving
-2. Wel gebruiken als...
-3. Niet gebruiken als...
-4. Goed gebruik
-5. Design tokens tabel (tokennaam | waarde/beschrijving)
+2. Doel
+3. Wel gebruiken als...
+4. Niet gebruiken als...
+5. Goed gebruik
+6. Design tokens: de marker `<!-- tokens: {component-name} -->`, geen handgeschreven tabel
+7. Toegankelijkheid
 
 **Voor gewijzigde componenten:**
 
 - Beschrijving updaten als de API of scope veranderd is
-- Design tokens tabel updaten bij nieuwe of gewijzigde tokens
+- Design tokens: niets bijwerken, de tabel komt via de marker uit de token-JSON. Klopt een beschrijving niet, meld dat dan: de `$description` in de JSON valt buiten deze skill
 - Wel gebruiken als... / Niet gebruiken als... aanpassen als de aanbevolen inzet veranderd is
 
 ---
@@ -162,7 +164,7 @@ git commit -m "docs: ..."
 
 Gebruik de `docs:` prefix. Noem in de commit message welke versie(s) gedocumenteerd zijn en wat er is toegevoegd of bijgewerkt.
 
-Vraag daarna aan de gebruiker of de commit rechtstreeks naar main gepusht moet worden, of via een PR. Doe dit **niet automatisch**: wacht op expliciete bevestiging.
+Commit op een feature branch, nooit op main. Vraag daarna aan de gebruiker of je de branch mag pushen en een PR mag openen. Doe dit **niet automatisch**: wacht op expliciete bevestiging.
 
 ---
 

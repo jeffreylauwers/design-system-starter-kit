@@ -141,8 +141,9 @@ pnpm type-check      # 0 TypeScript errors, all packages including Storybook
 pnpm test            # all tests green
 ```
 
-Dit is dezelfde volgorde als in CI (`.github/workflows/ci.yml`), dus een groene
-lokale run betekent een groene CI-run. `pnpm build` is niet optioneel:
+Dit is dezelfde volgorde als in de eerste CI-job (`.github/workflows/ci.yml`).
+CI draait daarna ook de Figma-smoketest, de Storybook-tests en Chromatic, dus
+een groene lokale run is nog geen groene CI-run. `pnpm build` is niet optioneel:
 `components-web` importeert gegenereerde bestanden die de build maakt en die in
 `.gitignore` staan, dus op een verse clone faalt `pnpm type-check` zonder build.
 

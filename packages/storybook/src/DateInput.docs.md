@@ -26,12 +26,6 @@ De DateInput component is een gespecialiseerd invoerveld voor het invoeren van e
 - **Geef een standaardwaarde mee waar van toepassing.** Dit helpt gebruikers het verwachte formaat te begrijpen.
 - **Gebruik `min` en `max` attributen** om het bereik van geldige datums te beperken waar nodig.
 
-## Toegankelijkheid
-
-- De kalenderknop is volledig toetsenbord- en schermlezertoegankelijk. De tekst "Datumkiezer openen" is visueel verborgen via het `dsn-button__label` patroon, maar leesbaar voor screenreaders.
-- De extra `padding-inline-end` zorgt ervoor dat ingevoerde tekst nooit over de knop heen loopt.
-- In `disabled` en `read-only` staat wordt de kalenderknop niet getoond.
-
 ## Opbouw
 
 Een DateInput bestaat uit:
@@ -55,3 +49,9 @@ Een DateInput bestaat uit:
 <!-- tokens: date-input -->
 
 DateInput erft verder alle tokens van [TextInput](?path=/docs/components-textinput--docs).
+
+## Toegankelijkheid
+
+- De kalenderknop is volledig toetsenbord- en schermlezertoegankelijk. De tekst "Datumkiezer openen" is visueel verborgen via het `dsn-button__label` patroon, maar leesbaar voor screenreaders.
+- De extra `padding-inline-end` zorgt ervoor dat ingevoerde tekst nooit over de knop heen loopt.
+- In `disabled` en `read-only` staat wordt de kalenderknop niet getoond.

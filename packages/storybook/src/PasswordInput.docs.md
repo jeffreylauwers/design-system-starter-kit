@@ -28,12 +28,6 @@ Het tonen en verbergen van het ingevulde wachtwoord is bewust **niet** ingebouwd
 - **Geef validatie feedback.** Gebruik de `invalid` prop in combinatie met `aria-invalid` en een `FormFieldErrorMessage`.
 - **Kies de juiste inline-size.** Gebruik `inlineSize` met `md`, `lg`, `xl` of `full`. `xs` en `sm` bestaan bij PasswordInput niet: een sterk wachtwoord past daar niet in, en een smal veld moedigt korte wachtwoorden aan.
 
-## Toegankelijkheid
-
-- `type="password"` maskeert de invoer visueel en verhindert dat de waarde zichtbaar is in de browser history.
-- `autocomplete="current-password"` of `autocomplete="new-password"` helpt wachtwoordmanagers en screen readers begrijpen wat het veld verwacht.
-- Voeg bij wachtwoordvereisten altijd een beschrijving toe via `aria-describedby` en `FormFieldDescription`.
-
 ## Toestanden
 
 - **Default**: Leeg, klaar voor invoer
@@ -46,3 +40,9 @@ Het tonen en verbergen van het ingevulde wachtwoord is bewust **niet** ingebouwd
 ## Design tokens
 
 PasswordInput erft alle tokens van [TextInput](?path=/docs/components-textinput--docs).
+
+## Toegankelijkheid
+
+- `type="password"` maskeert de invoer visueel en verhindert dat de waarde zichtbaar is in de browser history.
+- `autocomplete="current-password"` of `autocomplete="new-password"` helpt wachtwoordmanagers en screen readers begrijpen wat het veld verwacht.
+- Voeg bij wachtwoordvereisten altijd een beschrijving toe via `aria-describedby` en `FormFieldDescription`.
