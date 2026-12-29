@@ -10,6 +10,18 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Installatie-uitleg: de design tokens importeer je zelf
+
+De docs zeiden dat `@dsn-starter-kit/core/css` de design tokens bevat. Dat klopt niet: er zit alleen een reset en utility-classes in. Wie de uitleg volgde, kreeg componenten zonder kleur, lettertype en ruimte. [Aan de slag](00-getting-started.md), de introductie in Storybook en de README's noemen nu ook het package `design-tokens` en deze import, als eerste:
+
+```tsx
+import '@dsn-starter-kit/design-tokens/css';
+import '@dsn-starter-kit/core/css';
+import '@dsn-starter-kit/components-react/css';
+```
+
+De voorbeelden voor HTML/CSS en Web Components in Aan de slag zijn ook hersteld. Een nieuwe test controleert dat elk voorbeeld de tokens vóór de componenten laadt. Aan de packages zelf verandert niets.
+
 ## Version 7.4.0 (December 29, 2026)
 
 Minor release, zonder breaking changes. Nieuw: toon het label van een FormField of de legend van een FormFieldset als heading, voor een pagina met één vraag (`labelHeadingLevel`, `labelHeadingAppearance`, `legendHeadingLevel` en `legendHeadingAppearance`). Uitgefaseerd: het token `--dsn-form-field-label-suffix-margin-inline-start`. Het werkt nog, staat nu op `0` en verdwijnt in 8.0.0, op zijn vroegst 8 weken na deze release (23 februari 2027). Gebruik je de HTML/CSS-laag, zet dan een spatie of regeleinde vóór de suffix van een label, anders plakt hij aan het label vast; React doet dat zelf. De toegankelijke naam is nu "Naam (niet verplicht)", met spatie: pas tests aan die op de volledige naam zoeken. Zichtbaar anders: links, lijsten en koppen zijn leesbaar op een donkere Hero of PageFooter, en de rode lijn van een ongeldige FormFieldset loopt over de volle hoogte. Figma: de componenten lijken meer op de code en gebruiken vaker instances van elkaar. Bij een herimport kunnen aangepaste teksten in geplaatste instances terugvallen, en moeten instances van Table opnieuw; de items hieronder noemen welke. Docs: de documentatie is weer gelijk aan de code, en de introductie legt uit hoe je de packages via npm installeert.

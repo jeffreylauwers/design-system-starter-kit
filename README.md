@@ -30,11 +30,12 @@ Interne packages (niet gepubliceerd op npm):
 Alle packages staan op npm onder de scope `@dsn-starter-kit`:
 
 ```bash
-pnpm add @dsn-starter-kit/components-react @dsn-starter-kit/core
+pnpm add @dsn-starter-kit/components-react @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 ```
 
 ```tsx
-import '@dsn-starter-kit/core/css'; // design tokens + reset
+import '@dsn-starter-kit/design-tokens/css'; // design tokens
+import '@dsn-starter-kit/core/css'; // reset + utilities
 import '@dsn-starter-kit/components-react/css'; // all component styles
 import { Button, Stack, Heading } from '@dsn-starter-kit/components-react';
 ```
@@ -43,7 +44,7 @@ import { Button, Stack, Heading } from '@dsn-starter-kit/components-react';
 
 ### Vereisten
 
-- Node.js 20+ (LTS aanbevolen)
+- Node.js 22.22.2+, 24.15.0+ of 26+ (LTS aanbevolen)
 - PNPM 8+
 
 Installeer PNPM als je dat nog niet hebt:

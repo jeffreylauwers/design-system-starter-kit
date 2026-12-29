@@ -14,7 +14,7 @@ Gebruik deze componenten in statische HTML-pagina's, templates die op de server 
 ## Installatie
 
 ```bash
-pnpm add @dsn-starter-kit/components-html
+pnpm add @dsn-starter-kit/components-html @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 ```
 
 ## Gebruik
@@ -26,11 +26,15 @@ Laad de CSS en zet BEM-classes op gewone HTML-elementen:
 ```html
 <link
   rel="stylesheet"
-  href="@dsn-starter-kit/design-tokens/dist/css/variables.css"
+  href="node_modules/@dsn-starter-kit/design-tokens/dist/css/variables.css"
 />
 <link
   rel="stylesheet"
-  href="@dsn-starter-kit/components-html/dist/components.css"
+  href="node_modules/@dsn-starter-kit/core/dist/core.css"
+/>
+<link
+  rel="stylesheet"
+  href="node_modules/@dsn-starter-kit/components-html/dist/components.css"
 />
 
 <button class="dsn-button dsn-button--strong dsn-button--size-default">
