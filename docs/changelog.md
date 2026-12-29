@@ -20,6 +20,10 @@ De [design tokens-referentie](02-design-tokens-reference.md) herhaalt geen waard
 
 In de andere docs zijn fouten hersteld. Losse componenten importeren uit `components-react/Button` stond beschreven, maar kan niet: gebruik `import { Button } from '@dsn-starter-kit/components-react'`. Het HTML-voorbeeld in [Aan de slag](00-getting-started.md) gebruikte de niet-bestaande klasse `dsn-heading--level-1`; dat is nu `dsn-heading--heading-1`. Verder kloppen de verwijzingen in de beslisdocumenten, de Storybook-configuratie, de indeling van de repository en de genoemde versies weer.
 
+### Introductie in Storybook bijgewerkt
+
+De introductie legt nu uit hoe je de packages via npm installeert. De stappen om de starter kit lokaal te draaien, hier en in de hoofd-README, werken weer: eerst `pnpm build`, daarna `pnpm dev`. De lijst met templates is compleet en gebruikt de namen uit de zijbalk. Container staat nu overal, ook in het manifest, beschreven als kader om gerelateerde inhoud.
+
 ### Docs-pagina's: Toegankelijkheid vóór Design tokens
 
 Op alle docs-pagina's in Storybook staat Toegankelijkheid nu vóór Design tokens. De richtlijnen staan zo bij elkaar, met de tokentabel als naslag erna. De inhoud is niet veranderd. De vaste volgorde in `CLAUDE.md`, `CONTRIBUTING.md`, `docs/05-storybook-configuration.md` en de skills `/new-component-issue` en `/update-docs` is mee aangepast.

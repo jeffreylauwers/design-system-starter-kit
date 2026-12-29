@@ -1166,7 +1166,7 @@
       "name": "Container",
       "cssBlock": "dsn-container",
       "category": "layout",
-      "purpose": "Centring wrapper with max-width and inline padding for page layout.",
+      "purpose": "Visual frame around related content, with background, border and optional shadow.",
       "platforms": ["html-css", "react"],
       "primaryProps": [],
       "api": {
