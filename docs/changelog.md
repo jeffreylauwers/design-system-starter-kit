@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Overzicht van componenten verwijst naar de bron
+
+[Componenten](03-components.md) herhaalt geen props, tokens, CSS-klassen en voorbeelden meer. Het is nu een overzicht per categorie, met per component een link naar de docs-pagina in Storybook, de CSS, het React-component en de tokens. Ook OptionLabel, PageBody, PageLayout en FormFieldLegend, die ontbraken, staan erin. Keuzes die nergens anders beschreven zijn, staan onder Implementatienotities. Een nieuwe test controleert dat elk component uit het manifest in de juiste tabel staat en dat de links kloppen. De aantallen componenten, tests en stories staan niet meer in de README's, de docs en de introductie in Storybook, omdat ze steeds verouderden. Aan de componenten zelf verandert niets.
+
 ### Docs-pagina's: Toegankelijkheid vóór Design tokens
 
 Op alle docs-pagina's in Storybook staat Toegankelijkheid nu vóór Design tokens. De richtlijnen staan zo bij elkaar, met de tokentabel als naslag erna. De inhoud is niet veranderd. De vaste volgorde in `CLAUDE.md`, `CONTRIBUTING.md`, `docs/05-storybook-configuration.md` en de skills `/new-component-issue` en `/update-docs` is mee aangepast.

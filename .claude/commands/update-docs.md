@@ -33,8 +33,6 @@ Dit bepaalt welke bestanden daadwerkelijk updated moeten worden. Niet elk bestan
 
 Controleer en update waar nodig:
 
-- **Componenttelling**: tel de werkelijke componenten in de codebase en vergelijk
-- **Testaantal**: haal het actuele getal op via: `pnpm test run 2>&1 | tail -5`
 - **Component tabel**: alle componenten vermeld? HTML/CSS + React + Web Component status correct?
 - **Scripts sectie**: zijn er nieuwe scripts bijgekomen in `package.json`?
 - **Tech stack**: zijn er versie-wijzigingen (bijv. Storybook, Vitest, TypeScript)?
@@ -45,7 +43,7 @@ Controleer en update waar nodig:
 
 ### `docs/README.md`
 
-- Componenttelling en statistieken up-to-date?
+- Aantallen (tokens en configuraties) up-to-date?
 - Links naar andere docs: alle 5 nummers aanwezig?
 
 ### `docs/01-architecture.md`
@@ -62,11 +60,12 @@ Updaten bij:
 
 ### `docs/03-components.md`
 
-**Grootste kans op updates.** Updaten bij:
+Het document is een overzicht dat naar de bronnen verwijst. Updaten bij:
 
-- Nieuwe componenten → toevoegen aan de juiste categorie met correcte BEM klassen, props, beschrijving
-- Gewijzigde API's → props, varianten, HTML klassen bijwerken
-- Componenttelling per categorie controleren: tel de werkelijke mappen in `packages/components-react/src/` en vergelijk met de aantallen in het document — gebruik nooit een hardcoded getal
+- Nieuwe of verwijderde componenten → de rij in de overzichtstabel van de categorie uit het manifest. `tests/components-doc.test.ts` controleert dit
+- Een implementatiekeuze die niet op de docs-pagina past → een korte notitie onder "Implementatienotities"
+
+Voeg geen props, tokens, CSS-klassen, voorbeelden of aantallen toe: die staan in het manifest, de token-JSON, de CSS en de `.docs.md`.
 
 ### `docs/04-development-workflow.md`
 
@@ -172,7 +171,7 @@ Commit op een feature branch, nooit op main. Vraag daarna aan de gebruiker of je
 
 - Wijzig **nooit** code-bestanden (`.ts`, `.tsx`, `.css`, `.json` tokens, Storybook stories)
 - Wijzig **nooit** bestanden in `.claude/`: dat is Claude's eigen domein
-- Voeg **geen** verzonnen statistieken toe: haal testaantal en componenttelling altijd uit de werkelijke codebase
+- Voeg **geen** verzonnen statistieken toe: haal een aantal altijd uit de werkelijke codebase. Noem geen aantallen componenten, tests of stories: die verouderen bij elke wijziging
 - Houd de **bestaande schrijfstijl** aan: toon, taal (Nederlands of Engels per bestand), opmaak, sectienamen
 - Update **alleen wat daadwerkelijk veranderd is**: niet elk bestand hoeft bij elke sessie te wijzigen
 - Als iets onduidelijk is: vraag eerst, update daarna

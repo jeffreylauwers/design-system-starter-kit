@@ -40,7 +40,7 @@ Als [gebruiker/ontwikkelaar] wil ik [wat] zodat [waarom].
 - [ ] Figma-matrix aangemaakt: `packages/figma-sync/src/matrices/{component-name}.js`, gecontroleerd met `pnpm build:figma-components {component-name}`. Valt het component onder de uitzonderingen in `packages/figma-sync/README.md` ("Welke componenten wel en niet een matrix krijgen"), dan daar toegevoegd met de reden
 - [ ] Drie Storybook-bestanden aangemaakt (`.stories.tsx`, `.docs.mdx`, `.docs.md`)
 - [ ] `packages/storybook/src/Introduction.mdx` bijgewerkt (datum + componentnaam in de lijst)
-- [ ] Specificatie toegevoegd aan `docs/03-components.md`
+- [ ] Component in de overzichtstabel van `docs/03-components.md` gezet
 
 ### Kwaliteitscontrole
 

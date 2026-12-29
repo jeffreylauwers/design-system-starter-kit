@@ -40,9 +40,9 @@ Het design system bestaat uit meerdere packages:
 
 ## Componenten overzicht
 
-**75 componenten totaal**: alle beschikbaar als HTML/CSS én React.
+Alle componenten zijn beschikbaar als HTML/CSS én React.
 
-### Layout Components (6)
+### Layout Components
 
 - **ActionGroup**: Groepeert gerelateerde acties (Buttons en Links) horizontaal of verticaal met automatisch wrappen
 - **Body**: Document-level cascade basisstijlen (typografie, kleur, achtergrond): zet `dsn-body` op `<body>`
@@ -51,11 +51,11 @@ Het design system bestaat uit meerdere packages:
 - **Grid**: 12-koloms CSS Grid container met gutter, margin en optionele max-width (`contained`)
 - **Stack**: Verticale stapeling met consistente row-spacing (9 space-varianten)
 
-### Section Components (1)
+### Section Components
 
 - **Hero**: Prominente introductiesectie direct onder de PageHeader: volledige viewportbreedte, vier achtergrondvarianten (default, inverse, image, image-blend) en uitlijningsopties
 
-### Content Components (13)
+### Content Components
 
 - **Button**: Knoppen met varianten (`strong`, `default`, `subtle`), groottes en laadstatus
 - **ButtonLink**: Semantisch een `<a>`, visueel gestyled als een Button: voor navigatieacties met hoge attentiewaarde
@@ -70,7 +70,7 @@ Het design system bestaat uit meerdere packages:
 - **Lists**: OrderedList en UnorderedList
 - **IconList**: Lijst waarbij een icoon de bullet of het cijfer vervangt (`IconList` en `IconListItem`), als `ul` of `ol`, met per lijst instelbare icoonkleur
 
-### Display & Feedback Components (18)
+### Display & Feedback Components
 
 - **Backdrop**: Vaste, volledig-scherm overlay die de achtergrondinhoud verhult achter een Modal Dialog of Drawer: puur decoratief (`aria-hidden="true"`)
 - **DotBadge**: Kleine gekleurde stip bij een Button of Link die zonder label de aandacht trekt bij een statuswijziging (met optioneel pulse-effect)
@@ -91,15 +91,15 @@ Het design system bestaat uit meerdere packages:
 - **Popover**: Niet-modaal dialoogvenster verankerd aan een triggerelement: light-dismiss via HTML Popover API, composable met PopoverHeader/Body/Footer
 - **DataList**: Semantische key-value lijst (`<dl>`) voor formuliersamenvatting en metadata-overzichten: responsieve grid-layout, optionele actielinks per rij
 
-### Branding Components (1)
+### Branding Components
 
 - **Logo**: Theme-aware SVG logo component met design token kleuren: past zich automatisch aan aan elk thema en elke kleurmodus
 
-### Accessibility Components (1)
+### Accessibility Components
 
 - **SkipLink**: Eerste focusbaar element op de pagina: verborgen totdat de gebruiker er met Tab op focust, zodat toetsenbordgebruikers herhalende navigatie kunnen overslaan (WCAG 2.4.1)
 
-### Navigation Components (10)
+### Navigation Components
 
 - **BreadcrumbNavigation**: Hiërarchisch navigatiepad met compacte variant via container query
 - **Menu**: Containercomponent voor MenuLink- en MenuButton-items in verticale of horizontale navigatielijst
@@ -112,7 +112,7 @@ Het design system bestaat uit meerdere packages:
 - **PageLayout**: Structurele full-page wrapper die `PageHeader`, `PageBody` en `PageFooter` verticaal stapelt met `min-block-size: 100dvh`
 - **TableOfContents**: Inhoudsopgave met ankerlinks naar de H2-secties van de huidige pagina: framed appearance (accent-1 kader) voor inline gebruik, plain appearance voor een losstaande kolom
 
-### Form Components (26)
+### Form Components
 
 - **Inputs**: TextInput, FileInput, TextArea, EmailInput, PasswordInput, NumberInput, TelephoneInput, SearchInput, TimeInput, DateInput, Select, RangeInput, ColorInput
 - **DateInputGroup**: Drie aparte dag/maand/jaar velden: toegankelijker dan native date picker
@@ -120,7 +120,7 @@ Het design system bestaat uit meerdere packages:
 - **Form Fields**: FormFieldLabel, FormFieldLegend, FormFieldDescription, FormFieldErrorMessage, FormFieldStatus
 - **Form Containers**: FormField (enkelvoudige inputs) en FormFieldset (groepen met legend)
 
-### Templates (4)
+### Templates
 
 - **BasePage**: Volledige paginastructuur met `Body`, `SkipLink`, `PageLayout`, `PageHeader`, `PageBody` en `PageFooter`: fundament voor alle verdere paginatemplates; bevat ook Grid- en BreakoutSection-varianten
 - **FormStepPage**: Paginatemplate voor meerstappenformulieren; header toont alleen logo, formulierinhoud gecentreerd via `colStartLg`/`colEndLg` op kolommen 3–10
@@ -168,4 +168,4 @@ MIT License: zie LICENSE bestand voor details.
 
 ---
 
-**Versie:** 7.3.0 | **Laatste update:** 24 december 2026 | **Auteur:** Jeffrey Lauwers
+**Versie:** 7.3.0 | **Laatste update:** 29 december 2026 | **Auteur:** Jeffrey Lauwers

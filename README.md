@@ -94,7 +94,7 @@ pnpm --filter @dsn-starter-kit/design-tokens watch
 # Start Storybook in development mode
 pnpm dev
 
-# Run tests (2233 tests across 88 test suites)
+# Run tests
 pnpm test
 
 # Run tests in watch mode
@@ -166,7 +166,7 @@ Soorten tokens:
 - **Schaduwen**: 3 niveaus
 - **Focus**: toegankelijke focusindicatoren
 - **Formuliercontrols**: tokens voor rand, ruimte, typografie en kleur van formulierelementen (7 toestanden)
-- **Formuliercomponenten**: 28 formuliercomponenten, gedekt door 24 token-bestanden (EmailInput, NumberInput, TelephoneInput, FormFieldset en FormFieldLegend hebben er geen eigen en gebruiken de gedeelde tokens van `form-control`)
+- **Formuliercomponenten**: component-tokens per formuliercomponent, bovenop de gedeelde tokens van `form-control`
 
 Alle tokens (~1540 per configuratie) worden gebouwd met [Style Dictionary](https://amzn.github.io/style-dictionary/) en geëxporteerd als:
 
@@ -446,7 +446,7 @@ Uitgebreide documentatie staat in de map `/docs`:
 - **[Documentatie-index](./docs/)**: overzicht van alle documentatie
 - **[Architectuur](./docs/01-architecture.md)**: het tokensysteem en de configuratie met drie assen
 - **[Design tokens-referentie](./docs/02-design-tokens-reference.md)**: alle tokenwaarden en schalen
-- **[Componenten](./docs/03-components.md)**: specificaties en API van de componenten
+- **[Componenten](./docs/03-components.md)**: overzicht van alle componenten en hun bronbestanden
 - **[Ontwikkelworkflow](./docs/04-development-workflow.md)**: richtlijnen voor ontwikkeling
 - **[Storybook-configuratie](./docs/05-storybook-configuration.md)**: opzet van de documentatie
 - **[Changelog](./docs/changelog.md)**: versiegeschiedenis
@@ -455,7 +455,7 @@ Uitgebreide documentatie staat in de map `/docs`:
 
 - **Pre-commit hooks** via Husky + lint-staged (ESLint + Prettier)
 - **Type-check** in alle packages (`pnpm type-check`)
-- **2233 tests** voor React-componenten, Web Components en utilities
+- **Tests** voor React-componenten, Web Components en utilities
 - **CI/CD** via GitHub Actions (lint, type-check, test, build)
 
 ## Techniek

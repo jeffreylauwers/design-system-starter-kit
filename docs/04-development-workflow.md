@@ -50,7 +50,7 @@ pnpm --filter @dsn-starter-kit/design-tokens watch
 # Start Storybook in development mode
 pnpm dev
 
-# Run tests (2121 tests across 85 test suites)
+# Run tests
 # tests/scoped-tokens.test.ts runs in Chromium: once, `pnpm exec playwright install chromium`
 pnpm test
 
@@ -526,7 +526,7 @@ Descriptions en tokens buiten de kleurgroepen (shadow, transparent, focus, form-
 
 4. **Controleer de weergave** in Storybook
 
-5. **Werk de documentatie bij**: voeg de specificatie toe aan [Componenten](./03-components.md)
+5. **Werk de documentatie bij**: geef elke token een `$description` en zet de marker `<!-- tokens: {component-name} -->` in de `.docs.md`. Een nieuw component komt ook in het overzicht van [Componenten](./03-components.md)
 
 ### Een nieuw thema toevoegen
 
@@ -762,7 +762,6 @@ In Windows High Contrast mode / forced-colors mode worden `background-color`, `c
 
 ### Dekking
 
-- **Aantal tests:** 2121 in 85 test suites
 - **Frameworks:** Vitest + React Testing Library
 - **Gebieden:** React-componenten, Web Components, utilities, en drie contracttests
 
@@ -1019,5 +1018,5 @@ Voordat je een PR indient:
 
 - **[Architectuur](./01-architecture.md)**: token-architectuur
 - **[Design tokens-referentie](./02-design-tokens-reference.md)**: tokenwaarden
-- **[Componenten](./03-components.md)**: specificaties van de componenten
+- **[Componenten](./03-components.md)**: overzicht van alle componenten en hun bronbestanden
 - **[Storybook-configuratie](./05-storybook-configuration.md)**: opzet van de documentatie

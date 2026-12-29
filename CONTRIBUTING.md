@@ -114,7 +114,7 @@ Elk component krijgt een matrix, behalve de uitzonderingen in [de README van fig
 - Voeg een export toe aan `packages/components-react/src/index.ts`
 - Genereer `packages/components-html/manifest.json` opnieuw met `pnpm --filter @dsn-starter-kit/components-html build:manifest`; bewerk het niet met de hand
 - Zet het component in de lijst in `packages/storybook/src/Introduction.mdx`
-- Voeg de specificatie toe aan `docs/03-components.md`
+- Zet het component in de overzichtstabel van zijn categorie in `docs/03-components.md`. Props, tokens en voorbeelden horen daar niet: het document verwijst naar de bron
 
 **Design tokens** (alleen als er nieuwe tokens nodig zijn)
 
