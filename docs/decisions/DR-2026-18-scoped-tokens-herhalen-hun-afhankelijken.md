@@ -171,4 +171,4 @@ In het dichtheidsbestand verandert niets: wat per thema verschilt staat onder `:
 
 - [DR-2026-13](DR-2026-13-fluid-schaal-met-min-max-per-maat.md): de fluid schaal, waarom een maat in default een uitgerekende `clamp()` is
 - [DR-2026-14](DR-2026-14-density-collection-draagt-de-theme-as.md): dezelfde form-control-padding, in Figma
-- `docs/00-getting-started.md`, sectie Theming
+- [Aan de slag](../00-getting-started.md#4-themas), sectie "Thema's"

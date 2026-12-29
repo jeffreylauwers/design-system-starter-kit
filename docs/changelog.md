@@ -18,7 +18,7 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 De [design tokens-referentie](02-design-tokens-reference.md) herhaalt geen waarden meer, want die klopten niet meer, vooral voor Wireframe. Het document legt nu uit welke tokens er zijn en wanneer je welke gebruikt. De waarden staan op de pagina Design Tokens in Storybook, live per thema. Een nieuwe test controleert dat elke groep semantische tokens en elke kleurgroep in het document staat.
 
-In de andere docs zijn fouten hersteld. Losse componenten importeren uit `components-react/Button` stond beschreven, maar kan niet: gebruik `import { Button } from '@dsn-starter-kit/components-react'`. Verder kloppen de Storybook-configuratie, de indeling van de repository en de genoemde versies weer.
+In de andere docs zijn fouten hersteld. Losse componenten importeren uit `components-react/Button` stond beschreven, maar kan niet: gebruik `import { Button } from '@dsn-starter-kit/components-react'`. Het HTML-voorbeeld in [Aan de slag](00-getting-started.md) gebruikte de niet-bestaande klasse `dsn-heading--level-1`; dat is nu `dsn-heading--heading-1`. Verder kloppen de verwijzingen in de beslisdocumenten, de Storybook-configuratie, de indeling van de repository en de genoemde versies weer.
 
 ### Docs-pagina's: Toegankelijkheid vóór Design tokens
 
