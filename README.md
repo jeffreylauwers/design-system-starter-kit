@@ -166,7 +166,7 @@ Soorten tokens:
 - **Schaduwen**: 3 niveaus
 - **Focus**: toegankelijke focusindicatoren
 - **Formuliercontrols**: tokens voor rand, ruimte, typografie en kleur van formulierelementen (7 toestanden)
-- **Formuliercomponenten**: 28 formuliercomponenten, gedekt door 24 token-bestanden (EmailInput, NumberInput, TelephoneInput, FormFieldset en FormFieldLegend hebben er geen eigen en gebruiken de gedeelde tokens van `form-control`)
+- **Formuliercomponenten**: component-tokens per formuliercomponent, bovenop de gedeelde tokens van `form-control`
 
 Alle tokens (~1540 per configuratie) worden gebouwd met [Style Dictionary](https://amzn.github.io/style-dictionary/) en geëxporteerd als:
 
