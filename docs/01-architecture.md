@@ -168,11 +168,11 @@ design-system-starter-kit/
 
 ### Drie niveaus
 
-#### 1. Primitief niveau (VERVALLEN)
+#### 1. Primitief niveau (LEEG)
 
-**Besluit:** geen laag met primitieve kleuren. De hex-waarden staan direct in de semantische tokens.
+**Besluit:** Vooralsnog geen laag met primitieve tokens. De waarden staan direct in de semantische tokens.
 
-**Reden:** eenvoud voor v1. Een latere functie genereert kleurpaletten automatisch.
+**Reden:** Er wordt gestart vanuit de semantische laag. Heeft een organisatie specifieke huisstijl-opties dan kunnen deze een plek krijgen als primitive token. En dan kan een semantische token hiernaar verwijzen.
 
 #### 2. Semantisch niveau (`dsn.*`)
 
