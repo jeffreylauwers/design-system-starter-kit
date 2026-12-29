@@ -33,7 +33,6 @@ Dit bepaalt welke bestanden daadwerkelijk updated moeten worden. Niet elk bestan
 
 Controleer en update waar nodig:
 
-- **Testaantal**: haal het actuele getal op via: `pnpm test run 2>&1 | tail -5`
 - **Component tabel**: alle componenten vermeld? HTML/CSS + React + Web Component status correct?
 - **Scripts sectie**: zijn er nieuwe scripts bijgekomen in `package.json`?
 - **Tech stack**: zijn er versie-wijzigingen (bijv. Storybook, Vitest, TypeScript)?
@@ -44,7 +43,7 @@ Controleer en update waar nodig:
 
 ### `docs/README.md`
 
-- Statistieken up-to-date?
+- Aantallen (tokens en configuraties) up-to-date?
 - Links naar andere docs: alle 5 nummers aanwezig?
 
 ### `docs/01-architecture.md`
@@ -172,7 +171,7 @@ Commit op een feature branch, nooit op main. Vraag daarna aan de gebruiker of je
 
 - Wijzig **nooit** code-bestanden (`.ts`, `.tsx`, `.css`, `.json` tokens, Storybook stories)
 - Wijzig **nooit** bestanden in `.claude/`: dat is Claude's eigen domein
-- Voeg **geen** verzonnen statistieken toe: haal het testaantal altijd uit de werkelijke codebase. Noem geen aantal componenten: dat veroudert bij elk nieuw component
+- Voeg **geen** verzonnen statistieken toe: haal een aantal altijd uit de werkelijke codebase. Noem geen aantallen componenten, tests of stories: die verouderen bij elke wijziging
 - Houd de **bestaande schrijfstijl** aan: toon, taal (Nederlands of Engels per bestand), opmaak, sectienamen
 - Update **alleen wat daadwerkelijk veranderd is**: niet elk bestand hoeft bij elke sessie te wijzigen
 - Als iets onduidelijk is: vraag eerst, update daarna

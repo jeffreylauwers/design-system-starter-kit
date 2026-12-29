@@ -50,7 +50,7 @@ pnpm --filter @dsn-starter-kit/design-tokens watch
 # Start Storybook in development mode
 pnpm dev
 
-# Run tests (2121 tests across 85 test suites)
+# Run tests
 # tests/scoped-tokens.test.ts runs in Chromium: once, `pnpm exec playwright install chromium`
 pnpm test
 
@@ -762,7 +762,6 @@ In Windows High Contrast mode / forced-colors mode worden `background-color`, `c
 
 ### Dekking
 
-- **Aantal tests:** 2121 in 85 test suites
 - **Frameworks:** Vitest + React Testing Library
 - **Gebieden:** React-componenten, Web Components, utilities, en drie contracttests
 

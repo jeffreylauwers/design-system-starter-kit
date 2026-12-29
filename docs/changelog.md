@@ -12,7 +12,7 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 ### Overzicht van componenten verwijst naar de bron
 
-[Componenten](03-components.md) herhaalt geen props, tokens, CSS-klassen en voorbeelden meer. Het is nu een overzicht per categorie, met per component een link naar de docs-pagina in Storybook, de CSS, het React-component en de tokens. Ook OptionLabel, PageBody, PageLayout en FormFieldLegend, die ontbraken, staan erin. Keuzes die nergens anders beschreven zijn, staan onder Implementatienotities. Een nieuwe test controleert dat elk component uit het manifest in de juiste tabel staat en dat de links kloppen. Het aantal componenten staat niet meer in de README's, Aan de slag en de introductie in Storybook, omdat het steeds verouderde. Aan de componenten zelf verandert niets.
+[Componenten](03-components.md) herhaalt geen props, tokens, CSS-klassen en voorbeelden meer. Het is nu een overzicht per categorie, met per component een link naar de docs-pagina in Storybook, de CSS, het React-component en de tokens. Ook OptionLabel, PageBody, PageLayout en FormFieldLegend, die ontbraken, staan erin. Keuzes die nergens anders beschreven zijn, staan onder Implementatienotities. Een nieuwe test controleert dat elk component uit het manifest in de juiste tabel staat en dat de links kloppen. De aantallen componenten, tests en stories staan niet meer in de README's, de docs en de introductie in Storybook, omdat ze steeds verouderden. Aan de componenten zelf verandert niets.
 
 ### Docs-pagina's: Toegankelijkheid vóór Design tokens
 

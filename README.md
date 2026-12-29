@@ -94,7 +94,7 @@ pnpm --filter @dsn-starter-kit/design-tokens watch
 # Start Storybook in development mode
 pnpm dev
 
-# Run tests (2233 tests across 88 test suites)
+# Run tests
 pnpm test
 
 # Run tests in watch mode
@@ -455,7 +455,7 @@ Uitgebreide documentatie staat in de map `/docs`:
 
 - **Pre-commit hooks** via Husky + lint-staged (ESLint + Prettier)
 - **Type-check** in alle packages (`pnpm type-check`)
-- **2233 tests** voor React-componenten, Web Components en utilities
+- **Tests** voor React-componenten, Web Components en utilities
 - **CI/CD** via GitHub Actions (lint, type-check, test, build)
 
 ## Techniek

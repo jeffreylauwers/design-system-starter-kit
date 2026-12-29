@@ -110,8 +110,6 @@ Volledige documentatie van de Design System Starter Kit.
 
 - **Tokens per configuratie:** ~1540
 - **Configuraties:** 8 (2 thema's × 2 modi × 2 projecttypes)
-- **Tests:** 2233 in 88 test suites
-- **Storybook-stories:** 650 op 89 pagina's
 
 ---
 
