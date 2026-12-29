@@ -1,6 +1,12 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { DocsCode } from './components';
-import { installCode, usageCode, developmentCode } from './Introduction.code';
+import {
+  installCode,
+  cssCode,
+  usageCode,
+  localCode,
+  developmentCode,
+} from './Introduction.code';
 
 <Meta title="Introduction" />
 
@@ -30,13 +36,25 @@ Het design system bestaat uit meerdere packages:
 
 ## Aan de slag
 
-### Installatie
+### Installeren in je eigen project
 
 <DocsCode language="bash" code={installCode} />
 
-### Basis gebruik
+Importeer de CSS één keer, in het startpunt van je applicatie:
+
+<DocsCode language="tsx" code={cssCode} />
+
+Daarna gebruik je de componenten:
 
 <DocsCode language="tsx" code={usageCode} />
+
+Gebruik je geen React, of wil je van thema wisselen? Lees dan [Aan de slag](https://github.com/jeffreylauwers/design-system-starter-kit/blob/main/docs/00-getting-started.md).
+
+### De starter kit lokaal draaien
+
+Wil je aan het design system zelf werken, of er een fork van maken? Bouw dan eerst alle packages; zonder die stap start Storybook niet.
+
+<DocsCode language="bash" code={localCode} />
 
 ## Componenten overzicht
 
@@ -47,7 +65,7 @@ Alle componenten zijn beschikbaar als HTML/CSS én React.
 - **ActionGroup**: Groepeert gerelateerde acties (Buttons en Links) horizontaal of verticaal met automatisch wrappen
 - **Body**: Document-level cascade basisstijlen (typografie, kleur, achtergrond): zet `dsn-body` op `<body>`
 - **BreakoutSection**: Laat een sectie uitslaan buiten een beperkte paginabreedte om de volledige viewportbreedte te beslaan
-- **Container**: Centrerende wrapper met max-width en padding-inline voor pagina-layout
+- **Container**: Kader om gerelateerde inhoud, met achtergrond, rand en optionele schaduw
 - **Grid**: 12-koloms CSS Grid container met gutter, margin en optionele max-width (`contained`)
 - **Stack**: Verticale stapeling met consistente row-spacing (9 space-varianten)
 
@@ -60,7 +78,7 @@ Alle componenten zijn beschikbaar als HTML/CSS én React.
 - **Button**: Knoppen met varianten (`strong`, `default`, `subtle`), groottes en laadstatus
 - **ButtonLink**: Semantisch een `<a>`, visueel gestyled als een Button: voor navigatieacties met hoge attentiewaarde
 - **LinkButton**: Semantisch een `<button>`, visueel gestyled als een Link: voor JS-acties met lage attentiewaarde
-- **Icon**: SVG iconen systeem met 48 iconen
+- **Icon**: SVG-iconen in maten die bij de tekstgroottes passen
 - **Heading**: H1 t/m H6 met ontkoppelde semantische level en visuele appearance
 - **PreHeading**: Contextueel label als eerste kind van een heading, semantisch onderdeel van de accessible name
 - **HeadingGroup**: Heading met geintegreerde pre-heading via `preHeading` prop, combineert PreHeading en Heading in één API
@@ -123,9 +141,20 @@ Alle componenten zijn beschikbaar als HTML/CSS én React.
 ### Templates
 
 - **BasePage**: Volledige paginastructuur met `Body`, `SkipLink`, `PageLayout`, `PageHeader`, `PageBody` en `PageFooter`: fundament voor alle verdere paginatemplates; bevat ook Grid- en BreakoutSection-varianten
-- **FormStepPage**: Paginatemplate voor meerstappenformulieren; header toont alleen logo, formulierinhoud gecentreerd via `colStartLg`/`colEndLg` op kolommen 3–10
+- **Form step: Example**: Paginatemplate voor meerstappenformulieren; header toont alleen logo, formulierinhoud gecentreerd via `colStartLg`/`colEndLg` op kolommen 3–10
 - **HomePage**: Paginatemplate met een prominente Hero direct onder de PageHeader, gevolgd door responsieve grid-inhoud; ondersteunt full-width en inverse kleurschema's
-- **WithSidebarPage**: Paginatemplate met een vaste zijkolom voor subnavigatie (Level 2 MenuLinks), zichtbaar vanaf het large breakpoint (64em)
+- **Detailpage**: Paginatemplate met een vaste zijkolom voor subnavigatie (Level 2 MenuLinks), zichtbaar vanaf het large breakpoint (64em)
+- **KitchenSinkPage**: Componenten bij elkaar op één pagina, om ze in samenhang te bekijken
+
+De formulierflow heeft een eigen groep, **Form flow**, met een template per stap:
+
+- **Introduction page**: Wat de gebruiker nodig heeft en welke stappen er komen
+- **Form step: Simple details** en **Form step: Extended details**: Stappen met weinig en met veel velden, de tweede ook met foutmeldingen
+- **Form step: Upload**: Bestanden kiezen, met alle uploadstatussen
+- **Form step: All form types**: De verschillende soorten formuliervelden op één pagina
+- **Review page**: De ingevulde gegevens controleren
+- **Form step: Edit from review**: Een stap aanpassen vanuit de reviewpagina
+- **Confirmation page**: Bevestiging na het versturen
 
 ## Design Tokens
 

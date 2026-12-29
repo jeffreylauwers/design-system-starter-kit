@@ -3,14 +3,12 @@
 // (indentation removed, empty lines after every `#` line).
 
 export const installCode = `
-# Clone de repository
-git clone https://github.com/jeffreylauwers/design-system-starter-kit.git
+npm install @dsn-starter-kit/components-react @dsn-starter-kit/core
+`;
 
-# Installeer dependencies
-pnpm install
-
-# Start Storybook lokaal
-pnpm run dev
+export const cssCode = `
+import '@dsn-starter-kit/core/css';
+import '@dsn-starter-kit/components-react/css';
 `;
 
 export const usageCode = `
@@ -23,6 +21,21 @@ function App() {
     </Button>
   );
 }
+`;
+
+export const localCode = `
+# Clone de repository
+git clone https://github.com/jeffreylauwers/design-system-starter-kit.git
+cd design-system-starter-kit
+
+# Installeer dependencies
+pnpm install
+
+# Bouw alle packages
+pnpm build
+
+# Start Storybook lokaal
+pnpm dev
 `;
 
 export const developmentCode = `

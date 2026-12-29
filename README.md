@@ -62,8 +62,8 @@ cd design-system-starter-kit
 # Install dependencies
 pnpm install
 
-# Build design tokens
-pnpm build:tokens
+# Build all packages (Storybook needs their output)
+pnpm build
 
 # Start Storybook
 pnpm dev
