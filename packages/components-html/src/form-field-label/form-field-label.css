@@ -68,9 +68,13 @@
   font-weight: var(--dsn-form-field-label-suffix-font-weight);
   line-height: var(--dsn-form-field-label-suffix-line-height);
   color: var(--dsn-form-field-label-suffix-color);
+  /* Deprecated since 7.4.0, removed in 8.0.0: use a space before the span.
+     The token is 0, so only a theme that sets it itself gets extra space. */
+  margin-inline-start: var(--dsn-form-field-label-suffix-margin-inline-start);
 }
 
 /* In a heading the suffix gets its own line, below the large text */
 .dsn-heading .dsn-form-field-label-suffix {
   display: block;
+  margin-inline-start: 0;
 }

@@ -58,4 +58,6 @@ De FormFieldLabel component is een gestandaardiseerd label element voor form con
 
 ## Design tokens
 
+> **Uitgefaseerd:** `--dsn-form-field-label-suffix-margin-inline-start` is sinds 7.4.0 uitgefaseerd en verdwijnt in 8.0.0. De spatie vóór de suffix is nu de ruimte.
+
 <!-- tokens: form-field-label form-field-label-suffix -->
