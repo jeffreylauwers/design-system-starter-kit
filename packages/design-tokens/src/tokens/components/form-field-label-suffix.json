@@ -25,6 +25,12 @@
         "$value": "{dsn.text.line-height.md}",
         "$type": "lineHeight",
         "$description": "Regelafstand."
+      },
+      "margin-inline-start": {
+        "$value": "0",
+        "$type": "dimension",
+        "$deprecated": "Since 7.4.0, removed in 8.0.0: use a space before the suffix.",
+        "$description": "Uitgefaseerd: extra ruimte voor de suffix. Verdwijnt in 8.0.0; de spatie voor de suffix is nu de ruimte."
       }
     }
   }
