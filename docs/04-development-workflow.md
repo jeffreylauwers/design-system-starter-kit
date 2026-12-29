@@ -232,7 +232,7 @@ en laad hem echt:
 
 ```bash
 mkdir /tmp/verify && cd /tmp/verify && npm init -y
-npm install @dsn-starter-kit/components-react @dsn-starter-kit/core
+npm install @dsn-starter-kit/components-react @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 node -e "import('@dsn-starter-kit/components-react').then(m => console.log(Object.keys(m).length))"
 node -e "console.log(Object.keys(require('@dsn-starter-kit/components-react')).length)"
 ```
@@ -605,7 +605,7 @@ import { DsnColorNeutralBgDocument } from '@dsn-starter-kit/design-tokens';
 import { classNames, bem, bemModifiers } from '@dsn-starter-kit/core';
 
 // CSS utilities and reset
-import '@dsn-starter-kit/core/css'; // Includes reset + utilities
+import '@dsn-starter-kit/core/css'; // Reset + utilities, no design tokens
 ```
 
 ---

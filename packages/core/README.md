@@ -12,7 +12,7 @@ Basisutilities en globale stijlen voor het design system: een CSS-reset, utility
 ## Installatie
 
 ```bash
-pnpm add @dsn-starter-kit/core
+pnpm add @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 ```
 
 ## Gebruik
@@ -20,7 +20,8 @@ pnpm add @dsn-starter-kit/core
 ### CSS
 
 ```css
-/* Import the global reset + utilities */
+/* Import the design tokens first: the reset and utilities read them */
+@import '@dsn-starter-kit/design-tokens/css';
 @import '@dsn-starter-kit/core/css';
 ```
 

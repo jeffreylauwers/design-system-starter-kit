@@ -6,26 +6,29 @@ Met deze handleiding heb je binnen vijf minuten een werkend component. Hij behan
 
 ## 1. Installeren
 
-Installeer de componentbibliotheek en de basisstijlen vanuit npm:
+Installeer de componentbibliotheek, de basisstijlen en de design tokens vanuit npm:
 
 ```bash
-npm install @dsn-starter-kit/components-react @dsn-starter-kit/core
+npm install @dsn-starter-kit/components-react @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 # or
-pnpm add @dsn-starter-kit/components-react @dsn-starter-kit/core
+pnpm add @dsn-starter-kit/components-react @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 ```
 
-`@dsn-starter-kit/core` levert de design tokens (als CSS custom properties) en een CSS-reset. `@dsn-starter-kit/components-react` levert de React-componenten en hun stijlen.
+- `@dsn-starter-kit/design-tokens` levert de design tokens als CSS custom properties: kleuren, typografie en ruimte.
+- `@dsn-starter-kit/core` levert een CSS-reset en utility-classes.
+- `@dsn-starter-kit/components-react` levert de React-componenten en hun stijlen.
 
 ---
 
 ## 2. De CSS importeren
 
-Importeer beide CSS-bestanden één keer in het startpunt van je applicatie, vóór je componenten importeert.
+Importeer de drie CSS-bestanden één keer in het startpunt van je applicatie, vóór je componenten importeert.
 
 **Vite / gewone React:**
 
 ```tsx
 // main.tsx
+import '@dsn-starter-kit/design-tokens/css';
 import '@dsn-starter-kit/core/css';
 import '@dsn-starter-kit/components-react/css';
 ```
@@ -34,6 +37,7 @@ import '@dsn-starter-kit/components-react/css';
 
 ```tsx
 // app/layout.tsx
+import '@dsn-starter-kit/design-tokens/css';
 import '@dsn-starter-kit/core/css';
 import '@dsn-starter-kit/components-react/css';
 ```
@@ -42,13 +46,15 @@ import '@dsn-starter-kit/components-react/css';
 
 ```tsx
 // pages/_app.tsx
+import '@dsn-starter-kit/design-tokens/css';
 import '@dsn-starter-kit/core/css';
 import '@dsn-starter-kit/components-react/css';
 ```
 
-De volgorde doet ertoe: eerst core (de tokens), dan de componenten (die naar die tokens verwijzen).
+Houd deze volgorde aan: eerst de tokens, dan de reset uit core, dan de componenten. De reset moet vóór de componenten staan, anders overschrijft hij hun stijlen.
 
-Beide imports zijn nodig. Het JavaScript bevat zelf geen CSS-imports, dus als je deze stap
+Alle drie de imports zijn nodig. Zonder de tokens hebben de componenten geen kleur, lettertype
+of ruimte, en je krijgt geen foutmelding. Het JavaScript bevat zelf geen CSS-imports, dus als je deze stap
 overslaat komt er niets vanzelf mee. Dat is een bewuste afweging: daardoor kan Node de
 packages laden, en werken ze bij server-side rendering. Zie stap 7.
 
@@ -185,10 +191,14 @@ Wil je Start zelf tot je thema maken, pas dan de bestanden in `themes/start/` aa
 Alle componenten zijn beschikbaar als gewone CSS-classes als je geen React gebruikt:
 
 ```bash
-npm install @dsn-starter-kit/components-html @dsn-starter-kit/core
+npm install @dsn-starter-kit/components-html @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 ```
 
 ```html
+<link
+  rel="stylesheet"
+  href="node_modules/@dsn-starter-kit/design-tokens/dist/css/variables.css"
+/>
 <link
   rel="stylesheet"
   href="node_modules/@dsn-starter-kit/core/dist/core.css"
@@ -222,14 +232,19 @@ import manifest from '@dsn-starter-kit/components-html/manifest';
 Een deel van de componenten is beschikbaar als Web Components, los van een framework:
 
 ```bash
-npm install @dsn-starter-kit/components-web @dsn-starter-kit/core
+npm install @dsn-starter-kit/components-web @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 ```
 
 ```html
-<script
-  type="module"
-  src="node_modules/@dsn-starter-kit/components-web/dist/index.mjs"
-></script>
+<link
+  rel="stylesheet"
+  href="node_modules/@dsn-starter-kit/design-tokens/dist/css/variables.css"
+/>
+<script type="module">
+  import { defineAllComponents } from './node_modules/@dsn-starter-kit/components-web/dist/index.mjs';
+
+  defineAllComponents();
+</script>
 
 <dsn-button variant="strong">Aan de slag</dsn-button>
 <dsn-heading level="1">Hallo, design system</dsn-heading>

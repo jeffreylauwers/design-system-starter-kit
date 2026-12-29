@@ -3,10 +3,11 @@
 // (indentation removed, empty lines after every `#` line).
 
 export const installCode = `
-npm install @dsn-starter-kit/components-react @dsn-starter-kit/core
+npm install @dsn-starter-kit/components-react @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 `;
 
 export const cssCode = `
+import '@dsn-starter-kit/design-tokens/css';
 import '@dsn-starter-kit/core/css';
 import '@dsn-starter-kit/components-react/css';
 `;

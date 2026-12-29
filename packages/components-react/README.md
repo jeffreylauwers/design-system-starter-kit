@@ -5,8 +5,10 @@ React-componenten voor de Design System Starter Kit.
 ## Installatie
 
 ```bash
-pnpm add @dsn-starter-kit/components-react
+pnpm add @dsn-starter-kit/components-react @dsn-starter-kit/core @dsn-starter-kit/design-tokens
 ```
+
+Importeer daarna één keer de CSS, zie [CSS](#css). Zonder die imports hebben de componenten geen stijl.
 
 ## Gebruik
 
@@ -184,7 +186,8 @@ werkt het bij server-side rendering. De keerzijde is dat de stijlen nooit vanzel
 meekomen; importeer ze één keer in het startpunt van je applicatie:
 
 ```tsx
-import '@dsn-starter-kit/core/css'; // tokens + reset, first
+import '@dsn-starter-kit/design-tokens/css'; // design tokens, first
+import '@dsn-starter-kit/core/css'; // reset + utilities
 import '@dsn-starter-kit/components-react/css'; // all component styles
 ```
 
