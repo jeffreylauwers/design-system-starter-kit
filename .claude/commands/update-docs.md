@@ -62,11 +62,12 @@ Updaten bij:
 
 ### `docs/03-components.md`
 
-**Grootste kans op updates.** Updaten bij:
+Het document is een overzicht dat naar de bronnen verwijst. Updaten bij:
 
-- Nieuwe componenten → toevoegen aan de juiste categorie met correcte BEM klassen, props, beschrijving
-- Gewijzigde API's → props, varianten, HTML klassen bijwerken
-- Componenttelling per categorie controleren: tel de werkelijke mappen in `packages/components-react/src/` en vergelijk met de aantallen in het document — gebruik nooit een hardcoded getal
+- Nieuwe of verwijderde componenten → de rij in de overzichtstabel van de categorie uit het manifest. `tests/components-doc.test.ts` controleert dit
+- Een implementatiekeuze die niet op de docs-pagina past → een korte notitie onder "Implementatienotities"
+
+Voeg geen props, tokens, CSS-klassen, voorbeelden of aantallen toe: die staan in het manifest, de token-JSON, de CSS en de `.docs.md`.
 
 ### `docs/04-development-workflow.md`
 

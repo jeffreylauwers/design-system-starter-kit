@@ -85,5 +85,5 @@ Dit geldt ook als de originele website zelf geen 'Home' in de navigatie heeft: d
 
 ## Gerelateerde documentatie
 
-- **[Componenten](./03-components.md)**: de specificaties van PageBody, Hero, BreakoutSection, Card en Grid
+- **[Componenten](./03-components.md)**: links naar de docs-pagina en broncode van PageBody, Hero, BreakoutSection, Card en Grid
 - **[Naamgeving van CSS en tokens](./06-css-naming-conventions.md#inverse-context)**: kleuren op een donkere achtergrond

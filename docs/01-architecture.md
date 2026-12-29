@@ -486,5 +486,5 @@ dsn.button.size.small.font-size
 ## Gerelateerde documentatie
 
 - **[Design tokens-referentie](./02-design-tokens-reference.md)**: alle tokenwaarden en schalen
-- **[Componenten](./03-components.md)**: specificaties van de componenten
+- **[Componenten](./03-components.md)**: overzicht van alle componenten en hun bronbestanden
 - **[Ontwikkelworkflow](./04-development-workflow.md)**: workflow voor token-wijzigingen

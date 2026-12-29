@@ -32,10 +32,10 @@ Volledige documentatie van de Design System Starter Kit.
    - Focus
 
 3. **[Componenten](./03-components.md)**
-   - Richtlijnen voor componenten
-   - De specificaties van alle componenten (Button, formuliercomponenten, contentcomponenten)
-   - Token-architectuur van componenten
-   - Web Components registreren (uitgefaseerd)
+   - Waar props, tokens, voorbeelden en richtlijnen staan
+   - Overzicht van alle componenten per categorie, met links naar de docs-pagina en de bronbestanden
+   - Opbouw van een component en gedeelde tokens
+   - Implementatienotities
 
 4. **[Ontwikkelworkflow](./04-development-workflow.md)**
    - Tokens wijzigen
@@ -96,7 +96,7 @@ Volledige documentatie van de Design System Starter Kit.
 ### Op zoek naar iets specifieks?
 
 - **Een nieuw thema toevoegen?** → [Architectuur: een nieuw thema toevoegen](./01-architecture.md#een-nieuw-thema-toevoegen)
-- **Specificaties van componenten?** → [Componenten](./03-components.md)
+- **Een component, of zijn props en tokens?** → [Componenten](./03-components.md)
 - **Tokenwaarden?** → [Design tokens-referentie](./02-design-tokens-reference.md)
 - **CSS- en tokennamen?** → [Naamgeving van CSS en tokens](./06-css-naming-conventions.md)
 - **Een formulierflow bouwen?** → [Patronen voor formulierflows](./07-form-flow-patterns.md)

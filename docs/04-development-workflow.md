@@ -526,7 +526,7 @@ Descriptions en tokens buiten de kleurgroepen (shadow, transparent, focus, form-
 
 4. **Controleer de weergave** in Storybook
 
-5. **Werk de documentatie bij**: voeg de specificatie toe aan [Componenten](./03-components.md)
+5. **Werk de documentatie bij**: geef elke token een `$description` en zet de marker `<!-- tokens: {component-name} -->` in de `.docs.md`. Een nieuw component komt ook in het overzicht van [Componenten](./03-components.md)
 
 ### Een nieuw thema toevoegen
 
@@ -1019,5 +1019,5 @@ Voordat je een PR indient:
 
 - **[Architectuur](./01-architecture.md)**: token-architectuur
 - **[Design tokens-referentie](./02-design-tokens-reference.md)**: tokenwaarden
-- **[Componenten](./03-components.md)**: specificaties van de componenten
+- **[Componenten](./03-components.md)**: overzicht van alle componenten en hun bronbestanden
 - **[Storybook-configuratie](./05-storybook-configuration.md)**: opzet van de documentatie

@@ -171,7 +171,7 @@ packages/storybook/src/
 - `packages/components-html/manifest.json`: gegenereerd, **niet** met de hand bewerken. Draai `pnpm --filter @dsn-starter-kit/components-html build:manifest` en commit het resultaat
 - `packages/figma-sync/src/matrices/{component-name}.js`: Figma-matrix, met enum-assen via `axisValues`. Controleer met `pnpm build:figma-components {component-name}` en kijk `dist/{component-name}.json` na. Uitzonderingen staan in `packages/figma-sync/README.md`, "Welke componenten wel en niet een matrix krijgen"; zet een nieuwe uitzondering daar met reden bij
 - `packages/storybook/src/Introduction.mdx`: datum updaten en component in de lijst
-- `docs/03-components.md`: specificatie toevoegen
+- `docs/03-components.md`: component in de overzichtstabel van zijn categorie zetten. Geen props, tokens of voorbeelden: het document verwijst naar de bron
 
 Dezelfde stappen staan in `.github/ISSUE_TEMPLATE/backlog-item.md`, `.claude/commands/new-component-issue.md` en `CONTRIBUTING.md`. Verandert er een stap, pas ze dan alle vier aan; `tests/new-component-checklist.test.ts` bewaakt dat.
 

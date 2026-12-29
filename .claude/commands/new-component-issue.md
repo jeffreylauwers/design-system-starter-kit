@@ -294,7 +294,7 @@ Bouw de body op in deze volgorde. Vul in wat de gebruiker aanleverde; gebruik HT
 - [ ] Feature branch: `git checkout -b feature/[component-name]`
 - [ ] Alle acceptatiecriteria afgevinkt
 - [ ] Kwaliteitscontrole in CI-volgorde groen: `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm type-check`, `pnpm test` (inclusief `tests/manifest-react.test.ts` en `tests/manifest-figma.test.ts`)
-- [ ] Specificatie toegevoegd aan `docs/03-components.md`, entry in `docs/changelog.md` onder `## Unreleased`
+- [ ] Component in de overzichtstabel van `docs/03-components.md` gezet, entry in `docs/changelog.md` onder `## Unreleased`
 - [ ] Decision record in `docs/decisions/` bij een nieuwe architectuurkeuze, `CLAUDE.md` bij een nieuwe projectregel
 - [ ] PR aangemaakt (`gh pr create`), CI groen, gemerged (`gh pr merge --merge`)
 

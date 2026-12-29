@@ -902,5 +902,5 @@ Kun je een overtreding niet meteen oplossen en is er geen regel die terecht uit 
 ## Gerelateerde documentatie
 
 - **[Architectuur](./01-architecture.md)**: architectuur van de thema's
-- **[Componenten](./03-components.md)**: specificaties van de componenten
+- **[Componenten](./03-components.md)**: overzicht van alle componenten en hun bronbestanden
 - **[Ontwikkelworkflow](./04-development-workflow.md)**: richtlijnen voor ontwikkeling

@@ -446,7 +446,7 @@ Uitgebreide documentatie staat in de map `/docs`:
 - **[Documentatie-index](./docs/)**: overzicht van alle documentatie
 - **[Architectuur](./docs/01-architecture.md)**: het tokensysteem en de configuratie met drie assen
 - **[Design tokens-referentie](./docs/02-design-tokens-reference.md)**: alle tokenwaarden en schalen
-- **[Componenten](./docs/03-components.md)**: specificaties en API van de componenten
+- **[Componenten](./docs/03-components.md)**: overzicht van alle componenten en hun bronbestanden
 - **[Ontwikkelworkflow](./docs/04-development-workflow.md)**: richtlijnen voor ontwikkeling
 - **[Storybook-configuratie](./docs/05-storybook-configuration.md)**: opzet van de documentatie
 - **[Changelog](./docs/changelog.md)**: versiegeschiedenis
