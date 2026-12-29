@@ -1,6 +1,6 @@
 # Storybook-configuratie
 
-**Laatst bijgewerkt:** 10 juli 2026
+**Laatst bijgewerkt:** 29 december 2026
 
 Documentatie van de Storybook-opzet, het wisselen van thema tijdens het gebruik, de UI-componenten en de opbouw van de documentatie.
 
@@ -44,7 +44,12 @@ packages/storybook/src/
 packages/storybook/src/components/
 ├── PreviewFrame.tsx      # Visual frame around story previews
 ├── CodeTabs.tsx          # React / HTML/CSS tabs with syntax highlighting
-├── TokenControls.tsx     # Live token configuration on the Design Tokens page
+├── DocsMarkdown.tsx      # Renders .docs.md and its token tables
+├── TokenTable.tsx        # Token tables on the Design Tokens page
+├── tokenSelection.ts     # Which tokens a TokenTable shows
+├── TokenControls.tsx     # Theme, mode and density on the Design Tokens page
+├── FluidScaleDemo.tsx    # Live demo of the fluid scale
+├── TocLink.tsx           # Anchor links within a docs page
 └── index.ts              # Barrel export
 ```
 
@@ -60,41 +65,36 @@ packages/storybook/src/components/
 
 **Belangrijkste kenmerken:**
 
-- Statische bestanden serveren (design tokens, iconen)
+- De gebouwde design tokens serveren, voor het wisselen van thema
 - Configuratie van de addons
 - Patronen voor story-bestanden
-- Multilevel-sort-plugin, zodat docs vooraan staan
+- Sortering met `storybook-multilevel-sort`, zodat docs vooraan staan
+- Vite-aliassen naar de broncode van `components-react` en `core`
 
 ```ts
 import type { StorybookConfig } from '@storybook/react-vite';
 import { configureSort } from 'storybook-multilevel-sort';
 
+configureSort({
+  storyOrder: {
+    // introduction, foundations, layout components, components
+  },
+  typeOrder: ['docs', 'story'],
+});
+
 const config: StorybookConfig = {
-  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
-  staticDirs: [
-    {
-      from: '../../design-tokens/dist',
-      to: '/design-tokens/dist',
-    },
-    {
-      from: '../../components-html/assets',
-      to: '/assets',
-    },
-  ],
+  stories: ['../src/**/*.stories.@(ts|tsx)', '../src/**/*.mdx'],
   addons: [
     '@storybook/addon-links',
-    '@storybook/addon-essentials',
-    '@storybook/addon-interactions',
+    '@storybook/addon-themes',
     '@storybook/addon-a11y',
-    {
-      name: 'storybook-multilevel-sort',
-      options: {
-        configureSort: configureSort({
-          typeOrder: ['docs', 'story'],
-        }),
-      },
-    },
+    '@storybook/addon-docs',
   ],
+  framework: { name: '@storybook/react-vite', options: {} },
+  staticDirs: [{ from: '../../design-tokens/dist', to: '/design-tokens/dist' }],
+  async viteFinal(config) {
+    // Aliases to the component source, and the base path for GitHub Pages
+  },
 };
 
 export default config;
@@ -116,7 +116,7 @@ export default config;
 De thema's komen uit `@dsn-starter-kit/design-tokens/themes.json`, de lijst die de token-build schrijft: elke map in `design-tokens/src/tokens/themes/`, met Start voorop en de naam uit `theme.config.json`. Een nieuw thema verschijnt zo zonder wijziging in Storybook in de toolbar en in de themakeuze van `TokenControls`.
 
 ```ts
-import type { Preview } from '@storybook/react';
+import type { Preview } from '@storybook/react-vite';
 import themeList from '@dsn-starter-kit/design-tokens/themes.json';
 
 const preview: Preview = {
@@ -405,7 +405,6 @@ const meta: Meta<typeof Button> = {
           `dsn-button--${args.variant ?? 'strong'}`,
           `dsn-button--size-${args.size ?? 'default'}`,
           args.loading && 'dsn-button--loading',
-          args.disabled && 'dsn-button--disabled',
         ]
           .filter(Boolean)
           .join(' ');
@@ -417,31 +416,25 @@ const meta: Meta<typeof Button> = {
 };
 ```
 
-**Geen uitzonderingen meer:** sinds PR #310 hebben alle componenten een `htmlTemplate`, ook wrapper componenten zoals CheckboxGroup, RadioGroup en DateInputGroup. De statische `html` prop van CodeTabs bestaat nog als fallback, maar wordt in de praktijk niet meer gebruikt.
+**Geen uitzonderingen meer:** sinds PR #310 hebben alle componenten een `htmlTemplate`, ook wrapper componenten zoals CheckboxGroup, RadioGroup en DateInputGroup. De statische `html` prop van CodeTabs is de fallback voor een story zonder `htmlTemplate`.
 
 ### TokenControls
 
 **Locatie:** `packages/storybook/src/components/TokenControls.tsx`
 
-**Doel:** toont de live waarden van CSS-variabelen in de documentatie
+**Doel:** keuzelijsten voor thema, modus en density op de pagina Foundations/Design Tokens
 
 **Kenmerken:**
 
-- Toont de tokennaam, de CSS-variabele en de berekende waarde
-- Werkt zichzelf bij als het thema verandert
-- Gebruikt MutationObserver om wijzigingen in de stijlen te zien
-- Luistert naar het event `storybook-globals-updated`
+- De thema's komen uit `themes.json`, net als in de toolbar
+- Laadt de gekozen configuratie via de loader (`getTokenLoader()`) en zet de theme-klassen op `<body>`
+- De loader stuurt daarna het event `storybook-globals-updated`, waarop de tabellen hun waarden bijwerken
 
-**Gebruik in de documentatie:**
-
-```tsx
-<TokenControls
-  tokens={[
-    { name: 'Background', cssVar: '--dsn-button-strong-background-color' },
-    { name: 'Text Color', cssVar: '--dsn-button-strong-color' },
-  ]}
-/>
+```mdx
+<TokenControls />
 ```
+
+De waarden zelf toont `TokenTable`.
 
 ### TokenTable
 
@@ -636,7 +629,7 @@ export const LongText: Story = {
 
 ```mdx
 {/* Button.docs.mdx */}
-import { Meta, Story, Controls, Markdown } from '@storybook/blocks';
+import { Meta, Story, Controls, Markdown } from '@storybook/addon-docs/blocks';
 import \* as ButtonStories from './Button.stories';
 import docs from './Button.docs.md?raw';
 import { PreviewFrame, CodeTabs, DocsMarkdown } from './components';
@@ -771,7 +764,7 @@ args: {
 
 ### Docs vooraan
 
-De plugin `storybook-multilevel-sort` zorgt dat de docs-pagina's vooraan staan:
+`storybook-multilevel-sort` zorgt dat de docs-pagina's vooraan staan:
 
 ```ts
 configureSort({
@@ -843,11 +836,12 @@ pnpm --filter storybook exec tsc --noEmit 2>&1 | grep "TS2304\|TS6133"
 
 ### Addons
 
-- `@storybook/addon-links`: navigeren tussen stories
-- `@storybook/addon-essentials`: de basisfuncties van Storybook
-- `@storybook/addon-interactions`: interacties testen
+- `@storybook/addon-docs`: de docs-pagina's
 - `@storybook/addon-a11y`: toegankelijkheid testen
-- `storybook-multilevel-sort`: volgorde in de zijbalk
+- `@storybook/addon-links`: navigeren tussen stories
+- `@storybook/addon-themes`: hulpmiddelen voor thema's
+
+De volgorde in de zijbalk komt van `storybook-multilevel-sort`. Dat is geen addon, maar een functie die `main.ts` aanroept.
 
 ### Toegankelijkheid testen
 

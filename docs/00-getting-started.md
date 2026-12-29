@@ -268,7 +268,7 @@ startpunt van je applicatie, zoals beschreven in stap 2.
 ## Verder lezen
 
 - **[Storybook](https://jeffreylauwers.github.io/design-system-starter-kit/)**: alle componenten met interactieve voorbeelden en richtlijnen
-- **[Design tokens-referentie](./02-design-tokens-reference.md)**: alle tokenwaarden en schalen, en hoe je ze in je eigen CSS gebruikt
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: welke tokens er zijn, wanneer je welke gebruikt, en waar je de waarden vindt
 - **[Componentenreferentie](./03-components.md)**: overzicht van alle componenten, en waar je props, tokens en voorbeelden vindt
 - **[Bijdragen](../CONTRIBUTING.md)**: componenten toevoegen of wijzigen
 - **[Upgraden vanaf 2.x](./changelog.md#upgraden-van-2x-naar-300)**: de vier breaking changes in 3.0.0, waarvan er twee alleen met de hand geschreven HTML/CSS raken

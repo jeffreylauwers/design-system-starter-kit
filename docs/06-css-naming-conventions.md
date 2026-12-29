@@ -1,6 +1,6 @@
 # Naamgeving van CSS en tokens
 
-**Laatst bijgewerkt:** 14 maart 2026
+**Laatst bijgewerkt:** 29 december 2026
 
 Consistente naamgeving maakt CSS en tokens voorspelbaar: je kunt de naam van een klasse afleiden uit de structuur van een component, en de structuur van een component afleiden uit de naam van een klasse. Dit document legt de regels vast die gelden voor alle CSS-klassen, CSS custom properties en design tokens in dit design system.
 
@@ -87,8 +87,8 @@ Een element is een onderdeel van een block dat geen zelfstandige betekenis heeft
 } /* heading in een alert */
 .dsn-note__icon {
 } /* icoon in een note */
-.dsn-text-input__wrapper {
-} /* wrapper-div rondom een input */
+.dsn-select__icon {
+} /* icoon in een select */
 ```
 
 ```html
@@ -270,7 +270,7 @@ Binnen een component-CSS-bestand worden lokale custom properties gebruikt als ru
 /* Stap 4: hover/focus updaten enkel de alias, niet de volledige stijlregel */
 .dsn-button:hover {
   --dsn-button-background-color: var(
-    --dsn-button-default-background-color-hover
+    --dsn-button-default-hover-background-color
   );
 }
 ```
@@ -498,8 +498,8 @@ per component-chunk, en welke chunk als laatste in het document belandt ligt nie
 }
 ```
 
-Dit geldt voor elk component met `@dsn-depends-on`: SearchInput, Select, DateInput
-en TimeInput. Neem ook de toestandsselectors mee (`:disabled`, `:read-only`,
+Dit geldt voor elk veld met `@dsn-depends-on: text-input`: SearchInput, Select, DateInput,
+TimeInput en ColorInput. Neem ook de toestandsselectors mee (`:disabled`, `:read-only`,
 `[aria-invalid='true']`), die botsen op dezelfde manier.
 
 Dezelfde botsing komt in een tweede vorm voor, en die is makkelijker te missen:
@@ -533,7 +533,7 @@ verliest vanaf dat moment. Die moeten mee.
 `packages/components-html/scripts/cascade-independence.test.ts` bewaakt dit: hij
 leest de markup uit de repo, zoekt elementen die twee componentklassen dragen, en
 faalt zodra een override dezelfde eigenschap met een ándere waarde zet zonder
-verzwaarde selector. Zes bestaande gevallen staan daar op een lijst met bekende
+verzwaarde selector. Vier bestaande gevallen staan daar op een lijst met bekende
 schuld, precies omdat hun begeleidende regels mee moeten.
 
 ### Klassen van een ander component: declareer de afhankelijkheid
@@ -582,5 +582,5 @@ modulegraaf en splitst niet per chunk. Verifieer tegen een productiebuild.
 ## Gerelateerde documentatie
 
 - **[Architectuur](./01-architecture.md)**: token-architectuur, drie niveaus
-- **[Design tokens-referentie](./02-design-tokens-reference.md)**: alle tokenwaarden en schalen
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: welke tokens er zijn, en wanneer je welke gebruikt
 - **[Ontwikkelworkflow](./04-development-workflow.md)**: tokens wijzigen, goede gewoonten in CSS

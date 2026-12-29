@@ -1,6 +1,6 @@
 # Ontwikkelworkflow
 
-**Laatst bijgewerkt:** 18 december 2026
+**Laatst bijgewerkt:** 29 december 2026
 
 Richtlijnen en werkwijzen voor het ontwikkelen van en bijdragen aan de Design System Starter Kit.
 
@@ -486,7 +486,7 @@ Descriptions en tokens buiten de kleurgroepen (shadow, transparent, focus, form-
 
 4. **Test in componenten**: gebruik het nieuwe token in een component
 
-5. **Werk de documentatie bij**: voeg het toe aan de [design tokens-referentie](./02-design-tokens-reference.md)
+5. **Werk de documentatie bij**: geef het token een `$description` en controleer of het op de pagina Design Tokens in Storybook staat (`tests/design-tokens-page.test.ts` bewaakt dat). Is het een nieuwe groep, zet die dan ook in de [design tokens-referentie](./02-design-tokens-reference.md)
 
 ### Component-tokens toevoegen
 
@@ -552,9 +552,6 @@ import {
   Heading,
   FormField,
 } from '@dsn-starter-kit/components-react';
-
-// Also supported: Import individual components
-import { Button } from '@dsn-starter-kit/components-react/Button';
 ```
 
 **Voordelen:**
@@ -661,7 +658,7 @@ import '@dsn-starter-kit/core/css'; // Includes reset + utilities
 ```css
 .dsn-button {
 } /* Block */
-.dsn-button__icon {
+.dsn-button__label {
 } /* Element */
 .dsn-button--strong {
 } /* Modifier: variant */
@@ -763,13 +760,15 @@ In Windows High Contrast mode / forced-colors mode worden `background-color`, `c
 ### Dekking
 
 - **Frameworks:** Vitest + React Testing Library
-- **Gebieden:** React-componenten, Web Components, utilities, en drie contracttests
+- **Gebieden:** React-componenten, Web Components, utilities, en contracttests
 
 ### Contracttests
 
-Naast de tests per component staan er drie tests die iets bewaken wat in geen
-enkele component-test zichtbaar wordt. Alle drie bestaan omdat het misging op een
-plek waar geen enkele component-test kijkt: bij een consument, of pas in een
+Naast de tests per component bewaken contracttests wat in geen enkele
+component-test zichtbaar wordt, bijvoorbeeld of de docs, het manifest en de tokens
+bij de code passen. Ze staan in `tests/`; wat een test bewaakt, staat bovenin het
+bestand. De drie hieronder gaan over CSS, en vragen soms een aanpassing in je
+component. Ze bestaan omdat het misging bij een consument, of pas in een
 productiebuild.
 
 | Bestand                                                         | Bewaakt                                                                                      |
@@ -792,7 +791,7 @@ markup uit `components-react`, `storybook` en `figma-sync`, en faalt zodra een
 override dezelfde eigenschap met een ándere waarde zet zonder verzwaarde selector.
 Gelijke waarden tellen niet mee, want dan kan de volgorde niets veranderen.
 
-Zes bestaande gevallen staan op een expliciete lijst met bekende schuld, met een
+Vier bestaande gevallen staan op een expliciete lijst met bekende schuld, met een
 tweede test die bewaakt dat die lijst niet veroudert. Ze zijn nog niet weggewerkt
 omdat hun begeleidende regels mee moeten: `.dsn-details__icon` en
 `.dsn-file__status-icon` worden overschreven vanuit `@media (forced-colors:
@@ -810,9 +809,6 @@ pnpm test:watch
 
 # Run tests for specific component
 pnpm test Button
-
-# Run tests with coverage
-pnpm test --coverage
 ```
 
 ### Component-tests schrijven
@@ -1017,6 +1013,6 @@ Voordat je een PR indient:
 ## Gerelateerde documentatie
 
 - **[Architectuur](./01-architecture.md)**: token-architectuur
-- **[Design tokens-referentie](./02-design-tokens-reference.md)**: tokenwaarden
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: welke tokens er zijn, en wanneer je welke gebruikt
 - **[Componenten](./03-components.md)**: overzicht van alle componenten en hun bronbestanden
 - **[Storybook-configuratie](./05-storybook-configuration.md)**: opzet van de documentatie

@@ -14,6 +14,12 @@ Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; 
 
 [Componenten](03-components.md) herhaalt geen props, tokens, CSS-klassen en voorbeelden meer. Het is nu een overzicht per categorie, met per component een link naar de docs-pagina in Storybook, de CSS, het React-component en de tokens. Ook OptionLabel, PageBody, PageLayout en FormFieldLegend, die ontbraken, staan erin. Keuzes die nergens anders beschreven zijn, staan onder Implementatienotities. Een nieuwe test controleert dat elk component uit het manifest in de juiste tabel staat en dat de links kloppen. De aantallen componenten, tests en stories staan niet meer in de README's, de docs en de introductie in Storybook, omdat ze steeds verouderden. Aan de componenten zelf verandert niets.
 
+### Documentatie weer gelijk aan de code
+
+De [design tokens-referentie](02-design-tokens-reference.md) herhaalt geen waarden meer, want die klopten niet meer, vooral voor Wireframe. Het document legt nu uit welke tokens er zijn en wanneer je welke gebruikt. De waarden staan op de pagina Design Tokens in Storybook, live per thema. Een nieuwe test controleert dat elke groep semantische tokens en elke kleurgroep in het document staat.
+
+In de andere docs zijn fouten hersteld. Losse componenten importeren uit `components-react/Button` stond beschreven, maar kan niet: gebruik `import { Button } from '@dsn-starter-kit/components-react'`. Verder kloppen de Storybook-configuratie, de indeling van de repository en de genoemde versies weer.
+
 ### Docs-pagina's: Toegankelijkheid vóór Design tokens
 
 Op alle docs-pagina's in Storybook staat Toegankelijkheid nu vóór Design tokens. De richtlijnen staan zo bij elkaar, met de tokentabel als naslag erna. De inhoud is niet veranderd. De vaste volgorde in `CLAUDE.md`, `CONTRIBUTING.md`, `docs/05-storybook-configuration.md` en de skills `/new-component-issue` en `/update-docs` is mee aangepast.

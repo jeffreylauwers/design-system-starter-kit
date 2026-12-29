@@ -345,7 +345,7 @@ Wireframe kan blijven als thema met lage detaillering. Haal je het weg, werk dan
 | 3xl  | 40px        | 50px         | fluid, min → max | 40px                |
 | 4xl  | 48px        | 60px         | fluid, min → max | 48px                |
 
-Ruimte volgt hetzelfde patroon, met max = min × 1,25 (maten van 1px en 2px blijven vast). Zie `docs/02-design-tokens-reference.md` voor de volledige schaal.
+Ruimte volgt hetzelfde patroon, met max = min × 1,25 (maten van 1px en 2px blijven vast). Zie de pagina Design Tokens in Storybook voor de volledige schaal, en `docs/02-design-tokens-reference.md` voor de uitleg.
 
 ## Bouwen
 
