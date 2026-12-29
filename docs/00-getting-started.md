@@ -199,7 +199,7 @@ npm install @dsn-starter-kit/components-html @dsn-starter-kit/core
 />
 
 <div class="dsn-stack dsn-stack--space-lg">
-  <h1 class="dsn-heading dsn-heading--level-1">Hallo, design system</h1>
+  <h1 class="dsn-heading dsn-heading--heading-1">Hallo, design system</h1>
   <p class="dsn-paragraph">Je bent klaar om te beginnen.</p>
   <button type="button" class="dsn-button dsn-button--strong">
     <span class="dsn-button__label">Aan de slag</span>

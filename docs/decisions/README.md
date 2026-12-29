@@ -34,7 +34,7 @@ Een decision record documenteert **waarom** iets is zoals het is — niet alleen
 
 ## Een nieuw record toevoegen
 
-Gebruik de `/decision-record` skill in Claude Code, of kopieer de structuur van een bestaand record.
+Kopieer de structuur van een bestaand record, en zet het nieuwe record in de index hierboven.
 
 Bestandsnaamconventie: `DR-{JAAR}-{VOLGNUMMER}-{korte-beschrijving}.md`
 

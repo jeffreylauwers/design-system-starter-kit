@@ -208,7 +208,7 @@ in een volgorde waarin elk component na zijn afhankelijkheden komt.
 | Icon                  | `dsn-icon`, `dsn-icon--size-{size}`                              | `./icon`                     |
 | IconList              | `dsn-icon-list`, `dsn-icon-list__item`, `dsn-icon-list__icon`    | `./icon-list`                |
 | Image                 | `dsn-image`                                                      | `./image`                    |
-| Link                  | `dsn-link`, `dsn-link--external`                                 | `./link`                     |
+| Link                  | `dsn-link`, `dsn-link--size-{size}`                              | `./link`                     |
 | LinkButton            | `dsn-link`                                                       | `./link-button`              |
 | Logo                  | `dsn-logo`                                                       | `./logo`                     |
 | Menu                  | `dsn-menu`, `dsn-menu--horizontal`                               | `./menu`                     |

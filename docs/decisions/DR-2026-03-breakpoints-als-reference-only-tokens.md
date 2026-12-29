@@ -136,4 +136,4 @@ Herzie dit besluit wanneer:
 
 - DR-2026-02 (twee-lagenpatroon) — plain CSS zonder build-dependencies is een expliciete architectuurdoelstelling
 - Zie ook: CLAUDE.md §2 "Tokens: nooit hardcoded waarden in CSS" — breakpoints zijn de gedocumenteerde uitzondering op deze regel
-- Zie ook: `docs/02-design-tokens-reference.md` voor de volledige tokenlijst inclusief breakpoints
+- Zie ook: [Design tokens-referentie](../02-design-tokens-reference.md#breakpoints) voor het gebruik van breakpoints; de waarden staan op de pagina Design Tokens in Storybook
