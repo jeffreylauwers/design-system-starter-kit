@@ -168,7 +168,7 @@ Soorten tokens:
 - **Formuliercontrols**: tokens voor rand, ruimte, typografie en kleur van formulierelementen (7 toestanden)
 - **Formuliercomponenten**: component-tokens per formuliercomponent, bovenop de gedeelde tokens van `form-control`
 
-Alle tokens (~1540 per configuratie) worden gebouwd met [Style Dictionary](https://amzn.github.io/style-dictionary/) en geëxporteerd als:
+Alle tokens worden gebouwd met [Style Dictionary](https://amzn.github.io/style-dictionary/) en geëxporteerd als:
 
 - CSS custom properties
 - SCSS-variabelen
@@ -445,7 +445,7 @@ Uitgebreide documentatie staat in de map `/docs`:
 
 - **[Documentatie-index](./docs/)**: overzicht van alle documentatie
 - **[Architectuur](./docs/01-architecture.md)**: het tokensysteem en de configuratie met drie assen
-- **[Design tokens-referentie](./docs/02-design-tokens-reference.md)**: alle tokenwaarden en schalen
+- **[Design tokens-referentie](./docs/02-design-tokens-reference.md)**: welke tokens er zijn, en wanneer je welke gebruikt
 - **[Componenten](./docs/03-components.md)**: overzicht van alle componenten en hun bronbestanden
 - **[Ontwikkelworkflow](./docs/04-development-workflow.md)**: richtlijnen voor ontwikkeling
 - **[Storybook-configuratie](./docs/05-storybook-configuration.md)**: opzet van de documentatie
@@ -462,12 +462,12 @@ Uitgebreide documentatie staat in de map `/docs`:
 
 - **Bundler voor de libraries:** tsdown (rolldown + oxc), uitvoer in ESM + CommonJS voor de gepubliceerde packages
 - **Buildtool voor de apps:** Vite (Storybook, themaconfigurator)
-- **Tokenverwerking:** Style Dictionary 4.4.0 (DTCG-formaat)
+- **Tokenverwerking:** Style Dictionary 5 (DTCG-formaat)
 - **Web Components:** vanilla TypeScript (Shadow DOM)
 - **React:** 18+
-- **TypeScript:** 5.3+
+- **TypeScript:** 6
 - **Testen:** Vitest + React Testing Library
-- **Documentatie:** Storybook 10.3.6
+- **Documentatie:** Storybook 10
 - **CI/CD:** GitHub Actions
 - **Package manager:** PNPM 8+
 - **Codekwaliteit:** Husky, lint-staged, ESLint, Prettier

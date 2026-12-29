@@ -258,7 +258,7 @@ Keuzes die je moet kennen als je de broncode van een component wijzigt, en die n
 ## Gerelateerde documentatie
 
 - **[Architectuur](./01-architecture.md)**: token-architectuur en indeling van de repository
-- **[Design tokens-referentie](./02-design-tokens-reference.md)**: tokenwaarden
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: welke tokens er zijn, en wanneer je welke gebruikt
 - **[Ontwikkelworkflow](./04-development-workflow.md)**: tokens wijzigen, uitfaseren en releases
 - **[Storybook-configuratie](./05-storybook-configuration.md)**: opbouw van de docs-pagina's
 - **[Patronen voor formulierflows](./07-form-flow-patterns.md)** en **[Patronen voor pagina's](./08-page-patterns.md)**: componenten combineren

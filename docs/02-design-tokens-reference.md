@@ -1,73 +1,120 @@
 # Design tokens-referentie
 
-**Laatst bijgewerkt:** 1 mei 2026
+**Laatst bijgewerkt:** 29 december 2026
 
-Volledige referentie van alle design tokens in de Design System Starter Kit.
+Hoe de semantische tokens zijn ingedeeld, en wanneer je welke gebruikt. De waarden staan hier niet: die verschillen per thema en staan op één andere plek.
 
 ---
 
 ## Inhoud
 
-1. [Typografie](#typografie)
-2. [Ruimte](#ruimte)
-3. [Maten](#maten)
-4. [Kleuren](#kleuren)
-5. [Randen](#randen)
-6. [Focus](#focus)
-7. [Schaduwen](#schaduwen)
-8. [Z-index](#z-index)
-9. [Beweging](#beweging)
-10. [Breakpoints](#breakpoints)
+1. [Waar staat wat?](#waar-staat-wat)
+2. [Overzicht](#overzicht)
+3. [Kleuren](#kleuren)
+4. [Fluid-schaal en densities](#fluid-schaal-en-densities)
+5. [Typografie](#typografie)
+6. [Ruimte](#ruimte)
+7. [Maten](#maten)
+8. [Randen](#randen)
+9. [Focus](#focus)
+10. [Schaduwen](#schaduwen)
+11. [Z-index](#z-index)
+12. [Beweging](#beweging)
+13. [Breakpoints](#breakpoints)
 
 ---
 
-## Typografie
+## Waar staat wat?
 
-### Font-family
+| Je zoekt                                     | Bron                                                                                                                                                                             |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| De waarde en beschrijving van een token      | De pagina [Design Tokens](https://jeffreylauwers.github.io/design-system-starter-kit/?path=/docs/foundations-design-tokens--docs) in Storybook, live per thema, modus en density |
+| De bron van structurele tokens               | `packages/design-tokens/src/tokens/themes/{thema}/base.json`                                                                                                                     |
+| De bron van kleuren                          | `packages/design-tokens/src/tokens/themes/{thema}/colors-light.json` en `colors-dark.json`. De kleurgroepen van Start worden gegenereerd uit `theme.config.json`                 |
+| Wat er per density verschilt                 | `packages/design-tokens/src/tokens/project-types/{density}/`                                                                                                                     |
+| Component-tokens                             | De docs-pagina van het component, en `packages/design-tokens/src/tokens/components/`                                                                                             |
+| Hoe tokens heten en hoe de lagen samenhangen | [Naamgeving](./06-css-naming-conventions.md#design-token-namen-json) en [Token-architectuur](./01-architecture.md#token-architectuur)                                            |
+| Hoe je een token wijzigt of toevoegt         | [Tokens wijzigen](./04-development-workflow.md#tokens-wijzigen)                                                                                                                  |
 
-#### Start
+---
 
-```json
-{
-  "dsn": {
-    "text": {
-      "font-family": {
-        "default": "Fira Sans, sans-serif",
-        "monospace": "Fira Mono, monospace"
-      }
-    },
-    "heading": {
-      "font-family": "Fira Sans, sans-serif"
-    }
-  }
+## Overzicht
+
+Een token `dsn.space.block.md` heet in CSS `--dsn-space-block-md`.
+
+| Groep                  | Waarvoor                                                              | Verschilt per  |
+| ---------------------- | --------------------------------------------------------------------- | -------------- |
+| `dsn.color.*`          | Kleurgroepen, schaduwkleuren en transparant                           | Thema en modus |
+| `dsn.viewport.*`       | Het bereik waarin de fluid-schaal meegroeit                           | Thema          |
+| `dsn.text.*`           | Lettertypen, gewichten, groottes, regelhoogtes, maximale regelbreedte | Thema, density |
+| `dsn.heading.*`        | Lettertype, gewicht en kleur die alle koppen delen                    | Thema en modus |
+| `dsn.space.*`          | Ruimte binnen en tussen componenten                                   | Thema, density |
+| `dsn.icon.*`           | Icoongroottes, afgeleid van de tekst                                  | Thema, density |
+| `dsn.pointer-target.*` | Minimale maat van een klikgebied                                      | Thema          |
+| `dsn.form-control.*`   | Wat alle invoervelden delen, inclusief hun breedtes                   | Thema en modus |
+| `dsn.border.*`         | Afronding en randdikte                                                | Thema          |
+| `dsn.focus.*`          | De focusindicator                                                     | Thema en modus |
+| `dsn.backdrop.*`       | De laag achter een dialoog                                            | Thema en modus |
+| `dsn.box-shadow.*`     | Schaduwen                                                             | Thema en modus |
+| `dsn.z-index.*`        | Stapelvolgorde                                                        | Nergens        |
+| `dsn.transition.*`     | Duur en verloop van overgangen                                        | Nergens        |
+| `dsn.breakpoint.*`     | Referentiewaarden voor breakpoints                                    | Nergens        |
+
+"Nergens" wil zeggen: de meegeleverde thema's gebruiken dezelfde waarde. Een eigen thema mag ervan afwijken.
+
+---
+
+## Kleuren
+
+### Kleurgroepen
+
+Elke groep heeft een inverse variant voor gebruik op een donkere of gekleurde achtergrond.
+
+| Groep      | Inverse            | Gebruik                                        |
+| ---------- | ------------------ | ---------------------------------------------- |
+| `neutral`  | `neutral-inverse`  | Grijstinten van de interface                   |
+| `accent-1` | `accent-1-inverse` | Primair accent, voor de primaire merkkleur     |
+| `accent-2` | `accent-2-inverse` | Secundair accent, voor de secundaire merkkleur |
+| `accent-3` | `accent-3-inverse` | Tertiair accent, voor de tertiaire merkkleur   |
+| `action-1` | `action-1-inverse` | Primaire acties, zoals buttons                 |
+| `action-2` | `action-2-inverse` | Secundaire acties, zoals links en navigatie    |
+| `info`     | `info-inverse`     | Informatieve meldingen                         |
+| `negative` | `negative-inverse` | Fouten en destructieve acties                  |
+| `positive` | `positive-inverse` | Succes en bevestiging                          |
+| `warning`  | `warning-inverse`  | Waarschuwingen                                 |
+
+### Eigenschappen per kleurgroep
+
+Elke groep heeft dezelfde eigenschappen:
+
+| Soort       | Eigenschappen                                                                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Achtergrond | `bg-document` (de pagina), `bg-elevated` (lagen boven de pagina, in de donkere modus lichter), `bg-subtle`, `bg-default`, `bg-hover`, `bg-active` |
+| Rand        | `border-subtle`, `border-default`, `border-hover`, `border-active`                                                                                |
+| Tekst       | `color-document` (de lopende tekst op de pagina), `color-subtle`, `color-default`, `color-hover`, `color-active`                                  |
+
+Combineer een achtergrond, rand en tekst uit dezelfde groep:
+
+```css
+.component {
+  background-color: var(--dsn-color-neutral-bg-default);
+  border-color: var(--dsn-color-neutral-border-default);
+  color: var(--dsn-color-neutral-color-default);
+}
+
+.component:hover {
+  background-color: var(--dsn-color-neutral-bg-hover);
+  color: var(--dsn-color-neutral-color-hover);
 }
 ```
 
-#### Wireframe
+---
 
-```json
-{
-  "dsn": {
-    "text": {
-      "font-family": {
-        "default": "'Comic Sans MS', 'Comic Sans', 'Comic Neue', cursive",
-        "monospace": "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace"
-      }
-    }
-  }
-}
-```
+## Fluid-schaal en densities
 
-### Font-weight
+Lettergroottes en ruimte groeien mee met de viewport tussen `dsn.viewport.min-inline-size` en `dsn.viewport.max-inline-size`, standaard 360px en 1440px. Onder de ondergrens blijft een token op zijn **min**-waarde, boven de bovengrens op zijn **max**-waarde, en daartussen groeit hij in een rechte lijn. 1440 / 360 = 4, dezelfde factor als de zoom van 400% uit WCAG 1.4.10.
 
-- `default`: 400
-- `bold`: 700
-
-### Fluid-schaal en densities
-
-Lettergroottes en ruimte groeien mee met de viewport tussen `dsn.viewport.min-inline-size` (360px) en `dsn.viewport.max-inline-size` (1440px). Onder 360px blijft een token op zijn **min**-waarde, boven 1440px op zijn **max**-waarde, en daartussen groeit hij in een rechte lijn. 1440 / 360 = 4, dezelfde factor als de zoom van 400% uit WCAG 1.4.10.
-
-Elke maat heeft een eigen min- en max-token in het thema (`themes/*/base.json`), zodat een white-label organisatie per maat kan afwijken. Standaard is elke max de min × 1,25.
+Elke maat heeft een eigen min- en max-token in het thema, zodat een white-label organisatie per maat kan afwijken. Standaard is elke max de min × 1,25.
 
 ```json
 "font-size": {
@@ -76,7 +123,7 @@ Elke maat heeft een eigen min- en max-token in het thema (`themes/*/base.json`),
 }
 ```
 
-Een projecttype bepaalt per maat of die fluid is, met `fluid({min}, {max})`. De build (de transform `dsn/fluid` in `src/config/config.js`) maakt daar een `clamp()` van:
+Een density (projecttype) bepaalt per maat of die fluid is, met `fluid({min}, {max})`. De build (de transform `dsn/fluid` in `src/config/config.js`) maakt daar een `clamp()` van:
 
 ```json
 // project-types/default/typography.json
@@ -87,89 +134,42 @@ Een projecttype bepaalt per maat of die fluid is, met `fluid({min}, {max})`. De 
 --dsn-text-font-size-md: clamp(1rem, 0.91667rem + 0.37037vw, 1.25rem);
 ```
 
-| Density (projecttype) | Lettergroottes     | Ruimte             |
-| --------------------- | ------------------ | ------------------ |
-| `default`             | fluid              | fluid              |
-| `information-dense`   | vast (min-waarden) | vast (min-waarden) |
+| Density             | Lettergroottes     | Ruimte             |
+| ------------------- | ------------------ | ------------------ |
+| `default`           | fluid              | fluid              |
+| `information-dense` | vast (min-waarden) | vast (min-waarden) |
 
-Bewust niet geschaald: ruimtematen van 1px en 2px (min = max), het pointer target (3rem), randen en layoutbreedtes.
+`information-dense` zet daarnaast de tussenruimte van Grid vast op een kleinere maat.
 
-### Font-size
+Bewust niet geschaald: ruimtematen van 1px en 2px (min = max), het pointer target, randen en layoutbreedtes. Zie [DR-2026-13](./decisions/DR-2026-13-fluid-schaal-met-min-max-per-maat.md).
 
-| Token | Min (360px) | Max (1440px) | Information-dense |
-| ----- | ----------- | ------------ | ----------------- |
-| `sm`  | 14px        | 17.5px       | 14px              |
-| `md`  | 16px        | 20px         | 16px              |
-| `lg`  | 20px        | 25px         | 20px              |
-| `xl`  | 24px        | 30px         | 24px              |
-| `2xl` | 32px        | 40px         | 32px              |
-| `3xl` | 40px        | 50px         | 40px              |
-| `4xl` | 48px        | 60px         | 48px              |
+---
 
-### Line-height
+## Typografie
 
-**Gekoppeld aan de font-size** (in procenten)
-
-| Token | Waarde | Gebruik       |
-| ----- | ------ | ------------- |
-| `sm`  | 150%   | Kleine tekst  |
-| `md`  | 150%   | Lopende tekst |
-| `lg`  | 125%   | Grote tekst   |
-| `xl`  | 125%   | Koppen        |
-| `2xl` | 125%   | Grote koppen  |
-| `3xl` | 125%   | Displaytekst  |
-| `4xl` | 110%   | Hero-tekst    |
-
-### Onderstreping
-
-| Token                       | CSS-variabele                 | Waarde | Doel                                                                    |
-| --------------------------- | ----------------------------- | ------ | ----------------------------------------------------------------------- |
-| `dsn.text.underline-offset` | `--dsn-text-underline-offset` | 4px    | Afstand tussen tekst en onderstreping, voor Link, Details en Breadcrumb |
-
-De componenttokens `text-underline-offset` van Link, Details en BreadcrumbNavigation verwijzen hiernaar. Pas de afstand dus hier aan, niet per component.
+- **Font-size** loopt van `sm` tot en met `4xl`. `md` is lopende tekst, `sm` kleine tekst, en vanaf `lg` zijn de maten voor inleidingen en koppen. Gebruik in een component de token zonder `min` of `max` in de naam; die twee zijn bouwstenen voor de fluid-schaal.
+- **Line-height** heeft dezelfde maten. Gebruik altijd de regelhoogte met dezelfde naam als de lettergrootte: grotere tekst heeft een kleinere regelhoogte nodig.
+- **Font-weight** kent `default` en `bold`.
+- **Font-family** kent `default` en `monospace`. Koppen gebruiken `dsn.heading.font-family`, zodat een thema een eigen koplettertype kan kiezen.
+- **Onderstreping:** `dsn.text.underline-offset` is de afstand tussen tekst en onderstreping. De tokens `text-underline-offset` van Link, Details en BreadcrumbNavigation verwijzen hiernaar. Pas de afstand dus hier aan, niet per component.
 
 ---
 
 ## Ruimte
 
-### Basiseenheid
+Kies eerst de soort, dan de maat: `dsn.space.{soort}.{maat}`.
 
-- **Waarde:** 0.5rem (8px)
-- **Doel:** basiseenheid van het 8pt-grid
+| Soort    | Gebruik                                              |
+| -------- | ---------------------------------------------------- |
+| `block`  | Verticale ruimte binnen een component, zoals padding |
+| `inline` | Horizontale ruimte binnen een component              |
+| `text`   | Ruimte tussen tekst en iconen                        |
+| `row`    | Verticale ruimte tussen componenten                  |
+| `column` | Horizontale ruimte tussen componenten                |
 
-### Geen ruimte
+De min-waarden zijn een veelvoud van `dsn.space.base` (8px), de basiseenheid van het 8pt-grid. De maten lopen van `2xs` tot en met `6xl`, met `md` als standaard. `text` loopt van `3xs` tot en met `3xl`. De grootste maten, `5xl` en `6xl`, zijn bij `row` en `column` groter dan bij `block` en `inline`: daar scheiden ze hele secties.
 
-- `none`: 0px. Expliciet geen ruimte; gebruik dit in component-tokens in plaats van een hardcoded `0`.
-
-### Soorten ruimte
-
-**Vijf soorten:**
-
-1. **Block**: verticale ruimte binnen componenten
-2. **Inline**: horizontale ruimte binnen componenten
-3. **Text**: ruimte tussen tekst en iconen
-4. **Column**: horizontale ruimte tussen componenten
-5. **Row**: verticale ruimte tussen componenten
-
-### Ruimteschaal
-
-**De min-waarden zijn berekend uit `space-base` (0.5rem = 8px); max = min × 1,25.** Bij density `default` groeit de waarde van min naar max; bij `information-dense` blijft hij op min. Tokens: `dsn.space.{block,inline,text,column,row}.{size}`, met `.min.{size}` en `.max.{size}` in het thema.
-
-| Token | Factor | Min (360px) | Max (1440px) | Gebruik               |
-| ----- | ------ | ----------- | ------------ | --------------------- |
-| `2xs` | 0.125  | 1px         | 1px (vast)   | Haarlijn              |
-| `xs`  | 0.25   | 2px         | 2px (vast)   | Minimaal              |
-| `sm`  | 0.5    | 4px         | 5px          | Krap                  |
-| `md`  | 1      | 8px         | 10px         | Standaard             |
-| `lg`  | 1.5    | 12px        | 15px         | Ruim                  |
-| `xl`  | 2      | 16px        | 20px         | Los                   |
-| `2xl` | 2.5    | 20px        | 25px         | Tussen secties        |
-| `3xl` | 3      | 24px        | 30px         | Groot                 |
-| `4xl` | 4      | 32px        | 40px         | Extra groot           |
-| `5xl` | 6/8    | 48px/64px   | 60px/80px    | Scheiding van secties |
-| `6xl` | 8/20   | 64px/160px  | 80px/200px   | Grote secties         |
-
-`5xl` en `6xl` verschillen per soort: block en inline gebruiken 6 en 8, column en row 8 en 20. Text-ruimte loopt van `3xs` (1px) tot `3xl`.
+`dsn.space.none` is expliciet geen ruimte. Gebruik dit in component-tokens in plaats van een hardcoded `0`.
 
 ---
 
@@ -177,9 +177,7 @@ De componenttokens `text-underline-offset` van Link, Details en BreadcrumbNaviga
 
 ### Icoongroottes
 
-**Fluid, gekoppeld aan de typografie** (`font-size × line-height`)
-
-Icoongroottes schalen fluid mee met de viewport, omdat ze naar de fluid font-size-tokens verwijzen. De maten van checkbox en radio gebruiken dezelfde berekening en schalen dus mee:
+Een icoon is zo hoog als een regel tekst van dezelfde maat, en groeit dus mee met de fluid-schaal. Kies daarom de icoonmaat met dezelfde naam als de lettergrootte ernaast. De maten van checkbox en radio gebruiken dezelfde berekening.
 
 ```css
 --dsn-icon-size-md: calc(
@@ -187,44 +185,18 @@ Icoongroottes schalen fluid mee met de viewport, omdat ze naar de fluid font-siz
 );
 ```
 
-| Token | Berekening                        | Start bij 360px | Start bij 1440px |
-| ----- | --------------------------------- | --------------- | ---------------- |
-| `sm`  | `font-size.sm × line-height.sm`   | 21px            | 26.25px          |
-| `md`  | `font-size.md × line-height.md`   | 24px            | 30px             |
-| `lg`  | `font-size.lg × line-height.lg`   | 25px            | 31.25px          |
-| `xl`  | `font-size.xl × line-height.xl`   | 30px            | 37.5px           |
-| `2xl` | `font-size.2xl × line-height.2xl` | 40px            | 50px             |
-| `3xl` | `font-size.3xl × line-height.3xl` | 50px            | 62.5px           |
-| `4xl` | `font-size.4xl × line-height.4xl` | 52.8px          | 66px             |
+### Pointer target
 
-### Pointer target (WCAG)
-
-- **min-block-size:** 3rem (48px)
-- **min-inline-size:** 3rem (48px)
-- **Reden:** WCAG 2.5.5 Target Size
+`dsn.pointer-target.min-block-size` en `min-inline-size` zijn de minimale maat van elk klikgebied, op basis van WCAG 2.5.5 (Target Size).
 
 ### Breedte van content
 
-Maximale breedtes voor de paginalayout en leesbare tekstregels.
-
-| Token                      | CSS-variabele                | Waarde | Doel                                              |
-| -------------------------- | ---------------------------- | ------ | ------------------------------------------------- |
-| `dsn.page.max-inline-size` | `--dsn-page-max-inline-size` | 75rem  | Maximale breedte van content in paginacomponenten |
-| `dsn.text.max-inline-size` | `--dsn-text-max-inline-size` | 65ch   | Maximale regellengte voor leesbare lopende tekst  |
+- `dsn.page.max-inline-size`: maximale breedte van de inhoud in paginacomponenten
+- `dsn.text.max-inline-size`: maximale regellengte voor leesbare lopende tekst
 
 ### Breedte van formuliercontrols
 
-Vaste breedtes op basis van het verwachte aantal tekens, en een standaard maximale breedte. Niet elk formuliercontrol biedt elke breedte: TextArea, EmailInput, PasswordInput, TelephoneInput en SearchInput hebben geen `xs` en `sm`.
-
-| Token                               | CSS-variabele                         | Waarde | Doel                                                    |
-| ----------------------------------- | ------------------------------------- | ------ | ------------------------------------------------------- |
-| `dsn.form-control.max-inline-size`  | `--dsn-form-control-max-inline-size`  | 25rem  | Standaard maximale breedte als er geen vaste maat geldt |
-| `dsn.form-control.inline-size.xs`   | `--dsn-form-control-inline-size-xs`   | 10ch   | Zeer korte velden (postcode, jaar, CVV)                 |
-| `dsn.form-control.inline-size.sm`   | `--dsn-form-control-inline-size-sm`   | 14ch   | Korte velden (tijd UU:MM, korte codes)                  |
-| `dsn.form-control.inline-size.md`   | `--dsn-form-control-inline-size-md`   | 20ch   | Middelgrote velden (datum, telefoonnummer)              |
-| `dsn.form-control.inline-size.lg`   | `--dsn-form-control-inline-size-lg`   | 32ch   | Standaardvelden (naam, e-mail), de standaard            |
-| `dsn.form-control.inline-size.xl`   | `--dsn-form-control-inline-size-xl`   | 48ch   | Langere velden (URL)                                    |
-| `dsn.form-control.inline-size.full` | `--dsn-form-control-inline-size-full` | 100%   | Volle breedte, volgt de container                       |
+`dsn.form-control.inline-size.{maat}` geeft een veld een vaste breedte op basis van het verwachte aantal tekens. Zonder vaste maat geldt `dsn.form-control.max-inline-size`. Niet elk formuliercontrol biedt elke breedte: TextArea, EmailInput, PasswordInput, TelephoneInput en SearchInput hebben geen `xs` en `sm`. Welke breedte bij welk veld past, staat in [Patronen voor formulierflows](./07-form-flow-patterns.md#veldbreedte).
 
 ### Vaste maten in componenttokens
 
@@ -234,108 +206,18 @@ Gebruik voor een nieuwe vaste maat `rem`, zodat het component meegroeit met de l
 
 ---
 
-## Kleuren
-
-### Kleurgroepen (14 in totaal)
-
-**Basisgroepen:**
-
-1. `neutral`: grijstinten van de interface
-2. `accent-1`: primair accent (voor de primaire merkkleur)
-3. `accent-2`: secundair accent (voor de secundaire merkkleur)
-4. `accent-3`: tertiair accent (voor de tertiaire merkkleur)
-5. `action-1`: primaire acties (buttons)
-6. `action-2`: secundaire acties (links, navigatie)
-7. `info`: informatieve meldingen
-8. `negative`: fouten, destructieve acties
-9. `positive`: succes, bevestiging
-10. `warning`: waarschuwingen
-
-**Inverse varianten:**
-
-11. `neutral-inverse`
-12. `accent-1-inverse`, `accent-2-inverse`, `accent-3-inverse`
-13. `action-1-inverse`, `action-2-inverse`
-14. `info-inverse`, `negative-inverse`, `positive-inverse`, `warning-inverse`
-
-### Eigenschappen per kleurgroep
-
-Elke kleurgroep heeft 14 eigenschappen:
-
-**Achtergronden:**
-
-- `bg-document`: achtergrond van document of pagina
-- `bg-subtle`: subtiele achtergrond
-- `bg-default`: standaard achtergrond
-- `bg-hover`: achtergrond bij hover
-- `bg-active`: achtergrond bij active
-
-**Randen:**
-
-- `border-subtle`: subtiele rand
-- `border-default`: standaard rand
-- `border-hover`: rand bij hover
-- `border-active`: rand bij active
-
-**Tekst/voorgrond:**
-
-- `color-default`: standaard tekstkleur
-- `color-hover`: tekst bij hover
-- `color-active`: tekst bij active
-- `color-subtle`: subtiele tekstkleur
-- `color-document`: tekstkleur van document of body
-
-### Voorbeeld
-
-```css
-/* Using neutral color set */
-background-color: var(--dsn-color-neutral-bg-default);
-border-color: var(--dsn-color-neutral-border-default);
-color: var(--dsn-color-neutral-color-default);
-
-/* Hover state */
-.button:hover {
-  background-color: var(--dsn-color-action-1-bg-hover);
-  color: var(--dsn-color-action-1-color-hover);
-}
-```
-
----
-
 ## Randen
 
-### Border-radius
+- **Afronding:** `square`, `sm`, `md`, `lg` en `round`. `square` is expliciet geen afronding.
+- **Dikte:** `none`, `thin`, `medium` en `thick`. `none` is expliciet geen rand, bijvoorbeeld om de rand van een fieldset weg te halen.
 
-#### Start
-
-- `square`: 0px. Expliciet geen afronding; gebruikt voor alerts, checkboxes en formuliercontrols
-- `sm`: 4px
-- `md`: 8px
-- `lg`: 16px
-- `round`: 999px
-
-#### Wireframe
-
-- `square`: 0px
-- `sm`: 2px
-- `md`: 4px
-- `lg`: 8px
-- `round`: 999px
-
-### Border-width
-
-- `none`: 0px. Expliciet geen rand; gebruikt om de rand van een fieldset weg te halen (checkbox-group, radio-group)
-- `thin`: 1px
-- `medium`: 2px
-- `thick`: 4px
+Gebruik `square` en `none` in plaats van een hardcoded `0`, zodat een thema er alsnog van kan afwijken.
 
 ---
 
 ## Focus
 
-**Focusindicatoren voor toegankelijkheid, voor alle componenten gelijk**
-
-Focusindicatoren gebruiken een dubbele outline: een `outline` als hoofdindicator en een `box-shadow` als inverse outline erachter, zodat de focus op elke achtergrondkleur zichtbaar is.
+De focusindicator is voor alle componenten gelijk. Hij heeft een dubbele outline: een `outline` als hoofdindicator en een `box-shadow` als inverse outline erachter, zodat de focus op elke achtergrondkleur zichtbaar is.
 
 ```css
 /* Focus pattern used by all interactive components */
@@ -351,96 +233,50 @@ Focusindicatoren gebruiken een dubbele outline: een `outline` als hoofdindicator
 }
 ```
 
-### Start (in de stijl van GOV.UK)
-
-- `background-color`: #ffdd00 (geel)
-- `color`: #0b0c0c (zwart)
-- `outline-color`: #0b0c0c (zwart)
-- `inverse.outline-color`: #ffdd00 (geel)
-- `outline-offset`: 0px
-- `outline-style`: dashed
-- `outline-width`: 2px
-
-### Wireframe (zwart-wit met gele focus)
-
-- `background-color`: #ffdd00 (geel)
-- `color`: #000000 (zwart)
-- `outline-color`: #000000 / #FFFFFF (licht/donker)
-- `inverse.outline-color`: #FFFFFF / #000000 (licht/donker)
-- `outline-offset`: 2px
-- `outline-style`: solid
-- `outline-width`: 2px
+Beide thema's gebruiken een gele achtergrond, in de stijl van GOV.UK. Start heeft een gestippelde outline, Wireframe een doorgetrokken.
 
 ---
 
 ## Schaduwen
 
-Schaduwen geven diepte aan. Elke schaduw bestaat uit twee slagschaduwlagen (direct en ambient) en een outline-laag met alleen spread (highlight). Alleen de kleur-tokens verschillen tussen lichte en donkere modus.
+Schaduwen geven diepte aan.
 
-| Token                 | CSS-variabele           | Start                            | Wireframe     |
-| --------------------- | ----------------------- | -------------------------------- | ------------- |
-| `dsn.box-shadow.none` | `--dsn-box-shadow-none` | `none`                           | `none`        |
-| `dsn.box-shadow.sm`   | `--dsn-box-shadow-sm`   | schaduw in 2 lagen + 1px outline | `none` (plat) |
-| `dsn.box-shadow.md`   | `--dsn-box-shadow-md`   | schaduw in 2 lagen + 1px outline | `none` (plat) |
-| `dsn.box-shadow.lg`   | `--dsn-box-shadow-lg`   | schaduw in 2 lagen + 1px outline | `none` (plat) |
+| Token                 | Gebruik                |
+| --------------------- | ---------------------- |
+| `dsn.box-shadow.none` | Expliciet geen schaduw |
+| `dsn.box-shadow.sm`   | Cards en chips         |
+| `dsn.box-shadow.md`   | Dropdowns en tooltips  |
+| `dsn.box-shadow.lg`   | Modals en dialogs      |
 
-**Gebruik:** `sm` voor cards en chips, `md` voor dropdowns en tooltips, `lg` voor modals en dialogs. Het Wireframe-thema maakt alle schaduwen bewust `none`.
+In Start bestaat elke schaduw uit twee slagschaduwlagen (direct en ambient) en een outline-laag met alleen spread (highlight). Tussen de lichte en donkere modus verschillen alleen de kleuren: `dsn.color.shadow.*`. Het Wireframe-thema maakt alle schaduwen bewust `none`.
 
 ---
 
 ## Z-index
 
-Z-index-tokens bepalen de stapelvolgorde van lagen in de interface. De naam van een token is gelijk aan zijn getal, zodat er ruimte blijft voor tussenliggende niveaus.
+De naam van een token is gelijk aan zijn getal, zodat er ruimte blijft voor tussenliggende niveaus.
 
-| Token             | CSS-variabele       | Waarde | Gebruikt door                         |
-| ----------------- | ------------------- | ------ | ------------------------------------- |
-| `dsn.z-index.300` | `--dsn-z-index-300` | 300    | PageHeader (sticky/auto-hide)         |
-| `dsn.z-index.350` | `--dsn-z-index-350` | 350    | Popover, tooltips, dropdowns          |
-| `dsn.z-index.400` | `--dsn-z-index-400` | 400    | Backdrop (achter modals en drawers)   |
-| `dsn.z-index.500` | `--dsn-z-index-500` | 500    | ModalDialog, Drawer                   |
-| `dsn.z-index.600` | `--dsn-z-index-600` | 600    | SkipLink (altijd bovenaan, voor a11y) |
+| Token             | Gebruikt door                                         |
+| ----------------- | ----------------------------------------------------- |
+| `dsn.z-index.300` | PageHeader (sticky en auto-hide)                      |
+| `dsn.z-index.350` | Popover en PopoverMenu                                |
+| `dsn.z-index.400` | Backdrop                                              |
+| `dsn.z-index.500` | Nu geen component; bedoeld voor lagen als een dialoog |
+| `dsn.z-index.600` | SkipLink, altijd bovenaan                             |
 
-Z-index-tokens zijn gelijk in alle thema's en modi.
+ModalDialog en Drawer hebben geen z-index nodig: ze openen met `showModal()`, en de browser zet ze dan boven alle andere inhoud.
 
 ---
 
 ## Beweging
 
-### Transition-duration
-
-Vijf semantische duren voor overgangen in de interface. Onder `@media (prefers-reduced-motion: reduce)` zijn ze allemaal `0ms`.
-
-| Token   | CSS-variabele                       | Waarde |
-| ------- | ----------------------------------- | ------ |
-| instant | `--dsn-transition-duration-instant` | 0ms    |
-| fast    | `--dsn-transition-duration-fast`    | 100ms  |
-| normal  | `--dsn-transition-duration-normal`  | 200ms  |
-| slow    | `--dsn-transition-duration-slow`    | 350ms  |
-| slower  | `--dsn-transition-duration-slower`  | 500ms  |
-
-### Transition-easing
-
-Vijf semantische easing-curves voor consistente beweging.
-
-| Token   | CSS-variabele                     | Waarde                             |
-| ------- | --------------------------------- | ---------------------------------- |
-| default | `--dsn-transition-easing-default` | `cubic-bezier(0.25, 0.1, 0.25, 1)` |
-| enter   | `--dsn-transition-easing-enter`   | `cubic-bezier(0, 0, 0.2, 1)`       |
-| exit    | `--dsn-transition-easing-exit`    | `cubic-bezier(0.4, 0, 1, 1)`       |
-| move    | `--dsn-transition-easing-move`    | `cubic-bezier(0.4, 0, 0.2, 1)`     |
-| linear  | `--dsn-transition-easing-linear`  | `linear`                           |
-
-**Gebruik in componenten:**
+- **Duur:** `instant`, `fast`, `normal`, `slow` en `slower`. Gebruik `normal` voor hover en andere kleine toestandswisselingen.
+- **Easing:** `default`, `enter` (iets verschijnt), `exit` (iets verdwijnt), `move` (iets verplaatst) en `linear`.
 
 ```css
-.dsn-button {
-  transition:
-    background-color var(--dsn-transition-duration-normal)
-      var(--dsn-transition-easing-default),
-    color var(--dsn-transition-duration-normal)
-      var(--dsn-transition-easing-default),
-    border-color var(--dsn-transition-duration-normal)
-      var(--dsn-transition-easing-default);
+.component {
+  transition: background-color var(--dsn-transition-duration-normal)
+    var(--dsn-transition-easing-default);
 }
 ```
 
@@ -448,27 +284,9 @@ Vijf semantische easing-curves voor consistente beweging.
 
 ---
 
-## Aantallen tokens
-
-**Totaal aantal tokens (stand bij v5.34.0):**
-
-- Semantische tokens: ~435 per configuratie (inclusief breedte van content, breedte van formuliercontrols, schaduwen, z-index en breakpoints)
-- Component-tokens: ~700 (component-JSON-bestanden per categorie: layout, content, display/feedback, navigatie, branding, formulier)
-- **Totaal: ~1135+ tokens per volledige configuratie**
-- **Aantal configuraties: 8** (2 thema's × 2 modi × 2 projecttypes)
-
----
-
 ## Breakpoints
 
-Referentie-breakpoints voor responsive design. Ze zijn beschikbaar als CSS custom properties voor gebruik in JavaScript, maar **werken niet in CSS `@media`-regels**: browsers lossen custom properties in media queries niet op. Gebruik in CSS de `em`-waarden direct.
-
-| Token               | CSS-variabele         | Waarde | Ongeveer |
-| ------------------- | --------------------- | ------ | -------- |
-| `dsn.breakpoint.sm` | `--dsn-breakpoint-sm` | 36em   | ~576px   |
-| `dsn.breakpoint.md` | `--dsn-breakpoint-md` | 44em   | ~704px   |
-| `dsn.breakpoint.lg` | `--dsn-breakpoint-lg` | 64em   | ~1024px  |
-| `dsn.breakpoint.xl` | `--dsn-breakpoint-xl` | 74em   | ~1184px  |
+`dsn.breakpoint.sm`, `md`, `lg` en `xl` zijn referentiewaarden. Ze zijn als CSS custom property beschikbaar voor JavaScript, maar **werken niet in CSS `@media`-regels**: browsers lossen custom properties in media queries niet op. Gebruik daar de `em`-waarde direct, en neem die over uit de pagina Design Tokens. Zie [DR-2026-03](./decisions/DR-2026-03-breakpoints-als-reference-only-tokens.md).
 
 ---
 

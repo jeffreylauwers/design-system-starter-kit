@@ -1,7 +1,6 @@
 # Documentatie van het design system
 
-**Versie:** 5.30.0
-**Laatst bijgewerkt:** 23 december 2026
+**Laatst bijgewerkt:** 29 december 2026
 
 Volledige documentatie van de Design System Starter Kit.
 
@@ -24,12 +23,9 @@ Volledige documentatie van de Design System Starter Kit.
    - Naamgeving
 
 2. **[Design tokens-referentie](./02-design-tokens-reference.md)**
-   - Typografie (fonts, groottes, gewichten, regelhoogtes)
-   - Ruimte (vijf soorten: block, inline, text, column, row)
-   - Maten (icoongroottes, pointer targets)
-   - Kleuren (14 kleurgroepen in lichte en donkere modus)
-   - Randen (afronding, dikte)
-   - Focus
+   - Waar de waarden staan, per thema, modus en density
+   - Welke groepen tokens er zijn, en wanneer je welke gebruikt
+   - De fluid-schaal en densities
 
 3. **[Componenten](./03-components.md)**
    - Waar props, tokens, voorbeelden en richtlijnen staan
@@ -97,19 +93,12 @@ Volledige documentatie van de Design System Starter Kit.
 
 - **Een nieuw thema toevoegen?** → [Architectuur: een nieuw thema toevoegen](./01-architecture.md#een-nieuw-thema-toevoegen)
 - **Een component, of zijn props en tokens?** → [Componenten](./03-components.md)
-- **Tokenwaarden?** → [Design tokens-referentie](./02-design-tokens-reference.md)
+- **Welk token, of zijn waarde?** → [Design tokens-referentie](./02-design-tokens-reference.md)
 - **CSS- en tokennamen?** → [Naamgeving van CSS en tokens](./06-css-naming-conventions.md)
 - **Een formulierflow bouwen?** → [Patronen voor formulierflows](./07-form-flow-patterns.md)
 - **Een pagina bouwen?** → [Patronen voor pagina's](./08-page-patterns.md)
 - **Opzet van Storybook?** → [Storybook-configuratie](./05-storybook-configuration.md)
 - **Recente wijzigingen?** → [Changelog](./changelog.md)
-
----
-
-## 📊 Aantallen
-
-- **Tokens per configuratie:** ~1540
-- **Configuraties:** 8 (2 thema's × 2 modi × 2 projecttypes)
 
 ---
 
@@ -130,7 +119,7 @@ Alle documentatie volgt deze principes:
 
 - **Duidelijke opbouw**: logische secties met een inhoudsopgave
 - **Met voorbeelden**: codevoorbeelden voor alle functies
-- **Actueel**: versienummers en datums in alle docs
+- **Eén bron**: waarden, props en aantallen staan op één plek, de rest verwijst ernaar
 - **Met verwijzingen**: links tussen verwante onderwerpen
 - **Doorzoekbaar**: beschrijvende koppen en trefwoorden
 

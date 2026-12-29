@@ -21,7 +21,7 @@ Doe je iets uit de linkerkolom, lees dan **eerst** het document rechts. De regel
 | Iets aan Figma of de Figma-matrices wijzigen                             | `packages/figma-sync/README.md`                                                               |
 | Een architectuurkeuze maken of terugdraaien                              | `docs/decisions/`                                                                             |
 
-Naslag: projectopbouw in `docs/01-architecture.md`, tokenwaarden in `docs/02-design-tokens-reference.md`.
+Naslag: projectopbouw in `docs/01-architecture.md`, uitleg over tokens in `docs/02-design-tokens-reference.md`.
 
 ---
 

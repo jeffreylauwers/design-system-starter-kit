@@ -1,6 +1,6 @@
 # Architectuur
 
-**Laatst bijgewerkt:** 23 december 2026
+**Laatst bijgewerkt:** 29 december 2026
 
 Dit document beschrijft de architectuur van de Design System Starter Kit: het tokensysteem, het configuratiemodel en de indeling van de repository.
 
@@ -44,8 +44,9 @@ Dit document beschrijft de architectuur van de Design System Starter Kit: het to
 design-system-starter-kit/
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml                # Lint, type-check, test, build
-│       └── release.yml
+│       ├── ci.yml                # Lint, build, type-check, test, Figma, Storybook-tests, Chromatic
+│       ├── deploy-storybook.yml  # Storybook en themaconfigurator naar GitHub Pages
+│       └── publish.yml           # Publiceert naar npm bij een versietag
 ├── .husky/
 │   └── pre-commit               # Draait lint-staged
 ├── packages/
@@ -53,10 +54,12 @@ design-system-starter-kit/
 │   │   └── src/
 │   │       ├── config/
 │   │       │   ├── build.js     # Build-script voor alle configuraties
-│   │       │   ├── build-figma.js # Schrijft dist/figma/variables.json
-│   │       │   ├── figma.js     # Token -> Figma variable conversie
+│   │       │   ├── config.js    # Configuratiematrix en Style Dictionary-formats
+│   │       │   ├── themes.js    # Vindt de thema's in tokens/themes/
+│   │       │   ├── scoped.js    # Scoped CSS per thema, modus en density
 │   │       │   ├── generate-colors.js # Kleurgroepen uit theme.config.json
-│   │       │   └── config.js    # Configuratiematrix
+│   │       │   ├── build-figma.js # Schrijft dist/figma/variables.json
+│   │       │   └── figma.js     # Token -> Figma variable conversie
 │   │       └── tokens/
 │   │           ├── themes/
 │   │           │   ├── start/
@@ -70,42 +73,13 @@ design-system-starter-kit/
 │   │           │       └── colors-dark.json   # Omgekeerde grijstinten
 │   │           ├── project-types/
 │   │           │   ├── default/
-│   │           │   │   └── typography.json    # Fluid clamp()-lettergroottes
+│   │           │   │   ├── typography.json    # Fluid clamp()-lettergroottes
+│   │           │   │   └── space.json         # Fluid ruimte
 │   │           │   └── information-dense/
-│   │           │       └── typography.json    # Vaste lettergroottes
+│   │           │       ├── typography.json    # Vaste lettergroottes
+│   │           │       └── grid.json          # Kleinere tussenruimte in Grid
 │   │           └── components/
-│   │               ├── alert.json
-│   │               ├── button.json
-│   │               ├── checkbox.json
-│   │               ├── checkbox-group.json
-│   │               ├── checkbox-option.json
-│   │               ├── code-block.json
-│   │               ├── color-swatch.json
-│   │               ├── date-input.json
-│   │               ├── date-input-group.json
-│   │               ├── form-field.json
-│   │               ├── form-field-description.json
-│   │               ├── form-field-error-message.json
-│   │               ├── form-field-label.json
-│   │               ├── form-field-label-suffix.json
-│   │               ├── form-field-status.json
-│   │               ├── heading.json
-│   │               ├── link.json
-│   │               ├── note.json
-│   │               ├── option-label.json
-│   │               ├── ordered-list.json
-│   │               ├── paragraph.json
-│   │               ├── password-input.json
-│   │               ├── radio.json
-│   │               ├── radio-group.json
-│   │               ├── radio-option.json
-│   │               ├── search-input.json
-│   │               ├── select.json
-│   │               ├── status-badge.json
-│   │               ├── text-area.json
-│   │               ├── text-input.json
-│   │               ├── time-input.json
-│   │               └── unordered-list.json
+│   │               └── {component-name}.json  # Tokens per component
 │   ├── core/                    # @dsn-starter-kit/core
 │   ├── components-html/         # @dsn-starter-kit/components-html
 │   │   ├── manifest.json        # Componentmanifest los van een framework (AI + tooling), gegenereerd
@@ -146,14 +120,20 @@ design-system-starter-kit/
 │           ├── {Component}.docs.mdx     # MDX-docspagina (gekoppeld aan de stories)
 │           └── {Component}.docs.md      # Nederlandse documentatie
 ├── docs/
-│   ├── README.md                # Deze documentatie-index
+│   ├── README.md                # Index van de documentatie
+│   ├── 00-getting-started.md
 │   ├── 01-architecture.md       # Dit bestand
 │   ├── 02-design-tokens-reference.md
 │   ├── 03-components.md
 │   ├── 04-development-workflow.md
 │   ├── 05-storybook-configuration.md
+│   ├── 06-css-naming-conventions.md
+│   ├── 07-form-flow-patterns.md
+│   ├── 08-page-patterns.md
 │   ├── decisions/               # Beslisdocumenten (DR-YYYY-NN)
 │   └── changelog.md
+├── scripts/                     # Release notes, npm-controle, Figma-snapshot
+├── tests/                       # Contracttests over meerdere packages
 ├── eslint.config.mjs            # ESLint flat config (negeert *.generated.*)
 ├── tsconfig.json                # TypeScript-config in de root
 ├── vitest.config.ts             # Testconfiguratie
@@ -235,22 +215,23 @@ wireframe-dark-information-dense
 
 - **Thema**: bepaalt de visuele identiteit. Verschillende klanten of producten kunnen een eigen thema hebben en toch dezelfde componentbibliotheek delen.
 - **Modus**: lichte en donkere kleurschema's. Gebruikers wisselen van modus zonder van thema te wisselen.
-- **Projecttype**: density. `default` laat lettergroottes en ruimte meegroeien met de viewport (360px → 1440px), `information-dense` (dashboards, datatabellen) houdt beide vast. De minimum- en maximumwaarden per maat staan in het thema; het projecttype bepaalt alleen welke maten ze fluid gebruiken. Zie de sectie over de fluid-schaal in `02-design-tokens-reference.md`.
+- **Projecttype**: density. `default` laat lettergroottes en ruimte meegroeien met de viewport (360px → 1440px), `information-dense` (dashboards, datatabellen) houdt beide vast en maakt de tussenruimte van Grid kleiner. De minimum- en maximumwaarden per maat staan in het thema; het projecttype bepaalt alleen welke maten ze fluid gebruiken. Zie de sectie over de fluid-schaal in `02-design-tokens-reference.md`.
 
 ### Verdeling over de token-bestanden
 
-| Categorie                                     | Locatie                                | As                           |
-| --------------------------------------------- | -------------------------------------- | ---------------------------- |
-| Typografie (font-family, weight, line-height) | `themes/{name}/base.json`              | Thema                        |
-| Ruimte (min/max per maat)                     | `themes/{name}/base.json`              | Thema                        |
-| Fluid ruimte                                  | `project-types/default/space.json`     | Projecttype                  |
-| Maten                                         | `themes/{name}/base.json`              | Thema                        |
-| Randen                                        | `themes/{name}/base.json`              | Thema                        |
-| Focus                                         | `themes/{name}/base.json`              | Thema                        |
-| Kleuren                                       | `themes/{name}/colors-{mode}.json`     | Thema + modus                |
-| Lettergroottes (min/max per maat)             | `themes/{name}/base.json`              | Thema                        |
-| Lettergroottes (fluid of vast)                | `project-types/{name}/typography.json` | Projecttype                  |
-| Component-tokens                              | `components/*.json`                    | n.v.t. (verwijst naar boven) |
+| Categorie                                     | Locatie                                     | As                           |
+| --------------------------------------------- | ------------------------------------------- | ---------------------------- |
+| Typografie (font-family, weight, line-height) | `themes/{name}/base.json`                   | Thema                        |
+| Ruimte (min/max per maat)                     | `themes/{name}/base.json`                   | Thema                        |
+| Fluid ruimte                                  | `project-types/default/space.json`          | Projecttype                  |
+| Maten                                         | `themes/{name}/base.json`                   | Thema                        |
+| Randen                                        | `themes/{name}/base.json`                   | Thema                        |
+| Focus                                         | `themes/{name}/base.json`                   | Thema                        |
+| Kleuren                                       | `themes/{name}/colors-{mode}.json`          | Thema + modus                |
+| Lettergroottes (min/max per maat)             | `themes/{name}/base.json`                   | Thema                        |
+| Lettergroottes (fluid of vast)                | `project-types/{name}/typography.json`      | Projecttype                  |
+| Tussenruimte van Grid (dense)                 | `project-types/information-dense/grid.json` | Projecttype                  |
+| Component-tokens                              | `components/*.json`                         | n.v.t. (verwijst naar boven) |
 
 ### Buildsysteem
 
@@ -271,8 +252,9 @@ for (const theme of themes) {
         sources: [
           `themes/${theme}/base.json`,
           `themes/${theme}/colors-${mode}.json`,
-          `project-types/${projectType}/typography.json`,
           'components/*.json',
+          // Last, so a project type wins over a component default
+          `project-types/${projectType}/*.json`,
         ],
       });
     }
@@ -336,6 +318,7 @@ Een minimaal thema voor prototypes en ontwikkeling.
    ```
    src/tokens/themes/my-theme/
    ├── base.json
+   ├── theme.config.json
    ├── colors-light.json
    └── colors-dark.json
    ```
@@ -485,6 +468,6 @@ dsn.button.size.small.font-size
 
 ## Gerelateerde documentatie
 
-- **[Design tokens-referentie](./02-design-tokens-reference.md)**: alle tokenwaarden en schalen
+- **[Design tokens-referentie](./02-design-tokens-reference.md)**: welke tokens er zijn, en wanneer je welke gebruikt
 - **[Componenten](./03-components.md)**: overzicht van alle componenten en hun bronbestanden
 - **[Ontwikkelworkflow](./04-development-workflow.md)**: workflow voor token-wijzigingen

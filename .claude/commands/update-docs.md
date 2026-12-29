@@ -43,8 +43,7 @@ Controleer en update waar nodig:
 
 ### `docs/README.md`
 
-- Aantallen (tokens en configuraties) up-to-date?
-- Links naar andere docs: alle 5 nummers aanwezig?
+- Links naar andere docs: elk genummerd document aanwezig?
 
 ### `docs/01-architecture.md`
 
@@ -54,9 +53,10 @@ Alleen updaten als de **architectuur zelf** veranderd is: token-structuur, repo-
 
 Updaten bij:
 
-- Nieuwe token-categorieën of schalen
-- Gewijzigde token-waarden (spacing, typografie, kleuren, borders)
-- Nieuwe token-types (bijv. box-shadow tokens werden hier toegevoegd in PR #73)
+- Nieuwe of verwijderde groepen semantische tokens, of een nieuwe kleurgroep. `tests/design-tokens-doc.test.ts` controleert dit
+- Een gewijzigde richtlijn voor wanneer je welk token gebruikt
+
+Voeg geen waarden toe: die staan in de token-JSON en op de pagina Design Tokens in Storybook.
 
 ### `docs/03-components.md`
 
@@ -171,7 +171,7 @@ Commit op een feature branch, nooit op main. Vraag daarna aan de gebruiker of je
 
 - Wijzig **nooit** code-bestanden (`.ts`, `.tsx`, `.css`, `.json` tokens, Storybook stories)
 - Wijzig **nooit** bestanden in `.claude/`: dat is Claude's eigen domein
-- Voeg **geen** verzonnen statistieken toe: haal een aantal altijd uit de werkelijke codebase. Noem geen aantallen componenten, tests of stories: die verouderen bij elke wijziging
+- Voeg **geen** verzonnen statistieken toe: haal een aantal altijd uit de werkelijke codebase. Noem geen aantallen componenten, tokens, tests of stories: die verouderen bij elke wijziging
 - Houd de **bestaande schrijfstijl** aan: toon, taal (Nederlands of Engels per bestand), opmaak, sectienamen
 - Update **alleen wat daadwerkelijk veranderd is**: niet elk bestand hoeft bij elke sessie te wijzigen
 - Als iets onduidelijk is: vraag eerst, update daarna
