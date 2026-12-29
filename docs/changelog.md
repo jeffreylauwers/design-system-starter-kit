@@ -10,6 +10,35 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+## Version 7.4.0 (December 29, 2026)
+
+Minor release, zonder breaking changes. Nieuw: toon het label van een FormField of de legend van een FormFieldset als heading, voor een pagina met één vraag (`labelHeadingLevel`, `labelHeadingAppearance`, `legendHeadingLevel` en `legendHeadingAppearance`). Uitgefaseerd: het token `--dsn-form-field-label-suffix-margin-inline-start`. Het werkt nog, staat nu op `0` en verdwijnt in 8.0.0, op zijn vroegst 8 weken na deze release (23 februari 2027). Gebruik je de HTML/CSS-laag, zet dan een spatie of regeleinde vóór de suffix van een label, anders plakt hij aan het label vast; React doet dat zelf. De toegankelijke naam is nu "Naam (niet verplicht)", met spatie: pas tests aan die op de volledige naam zoeken. Zichtbaar anders: links, lijsten en koppen zijn leesbaar op een donkere Hero of PageFooter, en de rode lijn van een ongeldige FormFieldset loopt over de volle hoogte. Figma: de componenten lijken meer op de code en gebruiken vaker instances van elkaar. Bij een herimport kunnen aangepaste teksten in geplaatste instances terugvallen, en moeten instances van Table opnieuw; de items hieronder noemen welke. Docs: de documentatie is weer gelijk aan de code, en de introductie legt uit hoe je de packages via npm installeert.
+
+### FormFieldLabel: token `--dsn-form-field-label-suffix-margin-inline-start` verdwijnt (uitgefaseerd)
+
+**Wat verandert.** Het token voor de marge vóór de suffix is uitgefaseerd in 7.4.0 en staat nu op `0` in plaats van op `--dsn-space-text-sm`. Geef je het zelf een waarde, dan werkt die nog. Verdwijnt in 8.0.0, op zijn vroegst 23 februari 2027.
+
+**Waarom.** Vóór de suffix staat nu een spatie, zodat de toegankelijke naam klopt. Met de marge erbij werd de ruimte te groot.
+
+**Migratie.** Haal je eigen waarde voor het token weg, en zet in HTML een spatie of regeleinde vóór de suffix. In React hoef je aan de markup niets te doen.
+
+Voor:
+
+```html
+<label class="dsn-form-field-label" for="naam">
+  Naam<span class="dsn-form-field-label-suffix">(niet verplicht)</span>
+</label>
+```
+
+Na:
+
+```html
+<label class="dsn-form-field-label" for="naam">
+  Naam
+  <span class="dsn-form-field-label-suffix">(niet verplicht)</span>
+</label>
+```
+
 ### Overzicht van componenten verwijst naar de bron
 
 [Componenten](03-components.md) herhaalt geen props, tokens, CSS-klassen en voorbeelden meer. Het is nu een overzicht per categorie, met per component een link naar de docs-pagina in Storybook, de CSS, het React-component en de tokens. Ook OptionLabel, PageBody, PageLayout en FormFieldLegend, die ontbraken, staan erin. Keuzes die nergens anders beschreven zijn, staan onder Implementatienotities. Een nieuwe test controleert dat elk component uit het manifest in de juiste tabel staat en dat de links kloppen. De aantallen componenten, tests en stories staan niet meer in de README's, de docs en de introductie in Storybook, omdat ze steeds verouderden. Aan de componenten zelf verandert niets.
@@ -64,7 +93,7 @@ Staat er één vraag op een pagina, dan is die vraag ook de titel van de pagina 
 
 ### FormFieldLabel en FormFieldLegend: spatie voor de suffix
 
-De toegankelijke naam van een veld met een suffix is nu "Naam (niet verplicht)" in plaats van "Naam(niet verplicht)" ([#608](https://github.com/jeffreylauwers/design-system-starter-kit/issues/608)). React zet een spatie tussen de tekst en de suffix, ook via FormField en FormFieldset. Die spatie is nu ook de zichtbare ruimte. De marge die daar eerst voor zorgde is weg, en daarmee het token `--dsn-form-field-label-suffix-margin-inline-start`. In React blijft de ruimte vrijwel gelijk.
+De toegankelijke naam van een veld met een suffix is nu "Naam (niet verplicht)" in plaats van "Naam(niet verplicht)" ([#608](https://github.com/jeffreylauwers/design-system-starter-kit/issues/608)). React zet een spatie tussen de tekst en de suffix, ook via FormField en FormFieldset. Die spatie is nu ook de zichtbare ruimte. De marge die daar eerst voor zorgde staat nu op `0`, en het token ervoor is uitgefaseerd (zie hierboven). In React blijft de ruimte vrijwel gelijk.
 
 **Gebruik je de HTML/CSS-laag,** zet dan een spatie of regeleinde vóór de `<span class="dsn-form-field-label-suffix">`. De HTML-tab in Storybook liet die spatie eerder weg, en zonder spatie plakt de suffix nu aan het label vast. **Zoeken je tests** op de volledige naam van een veld met suffix, pas die dan aan.
 
