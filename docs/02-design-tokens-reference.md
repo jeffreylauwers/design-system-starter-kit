@@ -228,7 +228,7 @@ Vaste breedtes op basis van het verwachte aantal tekens, en een standaard maxima
 
 ### Vaste maten in componenttokens
 
-Een componenttoken verwijst naar een basistoken als er een gedeelde maat bestaat. Een vaste maat (`px`, `rem`, `em` of `%`) mag alleen als de maat bij dat ene component hoort, zoals de breedte van een dialoog of de hoogte van een voortgangsbalk. De `$description` bevat dan "Vaste componentmaat", met de reden erachter. `tests/component-token-dimensions.test.ts` laat een vaste maat zonder die markering falen.
+Een component-token verwijst naar een semantic-token als er een gedeelde maat bestaat. Een vaste maat (`px`, `rem`, `em` of `%`) mag alleen als de maat bij dat ene component hoort, zoals de breedte van een dialoog of de hoogte van een voortgangsbalk. De `$description` bevat dan "Vaste componentmaat", met de reden erachter. `tests/component-token-dimensions.test.ts` laat een vaste maat zonder die markering falen.
 
 Gebruik voor een nieuwe vaste maat `rem`, zodat het component meegroeit met de lettergrootte van de gebruiker. Kies alleen `px` als dat meegroeien niet gewenst is, en zet dat in de `$description`.
 
