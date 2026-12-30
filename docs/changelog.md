@@ -22,6 +22,10 @@ import '@dsn-starter-kit/components-react/css';
 
 De voorbeelden voor HTML/CSS en Web Components in Aan de slag zijn ook hersteld. Een nieuwe test controleert dat elk voorbeeld de tokens vóór de componenten laadt. Aan de packages zelf verandert niets.
 
+### Verouderde demobestanden uit `components-html` verwijderd
+
+`src/button/button.html` en `src/icon/icon-demo.html` zijn weg. Het waren losse demopagina's die nergens werden gebruikt en niet meer klopten met de CSS. De voorbeelden van Button en Icon staan in Storybook. Aan de componenten zelf verandert niets.
+
 ## Version 7.4.0 (December 29, 2026)
 
 Minor release, zonder breaking changes. Nieuw: toon het label van een FormField of de legend van een FormFieldset als heading, voor een pagina met één vraag (`labelHeadingLevel`, `labelHeadingAppearance`, `legendHeadingLevel` en `legendHeadingAppearance`). Uitgefaseerd: het token `--dsn-form-field-label-suffix-margin-inline-start`. Het werkt nog, staat nu op `0` en verdwijnt in 8.0.0, op zijn vroegst 8 weken na deze release (23 februari 2027). Gebruik je de HTML/CSS-laag, zet dan een spatie of regeleinde vóór de suffix van een label, anders plakt hij aan het label vast; React doet dat zelf. De toegankelijke naam is nu "Naam (niet verplicht)", met spatie: pas tests aan die op de volledige naam zoeken. Zichtbaar anders: links, lijsten en koppen zijn leesbaar op een donkere Hero of PageFooter, en de rode lijn van een ongeldige FormFieldset loopt over de volle hoogte. Figma: de componenten lijken meer op de code en gebruiken vaker instances van elkaar. Bij een herimport kunnen aangepaste teksten in geplaatste instances terugvallen, en moeten instances van Table opnieuw; de items hieronder noemen welke. Docs: de documentatie is weer gelijk aan de code, en de introductie legt uit hoe je de packages via npm installeert.
