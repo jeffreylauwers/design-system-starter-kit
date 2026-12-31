@@ -10,6 +10,10 @@ Alle noemenswaardige wijzigingen in dit project staan in dit bestand.
 
 Nog niet gepubliceerde wijzigingen. Schrijf nieuwe changelog-entries hieronder; bij de volgende release wordt deze kop gepromoveerd naar het definitieve versienummer.
 
+### Theme-configurator: ongebruikt bestand verwijderd
+
+`src/types.ts` is weg. Geen enkel bestand importeerde het. Aan de werking van de configurator verandert niets.
+
 ### Installatie-uitleg: de design tokens importeer je zelf
 
 De docs zeiden dat `@dsn-starter-kit/core/css` de design tokens bevat. Dat klopt niet: er zit alleen een reset en utility-classes in. Wie de uitleg volgde, kreeg componenten zonder kleur, lettertype en ruimte. [Aan de slag](00-getting-started.md), de introductie in Storybook en de README's noemen nu ook het package `design-tokens` en deze import, als eerste:
